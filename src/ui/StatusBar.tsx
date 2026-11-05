@@ -1,0 +1,127 @@
+// src/ui/StatusBar.tsx
+import { getAttributionsForSources } from '../data/sources';
+import type { DrawModeId } from '../storage/projects';
+import {
+  drawMode,
+  siteBoundary,
+  siteAreaM2,
+  cursorCoords,
+  scaleBarInfo,
+  basemapStyle,
+} from '../state/project';
+
+const MODE_LABELS: Record<DrawModeId, string> = {
+  static: 'Navigate',
+  select: 'Select / Edit',
+  polygon: 'Polygon',
+  rectangle: 'Rectangle',
+  circle: 'Circle',
+};
+
+function formatCoordinates(coords: { lon: number; lat: number } | null): string {
+  if (!coords) return '—';
+  const latHemisphere = coords.lat >= 0 ? 'N' : 'S';
+  const lonHemisphere = coords.lon >= 0 ? 'E' : 'W';
+  return `${Math.abs(coords.lat).toFixed(4)}° ${latHemisphere}, ${Math.abs(coords.lon).toFixed(4)}° ${lonHemisphere}`;
+}
+
+export function StatusBar() {
+  const modeLabel = MODE_LABELS[drawMode.value] ?? 'Navigate';
+  const hasSite = siteBoundary.value !== null && siteAreaM2.value > 0;
+  const scale = scaleBarInfo.value;
+  const coordsText = formatCoordinates(cursorCoords.value);
+
+  const activeSources =
+    basemapStyle.value === 'none'
+      ? ['photon-osm']
+      : ['openfreemap', 'photon-osm'];
+  const attributions = getAttributionsForSources(activeSources);
+
+  return (
+    <footer class="status-bar" role="contentinfo" data-testid="status-bar">
+      {/* Left: Active draw mode + site status */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          minWidth: 0,
+        }}
+      >
+        <span
+          data-testid="status-draw-mode"
+          style={{
+            fontWeight: 600,
+            color:
+              drawMode.value !== 'static'
+                ? 'var(--accent)'
+                : 'var(--text-primary)',
+          }}
+        >
+          Mode: {modeLabel}
+        </span>
+        <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
+          ·
+        </span>
+        <span data-testid="status-site-state">
+          {hasSite ? 'Site defined' : 'Draw a site boundary'}
+        </span>
+      </div>
+
+      {/* Center-Left: Visual Scale Bar */}
+      <div
+        data-testid="status-scale-bar"
+        aria-label={`Map scale ${scale.label}`}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+        }}
+      >
+        <div
+          style={{
+            width: `${scale.widthPx}px`,
+            height: '6px',
+            borderLeft: '1.5px solid var(--text-primary)',
+            borderRight: '1.5px solid var(--text-primary)',
+            borderBottom: '1.5px solid var(--text-primary)',
+            transition: 'width 0.1s ease-out',
+          }}
+        />
+        <span class="mono" style={{ fontSize: '0.72rem' }}>
+          {scale.label}
+        </span>
+      </div>
+
+      {/* Center-Right: Live cursor coordinates */}
+      <div
+        class="mono"
+        data-testid="status-cursor-coords"
+        aria-label="Cursor coordinates"
+        style={{
+          minWidth: '155px',
+          textAlign: 'right',
+          fontSize: '0.72rem',
+        }}
+      >
+        {coordsText}
+      </div>
+
+      {/* Right: Dynamic Attribution */}
+      <div
+        data-testid="status-attribution"
+        style={{
+          fontSize: '0.7rem',
+          color: 'var(--text-muted)',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          maxWidth: '420px',
+        }}
+        title={attributions.join(' · ')}
+      >
+        {attributions.join(' · ')}
+      </div>
+    </footer>
+  );
+}

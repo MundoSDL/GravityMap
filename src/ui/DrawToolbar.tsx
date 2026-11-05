@@ -102,7 +102,11 @@ export function DrawToolbar() {
             class="mono"
             style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}
           >
-            Esc to cancel
+            {hasBoundary
+              ? currentMode === 'select'
+                ? 'Click outside or Esc to lock'
+                : 'Dbl-click boundary to edit'
+              : 'Esc to cancel'}
           </span>
         </div>
 

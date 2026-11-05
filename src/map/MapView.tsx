@@ -143,6 +143,32 @@ function toCleanPolygonFeature(
 }
 
 /**
+ * Standard ray-casting point-in-polygon check for [lon, lat] against a GeoJSON Polygon.
+ */
+function isPointInsidePolygon(
+  lon: number,
+  lat: number,
+  polygon: GeoJSON.Polygon,
+): boolean {
+  const outerRing = polygon.coordinates[0];
+  if (!outerRing || outerRing.length < 4) return false;
+
+  let inside = false;
+  for (let i = 0, j = outerRing.length - 1; i < outerRing.length; j = i++) {
+    const xi = outerRing[i]?.[0] ?? 0;
+    const yi = outerRing[i]?.[1] ?? 0;
+    const xj = outerRing[j]?.[0] ?? 0;
+    const yj = outerRing[j]?.[1] ?? 0;
+
+    const intersect =
+      yi > lat !== yj > lat &&
+      lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-15) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+/**
  * Ensures a dedicated MapLibre GeoJSON source & layers exist for the site boundary
  * so that the boundary is always visible even during or after basemap style switches.
  */
@@ -493,7 +519,7 @@ export function MapView() {
         }
       });
 
-      draw.on('finish', (finishedId) => {
+      draw.on('finish', (finishedId, context) => {
         if (isSyncingRef.current) return;
         const snapshot = draw.getSnapshot();
         const polygons = snapshot.filter(isValidPolygonFeature);
@@ -518,15 +544,14 @@ export function MapView() {
           }
           setBoundary(cleanFeature);
           syncFallbackBoundaryLayer(targetMap, cleanFeature);
-          setDrawMode('select');
-          if (draw.getMode() !== 'select') {
-            draw.setMode('select');
-          }
-          if (finishedPolygon.id !== undefined) {
-            try {
-              draw.selectFeature(finishedPolygon.id);
-            } catch {
-              // Optional
+
+          // IMPORTANT: TerraDraw ALSO fires 'finish' when dragging a vertex/feature
+          // inside 'select' mode (with context.action = 'dragCoordinate' | 'dragFeature' | 'insertMidpoint' | 'deleteCoordinate').
+          // Only lock to 'static' when finishing a brand-new shape ('draw' action), NOT while editing in 'select' mode!
+          if (context?.action === 'draw' && context?.mode !== 'select') {
+            setDrawMode('static');
+            if (draw.getMode() !== 'static') {
+              draw.setMode('static');
             }
           }
         } finally {
@@ -835,6 +860,76 @@ export function MapView() {
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
 
+    // Double-click inside the site boundary unlocks Select/Edit mode.
+    // Single-click clearly outside the site boundary (> 18 px away from any vertex) locks it back to 'static'.
+    let pointerDownPos: { x: number; y: number } | null = null;
+    const handlePointerDownForLock = (e: maplibregl.MapMouseEvent) => {
+      pointerDownPos = { x: e.point.x, y: e.point.y };
+    };
+
+    const handleDblClick = (e: maplibregl.MapMouseEvent) => {
+      const currentBoundary = siteBoundary.value;
+      if (!currentBoundary || drawMode.value !== 'static') return;
+
+      const { lng, lat } = e.lngLat;
+      if (isPointInsidePolygon(lng, lat, currentBoundary.geometry)) {
+        // Prevent MapLibre's default double-click zoom when unlocking the boundary
+        e.preventDefault();
+        setDrawMode('select');
+        const draw = drawRef.current;
+        if (draw && draw.enabled) {
+          if (draw.getMode() !== 'select') {
+            draw.setMode('select');
+          }
+          const poly = draw
+            .getSnapshot()
+            .find((f) => f.geometry.type === 'Polygon');
+          if (poly?.id !== undefined) {
+            try {
+              draw.selectFeature(poly.id);
+            } catch {
+              // Optional
+            }
+          }
+        }
+      }
+    };
+
+    const handleMapClick = (e: maplibregl.MapMouseEvent) => {
+      const currentBoundary = siteBoundary.value;
+      if (!currentBoundary || drawMode.value !== 'select') return;
+
+      // Ignore if the user was dragging a vertex or panning (> 5 px movement)
+      if (pointerDownPos) {
+        const moveDist = Math.hypot(
+          e.point.x - pointerDownPos.x,
+          e.point.y - pointerDownPos.y,
+        );
+        if (moveDist > 5) return;
+      }
+
+      const { lng, lat } = e.lngLat;
+      if (isPointInsidePolygon(lng, lat, currentBoundary.geometry)) {
+        return;
+      }
+
+      // Also check if the click was near any boundary vertex (within 20 px) so clicking a vertex never locks
+      const outerRing = currentBoundary.geometry.coordinates[0] ?? [];
+      for (const coord of outerRing) {
+        const pt = map.project([coord[0] ?? 0, coord[1] ?? 0]);
+        if (Math.hypot(pt.x - e.point.x, pt.y - e.point.y) <= 20) {
+          return;
+        }
+      }
+
+      // Genuine click outside the boundary -> lock back to 'static'
+      setDrawMode('static');
+    };
+
+    map.on('mousedown', handlePointerDownForLock);
+    map.on('dblclick', handleDblClick);
+    map.on('click', handleMapClick);
+
     const detachBuildingInteractions = attachBuildingInteractions(map);
 
     // Reactive signal effects
@@ -856,6 +951,18 @@ export function MapView() {
       if (draw && draw.enabled && draw.getMode() !== mode) {
         try {
           draw.setMode(mode);
+          if (mode === 'select') {
+            const poly = draw
+              .getSnapshot()
+              .find((f) => f.geometry.type === 'Polygon');
+            if (poly?.id !== undefined) {
+              try {
+                draw.selectFeature(poly.id);
+              } catch {
+                // Optional
+              }
+            }
+          }
         } catch {
           // Ignore mode transition errors while initializing
         }
@@ -950,6 +1057,9 @@ export function MapView() {
     });
 
     return () => {
+      map.off('mousedown', handlePointerDownForLock);
+      map.off('dblclick', handleDblClick);
+      map.off('click', handleMapClick);
       detachBuildingInteractions();
       disposeSiteLayersEffect();
       disposeDrawModeEffect();

@@ -1,5 +1,5 @@
 // src/map/MapView.tsx
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { effect } from '@preact/signals';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -13,7 +13,7 @@ import {
   type GeoJSONStoreFeatures,
 } from 'terra-draw';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
-import { getBasemapStyleSpec } from './basemaps';
+import { getBasemapStyleSpec, is3DBasemapStyle } from './basemaps';
 import type { BasemapStyleId } from '../storage/projects';
 import {
   siteBoundary,
@@ -32,6 +32,40 @@ import {
 const SCALE_CANDIDATES_M = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
 const UUID_V4_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const COORD_PRECISION = 9;
+
+const BOUNDARY_FALLBACK_SOURCE = 'gravitymap-site-boundary';
+const BOUNDARY_FALLBACK_FILL_LAYER = 'gravitymap-site-boundary-fill';
+const BOUNDARY_FALLBACK_LINE_LAYER = 'gravitymap-site-boundary-line';
+
+type NavGestureAction = 'none' | 'pan' | 'orbit' | 'rotate' | 'tilt' | 'zoom';
+
+function roundCoord(val: number): number {
+  return Number(val.toFixed(COORD_PRECISION));
+}
+
+function sanitizePolygonCoordinates(
+  coordinates: GeoJSON.Position[][],
+): GeoJSON.Position[][] {
+  return coordinates.map((ring) => {
+    const rounded = ring.map((pos) => [
+      roundCoord(pos[0] ?? 0),
+      roundCoord(pos[1] ?? 0),
+    ]);
+    if (rounded.length >= 2) {
+      const first = rounded[0];
+      const last = rounded[rounded.length - 1];
+      if (
+        first &&
+        last &&
+        (first[0] !== last[0] || first[1] !== last[1])
+      ) {
+        rounded[rounded.length - 1] = [first[0] ?? 0, first[1] ?? 0];
+      }
+    }
+    return rounded;
+  });
+}
 
 function computeScaleBar(lat: number, zoom: number): {
   meters: number;
@@ -45,7 +79,7 @@ function computeScaleBar(lat: number, zoom: number): {
     return { meters: 100, label: '100 m', widthPx: 100 };
   }
 
-  let chosenMeters = 100; // default 100 m
+  let chosenMeters = 100;
   for (const candidate of SCALE_CANDIDATES_M) {
     const px = candidate / metersPerPixel;
     if (px >= 60 && px <= 160) {
@@ -66,7 +100,7 @@ function computeScaleBar(lat: number, zoom: number): {
 }
 
 function isValidPolygonFeature(
-  feature: GeoJSONStoreFeatures | GeoJSON.Feature
+  feature: GeoJSONStoreFeatures | GeoJSON.Feature,
 ): feature is GeoJSON.Feature<GeoJSON.Polygon> {
   if (feature.geometry.type !== 'Polygon') return false;
   const coords = feature.geometry.coordinates;
@@ -76,26 +110,117 @@ function isValidPolygonFeature(
 }
 
 function toCleanPolygonFeature(
-  feature: GeoJSONStoreFeatures
+  feature: GeoJSONStoreFeatures,
 ): GeoJSON.Feature<GeoJSON.Polygon> {
   const geometry = feature.geometry as GeoJSON.Polygon;
   const modeProp =
-    typeof feature.properties?.mode === 'string'
+    typeof feature.properties?.mode === 'string' &&
+    ['polygon', 'rectangle', 'circle'].includes(feature.properties.mode)
       ? feature.properties.mode
       : 'polygon';
   return {
     type: 'Feature',
     id: feature.id,
     properties: {
+      ...feature.properties,
       mode: modeProp,
     },
     geometry: {
       type: 'Polygon',
-      coordinates: geometry.coordinates.map((ring) =>
-        ring.map((pos) => [pos[0] ?? 0, pos[1] ?? 0])
-      ),
+      coordinates: sanitizePolygonCoordinates(geometry.coordinates),
     },
   };
+}
+
+/**
+ * Ensures a dedicated MapLibre GeoJSON source & layers exist for the site boundary
+ * so that the boundary is always visible even during or after basemap style switches.
+ */
+function syncFallbackBoundaryLayer(
+  map: maplibregl.Map,
+  boundary: GeoJSON.Feature<GeoJSON.Polygon> | null,
+): void {
+  if (!map.isStyleLoaded()) return;
+
+  const collection: GeoJSON.FeatureCollection = {
+    type: 'FeatureCollection',
+    features: boundary ? [boundary] : [],
+  };
+
+  const existingSource = map.getSource(BOUNDARY_FALLBACK_SOURCE) as
+    | maplibregl.GeoJSONSource
+    | undefined;
+
+  if (existingSource) {
+    existingSource.setData(collection);
+    return;
+  }
+
+  try {
+    map.addSource(BOUNDARY_FALLBACK_SOURCE, {
+      type: 'geojson',
+      data: collection,
+    });
+
+    map.addLayer({
+      id: BOUNDARY_FALLBACK_FILL_LAYER,
+      type: 'fill',
+      source: BOUNDARY_FALLBACK_SOURCE,
+      paint: {
+        'fill-color': '#1d4ed8',
+        'fill-opacity': 0.14,
+      },
+    });
+
+    map.addLayer({
+      id: BOUNDARY_FALLBACK_LINE_LAYER,
+      type: 'line',
+      source: BOUNDARY_FALLBACK_SOURCE,
+      paint: {
+        'line-color': '#1d4ed8',
+        'line-width': 2.2,
+      },
+    });
+  } catch {
+    // Ignore if style is mid-transition
+  }
+}
+
+/**
+ * Applies either 3D CAD navigation (Liberty 3D) or standard flat Google Maps 2D navigation.
+ */
+function applyStyleNavigationCamera(
+  map: maplibregl.Map,
+  styleId: BasemapStyleId,
+  animate: boolean,
+): void {
+  const is3D = is3DBasemapStyle(styleId);
+  if (is3D) {
+    map.setMaxPitch(80);
+    map.dragRotate.enable();
+    map.touchZoomRotate.enableRotation();
+    map.keyboard.enableRotation();
+    if (map.getPitch() < 15) {
+      map.easeTo({
+        pitch: 50,
+        bearing: map.getBearing() === 0 ? -20 : map.getBearing(),
+        duration: animate ? 650 : 0,
+      });
+    }
+  } else {
+    // Standard Google Maps 2D mode: lock north-up & flat top-down
+    map.dragRotate.disable();
+    map.touchZoomRotate.disableRotation();
+    map.keyboard.disableRotation();
+    if (map.getPitch() !== 0 || map.getBearing() !== 0) {
+      map.easeTo({
+        pitch: 0,
+        bearing: 0,
+        duration: animate ? 450 : 0,
+      });
+    }
+    map.setMaxPitch(0);
+  }
 }
 
 export function MapView() {
@@ -106,38 +231,67 @@ export function MapView() {
   const appliedStyleRef = useRef<BasemapStyleId>(basemapStyle.value);
   const lastFlyTimestampRef = useRef<number>(0);
 
+  const [is3DMode, setIs3DMode] = useState<boolean>(() =>
+    is3DBasemapStyle(basemapStyle.value),
+  );
+  const [activeGestureLabel, setActiveGestureLabel] = useState<string | null>(
+    null,
+  );
+  const [cameraHud, setCameraHud] = useState<{ pitch: number; bearing: number }>({
+    pitch: 0,
+    bearing: 0,
+  });
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const initialViewport = mapViewport.value;
     const initialStyleId = basemapStyle.value;
+    const initialIs3D = is3DBasemapStyle(initialStyleId);
     appliedStyleRef.current = initialStyleId;
+    setIs3DMode(initialIs3D);
 
     const map = new maplibregl.Map({
       container,
       style: getBasemapStyleSpec(initialStyleId),
       center: [initialViewport.lon, initialViewport.lat],
       zoom: initialViewport.zoom,
+      pitch: initialIs3D ? 50 : 0,
+      bearing: initialIs3D ? -20 : 0,
+      maxPitch: initialIs3D ? 80 : 0,
+      dragRotate: initialIs3D,
+      pitchWithRotate: initialIs3D,
       attributionControl: false,
     });
     mapRef.current = map;
 
     map.addControl(
-      new maplibregl.NavigationControl({ showCompass: true, showZoom: true }),
-      'top-right'
+      new maplibregl.NavigationControl({
+        showCompass: true,
+        showZoom: true,
+        visualizePitch: true,
+      }),
+      'top-right',
     );
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+    map.addControl(
+      new maplibregl.AttributionControl({ compact: true }),
+      'bottom-right',
+    );
 
-    const updateScale = () => {
+    const updateScaleAndHud = () => {
       const center = map.getCenter();
       const zoom = map.getZoom();
       scaleBarInfo.value = computeScaleBar(center.lat, zoom);
+      setCameraHud({
+        pitch: Math.round(map.getPitch()),
+        bearing: Math.round(((map.getBearing() % 360) + 360) % 360),
+      });
     };
 
     const restoreBoundaryToTerraDraw = (
       draw: TerraDraw,
-      boundary: GeoJSON.Feature<GeoJSON.Polygon>
+      boundary: GeoJSON.Feature<GeoJSON.Polygon>,
     ) => {
       if (!draw.enabled) return;
       const existingPolygons = draw
@@ -151,6 +305,10 @@ export function MapView() {
           ? rawId
           : draw.getFeatureId();
 
+      const sanitizedCoords = sanitizePolygonCoordinates(
+        boundary.geometry.coordinates,
+      );
+
       const featureToAdd: GeoJSONStoreFeatures = {
         type: 'Feature',
         id: featureId,
@@ -159,15 +317,22 @@ export function MapView() {
         },
         geometry: {
           type: 'Polygon',
-          coordinates: boundary.geometry.coordinates,
+          coordinates: sanitizedCoords,
         },
       };
 
       isSyncingRef.current = true;
       try {
         draw.addFeatures([featureToAdd]);
+        if (drawMode.value === 'select') {
+          try {
+            draw.selectFeature(featureId);
+          } catch {
+            // Optional selection
+          }
+        }
       } catch {
-        // Ignore validation error if geometry is degenerate
+        // Fallback layer still displays the boundary
       } finally {
         isSyncingRef.current = false;
       }
@@ -185,8 +350,13 @@ export function MapView() {
         drawRef.current = null;
       }
 
+      syncFallbackBoundaryLayer(targetMap, siteBoundary.value);
+
       const draw = new TerraDraw({
-        adapter: new TerraDrawMapLibreGLAdapter({ map: targetMap }),
+        adapter: new TerraDrawMapLibreGLAdapter({
+          map: targetMap,
+          coordinatePrecision: COORD_PRECISION,
+        }),
         modes: [
           new TerraDrawPolygonMode({
             editable: true,
@@ -267,7 +437,6 @@ export function MapView() {
       draw.setMode(drawMode.value);
       drawRef.current = draw;
 
-      // Restore existing site boundary if already present in store
       if (siteBoundary.value) {
         restoreBoundaryToTerraDraw(draw, siteBoundary.value);
       }
@@ -284,7 +453,6 @@ export function MapView() {
           polygons[polygons.length - 1];
         if (!activePolygon) return;
 
-        // Enforce single site boundary semantics: remove older boundary polygons
         const stalePolygons = polygons.filter((p) => p.id !== activePolygon.id);
         if (stalePolygons.length > 0) {
           isSyncingRef.current = true;
@@ -292,16 +460,18 @@ export function MapView() {
             draw.removeFeatures(
               stalePolygons
                 .map((p) => p.id)
-                .filter((id): id is string | number => id !== undefined)
+                .filter((id): id is string | number => id !== undefined),
             );
           } finally {
             isSyncingRef.current = false;
           }
         }
 
+        const cleanFeature = toCleanPolygonFeature(activePolygon);
         isSyncingRef.current = true;
         try {
-          setBoundary(toCleanPolygonFeature(activePolygon));
+          setBoundary(cleanFeature);
+          syncFallbackBoundaryLayer(targetMap, cleanFeature);
         } finally {
           isSyncingRef.current = false;
         }
@@ -317,17 +487,21 @@ export function MapView() {
 
         if (!finishedPolygon) return;
 
-        const stalePolygons = polygons.filter((p) => p.id !== finishedPolygon.id);
+        const stalePolygons = polygons.filter(
+          (p) => p.id !== finishedPolygon.id,
+        );
+        const cleanFeature = toCleanPolygonFeature(finishedPolygon);
         isSyncingRef.current = true;
         try {
           if (stalePolygons.length > 0) {
             draw.removeFeatures(
               stalePolygons
                 .map((p) => p.id)
-                .filter((id): id is string | number => id !== undefined)
+                .filter((id): id is string | number => id !== undefined),
             );
           }
-          setBoundary(toCleanPolygonFeature(finishedPolygon));
+          setBoundary(cleanFeature);
+          syncFallbackBoundaryLayer(targetMap, cleanFeature);
           setDrawMode('select');
           if (draw.getMode() !== 'select') {
             draw.setMode('select');
@@ -336,7 +510,7 @@ export function MapView() {
             try {
               draw.selectFeature(finishedPolygon.id);
             } catch {
-              // Selecting feature is optional if mode does not support it
+              // Optional
             }
           }
         } finally {
@@ -346,19 +520,22 @@ export function MapView() {
     };
 
     map.on('load', () => {
-      updateScale();
+      applyStyleNavigationCamera(map, basemapStyle.value, false);
+      updateScaleAndHud();
       initTerraDraw(map);
     });
 
-    map.on('move', updateScale);
-    map.on('zoom', updateScale);
+    map.on('move', updateScaleAndHud);
+    map.on('zoom', updateScaleAndHud);
+    map.on('pitch', updateScaleAndHud);
+    map.on('rotate', updateScaleAndHud);
 
     map.on('moveend', () => {
       const center = map.getCenter();
       setViewport(
         Number(center.lng.toFixed(6)),
         Number(center.lat.toFixed(6)),
-        Number(map.getZoom().toFixed(2))
+        Number(map.getZoom().toFixed(2)),
       );
     });
 
@@ -374,7 +551,166 @@ export function MapView() {
     };
     container.addEventListener('mouseleave', handleMouseLeave);
 
-    // Keyboard shortcuts (Section 7.3)
+    // =========================================================================
+    // 3D CAD & Google Maps Navigation Controller
+    // =========================================================================
+    let isSpaceHeld = false;
+    let activeGesture: NavGestureAction = 'none';
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+
+    const resolveGestureFromPointerEvent = (
+      e: MouseEvent,
+      styleIs3D: boolean,
+    ): { action: NavGestureAction; label: string | null } => {
+      // Space + Left Drag OR Middle Mouse Button (button === 1): Pan in both 2D and 3D
+      if (
+        (isSpaceHeld && e.button === 0) ||
+        (e.button === 1 && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey)
+      ) {
+        return { action: 'pan', label: 'Pan (Space / Middle Drag)' };
+      }
+
+      // 3D-only CAD camera shortcuts (disabled when in 2D Google Maps styles)
+      if (!styleIs3D) {
+        return { action: 'none', label: null };
+      }
+
+      // Zoom In / Out: Z + Drag OR Ctrl/Cmd + Alt + Drag OR Shift + Right Drag
+      if (
+        (heldKeys.has('z') && e.button === 0) ||
+        ((e.ctrlKey || e.metaKey) && e.altKey && e.button === 0) ||
+        (e.shiftKey && e.button === 2)
+      ) {
+        return { action: 'zoom', label: '3D Zoom (Hold Z / Ctrl+Alt + Drag)' };
+      }
+
+      // Pure Tilt (Pitch): T + Drag OR Shift + Alt + Drag OR Shift + Middle Drag
+      if (
+        (heldKeys.has('t') && e.button === 0) ||
+        (e.shiftKey && e.altKey && e.button === 0) ||
+        (e.shiftKey && e.button === 1)
+      ) {
+        return { action: 'tilt', label: '3D Tilt / Pitch (Hold T / Shift+Alt + Drag)' };
+      }
+
+      // Pure Rotate (Bearing): Ctrl/Cmd + Left Drag
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.button === 0) {
+        return { action: 'rotate', label: '3D Rotate Bearing (Ctrl + Drag)' };
+      }
+
+      // 3D Orbit (Rotate + Tilt together): Alt/Option + Left Drag OR Right Drag (button === 2)
+      if ((e.altKey && !e.shiftKey && !e.ctrlKey && e.button === 0) || e.button === 2) {
+        return { action: 'orbit', label: '3D Orbit (Alt + Drag / Right Drag)' };
+      }
+
+      // Shift + Left Drag in 3D static/navigate mode: Orbit (Tilt + Rotate) like SketchUp/Rhino
+      if (e.shiftKey && !e.altKey && !e.ctrlKey && e.button === 0 && drawMode.value === 'static') {
+        return { action: 'orbit', label: '3D Orbit (Shift + Drag)' };
+      }
+
+      return { action: 'none', label: null };
+    };
+
+    const heldKeys = new Set<string>();
+
+    const handleCaptureMouseDown = (e: MouseEvent) => {
+      const styleIs3D = is3DBasemapStyle(basemapStyle.value);
+      const { action, label } = resolveGestureFromPointerEvent(e, styleIs3D);
+      if (action === 'none') return;
+
+      // Intercept before TerraDraw or MapLibre boxZoom consumes the event
+      e.stopPropagation();
+      e.preventDefault();
+
+      activeGesture = action;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      setActiveGestureLabel(label);
+
+      const canvas = map.getCanvas();
+      canvas.style.cursor =
+        action === 'zoom'
+          ? 'ns-resize'
+          : action === 'tilt'
+            ? 'ns-resize'
+            : action === 'rotate'
+              ? 'ew-resize'
+              : 'grabbing';
+    };
+
+    const handleWindowMouseMove = (e: MouseEvent) => {
+      if (activeGesture === 'none') return;
+      e.preventDefault();
+
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+
+      if (dx === 0 && dy === 0) return;
+
+      switch (activeGesture) {
+        case 'pan': {
+          map.panBy([-dx, -dy], { animate: false });
+          break;
+        }
+        case 'orbit': {
+          const nextBearing = map.getBearing() + dx * 0.45;
+          const nextPitch = Math.max(
+            0,
+            Math.min(80, map.getPitch() - dy * 0.45),
+          );
+          map.jumpTo({ bearing: nextBearing, pitch: nextPitch });
+          break;
+        }
+        case 'rotate': {
+          const nextBearing = map.getBearing() + dx * 0.5;
+          map.jumpTo({ bearing: nextBearing });
+          break;
+        }
+        case 'tilt': {
+          const nextPitch = Math.max(
+            0,
+            Math.min(80, map.getPitch() - dy * 0.5),
+          );
+          map.jumpTo({ pitch: nextPitch });
+          break;
+        }
+        case 'zoom': {
+          const nextZoom = Math.max(
+            1,
+            Math.min(22, map.getZoom() - dy * 0.015),
+          );
+          map.jumpTo({ zoom: nextZoom });
+          break;
+        }
+      }
+    };
+
+    const handleWindowMouseUp = () => {
+      if (activeGesture === 'none') return;
+      activeGesture = 'none';
+      setActiveGestureLabel(null);
+      const canvas = map.getCanvas();
+      canvas.style.cursor = isSpaceHeld ? 'grab' : '';
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+      // Prevent browser context menu when right-dragging in 3D mode
+      if (is3DBasemapStyle(basemapStyle.value)) {
+        e.preventDefault();
+      }
+    };
+
+    container.addEventListener('mousedown', handleCaptureMouseDown, {
+      capture: true,
+    });
+    container.addEventListener('contextmenu', handleContextMenu);
+    window.addEventListener('mousemove', handleWindowMouseMove);
+    window.addEventListener('mouseup', handleWindowMouseUp);
+
+    // Keyboard shortcuts (Section 7.3 + 3D navigation modifiers)
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target) {
@@ -388,6 +724,35 @@ export function MapView() {
           return;
         }
       }
+
+      const lowerKey = e.key.toLowerCase();
+      heldKeys.add(lowerKey);
+
+      if (e.code === 'Space') {
+        if (!isSpaceHeld) {
+          isSpaceHeld = true;
+          map.getCanvas().style.cursor = 'grab';
+          setActiveGestureLabel('Pan Mode (Hold Space + Drag)');
+        }
+        e.preventDefault();
+        return;
+      }
+
+      if (is3DBasemapStyle(basemapStyle.value)) {
+        if (lowerKey === 't' && !e.metaKey && !e.ctrlKey) {
+          setActiveGestureLabel('3D Tilt Mode (Hold T + Drag Up/Down)');
+          return;
+        }
+        if (lowerKey === 'z' && !e.metaKey && !e.ctrlKey) {
+          setActiveGestureLabel('3D Zoom Mode (Hold Z + Drag Up/Down)');
+          return;
+        }
+        if (e.key === 'Alt') {
+          setActiveGestureLabel('3D Orbit Mode (Hold Alt + Drag)');
+          return;
+        }
+      }
+
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       switch (e.key) {
@@ -411,6 +776,16 @@ export function MapView() {
           e.preventDefault();
           setDrawMode('select');
           break;
+        case 'n':
+        case 'N':
+          // Reset camera North-up / flat (or default 3D angle)
+          e.preventDefault();
+          map.easeTo({
+            bearing: 0,
+            pitch: is3DBasemapStyle(basemapStyle.value) ? 45 : 0,
+            duration: 450,
+          });
+          break;
         case 'Escape':
           e.preventDefault();
           setDrawMode('static');
@@ -422,7 +797,27 @@ export function MapView() {
           break;
       }
     };
+
+    const handleKeyUp = (e: KeyboardEvent) => {
+      const lowerKey = e.key.toLowerCase();
+      heldKeys.delete(lowerKey);
+
+      if (e.code === 'Space') {
+        isSpaceHeld = false;
+        if (activeGesture === 'none') {
+          map.getCanvas().style.cursor = '';
+          setActiveGestureLabel(null);
+        }
+      } else if (
+        (lowerKey === 't' || lowerKey === 'z' || e.key === 'Alt') &&
+        activeGesture === 'none'
+      ) {
+        setActiveGestureLabel(null);
+      }
+    };
+
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
 
     // Reactive signal effects
     const disposeDrawModeEffect = effect(() => {
@@ -439,6 +834,8 @@ export function MapView() {
 
     const disposeBoundaryEffect = effect(() => {
       const currentBoundary = siteBoundary.value;
+      syncFallbackBoundaryLayer(map, currentBoundary);
+
       const draw = drawRef.current;
       if (!draw || !draw.enabled || isSyncingRef.current) return;
 
@@ -480,10 +877,20 @@ export function MapView() {
       }
     });
 
+    let pendingStyleHandler: (() => void) | null = null;
+
     const disposeBasemapEffect = effect(() => {
       const nextStyle = basemapStyle.value;
+      const nextIs3D = is3DBasemapStyle(nextStyle);
+      setIs3DMode(nextIs3D);
+
       if (nextStyle === appliedStyleRef.current) return;
       appliedStyleRef.current = nextStyle;
+
+      if (pendingStyleHandler) {
+        map.off('style.load', pendingStyleHandler);
+        pendingStyleHandler = null;
+      }
 
       if (drawRef.current) {
         try {
@@ -496,22 +903,20 @@ export function MapView() {
         drawRef.current = null;
       }
 
-      const onStyleReady = () => {
-        if (!drawRef.current && map.isStyleLoaded()) {
-          map.off('styledata', onStyleReady);
-          initTerraDraw(map);
-        }
+      map.setStyle(getBasemapStyleSpec(nextStyle));
+      applyStyleNavigationCamera(map, nextStyle, true);
+
+      const onNewStyleLoad = () => {
+        pendingStyleHandler = null;
+        initTerraDraw(map);
       };
 
-      map.once('style.load', () => {
-        map.off('styledata', onStyleReady);
-        if (!drawRef.current) {
-          initTerraDraw(map);
-        }
-      });
-      map.on('styledata', onStyleReady);
-
-      map.setStyle(getBasemapStyleSpec(nextStyle));
+      if (map.isStyleLoaded() && nextStyle === 'none') {
+        initTerraDraw(map);
+      } else {
+        pendingStyleHandler = onNewStyleLoad;
+        map.once('style.load', onNewStyleLoad);
+      }
     });
 
     return () => {
@@ -519,7 +924,17 @@ export function MapView() {
       disposeBoundaryEffect();
       disposeFlyToEffect();
       disposeBasemapEffect();
+      if (pendingStyleHandler) {
+        map.off('style.load', pendingStyleHandler);
+      }
+      container.removeEventListener('mousedown', handleCaptureMouseDown, {
+        capture: true,
+      });
+      container.removeEventListener('contextmenu', handleContextMenu);
+      window.removeEventListener('mousemove', handleWindowMouseMove);
+      window.removeEventListener('mouseup', handleWindowMouseUp);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
       container.removeEventListener('mouseleave', handleMouseLeave);
 
       if (drawRef.current) {
@@ -539,11 +954,115 @@ export function MapView() {
 
   return (
     <div
-      ref={containerRef}
-      class="map-canvas"
-      data-testid="map-canvas"
-      aria-label="Interactive 2D Site Map"
-      style={{ width: '100%', height: '100%', position: 'relative' }}
-    />
+      style={{
+        width: '100%',
+        height: '100%',
+        position: 'relative',
+      }}
+    >
+      <div
+        ref={containerRef}
+        class="map-canvas"
+        data-testid="map-canvas"
+        aria-label="Interactive Site Map"
+        style={{ width: '100%', height: '100%', position: 'relative' }}
+      />
+
+      {/* Navigation Mode Pill & 3D Camera Shortcuts HUD */}
+      <div
+        data-testid="nav-shortcuts-hud"
+        style={{
+          position: 'absolute',
+          left: '12px',
+          bottom: '12px',
+          zIndex: 10,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '6px',
+          pointerEvents: 'none',
+          maxWidth: '520px',
+        }}
+      >
+        {activeGestureLabel && (
+          <div
+            style={{
+              alignSelf: 'flex-start',
+              padding: '5px 10px',
+              borderRadius: '6px',
+              background: 'var(--accent)',
+              color: '#ffffff',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.18)',
+            }}
+          >
+            {activeGestureLabel}
+          </div>
+        )}
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '8px',
+            padding: '6px 10px',
+            borderRadius: '6px',
+            background: 'rgba(255, 255, 255, 0.92)',
+            border: '1px solid var(--border-subtle)',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+            fontSize: '0.72rem',
+            color: '#18181b',
+            backdropFilter: 'blur(6px)',
+          }}
+        >
+          <span
+            style={{
+              fontWeight: 700,
+              color: is3DMode ? 'var(--accent)' : '#3f3f46',
+            }}
+          >
+            {is3DMode ? '3D CAD Navigation' : '2D Google Maps Navigation'}
+          </span>
+
+          <span style={{ color: '#a1a1aa' }}>|</span>
+
+          {is3DMode ? (
+            <>
+              <span>
+                <kbd class="mono">Alt+Drag</kbd> / <kbd class="mono">Right-Drag</kbd> Orbit
+              </span>
+              <span>
+                <kbd class="mono">T+Drag</kbd> Tilt ({cameraHud.pitch}°)
+              </span>
+              <span>
+                <kbd class="mono">Ctrl+Drag</kbd> Rotate ({cameraHud.bearing}°)
+              </span>
+              <span>
+                <kbd class="mono">Z+Drag</kbd> Zoom
+              </span>
+              <span>
+                <kbd class="mono">Space+Drag</kbd> Pan
+              </span>
+              <span>
+                <kbd class="mono">N</kbd> Reset North
+              </span>
+            </>
+          ) : (
+            <>
+              <span>
+                <kbd class="mono">Left-Drag</kbd> / <kbd class="mono">Space+Drag</kbd> Pan
+              </span>
+              <span>
+                <kbd class="mono">Scroll</kbd> / <kbd class="mono">Dbl-Click</kbd> Zoom
+              </span>
+              <span style={{ color: '#71717a' }}>
+                (Switch to <strong>Liberty 3D</strong> for Tilt/Orbit/Rotate)
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

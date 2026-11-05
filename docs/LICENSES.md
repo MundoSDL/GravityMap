@@ -1,0 +1,64 @@
+# GravityMap — Licenses & Attribution Reference
+
+All libraries and datasets used in GravityMap comply with Rule 2 (Zero Running Cost) and Rule 4 (Permissive Open-Source & Open-Data Licensing).
+
+---
+
+## 1. Software Libraries
+
+| Package | License | Role |
+|---|---|---|
+| `preact` / `@preact/signals` | MIT | UI rendering & reactive state stores |
+| `vite` / `@preact/preset-vite` | MIT | Build system & dev server |
+| `typescript` | Apache-2.0 | Static type checking |
+| `maplibre-gl` | BSD-3-Clause | 2D WebGL2 vector/raster map engine |
+| `pmtiles` | BSD-3-Clause | HTTP range-request PMTiles reader & MapLibre protocol |
+| `@mapbox/vector-tile` + `pbf` | BSD-3-Clause | Decoding Mapbox Vector Tiles in Web Workers |
+| `terra-draw` + `terra-draw-maplibre-gl-adapter` | MIT | Interactive polygon, rectangle, and circle drawing |
+| `@turf/area`, `@turf/bbox`, `@turf/centroid`, `@turf/circle`, `@turf/boolean-intersects` | MIT | Spatial measurements & bounding geometry |
+| `polygon-clipping` | MIT | Polygon union/intersection for tile stitching & shadows |
+| `earcut` | ISC | Fast polygon triangulation for 3D roofs/caps |
+| `delaunator` | ISC | 2D Delaunay triangulation |
+| `d3-contour` | ISC | Marching squares elevation & sun-hours contour generation |
+| `proj4` | MIT | Coordinate projection between WGS84 and local UTM |
+| `suncalc` | BSD-2-Clause | Solar altitude, azimuth, sunrise, and sunset calculation |
+| `@photostructure/tz-lookup` | CC0-1.0 / MIT | Coordinate-to-IANA timezone lookup |
+| `three` | MIT | 3D site model rendering, shadow maps, OBJ/STL/GLTF exporters |
+| `comlink` | Apache-2.0 | Typed RPC communication with Web Workers |
+| `idb-keyval` | ISC | IndexedDB persistence for projects and tile caches |
+| `jspdf` + `svg2pdf.js` | MIT | Vector PDF and multi-page Site Report generation |
+| `rhino3dm` | MIT | OpenNURBS (.3dm) WebAssembly exporter |
+| `openskp` | MIT | SketchUp (.skp) exporter |
+| `fflate` | MIT | Fast browser ZIP compression for multi-file exports |
+| `lucide-preact` | ISC | UI icons |
+| `vitest` / `@playwright/test` | MIT / Apache-2.0 | Unit and end-to-end testing |
+| `eslint` / `prettier` | MIT | Code linting and formatting |
+
+---
+
+## 2. Datasets & Public APIs
+
+| Source ID | Dataset / Service | License | Required Attribution | Commercial Use |
+|---|---|---|---|---|
+| `openfreemap` | OpenFreeMap vector tiles & styles | ODbL 1.0 / CC BY 4.0 | `OpenFreeMap © OpenMapTiles Data from OpenStreetMap` | Yes |
+| `overture-buildings` | Overture Maps (`buildings` theme) | ODbL 1.0 | `© OpenStreetMap contributors, Overture Maps Foundation` | Yes (keep attribution) |
+| `overture-transportation` | Overture Maps (`transportation` theme) | ODbL 1.0 | `© OpenStreetMap contributors, Overture Maps Foundation` | Yes (keep attribution) |
+| `overture-base` | Overture Maps (`base` theme) | ODbL 1.0 | `© OpenStreetMap contributors, Overture Maps Foundation` | Yes (keep attribution) |
+| `overture-places` | Overture Maps (`places` theme) | CDLA-Permissive-2.0 | `© Overture Maps Foundation (CDLA-Permissive-2.0)` | Yes |
+| `aws-terrarium` | AWS Terrain Tiles (Terrarium PNG) | Multiple Open Data (SRTM, EU-DEM, USGS 3DEP) | `Terrain Tiles: Mapzen / AWS Open Data, sources incl. SRTM, EU-DEM, USGS 3DEP` | Yes |
+| `open-meteo` | Open-Meteo Historical Weather API | CC BY 4.0 (data); API free for non-commercial | `Weather data by Open-Meteo.com (CC BY 4.0)` | **No** (free API tier is non-commercial; see commercial switches below) |
+| `photon-osm` | Photon Geocoder (Komoot) | ODbL 1.0 | `Search © OpenStreetMap contributors (via Photon)` | Yes (low-volume fair use) |
+| `nominatim-osm` | Nominatim Geocoder | ODbL 1.0 | `Search © OpenStreetMap contributors (via Nominatim)` | Yes (strict 1 req/s, no autocomplete) |
+| `rlp-alkis-parcels` | Rhineland-Palatinate ALKIS WFS | dl-de/by-2-0 | `© GeoBasis-DE / LVermGeoRP (dl-de/by-2-0)` | Yes |
+| `lu-cadastre-parcels` | Luxembourg Cadastre Parcels (PCN) | CC0 1.0 | `Cadastre: ACT Luxembourg (data.public.lu, CC0)` | Yes |
+| `eox-sentinel2-2016` | EOX Sentinel-2 Cloudless 2016 | CC BY 4.0 | `EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)` | Yes |
+| `eox-sentinel2-latest` | EOX Sentinel-2 Cloudless 2018+ | CC BY-NC-SA 4.0 | `EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data)` | **No** (use 2016 layer for commercial) |
+
+---
+
+## 3. Commercial-Use Switches
+
+If GravityMap is ever deployed commercially (charging users or showing advertisements):
+1. **Open-Meteo API:** Switch to a paid Open-Meteo commercial API key or read ERA5 open data files directly.
+2. **EOX Imagery:** Default to `eox-sentinel2-2016` (CC BY 4.0) instead of 2018–2025 layers (CC BY-NC-SA 4.0).
+3. **Photon / Nominatim:** Self-host a Photon instance rather than relying on public community instances.

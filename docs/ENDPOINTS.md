@@ -1,0 +1,61 @@
+# GravityMap — Verified External Endpoints (`docs/ENDPOINTS.md`)
+
+Verified on **2026-11-05** using `scripts/verify-endpoints.mjs` and `curl` with `Origin: http://localhost:5173`.
+
+---
+
+## 1. Summary Table
+
+| Service / Dataset | Endpoint URL | HTTP Status | CORS (`Access-Control-Allow-Origin`) | Range Support (`Accept-Ranges`) | Content-Type | Proxy Needed? |
+|---|---|---|---|---|---|---|
+| **OpenFreeMap — Positron** | `https://tiles.openfreemap.org/styles/positron` | `200 OK` | `*` | — | `application/json` | No |
+| **OpenFreeMap — Bright** | `https://tiles.openfreemap.org/styles/bright` | `200 OK` | `*` | — | `application/json` | No |
+| **OpenFreeMap — Dark** | `https://tiles.openfreemap.org/styles/dark` | `200 OK` | `*` | — | `application/json` | No |
+| **OpenFreeMap — Liberty** | `https://tiles.openfreemap.org/styles/liberty` | `200 OK` | `*` | — | `application/json` | No |
+| **OpenFreeMap Planet TileJSON** | `https://tiles.openfreemap.org/planet` | `200 OK` | `*` | — | `application/json` | No |
+| **Overture S3 Bucket Listing** | `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=tiles/&delimiter=/` | `200 OK` | `*` | — | `application/xml` | No |
+| **Overture PMTiles — `buildings`** | `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-10-21.0/buildings.pmtiles` | `206 Partial Content` | `*` | `bytes` | `application/octet-stream` | No |
+| **Overture PMTiles — `transportation`** | `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-10-21.0/transportation.pmtiles` | `206 Partial Content` | `*` | `bytes` | `application/octet-stream` | No |
+| **Overture PMTiles — `base`** | `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-10-21.0/base.pmtiles` | `206 Partial Content` | `*` | `bytes` | `application/octet-stream` | No |
+| **Overture PMTiles — `places`** | `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-10-21.0/places.pmtiles` | `206 Partial Content` | `*` | `bytes` | `application/octet-stream` | No |
+| **AWS Terrain Tiles (Terrarium)** | `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` | `200 OK` | `*` (on `GET`) | `bytes` | `image/png` | No |
+| **Open-Meteo Archive API** | `https://archive-api.open-meteo.com/v1/archive` | `200 OK` | `*` | — | `application/json; charset=utf-8` | No |
+| **Photon Geocoder** | `https://photon.komoot.io/api/?q=...&limit=5` | `200 OK` | `*` | — | `application/json` | No |
+| **Nominatim Geocoder** | `https://nominatim.openstreetmap.org/search?format=jsonv2&q=...` | `200 OK` | `*` | `bytes` | `application/json; charset=utf-8` | No |
+| **RLP ALKIS WFS (Cadastre)** | `https://geo5.service24.rlp.de/wfs/alkis_rp.fcgi?SERVICE=WFS&REQUEST=GetCapabilities` | `200 OK` | `*` | — | `text/xml; charset=UTF-8` | Optional (CORS `*` verified, proxy kept as fallback) |
+| **EOX Sentinel-2 Cloudless WMTS** | `https://tiles.maps.eox.at/wmts/1.0.0/WMTSCapabilities.xml` | `200 OK` | Mirrors `Origin` (`http://localhost:5173`) | — | `application/xml` | No |
+
+---
+
+## 2. Detailed Verification Findings
+
+### 2.1 Overture Maps Releases (`overturemaps-extras-us-west-2`)
+- **Available Releases in Bucket:** `2026-09-23.0`, `2026-09-23.1`, `2026-10-21.0`
+- **Latest Release:** `2026-10-21.0`
+- **Fallback Release:** `2026-09-23.1`
+- **Direct Browser Access:** Returns `206 Partial Content` with `Access-Control-Allow-Origin: *` and `Accept-Ranges: bytes`. No self-hosted regional extract is required unless offline/custom caching is desired.
+- **Archive Sizes (`2026-10-21.0`):**
+  - `buildings.pmtiles`: `180,679,746,134` bytes (~180.7 GB)
+  - `transportation.pmtiles`: `134,164,852,457` bytes (~134.2 GB)
+  - `base.pmtiles`: `191,739,583,566` bytes (~191.7 GB)
+  - `places.pmtiles`: `19,931,249,047` bytes (~19.9 GB)
+
+### 2.2 OpenFreeMap Vector Tiles
+- **TileJSON (`https://tiles.openfreemap.org/planet`):**
+  - Returns `tilejson: "3.0.0"`
+  - Current planet build template: `https://tiles.openfreemap.org/planet/20261101_080013_pt/{z}/{x}/{y}.pbf`
+  - Includes standard OpenMapTiles layers (`building`, `transportation`, `water`, `waterway`, `landuse`, `landcover`, `park`, `place`, `poi`, `boundary`).
+
+### 2.3 AWS Terrain Tiles (Terrarium)
+- **Important Caveat:** S3 bucket `elevation-tiles-prod` only returns `Access-Control-Allow-Origin: *` on `GET` requests (`Access-Control-Allow-Methods: GET`), not `HEAD` requests. Both MapLibre `raster-dem` and worker `fetch()` use `GET`, so browser CORS works out of the box.
+- Exposed metadata header `x-amz-meta-x-imagery-sources` reports the underlying DEM source per tile (e.g., `eudem/eudem_dem_5deg_n45e005.tif` for Trier).
+
+### 2.4 Open-Meteo Archive API
+- Tested query for Trier (`49.756, 6.641`): returns JSON with `hourly.time`, `hourly.wind_speed_10m` (`m/s`), and `hourly.wind_direction_10m` (`°`), plus `elevation` and `timezone: "Europe/Berlin"`.
+
+### 2.5 Geocoders (Photon & Nominatim)
+- **Photon (`photon.komoot.io`):** Returns GeoJSON `FeatureCollection` with `properties.name`, `city`, `state`, `country`, `extent` (bbox), and Point `geometry.coordinates`.
+- **Nominatim (`nominatim.openstreetmap.org`):** Returns JSON array with `lat`, `lon`, `boundingbox`, `display_name`. Requires descriptive `User-Agent` / `Referer` and strict 1 req/s rate limit.
+
+### 2.6 Rhineland-Palatinate ALKIS WFS
+- Endpoint `https://geo5.service24.rlp.de/wfs/alkis_rp.fcgi` responds with WFS 2.0.0 capabilities and `Access-Control-Allow-Origin: *`.

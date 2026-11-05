@@ -1,0 +1,302 @@
+// src/data/site-loader.ts
+import { computed, effect, signal } from '@preact/signals';
+import * as Comlink from 'comlink';
+import { computeHeightSourceStats } from '../model/height-rules';
+import type {
+  BuildingProps,
+  HeightSource,
+  LayerId,
+  SiteModel,
+} from '../model/types';
+import { siteBoundary } from '../state/project';
+import {
+  cancelJob as cancelDirectJob,
+  loadSiteDataDirect,
+  type DataWorkerApi,
+  type LoadSiteWorkerParams,
+  type LoadStepProgress,
+} from '../workers/data.worker';
+
+export type { LoadStepProgress };
+
+export const DEFAULT_CONTEXT_BUFFER_M = 100;
+
+export const siteModel = signal<SiteModel | null>(null);
+export const isLoadingSite = signal<boolean>(false);
+export const loadSteps = signal<LoadStepProgress[]>([]);
+export const loadError = signal<string | null>(null);
+
+export const layerVisibility = signal<Record<LayerId, boolean>>({
+  building: true,
+  building_part: true,
+  road: true,
+  rail: true,
+  water: true,
+  waterway: true,
+  green: true,
+  landuse: true,
+  parcel: true,
+  contour: true,
+  tree: true,
+});
+
+export const hoveredBuilding = signal<{
+  props: BuildingProps;
+  x: number;
+  y: number;
+} | null>(null);
+
+export const selectedBuildingId = signal<string | null>(null);
+export const buildingHeightOverrides = signal<Record<string, number>>({});
+
+// Store original building height & source before user override so reset works cleanly
+const originalBuildingHeights = new Map<
+  string,
+  { height_m: number; height_source: HeightSource }
+>();
+
+export const selectedBuildingFeature = computed<
+  GeoJSON.Feature<GeoJSON.Geometry, BuildingProps> | null
+>(() => {
+  const id = selectedBuildingId.value;
+  const model = siteModel.value;
+  if (!id || !model) return null;
+
+  const buildings = model.layers.building as Array<
+    GeoJSON.Feature<GeoJSON.Geometry, BuildingProps>
+  >;
+  const foundBuilding = buildings.find((f) => f.properties?.id === id);
+  if (foundBuilding) return foundBuilding;
+
+  const parts = model.layers.building_part as Array<
+    GeoJSON.Feature<GeoJSON.Geometry, BuildingProps>
+  >;
+  const foundPart = parts.find((f) => f.properties?.id === id);
+  return foundPart ?? null;
+});
+
+export const heightSourceStats = computed(() => {
+  const buildings = (siteModel.value?.layers.building ?? []) as Array<
+    GeoJSON.Feature<GeoJSON.Geometry, BuildingProps>
+  >;
+  return computeHeightSourceStats(buildings);
+});
+
+let workerInstance: Worker | null = null;
+let workerRemote: Comlink.Remote<DataWorkerApi> | null = null;
+let activeJobId: string | null = null;
+let jobCounter = 0;
+
+function getOrCreateWorker(): Comlink.Remote<DataWorkerApi> | null {
+  if (workerRemote) {
+    return workerRemote;
+  }
+  if (typeof Worker === 'undefined') {
+    return null;
+  }
+  try {
+    workerInstance = new Worker(
+      new URL('../workers/data.worker.ts', import.meta.url),
+      { type: 'module' },
+    );
+    workerRemote = Comlink.wrap<DataWorkerApi>(workerInstance);
+    return workerRemote;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Aborts any in-flight site loading job and resets loading state.
+ */
+export function abortSiteLoad(): void {
+  if (activeJobId) {
+    const jobIdToCancel = activeJobId;
+    activeJobId = null;
+    cancelDirectJob(jobIdToCancel);
+    if (workerRemote) {
+      void workerRemote.cancelJob(jobIdToCancel);
+    }
+  }
+  isLoadingSite.value = false;
+}
+
+// Automatically abort in-flight load if the user redraws or clears the site boundary
+let lastObservedBoundary: GeoJSON.Feature<GeoJSON.Polygon> | null =
+  siteBoundary.value;
+effect(() => {
+  const currentBoundary = siteBoundary.value;
+  if (currentBoundary !== lastObservedBoundary) {
+    lastObservedBoundary = currentBoundary;
+    if (isLoadingSite.value) {
+      abortSiteLoad();
+    }
+  }
+});
+
+/**
+ * Loads site context data (buildings, roads/rail, water/green/landuse) for the given boundary
+ * via the Comlink Web Worker (or direct fallback in non-worker test environments).
+ */
+export async function loadSiteForBoundary(
+  boundary: GeoJSON.Feature<GeoJSON.Polygon>,
+): Promise<void> {
+  // Cancel any existing job first
+  abortSiteLoad();
+
+  jobCounter += 1;
+  const jobId = `job-${Date.now()}-${jobCounter}`;
+  activeJobId = jobId;
+
+  isLoadingSite.value = true;
+  loadError.value = null;
+  selectedBuildingId.value = null;
+  hoveredBuilding.value = null;
+  loadSteps.value = [
+    { stepId: 'buildings', label: 'Buildings & 3D Footprints', status: 'pending' },
+    { stepId: 'roads', label: 'Roads & Railways', status: 'pending' },
+    { stepId: 'context', label: 'Water, Green & Land Use', status: 'pending' },
+  ];
+
+  const params: LoadSiteWorkerParams = {
+    jobId,
+    boundary,
+    contextBuffer_m: DEFAULT_CONTEXT_BUFFER_M,
+    heightOverrides: { ...buildingHeightOverrides.value },
+  };
+
+  const handleProgress = (steps: LoadStepProgress[]) => {
+    if (activeJobId !== jobId) return;
+    loadSteps.value = steps;
+  };
+
+  try {
+    const remote = getOrCreateWorker();
+    let result: SiteModel;
+
+    if (remote) {
+      result = await remote.loadSiteData(params, Comlink.proxy(handleProgress));
+    } else {
+      result = await loadSiteDataDirect(params, handleProgress);
+    }
+
+    if (activeJobId !== jobId) {
+      return;
+    }
+
+    // Record baseline building heights for override reset support
+    originalBuildingHeights.clear();
+    for (const layerKey of ['building', 'building_part'] as const) {
+      for (const feat of result.layers[layerKey]) {
+        const props = feat.properties as BuildingProps | undefined;
+        if (props?.id && !originalBuildingHeights.has(props.id)) {
+          originalBuildingHeights.set(props.id, {
+            height_m: props.height_m,
+            height_source: props.height_source,
+          });
+        }
+      }
+    }
+
+    siteModel.value = result;
+    isLoadingSite.value = false;
+    activeJobId = null;
+  } catch (err) {
+    if (activeJobId !== jobId) {
+      return;
+    }
+    const isAbort = err instanceof Error && err.name === 'AbortError';
+    if (!isAbort) {
+      loadError.value =
+        err instanceof Error ? err.message : 'Failed to load site context data';
+    }
+    isLoadingSite.value = false;
+    activeJobId = null;
+  }
+}
+
+/**
+ * Toggles the visibility of a context layer on the map.
+ */
+export function toggleLayerVisibility(layer: LayerId): void {
+  const current = layerVisibility.value;
+  const nextVal = !current[layer];
+  const updated: Record<LayerId, boolean> = {
+    ...current,
+    [layer]: nextVal,
+  };
+  // Keep building_part synced when toggling building
+  if (layer === 'building') {
+    updated.building_part = nextVal;
+  }
+  // Keep waterway synced when toggling water
+  if (layer === 'water') {
+    updated.waterway = nextVal;
+  }
+  layerVisibility.value = updated;
+}
+
+/**
+ * Sets or clears a user height override for a specific building and immediately
+ * updates `siteModel.value` so the 2D map, inspector, and height stats react.
+ */
+export function setBuildingHeightOverride(
+  buildingId: string,
+  heightM: number | null,
+): void {
+  const currentOverrides = { ...buildingHeightOverrides.value };
+  if (heightM === null || !Number.isFinite(heightM) || heightM <= 0) {
+    delete currentOverrides[buildingId];
+  } else {
+    currentOverrides[buildingId] = Math.round(heightM * 10) / 10;
+  }
+  buildingHeightOverrides.value = currentOverrides;
+
+  const model = siteModel.value;
+  if (!model) return;
+
+  const updateFeatureList = (features: GeoJSON.Feature[]): GeoJSON.Feature[] =>
+    features.map((feature) => {
+      const props = feature.properties as BuildingProps | undefined;
+      if (!props || props.id !== buildingId) {
+        return feature;
+      }
+
+      if (!originalBuildingHeights.has(buildingId)) {
+        originalBuildingHeights.set(buildingId, {
+          height_m: props.height_m,
+          height_source: props.height_source,
+        });
+      }
+
+      const overrideVal = currentOverrides[buildingId];
+      const baseline = originalBuildingHeights.get(buildingId);
+
+      const updatedProps: BuildingProps =
+        overrideVal !== undefined
+          ? {
+              ...props,
+              height_m: overrideVal,
+              height_source: 'measured',
+            }
+          : {
+              ...props,
+              height_m: baseline ? baseline.height_m : props.height_m,
+              height_source: baseline ? baseline.height_source : props.height_source,
+            };
+
+      return {
+        ...feature,
+        properties: updatedProps,
+      };
+    });
+
+  siteModel.value = {
+    ...model,
+    layers: {
+      ...model.layers,
+      building: updateFeatureList(model.layers.building),
+      building_part: updateFeatureList(model.layers.building_part),
+    },
+  };
+}

@@ -1,0 +1,432 @@
+// src/ui/BuildingInspector.tsx
+import { useEffect, useState } from 'preact/hooks';
+import { Building2, RotateCcw, Check, X } from 'lucide-preact';
+import {
+  buildingHeightOverrides,
+  hoveredBuilding,
+  selectedBuildingFeature,
+  selectedBuildingId,
+  setBuildingHeightOverride,
+} from '../data/site-loader';
+import type { BuildingUse, HeightSource } from '../model/types';
+
+function formatUseLabel(use?: BuildingUse): string {
+  if (!use || use === 'unknown') return 'Unspecified Use';
+  return use.charAt(0).toUpperCase() + use.slice(1);
+}
+
+function getHeightSourceBadge(source: HeightSource, isOverridden: boolean): {
+  label: string;
+  bg: string;
+  color: string;
+} {
+  if (isOverridden) {
+    return {
+      label: 'user override',
+      bg: '#dbeafe',
+      color: '#1e40af',
+    };
+  }
+  switch (source) {
+    case 'measured':
+      return { label: 'measured', bg: '#dcfce7', color: '#166534' };
+    case 'floors':
+      return { label: 'from floors', bg: '#e0f2fe', color: '#075985' };
+    case 'class_default':
+      return { label: 'class default', bg: '#fef3c7', color: '#92400e' };
+    case 'global_default':
+    default:
+      return { label: '9m default', bg: '#f3f4f6', color: '#4b5563' };
+  }
+}
+
+/**
+ * Floating tooltip rendered inside the map viewport when hovering a building footprint.
+ */
+export function BuildingHoverTooltip() {
+  const hovered = hoveredBuilding.value;
+  if (!hovered) return null;
+
+  const { props, x, y } = hovered;
+  const isOverridden = buildingHeightOverrides.value[props.id] !== undefined;
+  const badge = getHeightSourceBadge(props.height_source, isOverridden);
+  const title = props.name || formatUseLabel(props.use);
+
+  return (
+    <div
+      data-testid="building-hover-tooltip"
+      style={{
+        position: 'absolute',
+        left: `${x + 14}px`,
+        top: `${y + 14}px`,
+        zIndex: 25,
+        pointerEvents: 'none',
+        minWidth: '175px',
+        maxWidth: '240px',
+        padding: '8px 10px',
+        borderRadius: '6px',
+        background: 'rgba(24, 24, 27, 0.94)',
+        color: '#f4f4f5',
+        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.22)',
+        border: '1px solid rgba(255, 255, 255, 0.12)',
+        fontSize: '0.75rem',
+        lineHeight: 1.4,
+      }}
+    >
+      <div
+        style={{
+          fontWeight: 600,
+          color: '#ffffff',
+          marginBottom: '4px',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        {title}
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          marginBottom: '3px',
+        }}
+      >
+        <span style={{ color: '#a1a1aa' }}>Height</span>
+        <span
+          class="mono"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '5px',
+            fontWeight: 600,
+            color: '#ffffff',
+          }}
+        >
+          <span>{props.height_m.toFixed(1)} m</span>
+          <span
+            style={{
+              fontSize: '0.64rem',
+              padding: '1px 5px',
+              borderRadius: '3px',
+              background: badge.bg,
+              color: badge.color,
+              fontWeight: 600,
+            }}
+          >
+            {badge.label}
+          </span>
+        </span>
+      </div>
+
+      {props.floors !== undefined && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            marginBottom: '2px',
+          }}
+        >
+          <span style={{ color: '#a1a1aa' }}>Floors</span>
+          <span class="mono">{props.floors}</span>
+        </div>
+      )}
+
+      {props.name && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            marginBottom: '2px',
+          }}
+        >
+          <span style={{ color: '#a1a1aa' }}>Use</span>
+          <span>{formatUseLabel(props.use)}</span>
+        </div>
+      )}
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          marginTop: '4px',
+          paddingTop: '4px',
+          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+          fontSize: '0.68rem',
+          color: '#a1a1aa',
+        }}
+      >
+        <span>Source</span>
+        <span class="mono">Overture / OSM</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Right-panel inspector card for the currently selected building, allowing height overrides.
+ */
+export function BuildingInspectorCard() {
+  const feature = selectedBuildingFeature.value;
+  const overrides = buildingHeightOverrides.value;
+
+  const props = feature?.properties;
+  const [heightInput, setHeightInput] = useState<string>(
+    props ? String(props.height_m) : '9',
+  );
+
+  useEffect(() => {
+    if (props) {
+      setHeightInput(String(props.height_m));
+    }
+  }, [props?.id, props?.height_m]);
+
+  if (!feature || !props) {
+    return null;
+  }
+
+  const isOverridden = overrides[props.id] !== undefined;
+  const badge = getHeightSourceBadge(props.height_source, isOverridden);
+
+  const handleApply = (e: Event) => {
+    e.preventDefault();
+    const parsed = Number.parseFloat(heightInput);
+    if (Number.isFinite(parsed) && parsed > 0 && parsed <= 1000) {
+      setBuildingHeightOverride(props.id, parsed);
+    }
+  };
+
+  const handleReset = () => {
+    setBuildingHeightOverride(props.id, null);
+  };
+
+  return (
+    <div
+      class="building-inspector-card"
+      data-testid="building-inspector-card"
+      style={{
+        padding: '12px',
+        borderRadius: '6px',
+        background: 'var(--bg-muted)',
+        border: '1px solid var(--accent)',
+        marginBottom: '16px',
+        fontSize: '0.8rem',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: '8px',
+        }}
+      >
+        <span
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontWeight: 600,
+            color: 'var(--accent)',
+            fontSize: '0.76rem',
+            textTransform: 'uppercase',
+            letterSpacing: '0.04em',
+          }}
+        >
+          <Building2 size={14} />
+          <span>Selected Building</span>
+        </span>
+        <button
+          type="button"
+          data-testid="close-building-inspector-btn"
+          aria-label="Deselect building"
+          onClick={() => {
+            selectedBuildingId.value = null;
+          }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '2px',
+            border: 'none',
+            background: 'transparent',
+            color: 'var(--text-secondary)',
+            cursor: 'pointer',
+          }}
+        >
+          <X size={14} />
+        </button>
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '5px',
+          marginBottom: '12px',
+        }}
+      >
+        {props.name && (
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span style={{ color: 'var(--text-secondary)' }}>Name</span>
+            <span style={{ fontWeight: 600 }}>{props.name}</span>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <span style={{ color: 'var(--text-secondary)' }}>Use</span>
+          <span style={{ fontWeight: 500 }}>{formatUseLabel(props.use)}</span>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <span style={{ color: 'var(--text-secondary)' }}>Height</span>
+          <span
+            class="mono"
+            data-testid="inspector-building-height"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontWeight: 600,
+            }}
+          >
+            <span>{props.height_m.toFixed(1)} m</span>
+            <span
+              data-testid="inspector-height-source-badge"
+              style={{
+                fontSize: '0.66rem',
+                padding: '1px 5px',
+                borderRadius: '3px',
+                background: badge.bg,
+                color: badge.color,
+                fontWeight: 600,
+              }}
+            >
+              {badge.label}
+            </span>
+          </span>
+        </div>
+
+        {props.floors !== undefined && (
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span style={{ color: 'var(--text-secondary)' }}>Floors</span>
+            <span class="mono">{props.floors}</span>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <span style={{ color: 'var(--text-secondary)' }}>ID</span>
+          <span
+            class="mono"
+            title={props.id}
+            style={{
+              fontSize: '0.7rem',
+              color: 'var(--text-muted)',
+              maxWidth: '170px',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {props.id}
+          </span>
+        </div>
+      </div>
+
+      {/* Height Override Form */}
+      <form
+        onSubmit={handleApply}
+        style={{
+          paddingTop: '10px',
+          borderTop: '1px solid var(--border-subtle)',
+        }}
+      >
+        <label
+          htmlFor="building-height-override-input"
+          style={{
+            display: 'block',
+            fontSize: '0.72rem',
+            fontWeight: 600,
+            color: 'var(--text-secondary)',
+            marginBottom: '6px',
+          }}
+        >
+          Override Building Height (m)
+        </label>
+        <div style={{ display: 'flex', gap: '6px', marginBottom: '6px' }}>
+          <input
+            id="building-height-override-input"
+            data-testid="building-height-input"
+            type="number"
+            step="0.1"
+            min="1"
+            max="1000"
+            value={heightInput}
+            onInput={(e) =>
+              setHeightInput((e.currentTarget as HTMLInputElement).value)
+            }
+            class="mono"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              padding: '6px 8px',
+              borderRadius: '4px',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              fontSize: '0.8rem',
+            }}
+          />
+          <button
+            type="submit"
+            data-testid="apply-height-override-btn"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '6px 10px',
+              borderRadius: '4px',
+              border: 'none',
+              background: 'var(--accent)',
+              color: '#ffffff',
+              fontSize: '0.76rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <Check size={13} />
+            <span>Apply Override</span>
+          </button>
+        </div>
+
+        {isOverridden && (
+          <button
+            type="button"
+            data-testid="reset-height-override-btn"
+            onClick={handleReset}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '5px',
+              padding: '5px 8px',
+              borderRadius: '4px',
+              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              color: 'var(--text-secondary)',
+              fontSize: '0.74rem',
+              cursor: 'pointer',
+            }}
+          >
+            <RotateCcw size={12} />
+            <span>Reset to Default</span>
+          </button>
+        )}
+      </form>
+    </div>
+  );
+}

@@ -14,6 +14,16 @@ import {
 } from 'terra-draw';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { getBasemapStyleSpec, is3DBasemapStyle } from './basemaps';
+import {
+  attachBuildingInteractions,
+  syncSiteModelLayers,
+} from './site-layers';
+import {
+  layerVisibility,
+  selectedBuildingId,
+  siteModel,
+} from '../data/site-loader';
+import { BuildingHoverTooltip } from '../ui/BuildingInspector';
 import type { BasemapStyleId } from '../storage/projects';
 import {
   siteBoundary,
@@ -351,6 +361,12 @@ export function MapView() {
       }
 
       syncFallbackBoundaryLayer(targetMap, siteBoundary.value);
+      syncSiteModelLayers(
+        targetMap,
+        siteModel.value,
+        layerVisibility.value,
+        selectedBuildingId.value,
+      );
 
       const draw = new TerraDraw({
         adapter: new TerraDrawMapLibreGLAdapter({
@@ -819,7 +835,21 @@ export function MapView() {
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
 
+    const detachBuildingInteractions = attachBuildingInteractions(map);
+
     // Reactive signal effects
+    const disposeSiteLayersEffect = effect(() => {
+      const currentModel = siteModel.value;
+      const currentVisibility = layerVisibility.value;
+      const currentSelectedId = selectedBuildingId.value;
+      syncSiteModelLayers(
+        map,
+        currentModel,
+        currentVisibility,
+        currentSelectedId,
+      );
+    });
+
     const disposeDrawModeEffect = effect(() => {
       const mode = drawMode.value;
       const draw = drawRef.current;
@@ -920,6 +950,8 @@ export function MapView() {
     });
 
     return () => {
+      detachBuildingInteractions();
+      disposeSiteLayersEffect();
       disposeDrawModeEffect();
       disposeBoundaryEffect();
       disposeFlyToEffect();
@@ -967,6 +999,8 @@ export function MapView() {
         aria-label="Interactive Site Map"
         style={{ width: '100%', height: '100%', position: 'relative' }}
       />
+
+      <BuildingHoverTooltip />
 
       {/* Navigation Mode Pill & 3D Camera Shortcuts HUD */}
       <div

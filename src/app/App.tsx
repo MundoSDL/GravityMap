@@ -9,8 +9,11 @@ import {
   flyToLocation,
   hydrateProjectFromStorage,
 } from '../state/project';
+import { siteModel, heightSourceStats } from '../data/site-loader';
 import { SearchBar } from '../ui/SearchBar';
 import { DrawToolbar } from '../ui/DrawToolbar';
+import { SiteLoadPanel } from '../ui/SiteLoadPanel';
+import { BuildingInspectorCard } from '../ui/BuildingInspector';
 import { StatusBar } from '../ui/StatusBar';
 import { MapView } from '../map/MapView';
 
@@ -23,12 +26,15 @@ export function App() {
     flyToLocation(result.lon, result.lat, result.bbox, result.name);
   };
 
+  const model = siteModel.value;
+  const stats = heightSourceStats.value;
+
   return (
     <div class="app-shell">
       <header class="top-bar" role="banner">
         <div class="brand">
           <span>GravityMap</span>
-          <span class="brand-badge">v0.1 · Phase 1</span>
+          <span class="brand-badge">v0.1 · Phase 2</span>
           <span
             data-testid="project-name"
             style={{
@@ -62,22 +68,20 @@ export function App() {
             }}
           >
             <h2 class="section-title">2. Context Layers</h2>
-            <p
-              style={{
-                fontSize: '0.8rem',
-                color: 'var(--text-secondary)',
-                marginBottom: '16px',
-                lineHeight: 1.45,
-              }}
-            >
-              Buildings, roads, water, green spaces, terrain contours, and official parcels
-              (Phase 2).
-            </p>
+            <SiteLoadPanel />
+          </div>
 
+          <div
+            style={{
+              marginTop: '20px',
+              paddingTop: '16px',
+              borderTop: '1px solid var(--border-subtle)',
+            }}
+          >
             <h2 class="section-title">3. Diagram Style</h2>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-              Architectural figure-ground, mono-line, soft context, height bands, and custom
-              palettes (Phase 5).
+              Active preset: <strong>Soft Context</strong>. Full preset switcher, 20+ architectural
+              palettes, and hatch patterns arrive in Phase 5.
             </p>
           </div>
         </aside>
@@ -87,6 +91,8 @@ export function App() {
         </section>
 
         <aside class="panel-right" aria-label="Environmental Analysis and Key Figures">
+          <BuildingInspectorCard />
+
           <h2 class="section-title">Key Figures</h2>
           <div
             style={{
@@ -96,26 +102,70 @@ export function App() {
               border: '1px solid var(--border-subtle)',
               marginBottom: '16px',
               fontSize: '0.8rem',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
             }}
           >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                marginBottom: '6px',
-              }}
-            >
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-secondary)' }}>Site Status</span>
               <span style={{ fontWeight: 600 }}>
-                {siteBoundary.value ? 'Boundary Defined' : 'Awaiting Boundary'}
+                {model
+                  ? 'Context Loaded'
+                  : siteBoundary.value
+                    ? 'Boundary Defined'
+                    : 'Awaiting Boundary'}
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Area</span>
+              <span style={{ color: 'var(--text-secondary)' }}>Site Area</span>
               <span class="mono" style={{ fontWeight: 600 }}>
                 {siteBoundary.value ? siteAreaInfo.value.primaryLabel : '0 m²'}
               </span>
             </div>
+            {model && (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--text-secondary)' }}>Buildings (+100m)</span>
+                  <span class="mono" style={{ fontWeight: 600 }}>
+                    {model.layers.building.length}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--text-secondary)' }}>Road / Rail Segments</span>
+                  <span class="mono" style={{ fontWeight: 600 }}>
+                    {model.layers.road.length + model.layers.rail.length}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--text-secondary)' }}>Water / Green Areas</span>
+                  <span class="mono" style={{ fontWeight: 600 }}>
+                    {model.layers.water.length +
+                      model.layers.waterway.length +
+                      model.layers.green.length}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--text-secondary)' }}>Metric Origin</span>
+                  <span class="mono" style={{ fontSize: '0.72rem', fontWeight: 500 }}>
+                    {model.origin.utmEpsg} ({model.origin.easting}E, {model.origin.northing}N)
+                  </span>
+                </div>
+                {stats.total > 0 && (
+                  <div
+                    style={{
+                      paddingTop: '6px',
+                      marginTop: '2px',
+                      borderTop: '1px solid var(--border-subtle)',
+                      fontSize: '0.74rem',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    Height Mix: <strong>{stats.summaryText}</strong>
+                  </div>
+                )}
+              </>
+            )}
           </div>
 
           <h2 class="section-title">Environmental Analysis</h2>

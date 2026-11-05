@@ -1,5 +1,6 @@
 // src/ui/StatusBar.tsx
 import { getAttributionsForSources } from '../data/sources';
+import { siteModel } from '../data/site-loader';
 import type { DrawModeId } from '../storage/projects';
 import {
   drawMode,
@@ -31,10 +32,13 @@ export function StatusBar() {
   const scale = scaleBarInfo.value;
   const coordsText = formatCoordinates(cursorCoords.value);
 
-  const activeSources =
+  const baseSources =
     basemapStyle.value === 'none'
       ? ['photon-osm']
       : ['openfreemap', 'photon-osm'];
+  const activeSources = siteModel.value
+    ? [...baseSources, ...siteModel.value.sourcesUsed]
+    : baseSources;
   const attributions = getAttributionsForSources(activeSources);
 
   return (

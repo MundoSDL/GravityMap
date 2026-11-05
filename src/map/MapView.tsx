@@ -18,11 +18,18 @@ import {
   attachBuildingInteractions,
   syncSiteModelLayers,
 } from './site-layers';
+import { syncTerrainMapLayers } from './terrain-layers';
 import {
   layerVisibility,
   selectedBuildingId,
   siteModel,
 } from '../data/site-loader';
+import {
+  hillshadeVisible,
+  contoursVisible,
+  slopeOverlayVisible,
+  terrainResult,
+} from '../data/terrain-loader';
 import { BuildingHoverTooltip } from '../ui/BuildingInspector';
 import type { BasemapStyleId } from '../storage/projects';
 import {
@@ -393,6 +400,12 @@ export function MapView() {
         layerVisibility.value,
         selectedBuildingId.value,
       );
+      syncTerrainMapLayers(targetMap, {
+        hillshadeVisible: hillshadeVisible.value,
+        contoursVisible: contoursVisible.value,
+        slopeOverlayVisible: slopeOverlayVisible.value,
+        terrainResult: terrainResult.value,
+      });
 
       const draw = new TerraDraw({
         adapter: new TerraDrawMapLibreGLAdapter({
@@ -945,6 +958,15 @@ export function MapView() {
       );
     });
 
+    const disposeTerrainLayersEffect = effect(() => {
+      syncTerrainMapLayers(map, {
+        hillshadeVisible: hillshadeVisible.value,
+        contoursVisible: contoursVisible.value,
+        slopeOverlayVisible: slopeOverlayVisible.value,
+        terrainResult: terrainResult.value,
+      });
+    });
+
     const disposeDrawModeEffect = effect(() => {
       const mode = drawMode.value;
       const draw = drawRef.current;
@@ -1062,6 +1084,7 @@ export function MapView() {
       map.off('click', handleMapClick);
       detachBuildingInteractions();
       disposeSiteLayersEffect();
+      disposeTerrainLayersEffect();
       disposeDrawModeEffect();
       disposeBoundaryEffect();
       disposeFlyToEffect();

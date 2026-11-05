@@ -14,6 +14,7 @@ import { SearchBar } from '../ui/SearchBar';
 import { DrawToolbar } from '../ui/DrawToolbar';
 import { SiteLoadPanel } from '../ui/SiteLoadPanel';
 import { BuildingInspectorCard } from '../ui/BuildingInspector';
+import { TerrainPanel } from '../ui/TerrainPanel';
 import { StatusBar } from '../ui/StatusBar';
 import { MapView } from '../map/MapView';
 
@@ -34,7 +35,7 @@ export function App() {
       <header class="top-bar" role="banner">
         <div class="brand">
           <span>GravityMap</span>
-          <span class="brand-badge">v0.1 · Phase 2</span>
+          <span class="brand-badge">v0.1 · Phase 3</span>
           <span
             data-testid="project-name"
             style={{
@@ -168,17 +169,28 @@ export function App() {
             )}
           </div>
 
-          <h2 class="section-title">Environmental Analysis</h2>
-          <p
+          <h2 class="section-title">Terrain, Contours & Slope</h2>
+          <TerrainPanel />
+
+          <div
             style={{
-              fontSize: '0.8rem',
-              color: 'var(--text-secondary)',
-              lineHeight: 1.45,
+              marginTop: '20px',
+              paddingTop: '16px',
+              borderTop: '1px solid var(--border-subtle)',
             }}
           >
-            Solar path, shadow studies, accumulated sun-hours, elevation slope, and ERA5 wind rose
-            (Phases 3–4).
-          </p>
+            <h2 class="section-title">Sun, Shadows & Wind</h2>
+            <p
+              style={{
+                fontSize: '0.8rem',
+                color: 'var(--text-secondary)',
+                lineHeight: 1.45,
+              }}
+            >
+              Solar path, shadow studies, accumulated sun-hours, and ERA5 wind rose arrive in
+              Phase 4.
+            </p>
+          </div>
         </aside>
       </main>
 

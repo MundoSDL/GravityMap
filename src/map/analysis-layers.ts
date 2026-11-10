@@ -1,0 +1,314 @@
+// src/map/analysis-layers.ts
+import type maplibregl from 'maplibre-gl';
+import {
+  generateSunPathMapFeatures,
+  type SunHoursBandProps,
+  type SunPathDiagramData,
+} from '../analysis/sun';
+import type { SiteModel, SunAnalysis } from '../model/types';
+
+export const SUNHOURS_SOURCE_ID = 'gravitymap-source-sunhours';
+export const SUNHOURS_LAYER_ID = 'gravitymap-layer-sunhours-fill';
+
+export const SHADOWS_SOURCE_ID = 'gravitymap-source-shadows';
+export const SHADOWS_LAYER_ID = 'gravitymap-layer-shadows-fill';
+
+export const SUNPATH_LINES_SOURCE_ID = 'gravitymap-source-sunpath-lines';
+export const SUNPATH_LINES_LAYER_ID = 'gravitymap-layer-sunpath-lines';
+
+export const SUNPATH_MARKERS_SOURCE_ID = 'gravitymap-source-sunpath-markers';
+export const SUNPATH_MARKERS_LAYER_ID = 'gravitymap-layer-sunpath-markers';
+
+const EMPTY_FEATURE_COLLECTION: GeoJSON.FeatureCollection = {
+  type: 'FeatureCollection',
+  features: [],
+};
+
+export interface SyncAnalysisLayersOptions {
+  shadowsVisible: boolean;
+  sunHoursVisible: boolean;
+  sunPathOverlayVisible: boolean;
+  sunAnalysis: SunAnalysis | null;
+  sunHoursBands: Array<GeoJSON.Feature<GeoJSON.MultiPolygon, SunHoursBandProps>>;
+  sunPathDiagram: SunPathDiagramData | null;
+  origin: SiteModel['origin'] | null;
+}
+
+function getFirstExistingLayer(
+  map: maplibregl.Map,
+  candidateIds: string[],
+): string | undefined {
+  for (const id of candidateIds) {
+    if (map.getLayer(id)) {
+      return id;
+    }
+  }
+  return undefined;
+}
+
+function upsertGeoJSONSource(
+  map: maplibregl.Map,
+  sourceId: string,
+  features: GeoJSON.Feature[],
+): void {
+  const data: GeoJSON.FeatureCollection =
+    features.length > 0
+      ? { type: 'FeatureCollection', features }
+      : EMPTY_FEATURE_COLLECTION;
+
+  const existing = map.getSource(sourceId) as maplibregl.GeoJSONSource | undefined;
+  if (existing) {
+    existing.setData(data);
+  } else {
+    map.addSource(sourceId, {
+      type: 'geojson',
+      data,
+    });
+  }
+}
+
+function setLayerVisibility(
+  map: maplibregl.Map,
+  layerId: string,
+  visible: boolean,
+): void {
+  if (map.getLayer(layerId)) {
+    map.setLayoutProperty(layerId, 'visibility', visible ? 'visible' : 'none');
+  }
+}
+
+function ensureLayer(
+  map: maplibregl.Map,
+  layerSpec: maplibregl.AddLayerObject,
+  beforeId?: string,
+): void {
+  if (!map.getLayer(layerSpec.id)) {
+    const validBeforeId =
+      beforeId && map.getLayer(beforeId) ? beforeId : undefined;
+    map.addLayer(layerSpec, validBeforeId);
+  }
+}
+
+/**
+ * Synchronizes Sun & Shadow analysis layers (daily sun-hours heatmap, building cast shadows,
+ * and stereographic sun path overlay) onto the MapLibre map instance.
+ */
+export function syncAnalysisMapLayers(
+  map: maplibregl.Map,
+  options: SyncAnalysisLayersOptions,
+): void {
+  if (!map.isStyleLoaded()) {
+    return;
+  }
+
+  try {
+    // -------------------------------------------------------------------------
+    // 1. Sun-Hours Heatmap Layer (gravitymap-source-sunhours + gravitymap-layer-sunhours-fill)
+    // -------------------------------------------------------------------------
+    const sunHoursFeatures = options.sunHoursVisible
+      ? (options.sunHoursBands as unknown as GeoJSON.Feature[])
+      : [];
+    upsertGeoJSONSource(map, SUNHOURS_SOURCE_ID, sunHoursFeatures);
+
+    const sunHoursBeforeId = getFirstExistingLayer(map, [
+      'gravitymap-layer-road-casing',
+      'gravitymap-layer-building-fill',
+      'gravitymap-site-boundary-fill',
+    ]);
+
+    ensureLayer(
+      map,
+      {
+        id: SUNHOURS_LAYER_ID,
+        type: 'fill',
+        source: SUNHOURS_SOURCE_ID,
+        layout: {
+          visibility: options.sunHoursVisible ? 'visible' : 'none',
+        },
+        paint: {
+          'fill-color': [
+            'step',
+            ['coalesce', ['get', 'minHours'], 0],
+            '#312e81',
+            0.5,
+            '#1d4ed8',
+            2,
+            '#0284c7',
+            4,
+            '#14b8a6',
+            6,
+            '#facc15',
+            8,
+            '#f59e0b',
+            10,
+            '#ea580c',
+          ],
+          'fill-opacity': 0.55,
+        },
+      },
+      sunHoursBeforeId,
+    );
+    setLayerVisibility(map, SUNHOURS_LAYER_ID, options.sunHoursVisible);
+
+    // -------------------------------------------------------------------------
+    // 2. Building Cast Shadows Layer (gravitymap-source-shadows + gravitymap-layer-shadows-fill)
+    // -------------------------------------------------------------------------
+    const shadowFeatures =
+      options.shadowsVisible && options.sunAnalysis
+        ? (options.sunAnalysis.shadows as unknown as GeoJSON.Feature[])
+        : [];
+    upsertGeoJSONSource(map, SHADOWS_SOURCE_ID, shadowFeatures);
+
+    // Positioned immediately before gravitymap-layer-building-fill so building roofs sit cleanly above ground shadows
+    const shadowsBeforeId = getFirstExistingLayer(map, [
+      'gravitymap-layer-building-fill',
+      'gravitymap-site-boundary-fill',
+    ]);
+
+    ensureLayer(
+      map,
+      {
+        id: SHADOWS_LAYER_ID,
+        type: 'fill',
+        source: SHADOWS_SOURCE_ID,
+        layout: {
+          visibility: options.shadowsVisible ? 'visible' : 'none',
+        },
+        paint: {
+          'fill-color': '#0f172a',
+          'fill-opacity': 0.28,
+        },
+      },
+      shadowsBeforeId,
+    );
+    setLayerVisibility(map, SHADOWS_LAYER_ID, options.shadowsVisible);
+
+    // -------------------------------------------------------------------------
+    // 3. On-Map Stereographic Sun Path Overlay (lines + markers)
+    // -------------------------------------------------------------------------
+    let lineFeatures: GeoJSON.Feature[] = [];
+    let markerFeatures: GeoJSON.Feature[] = [];
+
+    if (
+      options.sunPathOverlayVisible &&
+      options.sunPathDiagram &&
+      options.origin
+    ) {
+      const raw = generateSunPathMapFeatures(
+        options.sunPathDiagram,
+        options.origin,
+        180,
+      );
+      if (Array.isArray(raw)) {
+        for (const feat of raw) {
+          const gType = feat.geometry?.type;
+          if (gType === 'Point' || gType === 'MultiPoint') {
+            markerFeatures.push(feat);
+          } else {
+            lineFeatures.push(feat);
+          }
+        }
+      } else if (raw && typeof raw === 'object') {
+        const rawObj = raw as {
+          lines?: GeoJSON.FeatureCollection<GeoJSON.LineString> | GeoJSON.Feature[];
+          markers?: GeoJSON.FeatureCollection<GeoJSON.Point> | GeoJSON.Feature[];
+        };
+        const linesVal = rawObj.lines;
+        lineFeatures = Array.isArray(linesVal)
+          ? linesVal
+          : ((linesVal as GeoJSON.FeatureCollection<GeoJSON.LineString>)?.features ?? []);
+        const markersVal = rawObj.markers;
+        markerFeatures = Array.isArray(markersVal)
+          ? markersVal
+          : ((markersVal as GeoJSON.FeatureCollection<GeoJSON.Point>)?.features ?? []);
+      }
+    }
+
+    upsertGeoJSONSource(map, SUNPATH_LINES_SOURCE_ID, lineFeatures);
+    upsertGeoJSONSource(map, SUNPATH_MARKERS_SOURCE_ID, markerFeatures);
+
+    const sunPathBeforeId = getFirstExistingLayer(map, [
+      'gravitymap-site-boundary-outline',
+    ]);
+
+    ensureLayer(
+      map,
+      {
+        id: SUNPATH_LINES_LAYER_ID,
+        type: 'line',
+        source: SUNPATH_LINES_SOURCE_ID,
+        layout: {
+          'line-cap': 'round',
+          'line-join': 'round',
+          visibility: options.sunPathOverlayVisible ? 'visible' : 'none',
+        },
+        paint: {
+          'line-color': ['coalesce', ['get', 'stroke'], '#eab308'],
+          'line-width': ['coalesce', ['get', 'strokeWidth'], 1.8],
+          'line-opacity': 0.85,
+        },
+      },
+      sunPathBeforeId,
+    );
+    setLayerVisibility(
+      map,
+      SUNPATH_LINES_LAYER_ID,
+      options.sunPathOverlayVisible,
+    );
+
+    ensureLayer(
+      map,
+      {
+        id: SUNPATH_MARKERS_LAYER_ID,
+        type: 'circle',
+        source: SUNPATH_MARKERS_SOURCE_ID,
+        layout: {
+          visibility: options.sunPathOverlayVisible ? 'visible' : 'none',
+        },
+        paint: {
+          'circle-radius': ['coalesce', ['get', 'radius'], 5.5],
+          'circle-color': ['coalesce', ['get', 'color'], '#f59e0b'],
+          'circle-stroke-width': 1.8,
+          'circle-stroke-color': '#ffffff',
+        },
+      },
+      sunPathBeforeId,
+    );
+    setLayerVisibility(
+      map,
+      SUNPATH_MARKERS_LAYER_ID,
+      options.sunPathOverlayVisible,
+    );
+  } catch (err) {
+    console.error('Failed to sync analysis map layers:', err);
+  }
+}
+
+/**
+ * Removes all sun & shadow analysis layers and GeoJSON sources from the map.
+ */
+export function removeAnalysisMapLayers(map: maplibregl.Map): void {
+  const layerIds = [
+    SUNPATH_MARKERS_LAYER_ID,
+    SUNPATH_LINES_LAYER_ID,
+    SHADOWS_LAYER_ID,
+    SUNHOURS_LAYER_ID,
+  ];
+  for (const id of layerIds) {
+    if (map.getLayer(id)) {
+      map.removeLayer(id);
+    }
+  }
+
+  const sourceIds = [
+    SUNPATH_MARKERS_SOURCE_ID,
+    SUNPATH_LINES_SOURCE_ID,
+    SHADOWS_SOURCE_ID,
+    SUNHOURS_SOURCE_ID,
+  ];
+  for (const id of sourceIds) {
+    if (map.getSource(id)) {
+      map.removeSource(id);
+    }
+  }
+}

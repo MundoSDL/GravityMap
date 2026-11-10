@@ -15,6 +15,8 @@ import { DrawToolbar } from '../ui/DrawToolbar';
 import { SiteLoadPanel } from '../ui/SiteLoadPanel';
 import { BuildingInspectorCard } from '../ui/BuildingInspector';
 import { TerrainPanel } from '../ui/TerrainPanel';
+import { SunStudyPanel } from '../ui/SunStudyPanel';
+import { WindRosePanel } from '../ui/WindRosePanel';
 import { StatusBar } from '../ui/StatusBar';
 import { MapView } from '../map/MapView';
 
@@ -35,7 +37,7 @@ export function App() {
       <header class="top-bar" role="banner">
         <div class="brand">
           <span>GravityMap</span>
-          <span class="brand-badge">v0.1 · Phase 3</span>
+          <span class="brand-badge">v0.1 · Phase 4</span>
           <span
             data-testid="project-name"
             style={{
@@ -179,17 +181,19 @@ export function App() {
               borderTop: '1px solid var(--border-subtle)',
             }}
           >
-            <h2 class="section-title">Sun, Shadows & Wind</h2>
-            <p
-              style={{
-                fontSize: '0.8rem',
-                color: 'var(--text-secondary)',
-                lineHeight: 1.45,
-              }}
-            >
-              Solar path, shadow studies, accumulated sun-hours, and ERA5 wind rose arrive in
-              Phase 4.
-            </p>
+            <h2 class="section-title">Sun, Shadows & Solar Hours</h2>
+            <SunStudyPanel />
+          </div>
+
+          <div
+            style={{
+              marginTop: '20px',
+              paddingTop: '16px',
+              borderTop: '1px solid var(--border-subtle)',
+            }}
+          >
+            <h2 class="section-title">ERA5 Wind Rose</h2>
+            <WindRosePanel />
           </div>
         </aside>
       </main>

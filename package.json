@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@mapbox/vector-tile": "3.0.0",
+    "@photostructure/tz-lookup": "^11.7.0",
     "@preact/signals": "2.11.4",
     "@turf/area": "7.4.0",
     "@turf/bbox": "7.4.0",
@@ -26,6 +27,7 @@
     "@turf/buffer": "7.4.0",
     "@turf/centroid": "7.4.0",
     "@turf/helpers": "7.4.0",
+    "@types/suncalc": "^1.9.2",
     "comlink": "4.4.2",
     "d3-contour": "4.0.3",
     "idb-keyval": "6.3.0",
@@ -36,6 +38,7 @@
     "polygon-clipping": "0.15.7",
     "preact": "10.29.8",
     "proj4": "2.22.0",
+    "suncalc": "^2.1.2",
     "terra-draw": "1.39.0",
     "terra-draw-maplibre-gl-adapter": "1.5.0"
   },

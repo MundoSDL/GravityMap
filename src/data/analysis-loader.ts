@@ -1,0 +1,514 @@
+// src/data/analysis-loader.ts
+import { computed, effect, signal } from '@preact/signals';
+import * as Comlink from 'comlink';
+import {
+  computeSunPathDiagramData,
+  getLocalSolarNoonMinutes,
+  type SolarPositionResult,
+  type SolarPresetId,
+  type SunHoursBandProps,
+  type SunPathDiagramData,
+} from '../analysis/sun';
+import {
+  loadWindRoseForLocation,
+  type WindSeason,
+} from '../analysis/wind';
+import type { BuildingProps, SunAnalysis, WindRose } from '../model/types';
+import { buildingHeightOverrides, siteModel } from './site-loader';
+import {
+  cancelAnalysisJob,
+  computeShadowsDirect,
+  computeSunHoursDirect,
+  type AnalysisWorkerApi,
+  type ComputeShadowsParams,
+  type ComputeShadowsResult,
+  type ComputeSunHoursParams,
+  type ComputeSunHoursResult,
+} from '../workers/analysis.worker';
+
+export type { SolarPresetId, SunHoursBandProps, SunPathDiagramData, WindSeason };
+
+// ---------------------------------------------------------------------------
+// 1. Reactive Analysis Signals
+// ---------------------------------------------------------------------------
+export const sunDateIso = signal<string>('2026-06-21');
+export const sunTimeMinutes = signal<number>(12 * 60); // 720 = 12:00
+export const shadowsVisible = signal<boolean>(true);
+export const sunHoursVisible = signal<boolean>(false);
+export const sunPathOverlayVisible = signal<boolean>(false);
+export const windMapOverlayVisible = signal<boolean>(true);
+export const windSeason = signal<WindSeason>('annual');
+
+export const solarPosition = signal<SolarPositionResult | null>(null);
+export const sunAnalysisResult = signal<SunAnalysis | null>(null);
+export const sunHoursResult = signal<ComputeSunHoursResult | null>(null);
+export const sunPathDiagram = signal<SunPathDiagramData | null>(null);
+export const windRoseResult = signal<WindRose | null>(null);
+
+export const isLoadingShadows = signal<boolean>(false);
+export const isLoadingSunHours = signal<boolean>(false);
+export const isLoadingWind = signal<boolean>(false);
+export const analysisError = signal<string | null>(null);
+
+// ---------------------------------------------------------------------------
+// 2. Computed Signals
+// ---------------------------------------------------------------------------
+export const effectiveBuildingFeatures = computed<
+  Array<GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, BuildingProps>>
+>(() => {
+  const model = siteModel.value;
+  if (!model) return [];
+  const buildings = (model.layers.building ?? []) as Array<
+    GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, BuildingProps>
+  >;
+  const parts = (model.layers.building_part ?? []) as Array<
+    GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, BuildingProps>
+  >;
+  return [...buildings, ...parts];
+});
+
+export const sunHoursBands = computed<
+  Array<GeoJSON.Feature<GeoJSON.MultiPolygon, SunHoursBandProps>>
+>(() => {
+  const res = sunHoursResult.value as unknown as {
+    bandPolygons?: Array<GeoJSON.Feature<GeoJSON.MultiPolygon, SunHoursBandProps>>;
+    bands?: Array<GeoJSON.Feature<GeoJSON.MultiPolygon, SunHoursBandProps>>;
+  } | null;
+  return res?.bandPolygons ?? res?.bands ?? [];
+});
+
+// ---------------------------------------------------------------------------
+// 3. Worker Singleton & Job Management
+// ---------------------------------------------------------------------------
+let workerInstance: Worker | null = null;
+let workerRemote: Comlink.Remote<AnalysisWorkerApi> | null = null;
+
+let activeShadowJobId: string | null = null;
+let shadowJobCounter = 0;
+let shadowDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+let activeSunHoursJobId: string | null = null;
+let sunHoursJobCounter = 0;
+
+function getOrCreateWorker(): Comlink.Remote<AnalysisWorkerApi> | null {
+  if (workerRemote) {
+    return workerRemote;
+  }
+  if (typeof Worker === 'undefined') {
+    return null;
+  }
+  try {
+    workerInstance = new Worker(
+      new URL('../workers/analysis.worker.ts', import.meta.url),
+      { type: 'module' },
+    );
+    workerRemote = Comlink.wrap<AnalysisWorkerApi>(workerInstance);
+    return workerRemote;
+  } catch {
+    return null;
+  }
+}
+
+export function abortShadows(): void {
+  if (activeShadowJobId) {
+    const toCancel = activeShadowJobId;
+    activeShadowJobId = null;
+    cancelAnalysisJob(toCancel);
+    if (workerRemote) {
+      void workerRemote.cancelAnalysisJob(toCancel);
+    }
+  }
+  isLoadingShadows.value = false;
+}
+
+export function abortSunHours(): void {
+  if (activeSunHoursJobId) {
+    const toCancel = activeSunHoursJobId;
+    activeSunHoursJobId = null;
+    cancelAnalysisJob(toCancel);
+    if (workerRemote) {
+      void workerRemote.cancelAnalysisJob(toCancel);
+    }
+  }
+  isLoadingSunHours.value = false;
+}
+
+function parseCurrentDate(): { year: number; month: number; day: number } {
+  const [yStr, mStr, dStr] = sunDateIso.value.split('-');
+  return {
+    year: Number(yStr ?? 2026),
+    month: Number(mStr ?? 6),
+    day: Number(dStr ?? 21),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 4. Analysis Execution Actions
+// ---------------------------------------------------------------------------
+
+function updateSunPathDiagramInternal(): void {
+  const model = siteModel.value;
+  if (!model || !model.origin) return;
+  const { lat, lon } = model.origin;
+  const { year, month, day } = parseCurrentDate();
+
+  try {
+    const diagram = computeSunPathDiagramData(
+      lat,
+      lon,
+      year,
+      month,
+      day,
+      sunTimeMinutes.value,
+    );
+    sunPathDiagram.value = diagram;
+    if (diagram.activePosition) {
+      solarPosition.value = diagram.activePosition;
+    }
+  } catch (err) {
+    console.warn('Failed to compute sun path diagram:', err);
+  }
+}
+
+/**
+ * Recomputes building cast shadows for the current site model and date/time.
+ * Keeps existing shadows displayed on the map until the new worker result arrives.
+ */
+export async function refreshShadowsForCurrentSite(): Promise<void> {
+  const model = siteModel.value;
+  if (!model || !model.origin || !model.boundary) return;
+
+  abortShadows();
+  const jobId = `shadow-job-${++shadowJobCounter}`;
+  activeShadowJobId = jobId;
+  isLoadingShadows.value = true;
+  analysisError.value = null;
+
+  const buildings = effectiveBuildingFeatures.value;
+  const { year, month, day } = parseCurrentDate();
+
+  const params: ComputeShadowsParams = {
+    jobId,
+    buildings,
+    boundary: model.boundary,
+    origin: model.origin,
+    contextBuffer_m: model.contextBuffer_m,
+    year,
+    month,
+    day,
+    minutesFromMidnight: sunTimeMinutes.value,
+  };
+
+  try {
+    const worker = getOrCreateWorker();
+    let result: ComputeShadowsResult;
+
+    if (worker) {
+      try {
+        result = await worker.computeShadowsInstant(params);
+      } catch (workerErr) {
+        console.warn('Shadow worker failed, falling back to direct:', workerErr);
+        result = computeShadowsDirect(params);
+      }
+    } else {
+      result = computeShadowsDirect(params);
+    }
+
+    if (activeShadowJobId !== jobId) {
+      return;
+    }
+
+    solarPosition.value = result.solarPosition;
+
+    const sunAnalysis: SunAnalysis = {
+      dateIso: result.sunAnalysis.dateIso,
+      altitude_deg: result.sunAnalysis.altitude_deg,
+      bearing_deg: result.sunAnalysis.bearing_deg,
+      shadows: result.sunAnalysis.shadows,
+      sunHoursGrid: sunAnalysisResult.value?.sunHoursGrid,
+    };
+
+    sunAnalysisResult.value = sunAnalysis;
+
+    // Update siteModel.value.analysis.sun
+    const currentModel = siteModel.value;
+    if (currentModel && currentModel.id === model.id) {
+      siteModel.value = {
+        ...currentModel,
+        analysis: {
+          ...currentModel.analysis,
+          sun: sunAnalysis,
+        },
+      };
+    }
+  } catch (err: unknown) {
+    if (activeShadowJobId !== jobId) return;
+    const isAbort =
+      (err instanceof Error && err.name === 'AbortError') ||
+      (err instanceof Error && err.message.includes('cancelled'));
+    if (!isAbort) {
+      const msg = err instanceof Error ? err.message : String(err);
+      analysisError.value = msg;
+      console.error('Failed to compute shadows:', err);
+    }
+  } finally {
+    if (activeShadowJobId === jobId) {
+      isLoadingShadows.value = false;
+      activeShadowJobId = null;
+    }
+  }
+}
+
+/**
+ * Computes the 2m daily sun-hours heatmap grid and vector contour bands
+ * across the site for the current date.
+ */
+export async function computeSiteSunHours(): Promise<void> {
+  const model = siteModel.value;
+  if (!model || !model.origin || !model.boundary) return;
+
+  abortSunHours();
+  const jobId = `sunhours-job-${++sunHoursJobCounter}`;
+  activeSunHoursJobId = jobId;
+  isLoadingSunHours.value = true;
+  analysisError.value = null;
+
+  const buildings = effectiveBuildingFeatures.value;
+  const { year, month, day } = parseCurrentDate();
+
+  const params: ComputeSunHoursParams = {
+    jobId,
+    buildings,
+    boundary: model.boundary,
+    origin: model.origin,
+    contextBuffer_m: model.contextBuffer_m,
+    year,
+    month,
+    day,
+    cellSize_m: 2,
+  };
+
+  try {
+    const worker = getOrCreateWorker();
+    let result: ComputeSunHoursResult;
+
+    if (worker) {
+      try {
+        result = await worker.computeSunHours(params);
+      } catch (workerErr) {
+        console.warn('Sun-hours worker failed, falling back to direct:', workerErr);
+        result = computeSunHoursDirect(params);
+      }
+    } else {
+      result = computeSunHoursDirect(params);
+    }
+
+    if (activeSunHoursJobId !== jobId) {
+      return;
+    }
+
+    sunHoursResult.value = result;
+
+    if (sunAnalysisResult.value) {
+      sunAnalysisResult.value = {
+        ...sunAnalysisResult.value,
+        sunHoursGrid: {
+          width: result.width,
+          height: result.height,
+          cellSize_m: result.cellSize_m,
+          values: result.values,
+        },
+      };
+    }
+  } catch (err: unknown) {
+    if (activeSunHoursJobId !== jobId) return;
+    const isAbort =
+      (err instanceof Error && err.name === 'AbortError') ||
+      (err instanceof Error && err.message.includes('cancelled'));
+    if (!isAbort) {
+      const msg = err instanceof Error ? err.message : String(err);
+      analysisError.value = msg;
+      console.error('Failed to compute sun hours:', err);
+    }
+  } finally {
+    if (activeSunHoursJobId === jobId) {
+      isLoadingSunHours.value = false;
+      activeSunHoursJobId = null;
+    }
+  }
+}
+
+/**
+ * Loads and bins ERA5 archive wind data from Open-Meteo for the current site origin and season.
+ */
+export async function refreshWindRoseForCurrentSite(): Promise<void> {
+  const model = siteModel.value;
+  if (!model || !model.origin) return;
+
+  const { lat, lon } = model.origin;
+  const season = windSeason.value;
+  isLoadingWind.value = true;
+  analysisError.value = null;
+
+  try {
+    const { windRose } = await loadWindRoseForLocation(lat, lon, season);
+    windRoseResult.value = windRose;
+
+    const currentModel = siteModel.value;
+    if (currentModel && currentModel.id === model.id) {
+      const updatedSources = currentModel.sourcesUsed.includes('open-meteo-archive')
+        ? currentModel.sourcesUsed
+        : [...currentModel.sourcesUsed, 'open-meteo-archive'];
+
+      siteModel.value = {
+        ...currentModel,
+        analysis: {
+          ...currentModel.analysis,
+          wind: windRose,
+        },
+        sourcesUsed: updatedSources,
+      };
+    }
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    analysisError.value = msg;
+    console.error('Failed to load wind rose:', err);
+  } finally {
+    isLoadingWind.value = false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 5. User Action Handlers
+// ---------------------------------------------------------------------------
+
+export function setSunDateIso(dateIso: string): void {
+  sunDateIso.value = dateIso;
+  updateSunPathDiagramInternal();
+  void refreshShadowsForCurrentSite();
+  if (sunHoursVisible.value) {
+    void computeSiteSunHours();
+  }
+}
+
+const PRESET_MONTH_DAYS: Record<SolarPresetId, string> = {
+  spring_equinox: '03-20',
+  summer_solstice: '06-21',
+  autumn_equinox: '09-22',
+  winter_solstice: '12-21',
+};
+
+export function applySolarPreset(presetId: SolarPresetId): void {
+  const currentIso = sunDateIso.value;
+  const year = currentIso.slice(0, 4) || '2026';
+  const monthDay = PRESET_MONTH_DAYS[presetId] ?? '06-21';
+  setSunDateIso(`${year}-${monthDay}`);
+}
+
+/**
+ * Live time scrubbing with 40ms debounce for shadows while keeping previous shadows displayed.
+ */
+export function setSunTimeMinutes(minutes: number): void {
+  sunTimeMinutes.value = minutes;
+  updateSunPathDiagramInternal();
+
+  if (shadowDebounceTimer !== null) {
+    clearTimeout(shadowDebounceTimer);
+  }
+  shadowDebounceTimer = setTimeout(() => {
+    shadowDebounceTimer = null;
+    void refreshShadowsForCurrentSite();
+  }, 40);
+}
+
+export function setSunTimeToSolarNoon(): void {
+  const model = siteModel.value;
+  if (!model || !model.origin) return;
+
+  const { year, month, day } = parseCurrentDate();
+  const { lat, lon } = model.origin;
+
+  let noonMinutes = 720;
+  try {
+    const res = getLocalSolarNoonMinutes(year, month, day, lat, lon);
+    noonMinutes = res.minutesFromMidnight;
+  } catch (err) {
+    console.warn('Failed to compute solar noon minutes, defaulting to 12:00:', err);
+  }
+
+  setSunTimeMinutes(Math.round(noonMinutes));
+}
+
+export function toggleShadows(): void {
+  shadowsVisible.value = !shadowsVisible.value;
+}
+
+export function toggleSunHours(): void {
+  const next = !sunHoursVisible.value;
+  sunHoursVisible.value = next;
+  if (next && (!sunHoursResult.value || sunHoursBands.value.length === 0)) {
+    void computeSiteSunHours();
+  }
+}
+
+export function toggleSunPathOverlay(): void {
+  sunPathOverlayVisible.value = !sunPathOverlayVisible.value;
+}
+
+export function toggleWindMapOverlay(): void {
+  windMapOverlayVisible.value = !windMapOverlayVisible.value;
+}
+
+export function setWindSeason(season: WindSeason): void {
+  windSeason.value = season;
+  void refreshWindRoseForCurrentSite();
+}
+
+// ---------------------------------------------------------------------------
+// 6. Automatic Site & Building Watcher
+// ---------------------------------------------------------------------------
+let lastProcessedSiteId: string | null = null;
+let lastBuildingSignature: string | null = null;
+
+effect(() => {
+  const model = siteModel.value;
+  if (!model) {
+    lastProcessedSiteId = null;
+    lastBuildingSignature = null;
+    sunAnalysisResult.value = null;
+    sunHoursResult.value = null;
+    sunPathDiagram.value = null;
+    windRoseResult.value = null;
+    solarPosition.value = null;
+    abortShadows();
+    abortSunHours();
+    return;
+  }
+
+  const buildings = effectiveBuildingFeatures.value;
+  const buildingSignature = `${model.id}:${buildings.length}:${Object.entries(
+    buildingHeightOverrides.value,
+  )
+    .map(([k, v]) => `${k}:${v}`)
+    .join(',')}`;
+
+  const siteChanged = model.id !== lastProcessedSiteId;
+  const buildingsChanged = buildingSignature !== lastBuildingSignature;
+
+  if (siteChanged || buildingsChanged) {
+    lastProcessedSiteId = model.id;
+    lastBuildingSignature = buildingSignature;
+
+    updateSunPathDiagramInternal();
+    void refreshShadowsForCurrentSite();
+
+    if (siteChanged) {
+      void refreshWindRoseForCurrentSite();
+      if (sunHoursVisible.value) {
+        void computeSiteSunHours();
+      }
+    } else if (sunHoursVisible.value) {
+      void computeSiteSunHours();
+    }
+  }
+});

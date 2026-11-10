@@ -19,6 +19,7 @@ import {
   syncSiteModelLayers,
 } from './site-layers';
 import { syncTerrainMapLayers } from './terrain-layers';
+import { syncAnalysisMapLayers } from './analysis-layers';
 import {
   layerVisibility,
   selectedBuildingId,
@@ -30,7 +31,16 @@ import {
   slopeOverlayVisible,
   terrainResult,
 } from '../data/terrain-loader';
+import {
+  shadowsVisible,
+  sunHoursVisible,
+  sunPathOverlayVisible,
+  sunAnalysisResult,
+  sunHoursBands,
+  sunPathDiagram,
+} from '../data/analysis-loader';
 import { BuildingHoverTooltip } from '../ui/BuildingInspector';
+import { WindRoseMapOverlay } from '../ui/WindRosePanel';
 import type { BasemapStyleId } from '../storage/projects';
 import {
   siteBoundary,
@@ -405,6 +415,15 @@ export function MapView() {
         contoursVisible: contoursVisible.value,
         slopeOverlayVisible: slopeOverlayVisible.value,
         terrainResult: terrainResult.value,
+      });
+      syncAnalysisMapLayers(targetMap, {
+        shadowsVisible: shadowsVisible.value,
+        sunHoursVisible: sunHoursVisible.value,
+        sunPathOverlayVisible: sunPathOverlayVisible.value,
+        sunAnalysis: sunAnalysisResult.value,
+        sunHoursBands: sunHoursBands.value,
+        sunPathDiagram: sunPathDiagram.value,
+        origin: siteModel.value?.origin ?? null,
       });
 
       const draw = new TerraDraw({
@@ -967,6 +986,18 @@ export function MapView() {
       });
     });
 
+    const disposeAnalysisLayersEffect = effect(() => {
+      syncAnalysisMapLayers(map, {
+        shadowsVisible: shadowsVisible.value,
+        sunHoursVisible: sunHoursVisible.value,
+        sunPathOverlayVisible: sunPathOverlayVisible.value,
+        sunAnalysis: sunAnalysisResult.value,
+        sunHoursBands: sunHoursBands.value,
+        sunPathDiagram: sunPathDiagram.value,
+        origin: siteModel.value?.origin ?? null,
+      });
+    });
+
     const disposeDrawModeEffect = effect(() => {
       const mode = drawMode.value;
       const draw = drawRef.current;
@@ -1085,6 +1116,7 @@ export function MapView() {
       detachBuildingInteractions();
       disposeSiteLayersEffect();
       disposeTerrainLayersEffect();
+      disposeAnalysisLayersEffect();
       disposeDrawModeEffect();
       disposeBoundaryEffect();
       disposeFlyToEffect();
@@ -1134,6 +1166,7 @@ export function MapView() {
       />
 
       <BuildingHoverTooltip />
+      <WindRoseMapOverlay />
 
       {/* Navigation Mode Pill & 3D Camera Shortcuts HUD */}
       <div

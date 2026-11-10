@@ -1,5 +1,6 @@
 // src/map/site-layers.ts
 import type maplibregl from 'maplibre-gl';
+import { solarPosition, sunAnalysisResult } from '../data/analysis-loader';
 import {
   hoveredBuilding,
   selectedBuildingId,
@@ -12,19 +13,100 @@ import type {
   LayerId,
   SiteModel,
 } from '../model/types';
-import { drawMode } from '../state/project';
+import { basemapStyle, drawMode } from '../state/project';
+import { ensureMapHatchPattern } from '../style/hatches';
+import {
+  applySolarLightingToMap,
+  blendColorWithSolarTint,
+  computeSolarAtmosphere,
+  SOLAR_ATMOSPHERE_LAYER_ID,
+} from '../style/solar-lighting';
+import {
+  activeStylePreset,
+  diagramMode,
+  mmToScreenPx,
+  previewScaleRatio,
+  solarAtmosphereEnabled,
+} from '../style/state';
+import type { AttributeColorRule, LayerStyle } from '../style/types';
+import { is3DBasemapStyle } from './basemaps';
 
+export const DIAGRAM_BG_LAYER_ID = 'gravitymap-layer-diagram-bg';
 export const BUILDING_FILL_LAYER_ID = 'gravitymap-layer-building-fill';
+export const BUILDING_HATCH_LAYER_ID = 'gravitymap-layer-building-hatch';
 export const BUILDING_LINE_LAYER_ID = 'gravitymap-layer-building-line';
 export const BUILDING_PART_FILL_LAYER_ID = 'gravitymap-layer-building-part-fill';
 export const BUILDING_PART_LINE_LAYER_ID = 'gravitymap-layer-building-part-line';
+export const BUILDING_3D_LAYER_ID = 'gravitymap-layer-building-3d';
+export const BUILDING_PART_3D_LAYER_ID = 'gravitymap-layer-building-part-3d';
+export const BUILDING_LABEL_LAYER_ID = 'gravitymap-layer-building-label';
 
 const BOUNDARY_FALLBACK_FILL_LAYER = 'gravitymap-site-boundary-fill';
+const BOUNDARY_FALLBACK_LINE_LAYER = 'gravitymap-site-boundary-line';
+
+/**
+ * Canonical bottom-to-top Z-order for all GravityMap layers on the MapLibre canvas.
+ * Cast shadows (10) sit strictly ABOVE ground, green, water, and roads (3-9)
+ * and strictly BELOW 2D/3D buildings (11-12).
+ */
+export const GRAVITYMAP_LAYER_Z_ORDER: readonly string[] = [
+  // 1. Diagram background
+  DIAGRAM_BG_LAYER_ID,
+  // 2. Terrain hillshade
+  'gravitymap-layer-hillshade',
+  // 3. Landuse
+  'gravitymap-layer-landuse-fill',
+  // 4. Terrain slope classes
+  'gravitymap-layer-slope-fill',
+  // 5. Green areas
+  'gravitymap-layer-green-fill',
+  'gravitymap-layer-green-line',
+  // 6. Water & waterways
+  'gravitymap-layer-water-fill',
+  'gravitymap-layer-water-line',
+  'gravitymap-layer-waterway-line',
+  // 7. Sun-hours heatmap
+  'gravitymap-layer-sunhours-fill',
+  // 8. Elevation contours
+  'gravitymap-layer-contours-line',
+  'gravitymap-layer-contours-label',
+  // 9. Rail & roads
+  'gravitymap-layer-rail-line',
+  'gravitymap-layer-road-casing',
+  'gravitymap-layer-road-fill',
+  // 10. Building cast shadows (above ground/streets, below buildings)
+  'gravitymap-layer-shadows-fill',
+  'gravitymap-layer-shadows-line',
+  // 11. 2D building footprints & hatches
+  BUILDING_PART_FILL_LAYER_ID,
+  BUILDING_PART_LINE_LAYER_ID,
+  BUILDING_FILL_LAYER_ID,
+  BUILDING_HATCH_LAYER_ID,
+  BUILDING_LINE_LAYER_ID,
+  BUILDING_LABEL_LAYER_ID,
+  // 12. 3D building extrusions (Liberty 3D mode)
+  BUILDING_PART_3D_LAYER_ID,
+  BUILDING_3D_LAYER_ID,
+  // 13. Site boundary
+  BOUNDARY_FALLBACK_FILL_LAYER,
+  BOUNDARY_FALLBACK_LINE_LAYER,
+  // 14. On-map stereographic sun path overlay
+  'gravitymap-layer-sunpath-lines',
+  'gravitymap-layer-sunpath-markers',
+  // 15. Solar color-temperature atmospheric tint
+  SOLAR_ATMOSPHERE_LAYER_ID,
+] as const;
 
 const EMPTY_FEATURE_COLLECTION: GeoJSON.FeatureCollection = {
   type: 'FeatureCollection',
   features: [],
 };
+
+// Stores original visibility of basemap layers so we can restore them cleanly when exiting diagramMode
+const basemapOriginalVisibility = new WeakMap<
+  maplibregl.Map,
+  Map<string, 'visible' | 'none'>
+>();
 
 function getSourceId(layer: LayerId): string {
   return `gravitymap-source-${layer}`;
@@ -40,7 +122,9 @@ function upsertGeoJSONSource(
       ? { type: 'FeatureCollection', features }
       : EMPTY_FEATURE_COLLECTION;
 
-  const existing = map.getSource(sourceId) as maplibregl.GeoJSONSource | undefined;
+  const existing = map.getSource(sourceId) as
+    | maplibregl.GeoJSONSource
+    | undefined;
   if (existing) {
     existing.setData(data);
   } else {
@@ -73,9 +157,185 @@ function ensureLayer(
   }
 }
 
+function isConflictingBasemap3DBuildingLayer(layer: {
+  id: string;
+  type: string;
+}): boolean {
+  if (layer.id.startsWith('gravitymap-') || layer.id.startsWith('td-')) {
+    return false;
+  }
+  if (layer.type === 'fill-extrusion') {
+    return true;
+  }
+  const lowerId = layer.id.toLowerCase();
+  return (
+    lowerId === 'building-3d' ||
+    lowerId === 'buildings-3d' ||
+    lowerId === 'building-extrusion' ||
+    lowerId === 'building-3d-extrusion'
+  );
+}
+
+/**
+ * Manages basemap layer visibilities for:
+ * 1. `diagramMode`: hides all non-GravityMap basemap layers so pure architectural diagrams have zero basemap bleed-through.
+ * 2. `Liberty 3D` when a `SiteModel` is loaded: hides the basemap's own static `building-3d` (`fill-extrusion`) layers
+ *    so our normalized SiteModel 3D extrusions & live solar shadows render without Z-fighting.
+ */
+function syncBasemapLayerVisibility(
+  map: maplibregl.Map,
+  isDiagramMode: boolean,
+  hasSiteModel: boolean,
+  is3DBasemap: boolean,
+): void {
+  try {
+    const style = typeof map.getStyle === 'function' ? map.getStyle() : null;
+    const styleLayers = style?.layers ?? [];
+    if (styleLayers.length === 0) return;
+
+    let savedMap = basemapOriginalVisibility.get(map);
+    if (!savedMap) {
+      savedMap = new Map<string, 'visible' | 'none'>();
+      basemapOriginalVisibility.set(map, savedMap);
+    }
+
+    for (const layer of styleLayers) {
+      if (layer.id.startsWith('gravitymap-') || layer.id.startsWith('td-')) {
+        continue;
+      }
+
+      if (!savedMap.has(layer.id)) {
+        const currentVis =
+          (map.getLayoutProperty(layer.id, 'visibility') as
+            | 'visible'
+            | 'none'
+            | undefined) ?? 'visible';
+        savedMap.set(layer.id, currentVis === 'none' ? 'none' : 'visible');
+      }
+
+      if (isDiagramMode) {
+        map.setLayoutProperty(layer.id, 'visibility', 'none');
+      } else if (
+        hasSiteModel &&
+        is3DBasemap &&
+        isConflictingBasemap3DBuildingLayer(layer)
+      ) {
+        map.setLayoutProperty(layer.id, 'visibility', 'none');
+      } else {
+        const orig = savedMap.get(layer.id) ?? 'visible';
+        map.setLayoutProperty(layer.id, 'visibility', orig);
+      }
+    }
+  } catch {
+    // Ignore if style is mid-transition
+  }
+}
+
+/**
+ * Enforces the strict bottom-to-top architectural Z-order across all `gravitymap-*` layers
+ * so landuse, green, water, roads, shadows, 2D/3D buildings, boundary, and sunpath never overlap in the wrong order.
+ */
+export function enforceGravityMapLayerOrder(map: maplibregl.Map): void {
+  if (!map.isStyleLoaded() || typeof map.moveLayer !== 'function') {
+    return;
+  }
+
+  try {
+    const existingGravityLayers = GRAVITYMAP_LAYER_Z_ORDER.filter((id) =>
+      Boolean(map.getLayer(id)),
+    );
+
+    // Move each existing layer to the top in ascending bottom-to-top sequence
+    for (const layerId of existingGravityLayers) {
+      map.moveLayer(layerId);
+    }
+
+    // Keep TerraDraw interactive drawing/editing layers on the very top if present
+    const style = typeof map.getStyle === 'function' ? map.getStyle() : null;
+    const tdLayers =
+      style?.layers?.filter((l) => l.id.startsWith('td-')) ?? [];
+    for (const tdLayer of tdLayers) {
+      if (map.getLayer(tdLayer.id)) {
+        map.moveLayer(tdLayer.id);
+      }
+    }
+  } catch {
+    // Ignore transient MapLibre layer-move errors
+  }
+}
+
+function buildBuildingColorExpression(
+  layerStyle: LayerStyle,
+  selectedId: string,
+  defaultHex: string,
+): maplibregl.DataDrivenPropertyValueSpecification<string> {
+  const baseFill = layerStyle.fill ?? defaultHex;
+  const rule: AttributeColorRule | undefined = layerStyle.byAttribute;
+
+  if (!rule || rule.stops.length === 0) {
+    return [
+      'case',
+      ['==', ['get', 'id'], selectedId],
+      '#3b82f6',
+      baseFill,
+    ];
+  }
+
+  // Numeric step rule (e.g. 'height_m')
+  if (typeof rule.stops[0]?.[0] === 'number') {
+    const sorted = [...rule.stops].sort(
+      (a, b) => Number(a[0]) - Number(b[0]),
+    );
+    const firstColor = sorted[0]?.[1] ?? rule.fallback ?? baseFill;
+    const stepExpr: unknown[] = [
+      'step',
+      ['coalesce', ['to-number', ['get', rule.field]], 9],
+      firstColor,
+    ];
+    for (const [threshold, color] of sorted) {
+      if (Number(threshold) > 0) {
+        stepExpr.push(Number(threshold), color);
+      }
+    }
+    return [
+      'case',
+      ['==', ['get', 'id'], selectedId],
+      '#3b82f6',
+      stepExpr as unknown as string,
+    ];
+  }
+
+  // Categorical match rule (e.g. 'use')
+  const matchExpr: unknown[] = [
+    'match',
+    ['coalesce', ['to-string', ['get', rule.field]], 'unknown'],
+  ];
+  for (const [val, color] of rule.stops) {
+    matchExpr.push(String(val), color);
+  }
+  matchExpr.push(rule.fallback ?? baseFill);
+
+  return [
+    'case',
+    ['==', ['get', 'id'], selectedId],
+    '#3b82f6',
+    matchExpr as unknown as string,
+  ];
+}
+
+function pxFromMmClamped(
+  mm: number | undefined,
+  fallbackMm: number,
+  scaleRatio: number,
+): number {
+  const raw = mmToScreenPx(mm ?? fallbackMm, scaleRatio);
+  return Number(Math.max(0.35, Math.min(10, raw)).toFixed(2));
+}
+
 /**
  * Synchronizes all `SiteModel` GeoJSON layers onto the MapLibre map instance
- * using the architectural "Soft Context" style preset.
+ * using the active architectural `StylePreset`, `diagramMode`, 3D building extrusions on Liberty 3D,
+ * and dynamic solar color temperature.
  */
 export function syncSiteModelLayers(
   map: maplibregl.Map,
@@ -83,10 +343,53 @@ export function syncSiteModelLayers(
   visibility: Record<LayerId, boolean>,
   selectedId: string | null,
 ): void {
+  // Read all reactive signals upfront BEFORE `isStyleLoaded()` check so `@preact/signals` effect()
+  // in MapView.tsx subscribes to every style, scale, basemap, and solar signal immediately!
+  const preset = activeStylePreset.value;
+  const isDiagram = diagramMode.value;
+  const solarEnabled = solarAtmosphereEnabled.value;
+  const scaleRatio = previewScaleRatio.value;
+  const currentBasemap = basemapStyle.value;
+  const is3D = is3DBasemapStyle(currentBasemap);
+  const currentSolarPos = solarPosition.value;
+  const currentSunAnalysis = sunAnalysisResult.value;
+
   if (!map.isStyleLoaded()) return;
 
+  const altitude_deg =
+    currentSolarPos?.altitude_deg ?? currentSunAnalysis?.altitude_deg ?? 48;
+  const bearing_deg =
+    currentSolarPos?.bearing_deg ?? currentSunAnalysis?.bearing_deg ?? 180;
+  const atm = computeSolarAtmosphere(altitude_deg, bearing_deg);
+
   try {
-    // 1. Update or create all GeoJSON sources
+    const hasModel = model !== null;
+
+    // 0. Sync basemap visibility (Diagram Mode + hide conflicting basemap 3D buildings on Liberty)
+    syncBasemapLayerVisibility(map, isDiagram, hasModel, is3D);
+
+    // 1. Ensure Diagram Mode background layer
+    ensureLayer(map, {
+      id: DIAGRAM_BG_LAYER_ID,
+      type: 'background',
+      layout: {
+        visibility: isDiagram ? 'visible' : 'none',
+      },
+      paint: {
+        'background-color': preset.background,
+        'background-opacity': 1,
+      },
+    });
+    if (map.getLayer(DIAGRAM_BG_LAYER_ID)) {
+      setLayerVisibility(map, DIAGRAM_BG_LAYER_ID, isDiagram);
+      map.setPaintProperty(
+        DIAGRAM_BG_LAYER_ID,
+        'background-color',
+        preset.background,
+      );
+    }
+
+    // 2. Update or create all GeoJSON sources
     const layerKeys: LayerId[] = [
       'landuse',
       'green',
@@ -107,8 +410,13 @@ export function syncSiteModelLayers(
       ? BOUNDARY_FALLBACK_FILL_LAYER
       : undefined;
 
-    // 2. Ensure layers in bottom-to-top architectural drawing order:
-    // (1) landuse
+    // (1) landuse — kept subtle (0.22 on basemap, up to 0.45 in diagramMode) so it never muddies the map
+    const landuseStyle = preset.layers.landuse;
+    const landuseFillColor = landuseStyle.fill ?? '#ebe7df';
+    const landuseOpacity = isDiagram
+      ? Math.min(0.45, Math.max(0.28, landuseStyle.fillOpacity ?? 0.38))
+      : Math.min(0.24, landuseStyle.fillOpacity ?? 0.22);
+
     ensureLayer(
       map,
       {
@@ -116,14 +424,36 @@ export function syncSiteModelLayers(
         type: 'fill',
         source: getSourceId('landuse'),
         paint: {
-          'fill-color': '#ebe7df',
-          'fill-opacity': 0.55,
+          'fill-color': landuseFillColor,
+          'fill-opacity': landuseOpacity,
         },
       },
       beforeLayer,
     );
+    if (map.getLayer('gravitymap-layer-landuse-fill')) {
+      map.setPaintProperty(
+        'gravitymap-layer-landuse-fill',
+        'fill-color',
+        landuseFillColor,
+      );
+      map.setPaintProperty(
+        'gravitymap-layer-landuse-fill',
+        'fill-opacity',
+        landuseOpacity,
+      );
+    }
 
     // (2) green
+    const greenStyle = preset.layers.green;
+    const greenFill = greenStyle.fill ?? '#cde0c9';
+    const greenStroke = greenStyle.stroke ?? '#a8c6a1';
+    const greenOpacity = greenStyle.fillOpacity ?? 0.68;
+    const greenLineWidth = pxFromMmClamped(
+      greenStyle.strokeWidth_mm,
+      0.18,
+      scaleRatio,
+    );
+
     ensureLayer(
       map,
       {
@@ -131,8 +461,8 @@ export function syncSiteModelLayers(
         type: 'fill',
         source: getSourceId('green'),
         paint: {
-          'fill-color': '#cde0c9',
-          'fill-opacity': 0.7,
+          'fill-color': greenFill,
+          'fill-opacity': greenOpacity,
         },
       },
       beforeLayer,
@@ -144,14 +474,54 @@ export function syncSiteModelLayers(
         type: 'line',
         source: getSourceId('green'),
         paint: {
-          'line-color': '#a8c6a1',
-          'line-width': 1,
+          'line-color': greenStroke,
+          'line-width': greenLineWidth,
         },
       },
       beforeLayer,
     );
+    if (map.getLayer('gravitymap-layer-green-fill')) {
+      map.setPaintProperty(
+        'gravitymap-layer-green-fill',
+        'fill-color',
+        greenFill,
+      );
+      map.setPaintProperty(
+        'gravitymap-layer-green-fill',
+        'fill-opacity',
+        greenOpacity,
+      );
+    }
+    if (map.getLayer('gravitymap-layer-green-line')) {
+      map.setPaintProperty(
+        'gravitymap-layer-green-line',
+        'line-color',
+        greenStroke,
+      );
+      map.setPaintProperty(
+        'gravitymap-layer-green-line',
+        'line-width',
+        greenLineWidth,
+      );
+    }
 
-    // (3) water
+    // (3) water & (4) waterway
+    const waterStyle = preset.layers.water;
+    const waterwayStyle = preset.layers.waterway;
+    const waterFill = waterStyle.fill ?? '#b8d8eb';
+    const waterStroke = waterStyle.stroke ?? '#8ab8d4';
+    const waterOpacity = waterStyle.fillOpacity ?? 0.85;
+    const waterLineWidth = pxFromMmClamped(
+      waterStyle.strokeWidth_mm,
+      0.2,
+      scaleRatio,
+    );
+    const waterwayLineWidth = pxFromMmClamped(
+      waterwayStyle.strokeWidth_mm,
+      0.35,
+      scaleRatio,
+    );
+
     ensureLayer(
       map,
       {
@@ -159,8 +529,8 @@ export function syncSiteModelLayers(
         type: 'fill',
         source: getSourceId('water'),
         paint: {
-          'fill-color': '#b8d8eb',
-          'fill-opacity': 0.85,
+          'fill-color': waterFill,
+          'fill-opacity': waterOpacity,
         },
       },
       beforeLayer,
@@ -172,14 +542,12 @@ export function syncSiteModelLayers(
         type: 'line',
         source: getSourceId('water'),
         paint: {
-          'line-color': '#8ab8d4',
-          'line-width': 1,
+          'line-color': waterStroke,
+          'line-width': waterLineWidth,
         },
       },
       beforeLayer,
     );
-
-    // (4) waterway
     ensureLayer(
       map,
       {
@@ -191,14 +559,54 @@ export function syncSiteModelLayers(
           'line-join': 'round',
         },
         paint: {
-          'line-color': '#8ab8d4',
-          'line-width': 2,
+          'line-color': waterwayStyle.stroke ?? waterStroke,
+          'line-width': waterwayLineWidth,
         },
       },
       beforeLayer,
     );
+    if (map.getLayer('gravitymap-layer-water-fill')) {
+      map.setPaintProperty(
+        'gravitymap-layer-water-fill',
+        'fill-color',
+        waterFill,
+      );
+      map.setPaintProperty(
+        'gravitymap-layer-water-fill',
+        'fill-opacity',
+        waterOpacity,
+      );
+    }
+    if (map.getLayer('gravitymap-layer-water-line')) {
+      map.setPaintProperty(
+        'gravitymap-layer-water-line',
+        'line-color',
+        waterStroke,
+      );
+      map.setPaintProperty(
+        'gravitymap-layer-water-line',
+        'line-width',
+        waterLineWidth,
+      );
+    }
+    if (map.getLayer('gravitymap-layer-waterway-line')) {
+      map.setPaintProperty(
+        'gravitymap-layer-waterway-line',
+        'line-color',
+        waterwayStyle.stroke ?? waterStroke,
+      );
+      map.setPaintProperty(
+        'gravitymap-layer-waterway-line',
+        'line-width',
+        waterwayLineWidth,
+      );
+    }
 
     // (5) rail
+    const railStyle = preset.layers.rail;
+    const railColor = railStyle.stroke ?? '#71717a';
+    const railWidth = pxFromMmClamped(railStyle.strokeWidth_mm, 0.28, scaleRatio);
+
     ensureLayer(
       map,
       {
@@ -206,15 +614,56 @@ export function syncSiteModelLayers(
         type: 'line',
         source: getSourceId('rail'),
         paint: {
-          'line-color': '#71717a',
-          'line-width': 1.5,
-          'line-dasharray': [3, 2],
+          'line-color': railColor,
+          'line-width': railWidth,
+          'line-dasharray': railStyle.dash ?? [3, 2],
         },
       },
       beforeLayer,
     );
+    if (map.getLayer('gravitymap-layer-rail-line')) {
+      map.setPaintProperty('gravitymap-layer-rail-line', 'line-color', railColor);
+      map.setPaintProperty('gravitymap-layer-rail-line', 'line-width', railWidth);
+    }
 
-    // (6) road (casing + inner fill scaled by width_m)
+    // (6) road (casing + inner fill scaled by width_m and preview scale ratio)
+    const roadStyle = preset.layers.road;
+    const roadCasingColor = roadStyle.casingColor ?? '#d4d4ce';
+    const roadFillColor = roadStyle.fill ?? roadStyle.stroke ?? '#ffffff';
+    const roadScaleFactor = Math.max(
+      0.45,
+      Math.min(2.2, 1000 / (scaleRatio || 1000)),
+    );
+
+    const roadCasingWidthExpr: maplibregl.DataDrivenPropertyValueSpecification<number> =
+      [
+        'interpolate',
+        ['linear'],
+        ['coalesce', ['get', 'width_m'], 6],
+        2,
+        Number((2.7 * roadScaleFactor).toFixed(2)),
+        6,
+        Number((5.0 * roadScaleFactor).toFixed(2)),
+        10,
+        Number((7.8 * roadScaleFactor).toFixed(2)),
+        14,
+        Number((11.0 * roadScaleFactor).toFixed(2)),
+      ];
+    const roadInnerWidthExpr: maplibregl.DataDrivenPropertyValueSpecification<number> =
+      [
+        'interpolate',
+        ['linear'],
+        ['coalesce', ['get', 'width_m'], 6],
+        2,
+        Number((1.5 * roadScaleFactor).toFixed(2)),
+        6,
+        Number((3.5 * roadScaleFactor).toFixed(2)),
+        10,
+        Number((6.0 * roadScaleFactor).toFixed(2)),
+        14,
+        Number((9.0 * roadScaleFactor).toFixed(2)),
+      ];
+
     ensureLayer(
       map,
       {
@@ -226,20 +675,8 @@ export function syncSiteModelLayers(
           'line-join': 'round',
         },
         paint: {
-          'line-color': '#d4d4ce',
-          'line-width': [
-            'interpolate',
-            ['linear'],
-            ['coalesce', ['get', 'width_m'], 6],
-            2,
-            2.7,
-            6,
-            5.0,
-            10,
-            7.8,
-            14,
-            11.0,
-          ],
+          'line-color': roadCasingColor,
+          'line-width': roadCasingWidthExpr,
         },
       },
       beforeLayer,
@@ -255,31 +692,99 @@ export function syncSiteModelLayers(
           'line-join': 'round',
         },
         paint: {
-          'line-color': '#ffffff',
-          'line-width': [
-            'interpolate',
-            ['linear'],
-            ['coalesce', ['get', 'width_m'], 6],
-            2,
-            1.5,
-            6,
-            3.5,
-            10,
-            6,
-            14,
-            9,
-          ],
+          'line-color': roadFillColor,
+          'line-width': roadInnerWidthExpr,
         },
       },
       beforeLayer,
     );
+    if (map.getLayer('gravitymap-layer-road-casing')) {
+      map.setPaintProperty(
+        'gravitymap-layer-road-casing',
+        'line-color',
+        roadCasingColor,
+      );
+      map.setPaintProperty(
+        'gravitymap-layer-road-casing',
+        'line-width',
+        roadCasingWidthExpr,
+      );
+    }
+    if (map.getLayer('gravitymap-layer-road-fill')) {
+      map.setPaintProperty(
+        'gravitymap-layer-road-fill',
+        'line-color',
+        roadFillColor,
+      );
+      map.setPaintProperty(
+        'gravitymap-layer-road-fill',
+        'line-width',
+        roadInnerWidthExpr,
+      );
+    }
 
-    // (7) building_part & building
+    // (7) building_part & building (2D + 3D extrusions + hatches)
     const activeSelectedId = selectedId ?? '';
-    const buildingFillColorExpr: maplibregl.DataDrivenPropertyValueSpecification<string> =
-      ['case', ['==', ['get', 'id'], activeSelectedId], '#3b82f6', '#d6d1c7'];
+    const buildingStyle = preset.layers.building;
+    const partStyle = preset.layers.building_part;
+
+    const tintedBuildingFill = blendColorWithSolarTint(
+      buildingStyle.fill ?? '#d6d1c7',
+      atm,
+      solarEnabled,
+    );
+    const tintedPartFill = blendColorWithSolarTint(
+      partStyle.fill ?? '#d6d1c7',
+      atm,
+      solarEnabled,
+    );
+
+    const buildingFillColorExpr = buildBuildingColorExpression(
+      { ...buildingStyle, fill: tintedBuildingFill },
+      activeSelectedId,
+      tintedBuildingFill,
+    );
+    const partFillColorExpr = buildBuildingColorExpression(
+      { ...partStyle, fill: tintedPartFill },
+      activeSelectedId,
+      tintedPartFill,
+    );
+
+    const buildingStrokeHex = buildingStyle.stroke ?? '#44403c';
+    const partStrokeHex = partStyle.stroke ?? '#57534e';
+
     const buildingLineColorExpr: maplibregl.DataDrivenPropertyValueSpecification<string> =
-      ['case', ['==', ['get', 'id'], activeSelectedId], '#1d4ed8', '#44403c'];
+      [
+        'case',
+        ['==', ['get', 'id'], activeSelectedId],
+        '#1d4ed8',
+        buildingStrokeHex,
+      ];
+    const partLineColorExpr: maplibregl.DataDrivenPropertyValueSpecification<string> =
+      [
+        'case',
+        ['==', ['get', 'id'], activeSelectedId],
+        '#1d4ed8',
+        partStrokeHex,
+      ];
+
+    const buildingLineWidth = pxFromMmClamped(
+      buildingStyle.strokeWidth_mm,
+      0.32,
+      scaleRatio,
+    );
+    const partLineWidth = pxFromMmClamped(
+      partStyle.strokeWidth_mm,
+      0.2,
+      scaleRatio,
+    );
+
+    // When in 3D mode (Liberty 3D), keep 2D fill opacity at 0.01 so 2D pointer hit-testing still works
+    // while our 3D fill-extrusion layer renders the volumetric massing above ground shadows.
+    const building2DOpacity = is3D
+      ? 0.01
+      : (buildingStyle.fillOpacity ?? 0.92);
+    const part2DOpacity = is3D ? 0.01 : (partStyle.fillOpacity ?? 0.85);
 
     ensureLayer(
       map,
@@ -288,8 +793,8 @@ export function syncSiteModelLayers(
         type: 'fill',
         source: getSourceId('building_part'),
         paint: {
-          'fill-color': buildingFillColorExpr,
-          'fill-opacity': 0.85,
+          'fill-color': partFillColorExpr,
+          'fill-opacity': part2DOpacity,
         },
       },
       beforeLayer,
@@ -301,8 +806,8 @@ export function syncSiteModelLayers(
         type: 'line',
         source: getSourceId('building_part'),
         paint: {
-          'line-color': buildingLineColorExpr,
-          'line-width': 0.8,
+          'line-color': partLineColorExpr,
+          'line-width': partLineWidth,
         },
       },
       beforeLayer,
@@ -316,11 +821,47 @@ export function syncSiteModelLayers(
         source: getSourceId('building'),
         paint: {
           'fill-color': buildingFillColorExpr,
-          'fill-opacity': 0.92,
+          'fill-opacity': building2DOpacity,
         },
       },
       beforeLayer,
     );
+
+    // Optional architectural hatch pattern overlay on 2D buildings
+    const hatchPatternId = ensureMapHatchPattern(
+      map,
+      buildingStyle.hatch ?? 'none',
+      tintedBuildingFill,
+      buildingStrokeHex,
+    );
+    if (hatchPatternId) {
+      ensureLayer(
+        map,
+        {
+          id: BUILDING_HATCH_LAYER_ID,
+          type: 'fill',
+          source: getSourceId('building'),
+          paint: {
+            'fill-pattern': hatchPatternId,
+            'fill-opacity': is3D ? 0 : 0.88,
+          },
+        },
+        beforeLayer,
+      );
+      if (map.getLayer(BUILDING_HATCH_LAYER_ID)) {
+        map.setPaintProperty(
+          BUILDING_HATCH_LAYER_ID,
+          'fill-pattern',
+          hatchPatternId,
+        );
+        map.setPaintProperty(
+          BUILDING_HATCH_LAYER_ID,
+          'fill-opacity',
+          is3D ? 0 : 0.88,
+        );
+      }
+    }
+
     ensureLayer(
       map,
       {
@@ -329,18 +870,74 @@ export function syncSiteModelLayers(
         source: getSourceId('building'),
         paint: {
           'line-color': buildingLineColorExpr,
-          'line-width': 1.2,
+          'line-width': buildingLineWidth,
         },
       },
       beforeLayer,
     );
 
-    // Update dynamic selection expressions on existing building layers
+    // 3D Extruded Buildings for Liberty 3D mode (Issue A fix)
+    const extrusionHeightExpr: maplibregl.DataDrivenPropertyValueSpecification<number> =
+      ['coalesce', ['to-number', ['get', 'height_m']], 9];
+    const extrusionBaseExpr: maplibregl.DataDrivenPropertyValueSpecification<number> =
+      ['coalesce', ['to-number', ['get', 'min_height_m']], 0];
+
+    ensureLayer(
+      map,
+      {
+        id: BUILDING_PART_3D_LAYER_ID,
+        type: 'fill-extrusion',
+        source: getSourceId('building_part'),
+        layout: {
+          visibility:
+            hasModel &&
+            is3D &&
+            visibility.building &&
+            visibility.building_part
+              ? 'visible'
+              : 'none',
+        },
+        paint: {
+          'fill-extrusion-color': partFillColorExpr,
+          'fill-extrusion-height': extrusionHeightExpr,
+          'fill-extrusion-base': extrusionBaseExpr,
+          'fill-extrusion-opacity': 0.92,
+        },
+      },
+      beforeLayer,
+    );
+
+    ensureLayer(
+      map,
+      {
+        id: BUILDING_3D_LAYER_ID,
+        type: 'fill-extrusion',
+        source: getSourceId('building'),
+        layout: {
+          visibility:
+            hasModel && is3D && visibility.building ? 'visible' : 'none',
+        },
+        paint: {
+          'fill-extrusion-color': buildingFillColorExpr,
+          'fill-extrusion-height': extrusionHeightExpr,
+          'fill-extrusion-base': extrusionBaseExpr,
+          'fill-extrusion-opacity': 0.92,
+        },
+      },
+      beforeLayer,
+    );
+
+    // Update dynamic properties on existing building layers
     if (map.getLayer(BUILDING_FILL_LAYER_ID)) {
       map.setPaintProperty(
         BUILDING_FILL_LAYER_ID,
         'fill-color',
         buildingFillColorExpr,
+      );
+      map.setPaintProperty(
+        BUILDING_FILL_LAYER_ID,
+        'fill-opacity',
+        building2DOpacity,
       );
     }
     if (map.getLayer(BUILDING_LINE_LAYER_ID)) {
@@ -349,68 +946,118 @@ export function syncSiteModelLayers(
         'line-color',
         buildingLineColorExpr,
       );
+      map.setPaintProperty(
+        BUILDING_LINE_LAYER_ID,
+        'line-width',
+        buildingLineWidth,
+      );
     }
     if (map.getLayer(BUILDING_PART_FILL_LAYER_ID)) {
       map.setPaintProperty(
         BUILDING_PART_FILL_LAYER_ID,
         'fill-color',
-        buildingFillColorExpr,
+        partFillColorExpr,
+      );
+      map.setPaintProperty(
+        BUILDING_PART_FILL_LAYER_ID,
+        'fill-opacity',
+        part2DOpacity,
       );
     }
     if (map.getLayer(BUILDING_PART_LINE_LAYER_ID)) {
       map.setPaintProperty(
         BUILDING_PART_LINE_LAYER_ID,
         'line-color',
-        buildingLineColorExpr,
+        partLineColorExpr,
+      );
+      map.setPaintProperty(
+        BUILDING_PART_LINE_LAYER_ID,
+        'line-width',
+        partLineWidth,
+      );
+    }
+    if (map.getLayer(BUILDING_3D_LAYER_ID)) {
+      map.setPaintProperty(
+        BUILDING_3D_LAYER_ID,
+        'fill-extrusion-color',
+        buildingFillColorExpr,
+      );
+      map.setPaintProperty(
+        BUILDING_3D_LAYER_ID,
+        'fill-extrusion-height',
+        extrusionHeightExpr,
+      );
+      map.setPaintProperty(
+        BUILDING_3D_LAYER_ID,
+        'fill-extrusion-base',
+        extrusionBaseExpr,
+      );
+    }
+    if (map.getLayer(BUILDING_PART_3D_LAYER_ID)) {
+      map.setPaintProperty(
+        BUILDING_PART_3D_LAYER_ID,
+        'fill-extrusion-color',
+        partFillColorExpr,
+      );
+      map.setPaintProperty(
+        BUILDING_PART_3D_LAYER_ID,
+        'fill-extrusion-height',
+        extrusionHeightExpr,
+      );
+      map.setPaintProperty(
+        BUILDING_PART_3D_LAYER_ID,
+        'fill-extrusion-base',
+        extrusionBaseExpr,
       );
     }
 
-    // 3. Apply visibility flags
-    const hasModel = model !== null;
+    // 3. Apply visibility flags combining user toggles + preset layer visibility
     setLayerVisibility(
       map,
       'gravitymap-layer-landuse-fill',
-      hasModel && visibility.landuse,
+      hasModel && visibility.landuse && landuseStyle.visible !== false,
     );
     setLayerVisibility(
       map,
       'gravitymap-layer-green-fill',
-      hasModel && visibility.green,
+      hasModel && visibility.green && greenStyle.visible !== false,
     );
     setLayerVisibility(
       map,
       'gravitymap-layer-green-line',
-      hasModel && visibility.green,
+      hasModel && visibility.green && greenStyle.visible !== false,
     );
     setLayerVisibility(
       map,
       'gravitymap-layer-water-fill',
-      hasModel && visibility.water,
+      hasModel && visibility.water && waterStyle.visible !== false,
     );
     setLayerVisibility(
       map,
       'gravitymap-layer-water-line',
-      hasModel && visibility.water,
+      hasModel && visibility.water && waterStyle.visible !== false,
     );
     setLayerVisibility(
       map,
       'gravitymap-layer-waterway-line',
-      hasModel && (visibility.waterway || visibility.water),
+      hasModel &&
+        (visibility.waterway || visibility.water) &&
+        waterwayStyle.visible !== false,
     );
     setLayerVisibility(
       map,
       'gravitymap-layer-rail-line',
-      hasModel && visibility.rail,
+      hasModel && visibility.rail && railStyle.visible !== false,
     );
     setLayerVisibility(
       map,
       'gravitymap-layer-road-casing',
-      hasModel && visibility.road,
+      hasModel && visibility.road && roadStyle.visible !== false,
     );
     setLayerVisibility(
       map,
       'gravitymap-layer-road-fill',
-      hasModel && visibility.road,
+      hasModel && visibility.road && roadStyle.visible !== false,
     );
     setLayerVisibility(
       map,
@@ -420,18 +1067,50 @@ export function syncSiteModelLayers(
     setLayerVisibility(
       map,
       BUILDING_PART_LINE_LAYER_ID,
-      hasModel && visibility.building && visibility.building_part,
+      hasModel &&
+        !is3D &&
+        visibility.building &&
+        visibility.building_part,
     );
     setLayerVisibility(
       map,
       BUILDING_FILL_LAYER_ID,
       hasModel && visibility.building,
     );
+    if (map.getLayer(BUILDING_HATCH_LAYER_ID)) {
+      setLayerVisibility(
+        map,
+        BUILDING_HATCH_LAYER_ID,
+        hasModel &&
+          !is3D &&
+          visibility.building &&
+          Boolean(hatchPatternId),
+      );
+    }
     setLayerVisibility(
       map,
       BUILDING_LINE_LAYER_ID,
-      hasModel && visibility.building,
+      hasModel && !is3D && visibility.building,
     );
+    setLayerVisibility(
+      map,
+      BUILDING_PART_3D_LAYER_ID,
+      hasModel &&
+        is3D &&
+        visibility.building &&
+        visibility.building_part,
+    );
+    setLayerVisibility(
+      map,
+      BUILDING_3D_LAYER_ID,
+      hasModel && is3D && visibility.building,
+    );
+
+    // 4. Apply solar color temperature & 3D directional sun light
+    applySolarLightingToMap(map, altitude_deg, bearing_deg, solarEnabled);
+
+    // 5. Enforce canonical bottom-to-top Z-order across all GravityMap layers
+    enforceGravityMapLayerOrder(map);
   } catch {
     // Ignore transient MapLibre style-transition errors
   }
@@ -461,7 +1140,9 @@ function resolveBuildingProps(
     }
   }
 
-  let parsedSource = { sourceId: 'overture-buildings' } as BuildingProps['source'];
+  let parsedSource = {
+    sourceId: 'overture-buildings',
+  } as BuildingProps['source'];
   if (typeof rawProps.source === 'string') {
     try {
       parsedSource = JSON.parse(rawProps.source) as BuildingProps['source'];
@@ -504,10 +1185,16 @@ function canInteractWithBuildings(): boolean {
 }
 
 /**
- * Attaches hover tooltip and click selection handlers for rendered buildings on the map.
+ * Attaches hover tooltip and click selection handlers for rendered 2D and 3D buildings on the map.
  * Returns a cleanup function to detach listeners.
  */
 export function attachBuildingInteractions(map: maplibregl.Map): () => void {
+  const interactiveLayers = [
+    BUILDING_FILL_LAYER_ID,
+    BUILDING_3D_LAYER_ID,
+    BUILDING_PART_3D_LAYER_ID,
+  ];
+
   const handleMouseMove = (e: maplibregl.MapLayerMouseEvent) => {
     if (!canInteractWithBuildings()) {
       hoveredBuilding.value = null;
@@ -549,13 +1236,17 @@ export function attachBuildingInteractions(map: maplibregl.Map): () => void {
     }
   };
 
-  map.on('mousemove', BUILDING_FILL_LAYER_ID, handleMouseMove);
-  map.on('mouseleave', BUILDING_FILL_LAYER_ID, handleMouseLeave);
-  map.on('click', BUILDING_FILL_LAYER_ID, handleClick);
+  for (const layerId of interactiveLayers) {
+    map.on('mousemove', layerId, handleMouseMove);
+    map.on('mouseleave', layerId, handleMouseLeave);
+    map.on('click', layerId, handleClick);
+  }
 
   return () => {
-    map.off('mousemove', BUILDING_FILL_LAYER_ID, handleMouseMove);
-    map.off('mouseleave', BUILDING_FILL_LAYER_ID, handleMouseLeave);
-    map.off('click', BUILDING_FILL_LAYER_ID, handleClick);
+    for (const layerId of interactiveLayers) {
+      map.off('mousemove', layerId, handleMouseMove);
+      map.off('mouseleave', layerId, handleMouseLeave);
+      map.off('click', layerId, handleClick);
+    }
   };
 }

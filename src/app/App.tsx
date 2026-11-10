@@ -17,6 +17,8 @@ import { BuildingInspectorCard } from '../ui/BuildingInspector';
 import { TerrainPanel } from '../ui/TerrainPanel';
 import { SunStudyPanel } from '../ui/SunStudyPanel';
 import { WindRosePanel } from '../ui/WindRosePanel';
+import { StylePanel } from '../ui/StylePanel';
+import { ExportDialog, openExportDialog } from '../ui/ExportDialog';
 import { StatusBar } from '../ui/StatusBar';
 import { MapView } from '../map/MapView';
 
@@ -37,7 +39,7 @@ export function App() {
       <header class="top-bar" role="banner">
         <div class="brand">
           <span>GravityMap</span>
-          <span class="brand-badge">v0.1 · Phase 4</span>
+          <span class="brand-badge">v0.1 · Phase 5</span>
           <span
             data-testid="project-name"
             style={{
@@ -53,8 +55,31 @@ export function App() {
 
         <SearchBar onSelectResult={handleSelectSearchResult} />
 
-        <div class="mono" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-          Overture: {OVERTURE_LATEST_RELEASE}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <button
+            type="button"
+            data-testid="open-export-dialog-btn"
+            onClick={openExportDialog}
+            title="Export 2D CAD / Vector Diagram (Ctrl/Cmd + E)"
+            style={{
+              padding: '6px 12px',
+              borderRadius: '6px',
+              border: '1px solid var(--accent)',
+              background: 'var(--accent)',
+              color: '#ffffff',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            <span>Export 2D (SVG · PDF · PNG · DXF)</span>
+          </button>
+          <div class="mono" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+            Overture: {OVERTURE_LATEST_RELEASE}
+          </div>
         </div>
       </header>
 
@@ -81,11 +106,8 @@ export function App() {
               borderTop: '1px solid var(--border-subtle)',
             }}
           >
-            <h2 class="section-title">3. Diagram Style</h2>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-              Active preset: <strong>Soft Context</strong>. Full preset switcher, 20+ architectural
-              palettes, and hatch patterns arrive in Phase 5.
-            </p>
+            <h2 class="section-title">3. Diagram Style & Solar Atmosphere</h2>
+            <StylePanel />
           </div>
         </aside>
 
@@ -199,6 +221,7 @@ export function App() {
       </main>
 
       <StatusBar />
+      <ExportDialog />
     </div>
   );
 }

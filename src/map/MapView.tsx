@@ -41,6 +41,7 @@ import {
 } from '../data/analysis-loader';
 import { BuildingHoverTooltip } from '../ui/BuildingInspector';
 import { WindRoseMapOverlay } from '../ui/WindRosePanel';
+import { CanvasOverlays } from '../ui/CanvasOverlays';
 import type { BasemapStyleId } from '../storage/projects';
 import {
   siteBoundary,
@@ -1167,6 +1168,18 @@ export function MapView() {
 
       <BuildingHoverTooltip />
       <WindRoseMapOverlay />
+      <CanvasOverlays
+        cameraBearing={cameraHud.bearing}
+        onResetNorth={() => {
+          const map = mapRef.current;
+          if (!map) return;
+          map.easeTo({
+            bearing: 0,
+            pitch: is3DBasemapStyle(basemapStyle.value) ? 45 : 0,
+            duration: 450,
+          });
+        }}
+      />
 
       {/* Navigation Mode Pill & 3D Camera Shortcuts HUD */}
       <div

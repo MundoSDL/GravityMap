@@ -5,13 +5,23 @@ import {
   type SunHoursBandProps,
   type SunPathDiagramData,
 } from '../analysis/sun';
+import { solarPosition } from '../data/analysis-loader';
 import type { SiteModel, SunAnalysis } from '../model/types';
+import { basemapStyle } from '../state/project';
+import {
+  applySolarLightingToMap,
+  computeSolarAtmosphere,
+} from '../style/solar-lighting';
+import { activeStylePreset, solarAtmosphereEnabled } from '../style/state';
+import { is3DBasemapStyle } from './basemaps';
+import { enforceGravityMapLayerOrder } from './site-layers';
 
 export const SUNHOURS_SOURCE_ID = 'gravitymap-source-sunhours';
 export const SUNHOURS_LAYER_ID = 'gravitymap-layer-sunhours-fill';
 
 export const SHADOWS_SOURCE_ID = 'gravitymap-source-shadows';
 export const SHADOWS_LAYER_ID = 'gravitymap-layer-shadows-fill';
+export const SHADOWS_LINE_LAYER_ID = 'gravitymap-layer-shadows-line';
 
 export const SUNPATH_LINES_SOURCE_ID = 'gravitymap-source-sunpath-lines';
 export const SUNPATH_LINES_LAYER_ID = 'gravitymap-layer-sunpath-lines';
@@ -56,7 +66,9 @@ function upsertGeoJSONSource(
       ? { type: 'FeatureCollection', features }
       : EMPTY_FEATURE_COLLECTION;
 
-  const existing = map.getSource(sourceId) as maplibregl.GeoJSONSource | undefined;
+  const existing = map.getSource(sourceId) as
+    | maplibregl.GeoJSONSource
+    | undefined;
   if (existing) {
     existing.setData(data);
   } else {
@@ -91,15 +103,34 @@ function ensureLayer(
 
 /**
  * Synchronizes Sun & Shadow analysis layers (daily sun-hours heatmap, building cast shadows,
- * and stereographic sun path overlay) onto the MapLibre map instance.
+ * stereographic sun path overlay, and dynamic solar color temperature / 3D light) onto the MapLibre map instance.
  */
 export function syncAnalysisMapLayers(
   map: maplibregl.Map,
   options: SyncAnalysisLayersOptions,
 ): void {
+  // Read reactive signals upfront so `@preact/signals` effect() in MapView.tsx tracks them
+  const preset = activeStylePreset.value;
+  const solarEnabled = solarAtmosphereEnabled.value;
+  const is3D = is3DBasemapStyle(basemapStyle.value);
+  const livePos = solarPosition.value;
+
   if (!map.isStyleLoaded()) {
     return;
   }
+
+  const altitude_deg =
+    livePos?.altitude_deg ??
+    options.sunAnalysis?.altitude_deg ??
+    options.sunPathDiagram?.activePosition?.altitude_deg ??
+    48;
+  const bearing_deg =
+    livePos?.bearing_deg ??
+    options.sunAnalysis?.bearing_deg ??
+    options.sunPathDiagram?.activePosition?.bearing_deg ??
+    180;
+
+  const atm = computeSolarAtmosphere(altitude_deg, bearing_deg);
 
   try {
     // -------------------------------------------------------------------------
@@ -151,7 +182,7 @@ export function syncAnalysisMapLayers(
     setLayerVisibility(map, SUNHOURS_LAYER_ID, options.sunHoursVisible);
 
     // -------------------------------------------------------------------------
-    // 2. Building Cast Shadows Layer (gravitymap-source-shadows + gravitymap-layer-shadows-fill)
+    // 2. Building Cast Shadows Layer (gravitymap-source-shadows + fill + crisp outline)
     // -------------------------------------------------------------------------
     const shadowFeatures =
       options.shadowsVisible && options.sunAnalysis
@@ -159,11 +190,25 @@ export function syncAnalysisMapLayers(
         : [];
     upsertGeoJSONSource(map, SHADOWS_SOURCE_ID, shadowFeatures);
 
-    // Positioned immediately before gravitymap-layer-building-fill so building roofs sit cleanly above ground shadows
     const shadowsBeforeId = getFirstExistingLayer(map, [
+      'gravitymap-layer-building-part-fill',
       'gravitymap-layer-building-fill',
+      'gravitymap-layer-building-part-3d',
+      'gravitymap-layer-building-3d',
       'gravitymap-site-boundary-fill',
     ]);
+
+    const presetShadow = preset.layers.shadow;
+    const targetShadowColor = solarEnabled
+      ? atm.shadowColorHex
+      : (presetShadow?.fill ?? '#0f172a');
+    const targetShadowOpacity = solarEnabled
+      ? is3D
+        ? atm.shadowOpacity3D
+        : atm.shadowOpacity2D
+      : is3D
+        ? 0.42
+        : (presetShadow?.fillOpacity ?? 0.32);
 
     ensureLayer(
       map,
@@ -175,13 +220,47 @@ export function syncAnalysisMapLayers(
           visibility: options.shadowsVisible ? 'visible' : 'none',
         },
         paint: {
-          'fill-color': '#0f172a',
-          'fill-opacity': 0.28,
+          'fill-color': targetShadowColor,
+          'fill-opacity': targetShadowOpacity,
         },
       },
       shadowsBeforeId,
     );
+    if (map.getLayer(SHADOWS_LAYER_ID)) {
+      map.setPaintProperty(SHADOWS_LAYER_ID, 'fill-color', targetShadowColor);
+      map.setPaintProperty(
+        SHADOWS_LAYER_ID,
+        'fill-opacity',
+        targetShadowOpacity,
+      );
+    }
     setLayerVisibility(map, SHADOWS_LAYER_ID, options.shadowsVisible);
+
+    ensureLayer(
+      map,
+      {
+        id: SHADOWS_LINE_LAYER_ID,
+        type: 'line',
+        source: SHADOWS_SOURCE_ID,
+        layout: {
+          visibility: options.shadowsVisible ? 'visible' : 'none',
+        },
+        paint: {
+          'line-color': targetShadowColor,
+          'line-width': is3D ? 0.85 : 0.6,
+          'line-opacity': is3D ? 0.52 : 0.38,
+        },
+      },
+      shadowsBeforeId,
+    );
+    if (map.getLayer(SHADOWS_LINE_LAYER_ID)) {
+      map.setPaintProperty(
+        SHADOWS_LINE_LAYER_ID,
+        'line-color',
+        targetShadowColor,
+      );
+    }
+    setLayerVisibility(map, SHADOWS_LINE_LAYER_ID, options.shadowsVisible);
 
     // -------------------------------------------------------------------------
     // 3. On-Map Stereographic Sun Path Overlay (lines + markers)
@@ -210,17 +289,23 @@ export function syncAnalysisMapLayers(
         }
       } else if (raw && typeof raw === 'object') {
         const rawObj = raw as {
-          lines?: GeoJSON.FeatureCollection<GeoJSON.LineString> | GeoJSON.Feature[];
-          markers?: GeoJSON.FeatureCollection<GeoJSON.Point> | GeoJSON.Feature[];
+          lines?:
+            | GeoJSON.FeatureCollection<GeoJSON.LineString>
+            | GeoJSON.Feature[];
+          markers?:
+            | GeoJSON.FeatureCollection<GeoJSON.Point>
+            | GeoJSON.Feature[];
         };
         const linesVal = rawObj.lines;
         lineFeatures = Array.isArray(linesVal)
           ? linesVal
-          : ((linesVal as GeoJSON.FeatureCollection<GeoJSON.LineString>)?.features ?? []);
+          : ((linesVal as GeoJSON.FeatureCollection<GeoJSON.LineString>)
+              ?.features ?? []);
         const markersVal = rawObj.markers;
         markerFeatures = Array.isArray(markersVal)
           ? markersVal
-          : ((markersVal as GeoJSON.FeatureCollection<GeoJSON.Point>)?.features ?? []);
+          : ((markersVal as GeoJSON.FeatureCollection<GeoJSON.Point>)
+              ?.features ?? []);
       }
     }
 
@@ -279,6 +364,12 @@ export function syncAnalysisMapLayers(
       SUNPATH_MARKERS_LAYER_ID,
       options.sunPathOverlayVisible,
     );
+
+    // -------------------------------------------------------------------------
+    // 4. Dynamic Solar Color Temperature & 3D Directional Light + Z-Order Enforcement
+    // -------------------------------------------------------------------------
+    applySolarLightingToMap(map, altitude_deg, bearing_deg, solarEnabled);
+    enforceGravityMapLayerOrder(map);
   } catch (err) {
     console.error('Failed to sync analysis map layers:', err);
   }
@@ -291,6 +382,7 @@ export function removeAnalysisMapLayers(map: maplibregl.Map): void {
   const layerIds = [
     SUNPATH_MARKERS_LAYER_ID,
     SUNPATH_LINES_LAYER_ID,
+    SHADOWS_LINE_LAYER_ID,
     SHADOWS_LAYER_ID,
     SUNHOURS_LAYER_ID,
   ];

@@ -1,7 +1,9 @@
 // src/app/App.tsx
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import type { ComponentType } from 'preact';
 import { OVERTURE_LATEST_RELEASE } from '../data/overture';
 import type { GeocodingResult } from '../data/geocoder';
+import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import {
   projectName,
   siteBoundary,
@@ -9,7 +11,12 @@ import {
   flyToLocation,
   hydrateProjectFromStorage,
 } from '../state/project';
-import { siteModel, heightSourceStats } from '../data/site-loader';
+import {
+  siteModel,
+  heightSourceStats,
+  clearSiteContext,
+} from '../data/site-loader';
+import { resetStyleToDefault } from '../style/state';
 import { SearchBar } from '../ui/SearchBar';
 import { DrawToolbar } from '../ui/DrawToolbar';
 import { SiteLoadPanel } from '../ui/SiteLoadPanel';
@@ -23,8 +30,47 @@ import { StatusBar } from '../ui/StatusBar';
 import { MapView } from '../map/MapView';
 
 export function App() {
+  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
+  const [ThreeViewComponent, setThreeViewComponent] =
+    useState<ComponentType | null>(null);
+
   useEffect(() => {
     void hydrateProjectFromStorage();
+  }, []);
+
+  useEffect(() => {
+    if (viewMode === '3d' && !ThreeViewComponent) {
+      void import('../three/ThreeView').then((mod) => {
+        setThreeViewComponent(() => mod.ThreeView);
+      });
+    }
+  }, [viewMode, ThreeViewComponent]);
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target.isContentEditable
+        ) {
+          return;
+        }
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '2') {
+        e.preventDefault();
+        setViewMode('2d');
+      } else if (e.key === '3') {
+        e.preventDefault();
+        setViewMode('3d');
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
   const handleSelectSearchResult = (result: GeocodingResult) => {
@@ -39,7 +85,7 @@ export function App() {
       <header class="top-bar" role="banner">
         <div class="brand">
           <span>GravityMap</span>
-          <span class="brand-badge">v0.1 · Phase 5</span>
+          <span class="brand-badge">v0.1 · Phase 6</span>
           <span
             data-testid="project-name"
             style={{
@@ -55,12 +101,88 @@ export function App() {
 
         <SearchBar onSelectResult={handleSelectSearchResult} />
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {/* 2D Map / 3D Model View Switcher */}
+          <div
+            role="group"
+            aria-label="Viewport Mode Switcher"
+            style={{
+              display: 'inline-flex',
+              padding: '2px',
+              borderRadius: '7px',
+              background: 'var(--bg-muted)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            <button
+              type="button"
+              data-testid="view-mode-2d-btn"
+              aria-pressed={viewMode === '2d'}
+              onClick={() => setViewMode('2d')}
+              title="2D Map & Diagram Viewport (Shortcut: 2)"
+              style={{
+                padding: '4px 10px',
+                borderRadius: '5px',
+                border: 'none',
+                background: viewMode === '2d' ? 'var(--accent)' : 'transparent',
+                color: viewMode === '2d' ? '#ffffff' : 'var(--text-secondary)',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              2D Map
+            </button>
+            <button
+              type="button"
+              data-testid="view-mode-3d-btn"
+              aria-pressed={viewMode === '3d'}
+              onClick={() => setViewMode('3d')}
+              title="Interactive Three.js 3D Architectural Massing & Facade Viewport (Shortcut: 3)"
+              style={{
+                padding: '4px 10px',
+                borderRadius: '5px',
+                border: 'none',
+                background: viewMode === '3d' ? 'var(--accent)' : 'transparent',
+                color: viewMode === '3d' ? '#ffffff' : 'var(--text-secondary)',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              3D Model
+            </button>
+          </div>
+
+          <button
+            type="button"
+            data-testid="reset-site-and-style-btn"
+            onClick={() => {
+              clearSiteContext();
+              resetStyleToDefault();
+            }}
+            title="Reset loaded site context and style presets back to default"
+            style={{
+              padding: '6px 10px',
+              borderRadius: '6px',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              fontSize: '0.76rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+            }}
+          >
+            <span>↺ Reset Site & Style</span>
+          </button>
           <button
             type="button"
             data-testid="open-export-dialog-btn"
             onClick={openExportDialog}
-            title="Export 2D CAD / Vector Diagram (Ctrl/Cmd + E)"
+            title="Export 2D CAD / Vector Diagram & 3D Rhino/SketchUp/STL/OBJ/GLB (Ctrl/Cmd + E)"
             style={{
               padding: '6px 12px',
               borderRadius: '6px',
@@ -75,7 +197,7 @@ export function App() {
               gap: '6px',
             }}
           >
-            <span>Export 2D (SVG · PDF · PNG · DXF)</span>
+            <span>Export 2D & 3D</span>
           </button>
           <div class="mono" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
             Overture: {OVERTURE_LATEST_RELEASE}
@@ -112,7 +234,38 @@ export function App() {
         </aside>
 
         <section class="canvas-viewport" aria-label="Map and 3D Viewport">
-          <MapView />
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              display: viewMode === '2d' ? 'block' : 'none',
+            }}
+          >
+            <MapView />
+          </div>
+          {viewMode === '3d' && (
+            <div style={{ width: '100%', height: '100%' }}>
+              {ThreeViewComponent ? (
+                <ThreeViewComponent />
+              ) : (
+                <div
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: '#f5f4f0',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  Loading 3D Architectural Viewport...
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         <aside class="panel-right" aria-label="Environmental Analysis and Key Figures">
@@ -176,6 +329,18 @@ export function App() {
                     {model.origin.utmEpsg} ({model.origin.easting}E, {model.origin.northing}N)
                   </span>
                 </div>
+                {isLocationInJordan(model.origin.lat, model.origin.lon) && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>Jordan Cadastral</span>
+                    <span
+                      class="mono"
+                      data-testid="key-figures-jtm"
+                      style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--accent)' }}
+                    >
+                      EPSG:28193 ({formatJtmCoords(model.origin.lon, model.origin.lat)})
+                    </span>
+                  </div>
+                )}
                 {stats.total > 0 && (
                   <div
                     style={{

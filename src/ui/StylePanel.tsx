@@ -6,6 +6,7 @@ import {
   Layers,
   Palette,
   Plus,
+  RotateCcw,
   Ruler,
   Sun,
   Trash2,
@@ -27,6 +28,7 @@ import {
   importStylePresetJson,
   mmToScreenPx,
   previewScaleRatio,
+  resetStyleToDefault,
   saveCurrentAsCustomPreset,
   selectBuiltInPreset,
   setBuildingHatchPattern,
@@ -137,6 +139,46 @@ export function StylePanel() {
       data-testid="style-panel"
       style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
     >
+      {/* Active Style Summary + Reset Style Button */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '7px 10px',
+          borderRadius: '6px',
+          background: 'var(--bg-muted)',
+          border: '1px solid var(--border-subtle)',
+          fontSize: '0.75rem',
+        }}
+      >
+        <span>
+          Preset: <strong>{preset.name}</strong>
+        </span>
+        <button
+          type="button"
+          data-testid="reset-style-preset-btn"
+          onClick={() => resetStyleToDefault()}
+          title="Reset style preset, palette, hatches, and Diagram Mode back to Soft Context defaults"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '4px 8px',
+            borderRadius: '5px',
+            border: '1px solid var(--border-strong)',
+            background: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+            fontSize: '0.72rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          <RotateCcw size={12} />
+          <span>Reset Style</span>
+        </button>
+      </div>
+
       {/* 1. Diagram Mode & Dynamic Solar Color Temperature Toggles */}
       <div
         style={{

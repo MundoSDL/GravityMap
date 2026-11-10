@@ -268,6 +268,7 @@ export async function loadSiteData(
       uniqueBuildings,
       'building',
       params.heightOverrides,
+      { lat: origin.lat, lon: origin.lon },
     );
 
     const stitchedParts = stitchPolygonFragments(
@@ -278,6 +279,7 @@ export async function loadSiteData(
       uniqueParts,
       'building_part',
       params.heightOverrides,
+      { lat: origin.lat, lon: origin.lon },
     );
 
     buildingsStep.status = 'done';

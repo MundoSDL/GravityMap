@@ -48,6 +48,18 @@ export function mmToScreenPx(
 }
 
 /**
+ * Resets the active style preset, color palette, hatch pattern, Diagram Mode,
+ * and Solar Atmosphere settings back to the clean "Soft Context" baseline.
+ */
+export function resetStyleToDefault(): void {
+  activeStylePreset.value = cloneStylePreset(DEFAULT_STYLE_PRESET);
+  activePaletteId.value = 'limestone-sage';
+  diagramMode.value = false;
+  solarAtmosphereEnabled.value = true;
+  previewScaleRatio.value = 1000;
+}
+
+/**
  * Switches the active style preset to one of the 6 built-in presets (or a custom preset by id).
  */
 export function selectBuiltInPreset(presetId: string): void {

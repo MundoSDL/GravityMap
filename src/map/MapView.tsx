@@ -21,6 +21,10 @@ import {
 import { syncTerrainMapLayers } from './terrain-layers';
 import { syncAnalysisMapLayers } from './analysis-layers';
 import {
+  satelliteVisible,
+  syncSatelliteMapLayer,
+} from './satellite-layers';
+import {
   layerVisibility,
   selectedBuildingId,
   siteModel,
@@ -193,6 +197,7 @@ function isPointInsidePolygon(
 function syncFallbackBoundaryLayer(
   map: maplibregl.Map,
   boundary: GeoJSON.Feature<GeoJSON.Polygon> | null,
+  isContextLoaded: boolean = siteModel.value !== null,
 ): void {
   if (!map.isStyleLoaded()) return;
 
@@ -201,12 +206,32 @@ function syncFallbackBoundaryLayer(
     features: boundary ? [boundary] : [],
   };
 
+  // Once site context is loaded (and not actively editing vertices in 'select' mode),
+  // drop boundary selection opacity to 10% (0.10 outline, 0.02 fill) so the map is unobstructed.
+  const isSubtleMode = isContextLoaded && drawMode.value !== 'select';
+  const targetFillOpacity = isSubtleMode ? 0.02 : 0.12;
+  const targetLineOpacity = isSubtleMode ? 0.1 : 0.85;
+
   const existingSource = map.getSource(BOUNDARY_FALLBACK_SOURCE) as
     | maplibregl.GeoJSONSource
     | undefined;
 
   if (existingSource) {
     existingSource.setData(collection);
+    if (map.getLayer(BOUNDARY_FALLBACK_FILL_LAYER)) {
+      map.setPaintProperty(
+        BOUNDARY_FALLBACK_FILL_LAYER,
+        'fill-opacity',
+        targetFillOpacity,
+      );
+    }
+    if (map.getLayer(BOUNDARY_FALLBACK_LINE_LAYER)) {
+      map.setPaintProperty(
+        BOUNDARY_FALLBACK_LINE_LAYER,
+        'line-opacity',
+        targetLineOpacity,
+      );
+    }
     return;
   }
 
@@ -222,7 +247,7 @@ function syncFallbackBoundaryLayer(
       source: BOUNDARY_FALLBACK_SOURCE,
       paint: {
         'fill-color': '#1d4ed8',
-        'fill-opacity': 0.14,
+        'fill-opacity': targetFillOpacity,
       },
     });
 
@@ -232,7 +257,8 @@ function syncFallbackBoundaryLayer(
       source: BOUNDARY_FALLBACK_SOURCE,
       paint: {
         'line-color': '#1d4ed8',
-        'line-width': 2.2,
+        'line-width': 2.0,
+        'line-opacity': targetLineOpacity,
       },
     });
   } catch {
@@ -405,6 +431,7 @@ export function MapView() {
       }
 
       syncFallbackBoundaryLayer(targetMap, siteBoundary.value);
+      syncSatelliteMapLayer(targetMap, satelliteVisible.value);
       syncSiteModelLayers(
         targetMap,
         siteModel.value,
@@ -500,9 +527,9 @@ export function MapView() {
             modeName: 'static',
             styles: {
               polygonFillColor: '#1d4ed8',
-              polygonFillOpacity: 0.15,
+              polygonFillOpacity: 0,
               polygonOutlineColor: '#1d4ed8',
-              polygonOutlineWidth: 2,
+              polygonOutlineWidth: 0,
             },
           }),
         ],
@@ -966,6 +993,10 @@ export function MapView() {
     const detachBuildingInteractions = attachBuildingInteractions(map);
 
     // Reactive signal effects
+    const disposeSatelliteLayerEffect = effect(() => {
+      syncSatelliteMapLayer(map, satelliteVisible.value);
+    });
+
     const disposeSiteLayersEffect = effect(() => {
       const currentModel = siteModel.value;
       const currentVisibility = layerVisibility.value;
@@ -1025,7 +1056,10 @@ export function MapView() {
 
     const disposeBoundaryEffect = effect(() => {
       const currentBoundary = siteBoundary.value;
-      syncFallbackBoundaryLayer(map, currentBoundary);
+      const hasLoadedContext = siteModel.value !== null;
+      const currentMode = drawMode.value;
+      void currentMode;
+      syncFallbackBoundaryLayer(map, currentBoundary, hasLoadedContext);
 
       const draw = drawRef.current;
       if (!draw || !draw.enabled || isSyncingRef.current) return;
@@ -1115,6 +1149,7 @@ export function MapView() {
       map.off('dblclick', handleDblClick);
       map.off('click', handleMapClick);
       detachBuildingInteractions();
+      disposeSatelliteLayerEffect();
       disposeSiteLayersEffect();
       disposeTerrainLayersEffect();
       disposeAnalysisLayersEffect();

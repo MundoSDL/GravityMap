@@ -1,0 +1,1133 @@
+// src/three/ThreeView.tsx
+import { effect } from '@preact/signals';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Camera, Compass, Eye, Layers, Sparkles } from 'lucide-preact';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import type { ContourProps } from '../analysis/terrain';
+import {
+  shadowsVisible,
+  solarPosition,
+  sunAnalysisResult,
+} from '../data/analysis-loader';
+import {
+  hoveredBuilding,
+  layerVisibility,
+  selectedBuildingId,
+  siteModel,
+} from '../data/site-loader';
+import { contoursVisible } from '../data/terrain-loader';
+import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
+import { wgs84ToLocalMeters } from '../geo/projection';
+import type { BuildingProps, SiteModel } from '../model/types';
+import { projectName } from '../state/project';
+import { computeSolarAtmosphere } from '../style/solar-lighting';
+import { activeStylePreset, solarAtmosphereEnabled } from '../style/state';
+import { BuildingHoverTooltip } from '../ui/BuildingInspector';
+import {
+  buildAllSiteBuildingMeshes,
+  buildDrapedRoadRibbonMeshes,
+  buildTerrainMeshData,
+  sampleTerrainElevationAtLocalXY,
+  type ExtractedBuildingMeshData,
+} from './meshes';
+import {
+  active3DFacadeMode,
+  getOrCreateProceduralTextures,
+  setActive3DFacadeMode,
+  type FacadeStyleMode,
+} from './textures';
+
+interface PickableBuildingEntry {
+  mesh: THREE.Mesh;
+  outline: THREE.LineSegments;
+  data: ExtractedBuildingMeshData;
+}
+
+const FACADE_MODE_OPTIONS: Array<{
+  id: FacadeStyleMode;
+  label: string;
+  shortLabel: string;
+}> = [
+  {
+    id: 'textured-limestone',
+    label: 'Jordanian Limestone (Textured)',
+    shortLabel: 'Limestone',
+  },
+  {
+    id: 'textured-modern',
+    label: 'Modern Glass & Concrete',
+    shortLabel: 'Modern Glass',
+  },
+  {
+    id: 'clay',
+    label: 'Architectural Clay / White Massing',
+    shortLabel: 'Clay Massing',
+  },
+  {
+    id: 'wireframe',
+    label: 'Wireframe',
+    shortLabel: 'Wireframe',
+  },
+];
+
+function createBufferGeometryFromMeshData(data: {
+  positions: Float32Array;
+  normals: Float32Array;
+  uvs: Float32Array;
+  indices: Uint32Array;
+}): THREE.BufferGeometry {
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(data.positions, 3));
+  geom.setAttribute('normal', new THREE.BufferAttribute(data.normals, 3));
+  geom.setAttribute('uv', new THREE.BufferAttribute(data.uvs, 2));
+  geom.setIndex(new THREE.BufferAttribute(data.indices, 1));
+  geom.computeBoundingSphere();
+  return geom;
+}
+
+function disposeObject3D(root: THREE.Object3D): void {
+  root.traverse((obj) => {
+    const maybeMesh = obj as THREE.Mesh;
+    if (maybeMesh.geometry) {
+      maybeMesh.geometry.dispose();
+    }
+    if (maybeMesh.material) {
+      if (Array.isArray(maybeMesh.material)) {
+        for (const m of maybeMesh.material) {
+          m.dispose();
+        }
+      } else {
+        maybeMesh.material.dispose();
+      }
+    }
+  });
+}
+
+/**
+ * Interactive Three.js 3D Architectural Site Model Viewport (`OPENSITE_BUILD_PLAN.md` §6.10).
+ *
+ * Features:
+ * - Extruded 3D buildings sitting on the 3D Terrarium DEM terrain mesh (`worldGroup.rotation.x = -Math.PI / 2`
+ *   so metric CAD coordinates `(+X East, +Y North, +Z Up)` match Rhino, AutoCAD, SketchUp, and STL directly).
+ * - Context buildings in the +100 m buffer rendered in a lighter architectural tone than site buildings.
+ * - Draped 3D road ribbons, site boundary outline, and 3D elevation contour lines.
+ * - Material Mode Switcher HUD (`Jordanian Limestone`, `Modern Glass & Concrete`, `Architectural Clay`, `Wireframe`).
+ * - Real-time `DirectionalLight` with `2048×2048` `PCFSoftShadowMap` driven by `solarPosition` and tinted with
+ *   `computeSolarAtmosphere(altitude_deg, bearing_deg)`.
+ * - Raycast hover tooltip and click selection synced with `selectedBuildingId` (`BuildingInspectorCard`).
+ * - `2×` and `4×` high-resolution architectural PNG screenshot export.
+ */
+export function ThreeView() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const sunLightRef = useRef<THREE.DirectionalLight | null>(null);
+  const ambientLightRef = useRef<THREE.HemisphereLight | null>(null);
+  const worldGroupRef = useRef<THREE.Group | null>(null);
+  const pickableBuildingsRef = useRef<Map<string, PickableBuildingEntry>>(
+    new Map(),
+  );
+  const pickableMeshesArrayRef = useRef<THREE.Object3D[]>([]);
+  const lastCenteredModelIdRef = useRef<string | null>(null);
+
+  const [isExportingPng, setIsExportingPng] = useState<2 | 4 | null>(null);
+  const [buildingStats, setBuildingStats] = useState<{
+    siteCount: number;
+    contextCount: number;
+    reliefM: number;
+  }>({ siteCount: 0, contextCount: 0, reliefM: 0 });
+
+  const model = siteModel.value;
+  const currentFacadeMode = active3DFacadeMode.value;
+  const solPos = solarPosition.value;
+  const sunAnalysis = sunAnalysisResult.value;
+  const isJordanSite = model
+    ? isLocationInJordan(model.origin.lat, model.origin.lon)
+    : false;
+  const jtmLabel =
+    model && isJordanSite
+      ? formatJtmCoords(model.origin.lon, model.origin.lat)
+      : null;
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const width = Math.max(320, container.clientWidth || 800);
+    const height = Math.max(240, container.clientHeight || 600);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#f3f1ec');
+    sceneRef.current = scene;
+
+    const camera = new THREE.PerspectiveCamera(42, width / height, 1, 15000);
+    camera.position.set(0, 340, 420);
+    cameraRef.current = camera;
+
+    let renderer: THREE.WebGLRenderer | null = null;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance',
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      container.appendChild(renderer.domElement);
+      rendererRef.current = renderer;
+    } catch (err) {
+      console.warn('WebGLRenderer unavailable in this environment:', err);
+      return;
+    }
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.minDistance = 20;
+    controls.maxDistance = 6000;
+    controls.target.set(0, 0, 0);
+    controls.update();
+    controlsRef.current = controls;
+
+    // Hemisphere ambient light (sky + warm limestone ground bounce)
+    const hemiLight = new THREE.HemisphereLight('#ffffff', '#d6cfc2', 0.58);
+    hemiLight.position.set(0, 500, 0);
+    scene.add(hemiLight);
+    ambientLightRef.current = hemiLight;
+
+    // Real-time Solar DirectionalLight with 2048x2048 PCFSoftShadowMap
+    const sunLight = new THREE.DirectionalLight('#fff8eb', 1.35);
+    sunLight.position.set(220, 420, 260);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 3500;
+    const shadowHalfExtent = 550;
+    sunLight.shadow.camera.left = -shadowHalfExtent;
+    sunLight.shadow.camera.right = shadowHalfExtent;
+    sunLight.shadow.camera.top = shadowHalfExtent;
+    sunLight.shadow.camera.bottom = -shadowHalfExtent;
+    sunLight.shadow.bias = -0.0004;
+    sunLight.shadow.normalBias = 0.02;
+    scene.add(sunLight);
+    scene.add(sunLight.target);
+    sunLightRef.current = sunLight;
+
+    // World group rotated -90° around X so CAD (+X East, +Y North, +Z Up) maps directly to Three.js (+X East, +Y Up, -Z North)
+    const worldGroup = new THREE.Group();
+    worldGroup.name = 'gravitymap-cad-world';
+    worldGroup.rotation.x = -Math.PI / 2;
+    scene.add(worldGroup);
+    worldGroupRef.current = worldGroup;
+
+    // Raycaster for interactive 3D building hover & selection
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    const updatePointerRay = (e: MouseEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+    };
+
+    const handlePointerMove = (e: MouseEvent) => {
+      if (pickableMeshesArrayRef.current.length === 0) {
+        hoveredBuilding.value = null;
+        return;
+      }
+      const rect = renderer.domElement.getBoundingClientRect();
+      updatePointerRay(e);
+      const hits = raycaster.intersectObjects(
+        pickableMeshesArrayRef.current,
+        false,
+      );
+      const firstHit = hits[0];
+      if (firstHit && firstHit.object.userData?.buildingProps) {
+        const props = firstHit.object.userData.buildingProps as BuildingProps;
+        renderer.domElement.style.cursor = 'pointer';
+        hoveredBuilding.value = {
+          props,
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+        };
+      } else {
+        renderer.domElement.style.cursor = 'grab';
+        hoveredBuilding.value = null;
+      }
+    };
+
+    const handlePointerDown = (e: MouseEvent) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    };
+
+    const handlePointerUp = (e: MouseEvent) => {
+      if (e.button !== 0) return;
+      const moveDist = Math.hypot(
+        e.clientX - pointerDownPos.x,
+        e.clientY - pointerDownPos.y,
+      );
+      if (moveDist > 5) return; // Was an orbit drag, not a click
+
+      updatePointerRay(e);
+      const hits = raycaster.intersectObjects(
+        pickableMeshesArrayRef.current,
+        false,
+      );
+      const firstHit = hits[0];
+      if (firstHit && firstHit.object.userData?.buildingId) {
+        selectedBuildingId.value = String(firstHit.object.userData.buildingId);
+      } else {
+        selectedBuildingId.value = null;
+      }
+    };
+
+    const handlePointerLeave = () => {
+      hoveredBuilding.value = null;
+    };
+
+    renderer.domElement.addEventListener('mousemove', handlePointerMove);
+    renderer.domElement.addEventListener('mousedown', handlePointerDown);
+    renderer.domElement.addEventListener('mouseup', handlePointerUp);
+    renderer.domElement.addEventListener('mouseleave', handlePointerLeave);
+
+    const handleResize = () => {
+      if (!containerRef.current || !rendererRef.current || !cameraRef.current) {
+        return;
+      }
+      const w = Math.max(320, containerRef.current.clientWidth || 800);
+      const h = Math.max(240, containerRef.current.clientHeight || 600);
+      cameraRef.current.aspect = w / h;
+      cameraRef.current.updateProjectionMatrix();
+      rendererRef.current.setSize(w, h);
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(handleResize)
+        : null;
+    if (resizeObserver) {
+      resizeObserver.observe(container);
+    }
+    window.addEventListener('resize', handleResize);
+
+    let animFrameId = 0;
+    const animate = () => {
+      animFrameId = window.requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    return () => {
+      window.cancelAnimationFrame(animFrameId);
+      window.removeEventListener('resize', handleResize);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+      renderer.domElement.removeEventListener('mousemove', handlePointerMove);
+      renderer.domElement.removeEventListener('mousedown', handlePointerDown);
+      renderer.domElement.removeEventListener('mouseup', handlePointerUp);
+      renderer.domElement.removeEventListener('mouseleave', handlePointerLeave);
+      controls.dispose();
+      disposeObject3D(scene);
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+  }, []);
+
+  // Reactive effect: rebuild 3D meshes when SiteModel, terrain, layer visibility, or facade mode changes
+  useEffect(() => {
+    const disposeRebuildEffect = effect(() => {
+      const currentModel: SiteModel | null = siteModel.value;
+      const vis = layerVisibility.value;
+      const showContours = contoursVisible.value;
+      const facadeMode = active3DFacadeMode.value;
+      const preset = activeStylePreset.value;
+      const worldGroup = worldGroupRef.current;
+
+      if (!worldGroup) return;
+
+      // Clear previous world objects
+      while (worldGroup.children.length > 0) {
+        const child = worldGroup.children[0]!;
+        worldGroup.remove(child);
+        disposeObject3D(child);
+      }
+      pickableBuildingsRef.current.clear();
+      pickableMeshesArrayRef.current = [];
+
+      if (!currentModel) {
+        setBuildingStats({ siteCount: 0, contextCount: 0, reliefM: 0 });
+        return;
+      }
+
+      const textures = getOrCreateProceduralTextures();
+      const isWireframe = facadeMode === 'wireframe';
+
+      // 1. Build 3D Terrain Mesh
+      const terrainData = buildTerrainMeshData(
+        currentModel.terrain,
+        currentModel.boundary,
+        currentModel.origin,
+        currentModel.contextBuffer_m,
+        false,
+      );
+      const terrainGeom = createBufferGeometryFromMeshData(terrainData);
+      const terrainMat = new THREE.MeshStandardMaterial({
+        color: preset.isDark ? '#27272a' : '#e7e2d8',
+        roughness: 0.92,
+        metalness: 0.02,
+        wireframe: isWireframe,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
+      });
+      const terrainMesh = new THREE.Mesh(terrainGeom, terrainMat);
+      terrainMesh.name = 'terrain';
+      terrainMesh.receiveShadow = true;
+      terrainMesh.castShadow = true;
+      worldGroup.add(terrainMesh);
+
+      const baseReferenceZ =
+        currentModel.terrain &&
+        Number.isFinite(currentModel.terrain.minElevation_m)
+          ? currentModel.terrain.minElevation_m
+          : 0;
+
+      // 2. Draped Road Ribbons
+      if (vis.road) {
+        const roadRibbons = buildDrapedRoadRibbonMeshes(currentModel, {
+          flattenZ: false,
+        });
+        const roadGroup = new THREE.Group();
+        roadGroup.name = 'roads';
+        const roadMat = new THREE.MeshStandardMaterial({
+          color: preset.isDark ? '#3f3f46' : '#d4cfc4',
+          roughness: 0.88,
+          metalness: 0.04,
+          wireframe: isWireframe,
+          side: THREE.DoubleSide,
+        });
+
+        for (const ribbon of roadRibbons) {
+          const rGeom = createBufferGeometryFromMeshData(ribbon);
+          const rMesh = new THREE.Mesh(rGeom, roadMat);
+          rMesh.receiveShadow = true;
+          roadGroup.add(rMesh);
+        }
+        worldGroup.add(roadGroup);
+      }
+
+      // 3. 3D Elevation Contour Lines draped on terrain
+      if (showContours && vis.contour && currentModel.layers.contour.length > 0) {
+        const contourGroup = new THREE.Group();
+        contourGroup.name = 'contours';
+
+        const minorMat = new THREE.LineBasicMaterial({
+          color: '#8c6d46',
+          transparent: true,
+          opacity: 0.52,
+        });
+        const indexMat = new THREE.LineBasicMaterial({
+          color: '#5c4020',
+          transparent: true,
+          opacity: 0.88,
+        });
+
+        for (const feat of currentModel.layers.contour) {
+          const props = feat.properties as ContourProps | undefined;
+          const elevM = props?.elevation_m ?? baseReferenceZ;
+          const z = elevM - baseReferenceZ + 0.14;
+          const isIndex = Boolean(props?.isIndex);
+
+          const lines: GeoJSON.Position[][] =
+            feat.geometry.type === 'LineString'
+              ? [feat.geometry.coordinates]
+              : feat.geometry.type === 'MultiLineString'
+                ? feat.geometry.coordinates
+                : [];
+
+          for (const ring of lines) {
+            if (ring.length < 2) continue;
+            const pts: THREE.Vector3[] = [];
+            for (const coord of ring) {
+              const [lx, ly] = wgs84ToLocalMeters(
+                coord[0] ?? 0,
+                coord[1] ?? 0,
+                currentModel.origin,
+              );
+              pts.push(new THREE.Vector3(lx, ly, z));
+            }
+            const lineGeom = new THREE.BufferGeometry().setFromPoints(pts);
+            const lineObj = new THREE.Line(
+              lineGeom,
+              isIndex ? indexMat : minorMat,
+            );
+            contourGroup.add(lineObj);
+          }
+        }
+        worldGroup.add(contourGroup);
+      }
+
+      // 4. Site Boundary Perimeter Line draped on terrain
+      const boundaryOuter = currentModel.boundary.geometry.coordinates[0];
+      if (boundaryOuter && boundaryOuter.length >= 4) {
+        const boundaryPts: THREE.Vector3[] = [];
+        for (const coord of boundaryOuter) {
+          const [lx, ly] = wgs84ToLocalMeters(
+            coord[0] ?? 0,
+            coord[1] ?? 0,
+            currentModel.origin,
+          );
+          const tz =
+            sampleTerrainElevationAtLocalXY(
+              lx,
+              ly,
+              currentModel.terrain,
+              currentModel.origin,
+            ) -
+            baseReferenceZ +
+            0.45;
+          boundaryPts.push(new THREE.Vector3(lx, ly, tz));
+        }
+        const boundaryGeom = new THREE.BufferGeometry().setFromPoints(
+          boundaryPts,
+        );
+        const boundaryLine = new THREE.Line(
+          boundaryGeom,
+          new THREE.LineBasicMaterial({ color: '#1d4ed8' }),
+        );
+        boundaryLine.name = 'site-boundary';
+        worldGroup.add(boundaryLine);
+      }
+
+      // 5. Extruded 3D Buildings (Site vs Context Buffer)
+      let siteBuildingCount = 0;
+      let contextBuildingCount = 0;
+
+      if (vis.building) {
+        const buildingMeshes = buildAllSiteBuildingMeshes(currentModel, {
+          flattenZ: false,
+        });
+        const buildingsGroup = new THREE.Group();
+        buildingsGroup.name = 'buildings';
+
+        const siteWallMap =
+          facadeMode === 'textured-limestone'
+            ? textures.limestoneSiteWall
+            : facadeMode === 'textured-modern'
+              ? textures.modernSiteWall
+              : null;
+
+        const contextWallMap =
+          facadeMode === 'textured-limestone'
+            ? textures.limestoneContextWall
+            : facadeMode === 'textured-modern'
+              ? textures.modernContextWall
+              : null;
+
+        for (const bData of buildingMeshes) {
+          if (bData.isInsideBoundary) {
+            siteBuildingCount += 1;
+          } else {
+            contextBuildingCount += 1;
+          }
+
+          const bGeom = createBufferGeometryFromMeshData(bData);
+          const isSite = bData.isInsideBoundary;
+
+          const baseColor =
+            facadeMode === 'clay'
+              ? isSite
+                ? '#f7f4ed'
+                : '#dedad0'
+              : facadeMode === 'textured-modern'
+                ? isSite
+                  ? '#e2e8f0'
+                  : '#cbd5e1'
+                : isSite
+                  ? '#fbf7ee'
+                  : '#e7e2d5';
+
+          const mat = new THREE.MeshStandardMaterial({
+            color: baseColor,
+            map: isSite ? siteWallMap : contextWallMap,
+            roughness: facadeMode === 'textured-modern' ? 0.38 : 0.78,
+            metalness: facadeMode === 'textured-modern' ? 0.22 : 0.04,
+            wireframe: isWireframe,
+             transparent: !isSite && facadeMode === 'clay',
+            opacity: !isSite && facadeMode === 'clay' ? 0.86 : 1.0,
+          });
+
+          const mesh = new THREE.Mesh(bGeom, mat);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData = {
+            buildingId: bData.buildingId,
+            buildingProps: bData.props,
+            isInsideBoundary: bData.isInsideBoundary,
+          };
+
+          // Crisp architectural EdgesGeometry outline
+          const edgesGeom = new THREE.EdgesGeometry(bGeom, 24);
+          const edgesMat = new THREE.LineBasicMaterial({
+            color: isSite ? '#3f3a34' : '#78716c',
+            transparent: true,
+            opacity: isSite ? 0.55 : 0.3,
+          });
+          const outline = new THREE.LineSegments(edgesGeom, edgesMat);
+          mesh.add(outline);
+
+          buildingsGroup.add(mesh);
+          pickableBuildingsRef.current.set(bData.buildingId, {
+            mesh,
+            outline,
+            data: bData,
+          });
+          pickableMeshesArrayRef.current.push(mesh);
+        }
+
+        worldGroup.add(buildingsGroup);
+      }
+
+      const reliefM = Math.max(
+        0,
+        Math.round((terrainData.maxZ_m - terrainData.minZ_m) * 10) / 10,
+      );
+      setBuildingStats({
+        siteCount: siteBuildingCount,
+        contextCount: contextBuildingCount,
+        reliefM,
+      });
+
+      // Frame camera on newly loaded site model
+      if (
+        lastCenteredModelIdRef.current !== currentModel.id &&
+        cameraRef.current &&
+        controlsRef.current
+      ) {
+        lastCenteredModelIdRef.current = currentModel.id;
+        const { minX, minY, maxX, maxY } = terrainData.localBounds;
+        const span = Math.max(180, Math.hypot(maxX - minX, maxY - minY));
+        const dist = Math.min(1800, Math.max(220, span * 0.68));
+        cameraRef.current.position.set(dist * 0.48, dist * 0.58, dist * 0.68);
+        controlsRef.current.target.set(0, terrainData.maxZ_m * 0.3, 0);
+        controlsRef.current.update();
+
+        if (sunLightRef.current) {
+          const shadowHalf = Math.max(350, span * 0.65);
+          sunLightRef.current.shadow.camera.left = -shadowHalf;
+          sunLightRef.current.shadow.camera.right = shadowHalf;
+          sunLightRef.current.shadow.camera.top = shadowHalf;
+          sunLightRef.current.shadow.camera.bottom = -shadowHalf;
+          sunLightRef.current.shadow.camera.updateProjectionMatrix();
+        }
+      }
+    });
+
+    return () => {
+      disposeRebuildEffect();
+    };
+  }, []);
+
+  // Reactive effect: highlight selected building in 3D when `selectedBuildingId` changes
+  useEffect(() => {
+    const disposeSelectionEffect = effect(() => {
+      const selId = selectedBuildingId.value;
+      const facadeMode = active3DFacadeMode.value;
+
+      for (const [id, entry] of pickableBuildingsRef.current.entries()) {
+        const mat = entry.mesh.material as THREE.MeshStandardMaterial;
+        const lineMat = entry.outline.material as THREE.LineBasicMaterial;
+        const isSelected = id === selId;
+
+        if (isSelected) {
+          mat.emissive.setHex(0x1d4ed8);
+          mat.emissiveIntensity = 0.35;
+          lineMat.color.setHex(0x1d4ed8);
+          lineMat.opacity = 1.0;
+        } else {
+          mat.emissive.setHex(0x000000);
+          mat.emissiveIntensity = 0;
+          lineMat.color.set(
+            entry.data.isInsideBoundary ? '#3f3a34' : '#78716c',
+          );
+          lineMat.opacity =
+            facadeMode === 'wireframe'
+              ? 0.9
+              : entry.data.isInsideBoundary
+                ? 0.55
+                : 0.3;
+        }
+      }
+    });
+
+    return () => {
+      disposeSelectionEffect();
+    };
+  }, []);
+
+  // Reactive effect: sync 3D Sun DirectionalLight position, shadow casting, and Kelvin color temperature
+  useEffect(() => {
+    const disposeSunEffect = effect(() => {
+      const pos = solarPosition.value;
+      const analysis = sunAnalysisResult.value;
+      const castShadows = shadowsVisible.value;
+      const atmEnabled = solarAtmosphereEnabled.value;
+      const preset = activeStylePreset.value;
+
+      const sunLight = sunLightRef.current;
+      const hemiLight = ambientLightRef.current;
+      const scene = sceneRef.current;
+      if (!sunLight || !hemiLight || !scene) return;
+
+      const altitudeDeg = pos?.altitude_deg ?? analysis?.altitude_deg ?? 52;
+      const bearingDeg = pos?.bearing_deg ?? analysis?.bearing_deg ?? 180;
+      const atm = computeSolarAtmosphere(altitudeDeg, bearingDeg);
+
+      // Convert solar altitude & compass bearing (0° = North/+Y_cad = -Z_three, 90° = East/+X_three, 180° = South/+Z_three)
+      const clampedAltDeg = Math.max(4, altitudeDeg);
+      const altRad = (clampedAltDeg * Math.PI) / 180;
+      const bearingRad = (bearingDeg * Math.PI) / 180;
+      const sunDist = 900;
+
+      const horizontalRadius = sunDist * Math.cos(altRad);
+      // In CAD space: sun vector is (sin(bearing) * cos(alt), cos(bearing) * cos(alt), sin(alt))
+      // Since worldGroup is rotated -90° around X, Three.js world space has:
+      // X_three = X_cad = horizontalRadius * sin(bearing)
+      // Y_three = Z_cad = sunDist * sin(alt)
+      // Z_three = -Y_cad = -horizontalRadius * cos(bearing)
+      const sx = horizontalRadius * Math.sin(bearingRad);
+      const sy = sunDist * Math.sin(altRad);
+      const sz = -horizontalRadius * Math.cos(bearingRad);
+
+      sunLight.position.set(sx, sy, sz);
+      sunLight.target.position.set(0, 0, 0);
+      sunLight.target.updateMatrixWorld();
+
+      const isDaylight = altitudeDeg > 0;
+      sunLight.castShadow = castShadows && isDaylight;
+
+      if (atmEnabled) {
+        sunLight.color.set(atm.lightColorHex);
+        sunLight.intensity = isDaylight ? 0.85 + atm.lightIntensity * 1.15 : 0.22;
+        hemiLight.color.set(atm.phaseLabel === 'Night' ? '#38bdf8' : '#ffffff');
+        hemiLight.groundColor.set(
+          atm.phaseLabel === 'Golden Hour' ? '#f5d0a9' : '#d6cfc2',
+        );
+        hemiLight.intensity = isDaylight ? 0.56 : 0.28;
+
+        if (preset.isDark || atm.phaseLabel === 'Night') {
+          scene.background = new THREE.Color('#0f172a');
+        } else if (atm.phaseLabel === 'Golden Hour') {
+          scene.background = new THREE.Color('#f7efe2');
+        } else {
+          scene.background = new THREE.Color('#f3f1ec');
+        }
+      } else {
+        sunLight.color.set('#ffffff');
+        sunLight.intensity = isDaylight ? 1.35 : 0.3;
+        hemiLight.color.set('#ffffff');
+        hemiLight.groundColor.set('#d6cfc2');
+        hemiLight.intensity = 0.58;
+        scene.background = new THREE.Color(
+          preset.isDark ? '#0f172a' : '#f3f1ec',
+        );
+      }
+    });
+
+    return () => {
+      disposeSunEffect();
+    };
+  }, []);
+
+  /**
+   * Renders the Three.js scene at `2×` or `4×` resolution and triggers a PNG download
+   * (`OPENSITE_BUILD_PLAN.md` §6.10).
+   */
+  const handleExportScreenshot = (scaleMultiplier: 2 | 4) => {
+    const renderer = rendererRef.current;
+    const scene = sceneRef.current;
+    const camera = cameraRef.current;
+    const container = containerRef.current;
+    if (!renderer || !scene || !camera || !container) return;
+
+    setIsExportingPng(scaleMultiplier);
+
+    try {
+      const baseW = Math.max(640, container.clientWidth || 1280);
+      const baseH = Math.max(480, container.clientHeight || 800);
+      const prevPixelRatio = renderer.getPixelRatio();
+
+      renderer.setPixelRatio(scaleMultiplier);
+      renderer.setSize(baseW, baseH, false);
+      camera.aspect = baseW / baseH;
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+
+      const dataUrl = renderer.domElement.toDataURL('image/png');
+
+      // Restore viewport pixel ratio
+      renderer.setPixelRatio(prevPixelRatio);
+      renderer.setSize(baseW, baseH);
+      renderer.render(scene, camera);
+
+      const slug = (projectName.value || 'site-model')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      const link = document.createElement('a');
+      link.download = `${slug || 'gravitymap'}-3d-${scaleMultiplier}x.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (err) {
+      console.error('Failed to capture high-res 3D screenshot:', err);
+    } finally {
+      setIsExportingPng(null);
+    }
+  };
+
+  const handleResetCamera = () => {
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+    if (!camera || !controls) return;
+    camera.position.set(220, 280, 340);
+    controls.target.set(0, 0, 0);
+    controls.update();
+  };
+
+  const activeAlt =
+    solPos?.altitude_deg ?? sunAnalysis?.altitude_deg ?? 52;
+  const activeBearing =
+    solPos?.bearing_deg ?? sunAnalysis?.bearing_deg ?? 180;
+  const activeAtm = computeSolarAtmosphere(activeAlt, activeBearing);
+
+  return (
+    <div
+      data-testid="three-view-container"
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        background: '#f3f1ec',
+      }}
+    >
+      {/* WebGL Canvas Host */}
+      <div
+        ref={containerRef}
+        data-testid="three-canvas-host"
+        style={{
+          width: '100%',
+          height: '100%',
+        }}
+      />
+
+      {/* Top-Left HUD: Material Mode Switcher & Jordan Regional Badge */}
+      <div
+        data-testid="three-material-hud"
+        style={{
+          position: 'absolute',
+          top: '12px',
+          left: '12px',
+          zIndex: 15,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          pointerEvents: 'auto',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            padding: '4px',
+            borderRadius: '8px',
+            background: 'rgba(255, 255, 255, 0.92)',
+            backdropFilter: 'blur(8px)',
+            border: '1px solid var(--border-subtle, #e0e0dc)',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+          }}
+        >
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '0 8px',
+              fontSize: '0.72rem',
+              fontWeight: 600,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <Layers size={13} />
+            <span>3D Facade:</span>
+          </span>
+          {FACADE_MODE_OPTIONS.map((opt) => {
+            const isActive = currentFacadeMode === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                data-testid={`three-facade-mode-${opt.id}`}
+                title={opt.label}
+                onClick={() => setActive3DFacadeMode(opt.id)}
+                style={{
+                  padding: '5px 9px',
+                  borderRadius: '5px',
+                  border: isActive
+                    ? '1px solid var(--accent, #1d4ed8)'
+                    : '1px solid transparent',
+                  background: isActive
+                    ? 'var(--accent, #1d4ed8)'
+                    : 'transparent',
+                  color: isActive ? '#ffffff' : 'var(--text-primary, #18181b)',
+                  fontSize: '0.72rem',
+                  fontWeight: isActive ? 600 : 500,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {opt.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Jordan / JTM Regional Architectural Badge */}
+        {isJordanSite && jtmLabel && (
+          <div
+            data-testid="jordan-jtm-badge"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '5px 10px',
+              borderRadius: '6px',
+              background: 'rgba(254, 243, 199, 0.95)',
+              border: '1px solid #f59e0b',
+              color: '#92400e',
+              fontSize: '0.72rem',
+              fontWeight: 600,
+              width: 'fit-content',
+            }}
+          >
+            <Sparkles size={13} />
+            <span>Jordan Regional Mode (Amman Hajar Limestone) · {jtmLabel}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Top-Right HUD: Solar Telemetry, Reset Orbit & 2x / 4x Screenshot Export */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '12px',
+          right: '12px',
+          zIndex: 15,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          pointerEvents: 'auto',
+        }}
+      >
+        <div
+          data-testid="three-solar-pill"
+          class="mono"
+          style={{
+            padding: '5px 10px',
+            borderRadius: '9999px',
+            background: 'rgba(255, 255, 255, 0.92)',
+            backdropFilter: 'blur(8px)',
+            border: '1px solid var(--border-subtle, #e0e0dc)',
+            fontSize: '0.71rem',
+            fontWeight: 500,
+            color: 'var(--text-secondary)',
+          }}
+        >
+          Sun {activeAlt.toFixed(1)}° · {Math.round(activeBearing)}° ·{' '}
+          {activeAtm.kelvin}K
+        </div>
+
+        <button
+          type="button"
+          data-testid="three-reset-camera-btn"
+          onClick={handleResetCamera}
+          title="Reset 3D Orbit Camera"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '6px 10px',
+            borderRadius: '6px',
+            border: '1px solid var(--border-subtle, #e0e0dc)',
+            background: 'rgba(255, 255, 255, 0.92)',
+            color: 'var(--text-primary)',
+            fontSize: '0.73rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          <Compass size={13} />
+          <span>Reset Camera</span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="three-screenshot-2x-btn"
+          disabled={isExportingPng !== null}
+          onClick={() => handleExportScreenshot(2)}
+          title="Export 2× High-Resolution PNG Screenshot"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '6px 10px',
+            borderRadius: '6px',
+            border: '1px solid var(--border-subtle, #e0e0dc)',
+            background: 'rgba(255, 255, 255, 0.92)',
+            color: 'var(--text-primary)',
+            fontSize: '0.73rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          <Camera size={13} />
+          <span>{isExportingPng === 2 ? 'Rendering 2×...' : '2× PNG'}</span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="three-screenshot-4x-btn"
+          disabled={isExportingPng !== null}
+          onClick={() => handleExportScreenshot(4)}
+          title="Export 4× Ultra-High-Resolution Architectural Presentation PNG"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '6px 10px',
+            borderRadius: '6px',
+            border: '1px solid var(--accent, #1d4ed8)',
+            background: 'var(--accent, #1d4ed8)',
+            color: '#ffffff',
+            fontSize: '0.73rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          <Camera size={13} />
+          <span>{isExportingPng === 4 ? 'Rendering 4×...' : '4× PNG'}</span>
+        </button>
+      </div>
+
+      {/* Bottom-Left HUD: 3D Massing & Terrain Summary */}
+      <div
+        data-testid="three-stats-hud"
+        style={{
+          position: 'absolute',
+          bottom: '14px',
+          left: '12px',
+          zIndex: 15,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '6px 12px',
+          borderRadius: '6px',
+          background: 'rgba(24, 24, 27, 0.86)',
+          color: '#f4f4f5',
+          fontSize: '0.72rem',
+          pointerEvents: 'none',
+        }}
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+          <Eye size={13} />
+          <span>
+            Site Buildings: <strong class="mono">{buildingStats.siteCount}</strong>
+          </span>
+        </span>
+        <span>·</span>
+        <span>
+          Context (+100m): <strong class="mono">{buildingStats.contextCount}</strong>
+        </span>
+        <span>·</span>
+        <span>
+          Terrain Relief ΔZ: <strong class="mono">{buildingStats.reliefM} m</strong>
+        </span>
+        <span>·</span>
+        <span style={{ color: '#a1a1aa' }}>
+          Left-Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · Click Building: Inspect/Edit Height
+        </span>
+      </div>
+
+      {/* Empty state overlay if no site model is loaded */}
+      {!model && (
+        <div
+          data-testid="three-empty-notice"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+            zIndex: 12,
+          }}
+        >
+          <div
+            style={{
+              padding: '18px 24px',
+              borderRadius: '10px',
+              background: 'rgba(255, 255, 255, 0.94)',
+              border: '1px solid var(--border-strong)',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.1)',
+              textAlign: 'center',
+              maxWidth: '380px',
+            }}
+          >
+            <div
+              style={{
+                fontWeight: 700,
+                fontSize: '0.92rem',
+                marginBottom: '6px',
+                color: 'var(--text-primary)',
+              }}
+            >
+              No 3D Site Model Loaded Yet
+            </div>
+            <div
+              style={{
+                fontSize: '0.78rem',
+                color: 'var(--text-secondary)',
+                lineHeight: 1.5,
+              }}
+            >
+              Draw a site boundary on the 2D map and click{' '}
+              <strong>Load Site Context</strong> to generate the 3D terrain mesh,
+              extruded buildings, and live solar shadow study.
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Shared Hover Tooltip */}
+      <BuildingHoverTooltip />
+    </div>
+  );
+}

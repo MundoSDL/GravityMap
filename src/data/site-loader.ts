@@ -237,6 +237,34 @@ export function toggleLayerVisibility(layer: LayerId): void {
 }
 
 /**
+ * Clears all loaded site context data, resets layer visibility flags to true,
+ * and clears building selection and height overrides while keeping the drawn site boundary.
+ */
+export function clearSiteContext(): void {
+  abortSiteLoad();
+  siteModel.value = null;
+  loadSteps.value = [];
+  loadError.value = null;
+  selectedBuildingId.value = null;
+  hoveredBuilding.value = null;
+  buildingHeightOverrides.value = {};
+  originalBuildingHeights.clear();
+  layerVisibility.value = {
+    building: true,
+    building_part: true,
+    road: true,
+    rail: true,
+    water: true,
+    waterway: true,
+    green: true,
+    landuse: true,
+    parcel: true,
+    contour: true,
+    tree: true,
+  };
+}
+
+/**
  * Sets or clears a user height override for a specific building and immediately
  * updates `siteModel.value` so the 2D map, inspector, and height stats react.
  */

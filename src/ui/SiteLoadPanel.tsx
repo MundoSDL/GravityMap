@@ -9,9 +9,16 @@ import {
   Eye,
   EyeOff,
   Building2,
+  RotateCcw,
+  Globe,
 } from 'lucide-preact';
 import {
+  satelliteVisible,
+  toggleSatelliteImagery,
+} from '../map/satellite-layers';
+import {
   abortSiteLoad,
+  clearSiteContext,
   heightSourceStats,
   isLoadingSite,
   layerVisibility,
@@ -89,34 +96,61 @@ export function SiteLoadPanel() {
 
   return (
     <div class="site-load-panel" data-testid="site-load-panel">
-      {/* 1. Primary Load / Cancel CTA */}
-      <div style={{ marginBottom: '14px' }}>
+      {/* 1. Primary Load / Reset / Cancel CTA */}
+      <div style={{ marginBottom: '10px' }}>
         {!loading ? (
-          <button
-            type="button"
-            data-testid="load-site-btn"
-            disabled={!canLoad}
-            onClick={handleLoadClick}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              padding: '10px 12px',
-              borderRadius: '6px',
-              border: 'none',
-              background: canLoad ? 'var(--accent)' : 'var(--bg-muted)',
-              color: canLoad ? '#ffffff' : 'var(--text-muted)',
-              fontSize: '0.82rem',
-              fontWeight: 600,
-              cursor: canLoad ? 'pointer' : 'not-allowed',
-              transition: 'background 0.15s ease',
-            }}
-          >
-            <DownloadCloud size={16} />
-            <span>{model ? 'Reload Site Context' : 'Load Site Context'}</span>
-          </button>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              type="button"
+              data-testid="load-site-btn"
+              disabled={!canLoad}
+              onClick={handleLoadClick}
+              style={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                padding: '10px 12px',
+                borderRadius: '6px',
+                border: 'none',
+                background: canLoad ? 'var(--accent)' : 'var(--bg-muted)',
+                color: canLoad ? '#ffffff' : 'var(--text-muted)',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                cursor: canLoad ? 'pointer' : 'not-allowed',
+                transition: 'background 0.15s ease',
+              }}
+            >
+              <DownloadCloud size={16} />
+              <span>{model ? 'Reload Site Context' : 'Load Site Context'}</span>
+            </button>
+            {(model || steps.length > 0 || errorMsg) && (
+              <button
+                type="button"
+                data-testid="reset-site-context-btn"
+                onClick={() => clearSiteContext()}
+                title="Reset loaded site context, layers, and building height overrides"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '5px',
+                  padding: '10px 10px',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-strong)',
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.76rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <RotateCcw size={14} />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
         ) : (
           <div style={{ display: 'flex', gap: '8px' }}>
             <div
@@ -161,6 +195,56 @@ export function SiteLoadPanel() {
             </button>
           </div>
         )}
+      </div>
+
+      {/* 1b. EOX Sentinel-2 Cloudless Satellite Overlay Toggle */}
+      <div style={{ marginBottom: '14px' }}>
+        <button
+          type="button"
+          data-testid="toggle-satellite-btn"
+          aria-pressed={satelliteVisible.value}
+          onClick={() => toggleSatelliteImagery()}
+          title="Toggle zero-cost EOX Sentinel-2 Cloudless satellite imagery underneath site analysis layers"
+          style={{
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '7px 10px',
+            borderRadius: '6px',
+            border: satelliteVisible.value
+              ? '1px solid var(--accent)'
+              : '1px solid var(--border-subtle)',
+            background: satelliteVisible.value
+              ? 'var(--accent-subtle)'
+              : 'var(--bg-surface)',
+            color: satelliteVisible.value
+              ? 'var(--accent)'
+              : 'var(--text-primary)',
+            fontSize: '0.76rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+            <Globe size={14} />
+            <span>EOX Sentinel-2 Satellite Imagery</span>
+          </span>
+          <span
+            class="mono"
+            style={{
+              fontSize: '0.67rem',
+              padding: '1px 6px',
+              borderRadius: '999px',
+              background: satelliteVisible.value
+                ? 'var(--accent)'
+                : 'var(--bg-muted)',
+              color: satelliteVisible.value ? '#ffffff' : 'var(--text-secondary)',
+            }}
+          >
+            {satelliteVisible.value ? 'ON' : 'OFF'}
+          </span>
+        </button>
       </div>
 
       {/* Error Notice */}

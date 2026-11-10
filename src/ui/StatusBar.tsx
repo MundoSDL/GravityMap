@@ -1,6 +1,8 @@
 // src/ui/StatusBar.tsx
 import { getAttributionsForSources } from '../data/sources';
 import { siteModel } from '../data/site-loader';
+import { satelliteVisible } from '../map/satellite-layers';
+import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import type { DrawModeId } from '../storage/projects';
 import {
   drawMode,
@@ -23,7 +25,11 @@ function formatCoordinates(coords: { lon: number; lat: number } | null): string 
   if (!coords) return '—';
   const latHemisphere = coords.lat >= 0 ? 'N' : 'S';
   const lonHemisphere = coords.lon >= 0 ? 'E' : 'W';
-  return `${Math.abs(coords.lat).toFixed(4)}° ${latHemisphere}, ${Math.abs(coords.lon).toFixed(4)}° ${lonHemisphere}`;
+  const wgs = `${Math.abs(coords.lat).toFixed(4)}° ${latHemisphere}, ${Math.abs(coords.lon).toFixed(4)}° ${lonHemisphere}`;
+  if (isLocationInJordan(coords.lat, coords.lon)) {
+    return `${wgs} · ${formatJtmCoords(coords.lon, coords.lat)}`;
+  }
+  return wgs;
 }
 
 export function StatusBar() {
@@ -36,6 +42,9 @@ export function StatusBar() {
     basemapStyle.value === 'none'
       ? ['photon-osm']
       : ['openfreemap', 'photon-osm'];
+  if (satelliteVisible.value) {
+    baseSources.push('eox-s2');
+  }
   const activeSources = siteModel.value
     ? [...baseSources, ...siteModel.value.sourcesUsed]
     : baseSources;

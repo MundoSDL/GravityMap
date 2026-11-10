@@ -2,6 +2,10 @@
 import type { Feature, Polygon, MultiPolygon } from 'geojson';
 import type { BuildingProps } from '../../model/types';
 import { resolveBuildingHeight } from '../../model/height-rules';
+import {
+  isLocationInJordan,
+  resolveJordanBuildingHeightDefault,
+} from '../../geo/jordan';
 
 /**
  * Extracts a human-readable primary name from Overture feature properties.
@@ -70,6 +74,7 @@ export function normalizeOvertureBuildingFeature(
   raw: Feature,
   layerType: 'building' | 'building_part' = 'building',
   heightOverrides?: Record<string, number>,
+  originCoords?: { lat: number; lon: number },
 ): Feature<Polygon | MultiPolygon, BuildingProps> | null {
   if (!raw || !raw.geometry) {
     return null;
@@ -109,6 +114,26 @@ export function normalizeOvertureBuildingFeature(
     overrideHeightM,
   });
 
+  let finalHeightM = heightResolution.height_m;
+  let finalFloors = heightResolution.floors;
+
+  if (
+    overrideHeightM == null &&
+    originCoords &&
+    isLocationInJordan(originCoords.lat, originCoords.lon) &&
+    (heightResolution.height_source === 'class_default' ||
+      heightResolution.height_source === 'global_default') &&
+    heightResolution.height_m > 3.5
+  ) {
+    const jordanDefault = resolveJordanBuildingHeightDefault(
+      heightResolution.use,
+      heightResolution.height_source,
+      heightResolution.height_m,
+    );
+    finalHeightM = jordanDefault.height_m;
+    finalFloors = jordanDefault.floors;
+  }
+
   const rawMinHeight = props.min_height;
   const min_height_m = rawMinHeight != null && Number(rawMinHeight) > 0 ? Number(rawMinHeight) : 0;
 
@@ -120,10 +145,10 @@ export function normalizeOvertureBuildingFeature(
   const normalizedProps: BuildingProps = {
     layer: layerType,
     id: stableId,
-    height_m: heightResolution.height_m,
+    height_m: finalHeightM,
     height_source: heightResolution.height_source,
     min_height_m,
-    floors: heightResolution.floors,
+    floors: finalFloors,
     use: heightResolution.use,
     roof_shape,
     name,
@@ -149,10 +174,16 @@ export function normalizeOvertureBuildings(
   rawFeatures: Feature[],
   layerType: 'building' | 'building_part' = 'building',
   heightOverrides?: Record<string, number>,
+  originCoords?: { lat: number; lon: number },
 ): Feature<Polygon | MultiPolygon, BuildingProps>[] {
   const result: Feature<Polygon | MultiPolygon, BuildingProps>[] = [];
   for (const raw of rawFeatures) {
-    const normalized = normalizeOvertureBuildingFeature(raw, layerType, heightOverrides);
+    const normalized = normalizeOvertureBuildingFeature(
+      raw,
+      layerType,
+      heightOverrides,
+      originCoords,
+    );
     if (normalized) {
       result.push(normalized);
     }

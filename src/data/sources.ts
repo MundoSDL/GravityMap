@@ -283,6 +283,24 @@ export function getSourceMetadata(id: DataSourceId | string): DataSource | undef
   return DATA_SOURCES[id];
 }
 
+/**
+ * Returns each registered data source once. `DATA_SOURCES` keeps legacy alias
+ * keys (e.g. `open-meteo` / `open-meteo-archive`) that describe the same
+ * dataset, so listing `Object.values(DATA_SOURCES)` directly shows duplicates.
+ */
+export function getUniqueDataSources(): DataSource[] {
+  const seen = new Set<string>();
+  const result: DataSource[] = [];
+  for (const src of Object.values(DATA_SOURCES)) {
+    const key = `${src.name}|${src.provider}|${src.license}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(src);
+    }
+  }
+  return result;
+}
+
 export function getAttributionsForSources(sourceIds: string[]): string[] {
   const seen = new Set<string>();
   const result: string[] = [];

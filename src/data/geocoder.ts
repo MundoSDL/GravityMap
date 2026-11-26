@@ -20,6 +20,31 @@ export interface GeocodingResult {
 
 export const MIN_QUERY_LENGTH = 3;
 
+/** Results with the same label closer than this (degrees, ~5 km) are treated as one place. */
+export const DEDUPE_DISTANCE_DEG = 0.05;
+
+/**
+ * Drops results that repeat an earlier entry's name + subtitle within
+ * `DEDUPE_DISTANCE_DEG`. OSM often returns both a boundary relation and a
+ * place node for one city (e.g. two identical "Amman / Jordan" rows).
+ */
+export function dedupeGeocodingResults(results: GeocodingResult[]): GeocodingResult[] {
+  const kept: GeocodingResult[] = [];
+  for (const result of results) {
+    const label = `${result.name.toLowerCase()}|${(result.subtitle ?? '').toLowerCase()}`;
+    const isDuplicate = kept.some(
+      (k) =>
+        `${k.name.toLowerCase()}|${(k.subtitle ?? '').toLowerCase()}` === label &&
+        Math.abs(k.lon - result.lon) < DEDUPE_DISTANCE_DEG &&
+        Math.abs(k.lat - result.lat) < DEDUPE_DISTANCE_DEG,
+    );
+    if (!isDuplicate) {
+      kept.push(result);
+    }
+  }
+  return kept;
+}
+
 // In-memory cache for geocoding queries
 const cache = new Map<string, GeocodingResult[]>();
 
@@ -212,8 +237,9 @@ export async function searchPhoton(
     });
   }
 
-  cache.set(cacheKey, results);
-  return [...results];
+  const unique = dedupeGeocodingResults(results);
+  cache.set(cacheKey, unique);
+  return [...unique];
 }
 
 /**
@@ -335,8 +361,9 @@ export async function searchNominatim(
     });
   }
 
-  cache.set(cacheKey, results);
-  return [...results];
+  const unique = dedupeGeocodingResults(results);
+  cache.set(cacheKey, unique);
+  return [...unique];
 }
 
 /**

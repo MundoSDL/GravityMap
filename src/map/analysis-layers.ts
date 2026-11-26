@@ -1,5 +1,5 @@
 // src/map/analysis-layers.ts
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 import {
   generateSunPathMapFeatures,
   type SunHoursBandProps,

@@ -1,5 +1,5 @@
 // src/map/terrain-layers.ts
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 import type { TerrainAnalysisResult } from '../data/terrain-loader';
 import { isMapStyleReady } from '../style/solar-lighting';
 

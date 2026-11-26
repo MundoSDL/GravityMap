@@ -1,5 +1,5 @@
 // src/map/site-layers.ts
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 import { solarPosition, sunAnalysisResult } from '../data/analysis-loader';
 import {
   hoveredBuilding,

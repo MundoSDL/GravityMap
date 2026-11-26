@@ -1,5 +1,5 @@
 // src/style/hatches.ts
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 import type { HatchPatternId } from './types';
 
 export interface SvgHatchPatternSpec {

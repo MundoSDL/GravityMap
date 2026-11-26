@@ -1,6 +1,6 @@
 // tests/unit/parcels-satellite.test.ts
 import { describe, expect, it, vi } from 'vitest';
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 import {
   buildLuxembourgParcelWfsUrl,
   buildRlpAlkisWfsUrl,

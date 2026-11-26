@@ -1,5 +1,5 @@
 // src/style/solar-lighting.ts
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 
 export const SOLAR_ATMOSPHERE_LAYER_ID = 'gravitymap-layer-solar-atmosphere';
 

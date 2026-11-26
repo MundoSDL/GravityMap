@@ -1,7 +1,7 @@
 // src/map/MapView.tsx
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { effect } from '@preact/signals';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   TerraDraw,
@@ -20,6 +20,7 @@ import {
   syncSiteModelLayers,
 } from './site-layers';
 import { syncTerrainMapLayers } from './terrain-layers';
+import { ensureMapLibreWorkerUrl } from './maplibre-worker';
 import { ensureRtlTextPlugin } from './rtl-text';
 import { syncAnalysisMapLayers } from './analysis-layers';
 import {
@@ -336,6 +337,7 @@ export function MapView() {
     setIs3DMode(initialIs3D);
 
     // Must be registered before the first tiles are parsed (QA B1).
+    ensureMapLibreWorkerUrl();
     ensureRtlTextPlugin();
 
     const map = new maplibregl.Map({

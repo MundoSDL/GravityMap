@@ -15,14 +15,39 @@ import {
   type ContourIntervalM,
 } from '../data/terrain-loader';
 import { siteModel } from '../data/site-loader';
+import { t } from '../i18n/index';
 
 const CONTOUR_INTERVAL_OPTIONS: ContourIntervalM[] = [0.5, 1, 2, 5, 10];
 
 const SLOPE_CLASSES = [
-  { id: 'flat', label: '0–5° Flat', color: '#dcfce7', textColor: '#166534' },
-  { id: 'gentle', label: '5–15° Gentle', color: '#fef08a', textColor: '#854d0e' },
-  { id: 'moderate', label: '15–30° Moderate', color: '#fdba74', textColor: '#9a3412' },
-  { id: 'steep', label: '>30° Steep', color: '#f87171', textColor: '#991b1b' },
+  {
+    id: 'flat',
+    range: '0–5°',
+    labelKey: 'terrainSlopeFlat',
+    color: '#dcfce7',
+    textColor: '#166534',
+  },
+  {
+    id: 'gentle',
+    range: '5–15°',
+    labelKey: 'terrainSlopeGentle',
+    color: '#fef08a',
+    textColor: '#854d0e',
+  },
+  {
+    id: 'moderate',
+    range: '15–30°',
+    labelKey: 'terrainSlopeModerate',
+    color: '#fdba74',
+    textColor: '#9a3412',
+  },
+  {
+    id: 'steep',
+    range: '>30°',
+    labelKey: 'terrainSlopeSteep',
+    color: '#f87171',
+    textColor: '#991b1b',
+  },
 ] as const;
 
 export function TerrainPanel() {
@@ -53,7 +78,7 @@ export function TerrainPanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Mountain size={18} style={{ color: 'var(--accent)' }} />
-          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>Terrain & Topography</span>
+          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{t('terrainHeading')}</span>
         </div>
         {loading && (
           <div
@@ -67,7 +92,7 @@ export function TerrainPanel() {
             }}
           >
             <Loader2 size={13} class="spin" />
-            <span>Computing...</span>
+            <span>{t('commonComputing')}</span>
           </div>
         )}
       </div>
@@ -118,7 +143,7 @@ export function TerrainPanel() {
           }}
         >
           <Layers size={13} />
-          <span>Layer Toggles</span>
+          <span>{t('terrainLayerToggles')}</span>
         </div>
 
         {/* Toggle 1: Terrarium Hillshade */}
@@ -132,17 +157,17 @@ export function TerrainPanel() {
         >
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>AWS Terrarium Hillshade</span>
+              <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>{t('terrainHillshade')}</span>
             </div>
             <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
-              Subtle shading · Global coverage
+              {t('terrainHillshadeHint')}
             </span>
           </div>
           <button
             type="button"
             data-testid="toggle-hillshade-btn"
             onClick={toggleHillshade}
-            aria-label={isHillshadeOn ? 'Hide Hillshade' : 'Show Hillshade'}
+            aria-label={isHillshadeOn ? t('terrainHideHillshade') : t('terrainShowHillshade')}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -158,7 +183,7 @@ export function TerrainPanel() {
             }}
           >
             {isHillshadeOn ? <Eye size={13} /> : <EyeOff size={13} />}
-            <span>{isHillshadeOn ? 'On' : 'Off'}</span>
+            <span>{isHillshadeOn ? t('commonOn') : t('commonOff')}</span>
           </button>
         </div>
 
@@ -184,28 +209,31 @@ export function TerrainPanel() {
                   borderRadius: '1px',
                 }}
               />
-              <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>Elevation Contours</span>
+              <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>{t('terrainContours')}</span>
               {countContours > 0 && (
                 <span
                   data-testid="contour-count-badge"
                   class="brand-badge"
                   style={{ fontSize: '0.66rem', padding: '1px 5px' }}
                 >
-                  {countContours} lines
+                  {t('terrainContourLines', { count: countContours })}
                 </span>
               )}
             </div>
             <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
               {countIndexContours > 0
-                ? `${countIndexContours} labeled index contours (${currentInterval * 5} m)`
-                : `Interval: ${currentInterval} m`}
+                ? t('terrainIndexContours', {
+                    count: countIndexContours,
+                    interval: currentInterval * 5,
+                  })
+                : t('terrainIntervalValue', { interval: currentInterval })}
             </span>
           </div>
           <button
             type="button"
             data-testid="toggle-contours-btn"
             onClick={toggleContours}
-            aria-label={isContoursOn ? 'Hide Contours' : 'Show Contours'}
+            aria-label={isContoursOn ? t('terrainHideContours') : t('terrainShowContours')}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -221,7 +249,7 @@ export function TerrainPanel() {
             }}
           >
             {isContoursOn ? <Eye size={13} /> : <EyeOff size={13} />}
-            <span>{isContoursOn ? 'On' : 'Off'}</span>
+            <span>{isContoursOn ? t('commonOn') : t('commonOff')}</span>
           </button>
         </div>
 
@@ -244,16 +272,16 @@ export function TerrainPanel() {
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>Slope Classification</span>
+              <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>{t('terrainSlope')}</span>
               <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
-                Horn (1981) 4-class overlay
+                {t('terrainSlopeHint')}
               </span>
             </div>
             <button
               type="button"
               data-testid="toggle-slope-btn"
               onClick={toggleSlopeOverlay}
-              aria-label={isSlopeOn ? 'Hide Slope Overlay' : 'Show Slope Overlay'}
+              aria-label={isSlopeOn ? t('terrainHideSlope') : t('terrainShowSlope')}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -269,7 +297,7 @@ export function TerrainPanel() {
               }}
             >
               {isSlopeOn ? <Eye size={13} /> : <EyeOff size={13} />}
-              <span>{isSlopeOn ? 'On' : 'Off'}</span>
+              <span>{isSlopeOn ? t('commonOn') : t('commonOff')}</span>
             </button>
           </div>
 
@@ -303,7 +331,7 @@ export function TerrainPanel() {
                     border: '1px solid rgba(0,0,0,0.1)',
                   }}
                 />
-                <span>{sc.label}</span>
+                <span>{`${sc.range} ${t(sc.labelKey)}`}</span>
               </div>
             ))}
           </div>
@@ -334,7 +362,7 @@ export function TerrainPanel() {
                 letterSpacing: '0.04em',
               }}
             >
-              Contour Interval
+              {t('terrainContourInterval')}
             </span>
           </div>
           <span class="mono" style={{ fontSize: '0.75rem', fontWeight: 600 }}>
@@ -345,7 +373,7 @@ export function TerrainPanel() {
         {/* Segmented Button Group */}
         <div
           role="group"
-          aria-label="Contour Interval Selector"
+          aria-label={t('terrainIntervalAria')}
           style={{
             display: 'flex',
             borderRadius: '6px',
@@ -384,7 +412,7 @@ export function TerrainPanel() {
         </div>
 
         <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
-          Index contours bolded & labeled every 5th line ({currentInterval * 5} m).
+          {t('terrainIndexHint', { interval: currentInterval * 5 })}
         </div>
       </div>
 
@@ -412,10 +440,10 @@ export function TerrainPanel() {
                 letterSpacing: '0.04em',
               }}
             >
-              Terrain Statistics
+              {t('terrainStats')}
             </span>
             <span class="mono" style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
-              Cell: {result.terrainGrid.cellSize_m}m
+              {t('terrainCell', { size: result.terrainGrid.cellSize_m })}
             </span>
           </div>
 
@@ -429,32 +457,32 @@ export function TerrainPanel() {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Min Elevation</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{t('terrainMinElevation')}</span>
               <span class="mono" style={{ fontWeight: 600 }}>
                 {result.terrainGrid.minElevation_m.toFixed(1)} m
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Max Elevation</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{t('terrainMaxElevation')}</span>
               <span class="mono" style={{ fontWeight: 600 }}>
                 {result.terrainGrid.maxElevation_m.toFixed(1)} m
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Mean Elevation</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{t('terrainMeanElevation')}</span>
               <span class="mono" style={{ fontWeight: 600 }}>
                 {result.terrainGrid.meanElevation_m.toFixed(1)} m
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Relief (ΔZ)</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{t('terrainRelief')}</span>
               <span class="mono" style={{ fontWeight: 600 }}>
                 {(result.terrainGrid.maxElevation_m - result.terrainGrid.minElevation_m).toFixed(1)}{' '}
                 m
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gridColumn: 'span 2' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Mean Slope</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{t('terrainMeanSlope')}</span>
               <span class="mono" style={{ fontWeight: 600 }}>
                 {result.terrainGrid.meanSlope_deg.toFixed(1)}°
               </span>
@@ -464,7 +492,7 @@ export function TerrainPanel() {
           {/* Slope Distribution Stacked Bar */}
           <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
-              Slope Distribution:
+              {t('terrainSlopeDistribution')}
             </span>
             <div
               data-testid="slope-distribution-bar"
@@ -478,28 +506,28 @@ export function TerrainPanel() {
               }}
             >
               <div
-                title={`Flat 0–5°: ${result.slopeClassDistribution.flatPct.toFixed(1)}%`}
+                title={`${t('terrainSlopeFlat')} 0–5°: ${result.slopeClassDistribution.flatPct.toFixed(1)}%`}
                 style={{
                   width: `${result.slopeClassDistribution.flatPct}%`,
                   backgroundColor: '#dcfce7',
                 }}
               />
               <div
-                title={`Gentle 5–15°: ${result.slopeClassDistribution.gentlePct.toFixed(1)}%`}
+                title={`${t('terrainSlopeGentle')} 5–15°: ${result.slopeClassDistribution.gentlePct.toFixed(1)}%`}
                 style={{
                   width: `${result.slopeClassDistribution.gentlePct}%`,
                   backgroundColor: '#fef08a',
                 }}
               />
               <div
-                title={`Moderate 15–30°: ${result.slopeClassDistribution.moderatePct.toFixed(1)}%`}
+                title={`${t('terrainSlopeModerate')} 15–30°: ${result.slopeClassDistribution.moderatePct.toFixed(1)}%`}
                 style={{
                   width: `${result.slopeClassDistribution.moderatePct}%`,
                   backgroundColor: '#fdba74',
                 }}
               />
               <div
-                title={`Steep >30°: ${result.slopeClassDistribution.steepPct.toFixed(1)}%`}
+                title={`${t('terrainSlopeSteep')} >30°: ${result.slopeClassDistribution.steepPct.toFixed(1)}%`}
                 style={{
                   width: `${result.slopeClassDistribution.steepPct}%`,
                   backgroundColor: '#f87171',
@@ -564,14 +592,14 @@ export function TerrainPanel() {
               style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}
             >
               <Loader2 size={18} class="spin" style={{ color: 'var(--accent)' }} />
-              <span>Analyzing DEM elevation grid, contours &amp; slope...</span>
+              <span>{t('terrainAnalyzing')}</span>
             </div>
           ) : model ? (
-            <span>Terrain analysis queued or loading...</span>
+            <span>{t('terrainQueued')}</span>
           ) : (
             <span>
-              Draw a site boundary and click <strong>Load Site</strong> to generate elevation
-              contours, slope analysis, and 3D relief metrics.
+              {t('terrainEmptyBefore')} <strong>{t('terrainEmptyLoadSite')}</strong>
+              {t('terrainEmptyAfter')}
             </span>
           )}
         </div>

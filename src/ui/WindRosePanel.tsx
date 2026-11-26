@@ -14,15 +14,27 @@ import {
   windRoseResult,
   windSeason,
 } from '../data/analysis-loader';
+import { t, type TranslationKey } from '../i18n/index';
 import type { WindRose, WindRoseSector } from '../model/types';
 
-const SEASONS: Array<{ id: WindSeason; label: string; desc: string }> = [
-  { id: 'annual', label: 'Annual', desc: 'All 12 months' },
-  { id: 'DJF', label: 'DJF', desc: 'Winter (Dec, Jan, Feb)' },
-  { id: 'MAM', label: 'MAM', desc: 'Spring (Mar, Apr, May)' },
-  { id: 'JJA', label: 'JJA', desc: 'Summer (Jun, Jul, Aug)' },
-  { id: 'SON', label: 'SON', desc: 'Autumn (Sep, Oct, Nov)' },
+/** Season codes (DJF/MAM/JJA/SON) stay untranslated; only "Annual" is localized. */
+const SEASONS: Array<{
+  id: WindSeason;
+  label?: string;
+  labelKey?: TranslationKey;
+  descKey: TranslationKey;
+}> = [
+  { id: 'annual', labelKey: 'windSeasonAnnual', descKey: 'windSeasonAnnualDesc' },
+  { id: 'DJF', label: 'DJF', descKey: 'windSeasonDjfDesc' },
+  { id: 'MAM', label: 'MAM', descKey: 'windSeasonMamDesc' },
+  { id: 'JJA', label: 'JJA', descKey: 'windSeasonJjaDesc' },
+  { id: 'SON', label: 'SON', descKey: 'windSeasonSonDesc' },
 ];
+
+/** Display label for a season id: "annual" is localized, DJF/MAM/JJA/SON stay as codes. */
+function seasonDisplayLabel(season: string): string {
+  return season === 'annual' ? t('windSeasonAnnual') : season.toUpperCase();
+}
 
 /**
  * Generates an SVG path for an annular sector between angles [startDeg, endDeg]
@@ -90,7 +102,7 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
       width={size}
       height={size}
       style={{ display: 'block', margin: '0 auto', overflow: 'visible' }}
-      aria-label={`Wind Rose Polar Diagram for ${rose.season}`}
+      aria-label={t('windRoseAria', { season: seasonDisplayLabel(rose.season) })}
     >
       {/* 1. Background concentric frequency rings & labels */}
       {ringPercentages.map((pct) => {
@@ -195,7 +207,7 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
         fill="#0f172a"
         font-family="system-ui, sans-serif"
       >
-        Calm
+        {t('windCalm')}
       </text>
       <text
         x={cx}
@@ -308,11 +320,11 @@ export function WindRoseMapOverlay() {
           }}
         >
           <Wind size={11} style={{ color: 'var(--accent, #3b82f6)' }} />
-          <span>Wind ({rose.season.toUpperCase()})</span>
+          <span>{t('windOverlayTitle', { season: seasonDisplayLabel(rose.season) })}</span>
         </span>
         <button
           onClick={toggleWindMapOverlay}
-          title="Hide Wind Rose on Map"
+          title={t('windHideOverlay')}
           style={{
             background: 'none',
             border: 'none',
@@ -342,10 +354,10 @@ export function WindRoseMapOverlay() {
         }}
       >
         <span>
-          Prev: <strong>{rose.prevailingDirection}</strong>
+          {t('windPrevailingShort')} <strong>{rose.prevailingDirection}</strong>
         </span>
         <span>
-          Calm: <strong>{rose.calmPercent.toFixed(1)}%</strong>
+          {t('windCalmShort')} <strong>{rose.calmPercent.toFixed(1)}%</strong>
         </span>
       </div>
     </div>
@@ -372,7 +384,7 @@ export function WindRosePanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Wind size={18} style={{ color: 'var(--accent, #3b82f6)' }} />
-          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>Wind Rose Analysis</span>
+          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{t('windHeading')}</span>
         </div>
         {loading && (
           <div
@@ -386,7 +398,7 @@ export function WindRosePanel() {
             }}
           >
             <Loader2 size={13} class="spin" />
-            <span>Loading ERA5...</span>
+            <span>{t('windLoadingEra5')}</span>
           </div>
         )}
       </div>
@@ -436,10 +448,10 @@ export function WindRosePanel() {
             letterSpacing: '0.04em',
           }}
         >
-          <span>Season Filter</span>
+          <span>{t('windSeasonFilter')}</span>
           {rose && (
             <span style={{ fontWeight: 500, textTransform: 'none', color: '#475569' }}>
-              Year: {rose.year}
+              {t('windYear', { year: rose.year })}
             </span>
           )}
         </div>
@@ -452,7 +464,7 @@ export function WindRosePanel() {
                 key={s.id}
                 type="button"
                 onClick={() => setWindSeason(s.id)}
-                title={s.desc}
+                title={t(s.descKey)}
                 style={{
                   padding: '5px 2px',
                   borderRadius: '4px',
@@ -468,7 +480,7 @@ export function WindRosePanel() {
                   transition: 'all 0.15s ease',
                 }}
               >
-                {s.label}
+                {s.labelKey ? t(s.labelKey) : s.label}
               </button>
             );
           })}
@@ -496,7 +508,7 @@ export function WindRosePanel() {
             }}
           >
             <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
-              Prevailing Wind
+              {t('windPrevailing')}
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Compass size={14} style={{ color: 'var(--accent, #3b82f6)' }} />
@@ -518,7 +530,7 @@ export function WindRosePanel() {
             }}
           >
             <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
-              Calm Hours (&lt;0.5 m/s)
+              {t('windCalmHours')}
             </span>
             <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
               {rose.calmPercent.toFixed(1)}%
@@ -551,7 +563,7 @@ export function WindRosePanel() {
               textAlign: 'center',
             }}
           >
-            {loading ? 'Fetching ERA5 wind data...' : 'Load a site to view the wind rose.'}
+            {loading ? t('windFetching') : t('windEmpty')}
           </div>
         )}
 
@@ -566,7 +578,7 @@ export function WindRosePanel() {
               letterSpacing: '0.04em',
             }}
           >
-            Wind Speed Classes (m/s)
+            {t('windSpeedClasses')}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px' }}>
             {WIND_SPEED_CLASSES.map((wc) => (
@@ -618,7 +630,7 @@ export function WindRosePanel() {
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Wind size={14} />
-          <span>Show Mini Wind Rose on Map</span>
+          <span>{t('windShowMiniOnMap')}</span>
         </span>
         {isMapOverlayOn ? <Eye size={15} /> : <EyeOff size={15} />}
       </button>
@@ -640,7 +652,7 @@ export function WindRosePanel() {
           textAlign: 'center',
         }}
       >
-        {loading ? 'Refreshing...' : 'Refresh ERA5 Wind Data'}
+        {loading ? t('windRefreshing') : t('windRefresh')}
       </button>
 
       {/* 7. Mandatory Disclaimer */}
@@ -656,7 +668,7 @@ export function WindRosePanel() {
           borderLeft: '3px solid #94a3b8',
         }}
       >
-        Model data (ERA5 reanalysis via Open-Meteo), ~25 km resolution — not a substitute for local measurements.
+        {t('windDisclaimer')}
       </div>
     </div>
   );

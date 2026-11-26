@@ -9,8 +9,9 @@ import {
   AlertTriangle,
   type LucideIcon,
 } from 'lucide-preact';
+import { t, type TranslationKey } from '../i18n/index';
 import { BASEMAP_OPTIONS } from '../map/basemaps';
-import type { DrawModeId } from '../storage/projects';
+import type { BasemapStyleId, DrawModeId } from '../storage/projects';
 import {
   drawMode,
   basemapStyle,
@@ -24,42 +25,57 @@ import {
 
 interface DrawToolItem {
   id: DrawModeId;
-  label: string;
+  labelKey: TranslationKey;
   shortcut: string;
   icon: LucideIcon;
-  description: string;
+  descriptionKey: TranslationKey;
 }
 
 const DRAW_TOOLS: DrawToolItem[] = [
   {
     id: 'circle',
-    label: 'Circle',
+    labelKey: 'drawToolCircle',
     shortcut: 'C',
     icon: Circle,
-    description: 'Draw circular site boundary from center outward (C)',
+    descriptionKey: 'drawToolCircleDesc',
   },
   {
     id: 'rectangle',
-    label: 'Rectangle',
+    labelKey: 'drawToolRectangle',
     shortcut: 'R',
     icon: Square,
-    description: 'Draw rectangular site boundary (R)',
+    descriptionKey: 'drawToolRectangleDesc',
   },
   {
     id: 'polygon',
-    label: 'Polygon',
+    labelKey: 'drawToolPolygon',
     shortcut: 'P',
     icon: Pentagon,
-    description: 'Draw custom multi-vertex polygon boundary (P)',
+    descriptionKey: 'drawToolPolygonDesc',
   },
   {
     id: 'select',
-    label: 'Select / Edit',
+    labelKey: 'drawToolSelect',
     shortcut: 'S',
     icon: MousePointer,
-    description: 'Select boundary to drag or edit vertices (S)',
+    descriptionKey: 'drawToolSelectDesc',
   },
 ];
+
+/**
+ * Localized basemap labels / tooltips. Labels of named cartographic styles
+ * (Positron, Bright, Dark, Liberty) stay as-is; only the generic "None" label
+ * is translated. Unknown ids fall back to the option's own English text.
+ */
+const BASEMAP_I18N: Partial<
+  Record<BasemapStyleId, { labelKey?: TranslationKey; descKey: TranslationKey }>
+> = {
+  positron: { descKey: 'basemapPositronDesc' },
+  bright: { descKey: 'basemapBrightDesc' },
+  dark: { descKey: 'basemapDarkDesc' },
+  liberty: { descKey: 'basemapLibertyDesc' },
+  none: { labelKey: 'basemapNoneLabel', descKey: 'basemapNoneDesc' },
+};
 
 export function DrawToolbar() {
   const currentMode = drawMode.value;
@@ -96,7 +112,7 @@ export function DrawToolbar() {
               letterSpacing: '0.04em',
             }}
           >
-            Boundary Tools
+            {t('drawBoundaryTools')}
           </span>
           <span
             class="mono"
@@ -104,15 +120,15 @@ export function DrawToolbar() {
           >
             {hasBoundary
               ? currentMode === 'select'
-                ? 'Click outside or Esc to lock'
-                : 'Dbl-click boundary to edit'
-              : 'Esc to cancel'}
+                ? t('drawHintLock')
+                : t('drawHintDblClick')
+              : t('drawHintEscCancel')}
           </span>
         </div>
 
         <div
           role="group"
-          aria-label="Site Boundary Drawing Tools"
+          aria-label={t('drawToolsAriaLabel')}
           style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
@@ -129,7 +145,7 @@ export function DrawToolbar() {
                 class={`draw-tool-btn ${isActive ? 'active' : ''}`}
                 data-testid={`draw-tool-${tool.id}`}
                 aria-pressed={isActive}
-                title={tool.description}
+                title={t(tool.descriptionKey)}
                 onClick={() => handleModeClick(tool.id)}
                 style={{
                   display: 'flex',
@@ -154,7 +170,7 @@ export function DrawToolbar() {
                   style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <Icon size={15} strokeWidth={2} />
-                  <span>{tool.label}</span>
+                  <span>{t(tool.labelKey)}</span>
                 </span>
                 <kbd
                   class="mono"
@@ -208,7 +224,7 @@ export function DrawToolbar() {
               color: 'var(--text-secondary)',
             }}
           >
-            Site Area
+            {t('siteArea')}
           </span>
           {hasBoundary && (
             <span
@@ -262,10 +278,7 @@ export function DrawToolbar() {
                   size={15}
                   style={{ flexShrink: 0, marginTop: '1px' }}
                 />
-                <span>
-                  Site exceeds maximum 9 km² limit (9,000,000 m²). Please draw a
-                  smaller boundary before loading context data.
-                </span>
+                <span>{t('drawAreaLimitWarning')}</span>
               </div>
             )}
 
@@ -290,7 +303,7 @@ export function DrawToolbar() {
               }}
             >
               <Trash2 size={13} />
-              <span>Clear Boundary (Del)</span>
+              <span>{t('drawClearBoundary')}</span>
             </button>
           </div>
         ) : (
@@ -302,7 +315,7 @@ export function DrawToolbar() {
               padding: '4px 0',
             }}
           >
-            No site boundary drawn
+            {t('drawNoBoundary')}
           </div>
         )}
       </div>
@@ -327,13 +340,13 @@ export function DrawToolbar() {
               letterSpacing: '0.04em',
             }}
           >
-            Basemap Style
+            {t('drawBasemapStyle')}
           </span>
         </div>
 
         <div
           role="radiogroup"
-          aria-label="Basemap Style"
+          aria-label={t('drawBasemapStyle')}
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(2, 1fr)',
@@ -342,6 +355,7 @@ export function DrawToolbar() {
         >
           {BASEMAP_OPTIONS.map((option) => {
             const isSelected = currentBasemap === option.id;
+            const i18n = BASEMAP_I18N[option.id];
             return (
               <button
                 key={option.id}
@@ -349,7 +363,7 @@ export function DrawToolbar() {
                 role="radio"
                 aria-checked={isSelected}
                 data-testid={`basemap-${option.id}`}
-                title={option.description}
+                title={i18n ? t(i18n.descKey) : option.description}
                 onClick={() => setBasemapStyle(option.id)}
                 style={{
                   gridColumn: option.id === 'none' ? '1 / -1' : undefined,
@@ -369,7 +383,7 @@ export function DrawToolbar() {
                   transition: 'all 0.12s ease',
                 }}
               >
-                {option.label}
+                {i18n?.labelKey ? t(i18n.labelKey) : option.label}
               </button>
             );
           })}

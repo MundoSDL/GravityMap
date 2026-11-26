@@ -165,6 +165,44 @@ describe('Phase 7 — i18n (EN / DE / AR) & .opensite.json Project Storage', () 
       expect(t('section1SiteBoundary')).toContain('حدود الموقع');
       expect(t('jordanCadastral')).toContain('JTM');
     });
+
+    it('defines every English key with a non-empty value directly in the de and ar dictionaries', () => {
+      const enKeys = Object.keys(TRANSLATIONS.en) as TranslationKey[];
+      for (const loc of ['de', 'ar'] as const) {
+        const dict = TRANSLATIONS[loc];
+        expect(Object.keys(dict).sort()).toEqual([...enKeys].sort());
+        for (const key of enKeys) {
+          expect(typeof dict[key]).toBe('string');
+          expect(dict[key].trim().length, `${loc}.${key}`).toBeGreaterThan(0);
+        }
+      }
+    });
+
+    it('keeps {placeholder} tokens consistent across locales and interpolates params', () => {
+      const tokens = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+      const enKeys = Object.keys(TRANSLATIONS.en) as TranslationKey[];
+      for (const key of enKeys) {
+        const enTokens = tokens(TRANSLATIONS.en[key]);
+        expect(tokens(TRANSLATIONS.de[key]), `de.${key}`).toEqual(enTokens);
+        expect(tokens(TRANSLATIONS.ar[key]), `ar.${key}`).toEqual(enTokens);
+      }
+
+      setLocale('en');
+      expect(t('windYear', { year: 2024 })).toBe('Year: 2024');
+      setLocale('de');
+      expect(t('styleDeletePresetAria', { name: 'Test' })).toBe('Test löschen');
+    });
+
+    it('sets document lang and dir (rtl for Arabic) when switching locale', () => {
+      setLocale('ar');
+      expect(document.documentElement.lang).toBe('ar');
+      expect(document.documentElement.dir).toBe('rtl');
+      setLocale('de');
+      expect(document.documentElement.lang).toBe('de');
+      expect(document.documentElement.dir).toBe('ltr');
+      setLocale('en');
+      expect(document.documentElement.dir).toBe('ltr');
+    });
   });
 
   describe('2. OpenSite Project File (.opensite.json) Export & Import', () => {

@@ -34,17 +34,18 @@ import {
   toggleSunHours,
   toggleSunPathOverlay,
 } from '../data/analysis-loader';
+import { t, type TranslationKey } from '../i18n/index';
 
 const PRESET_BUTTONS: Array<{
   id: SolarPresetId;
-  label: string;
+  labelKey: TranslationKey;
   monthDay: string;
-  title: string;
+  titleKey: TranslationKey;
 }> = [
-  { id: 'spring_equinox', label: 'Mar 20', monthDay: '03-20', title: 'Spring Equinox' },
-  { id: 'summer_solstice', label: 'Jun 21', monthDay: '06-21', title: 'Summer Solstice' },
-  { id: 'autumn_equinox', label: 'Sep 22', monthDay: '09-22', title: 'Autumn Equinox' },
-  { id: 'winter_solstice', label: 'Dec 21', monthDay: '12-21', title: 'Winter Solstice' },
+  { id: 'spring_equinox', labelKey: 'sunDateMar20', monthDay: '03-20', titleKey: 'sunSpringEquinox' },
+  { id: 'summer_solstice', labelKey: 'sunDateJun21', monthDay: '06-21', titleKey: 'sunSummerSolstice' },
+  { id: 'autumn_equinox', labelKey: 'sunDateSep22', monthDay: '09-22', titleKey: 'sunAutumnEquinox' },
+  { id: 'winter_solstice', labelKey: 'sunDateDec21', monthDay: '12-21', titleKey: 'sunWinterSolstice' },
 ];
 
 const SUN_HOURS_COLOR_RAMP = [
@@ -140,7 +141,7 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
       width={size}
       height={size}
       style={{ display: 'block', margin: '0 auto', overflow: 'visible' }}
-      aria-label="Stereographic Sun Path Diagram"
+      aria-label={t('sunPathDiagramAria')}
     >
       <defs>
         <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
@@ -278,7 +279,7 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
           fill="#94a3b8"
           font-family="system-ui, sans-serif"
         >
-          Sun Below Horizon
+          {t('sunBelowHorizonDiagram')}
         </text>
       )}
 
@@ -364,7 +365,7 @@ export function SunStudyPanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Sun size={18} style={{ color: 'var(--accent, #f59e0b)' }} />
-          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>Sun & Shadow Study</span>
+          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{t('sunHeading')}</span>
         </div>
         {loading && (
           <div
@@ -378,7 +379,7 @@ export function SunStudyPanel() {
             }}
           >
             <Loader2 size={13} class="spin" />
-            <span>Computing...</span>
+            <span>{t('commonComputing')}</span>
           </div>
         )}
       </div>
@@ -428,7 +429,7 @@ export function SunStudyPanel() {
             letterSpacing: '0.04em',
           }}
         >
-          <span>Date & Season</span>
+          <span>{t('sunDateSeason')}</span>
           <span style={{ fontSize: '0.72rem', fontWeight: 500, color: 'var(--text-secondary, #64748b)' }}>
             {timezone}
           </span>
@@ -457,7 +458,7 @@ export function SunStudyPanel() {
                 key={p.id}
                 type="button"
                 onClick={() => applySolarPreset(p.id)}
-                title={p.title}
+                title={t(p.titleKey)}
                 style={{
                   padding: '5px 2px',
                   borderRadius: '4px',
@@ -472,7 +473,7 @@ export function SunStudyPanel() {
                   textAlign: 'center',
                 }}
               >
-                {p.label}
+                {t(p.labelKey)}
               </button>
             );
           })}
@@ -505,7 +506,7 @@ export function SunStudyPanel() {
             }}
           >
             <Clock size={13} />
-            <span>Time of Day</span>
+            <span>{t('sunTimeOfDay')}</span>
           </div>
           <span
             data-testid="sun-time-badge"
@@ -582,7 +583,7 @@ export function SunStudyPanel() {
           <button
             type="button"
             onClick={setSunTimeToSolarNoon}
-            title="Jump to local solar noon"
+            title={t('sunSolarNoonTitle')}
             style={{
               padding: '4px 2px',
               fontSize: '0.7rem',
@@ -594,7 +595,7 @@ export function SunStudyPanel() {
               cursor: 'pointer',
             }}
           >
-            Solar Noon
+            {t('sunSolarNoon')}
           </button>
         </div>
       </div>
@@ -620,7 +621,7 @@ export function SunStudyPanel() {
           }}
         >
           <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
-            Solar Altitude
+            {t('sunAltitude')}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <SunMedium size={14} style={{ color: isDaylight ? '#f59e0b' : '#94a3b8' }} />
@@ -642,7 +643,7 @@ export function SunStudyPanel() {
           }}
         >
           <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
-            Compass Bearing
+            {t('sunBearing')}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Compass size={14} style={{ color: 'var(--accent, #f59e0b)' }} />
@@ -664,7 +665,7 @@ export function SunStudyPanel() {
           }}
         >
           <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
-            Timezone (IANA)
+            {t('sunTimezone')}
           </span>
           <span
             style={{
@@ -692,7 +693,7 @@ export function SunStudyPanel() {
           }}
         >
           <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
-            10m Bldg Shadow
+            {t('sunShadow10m')}
           </span>
           <span
             style={{
@@ -701,7 +702,7 @@ export function SunStudyPanel() {
               color: isDaylight ? 'var(--text-primary, #0f172a)' : '#94a3b8',
             }}
           >
-            {isDaylight ? `${shadowLen10m.toFixed(1)} m` : 'Below horizon'}
+            {isDaylight ? `${shadowLen10m.toFixed(1)} m` : t('sunBelowHorizon')}
           </span>
         </div>
       </div>
@@ -731,7 +732,7 @@ export function SunStudyPanel() {
           }}
         >
           <Layers size={13} />
-          <span>Map Overlays</span>
+          <span>{t('sunMapOverlays')}</span>
         </div>
 
         {/* Cast Shadows Toggle */}
@@ -751,7 +752,7 @@ export function SunStudyPanel() {
             cursor: 'pointer',
           }}
         >
-          <span>Building Cast Shadows</span>
+          <span>{t('sunCastShadows')}</span>
           {isShadowsOn ? (
             <Eye size={15} style={{ color: 'var(--accent, #f59e0b)' }} />
           ) : (
@@ -777,7 +778,7 @@ export function SunStudyPanel() {
               cursor: 'pointer',
             }}
           >
-            <span>Daily Sun-Hours Heatmap</span>
+            <span>{t('sunHoursHeatmap')}</span>
             {isSunHoursOn ? (
               <Eye size={15} style={{ color: 'var(--accent, #f59e0b)' }} />
             ) : (
@@ -831,10 +832,10 @@ export function SunStudyPanel() {
                 }}
               >
                 {isLoadingSunHours.value
-                  ? 'Computing 2m Grid...'
+                  ? t('sunComputingGrid')
                   : bands.length > 0
-                    ? 'Recalculate Sun-Hours Grid'
-                    : 'Compute Sun-Hours Grid'}
+                    ? t('sunRecalcGrid')
+                    : t('sunComputeGrid')}
               </button>
             </div>
           )}
@@ -857,7 +858,7 @@ export function SunStudyPanel() {
             cursor: 'pointer',
           }}
         >
-          <span>On-Map Stereographic Sun Path</span>
+          <span>{t('sunPathOnMap')}</span>
           {isSunPathOn ? (
             <Eye size={15} style={{ color: 'var(--accent, #f59e0b)' }} />
           ) : (
@@ -896,12 +897,12 @@ export function SunStudyPanel() {
               letterSpacing: '0.04em',
             }}
           >
-            Stereographic Sun Path
+            {t('sunPathHeading')}
           </span>
           <button
             type="button"
             onClick={() => downloadSunPathSvg(currentDateIso)}
-            title="Download Sun Path SVG"
+            title={t('sunDownloadSvgTitle')}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -932,7 +933,7 @@ export function SunStudyPanel() {
               textAlign: 'center',
             }}
           >
-            Load a site to view the stereographic sun path diagram.
+            {t('sunEmptyDiagram')}
           </div>
         )}
 
@@ -940,19 +941,19 @@ export function SunStudyPanel() {
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', fontSize: '0.66rem', color: '#64748b' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <span style={{ width: '8px', height: '2px', background: '#f59e0b' }} />
-            <span>Jun 21</span>
+            <span>{t('sunDateJun21')}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <span style={{ width: '8px', height: '2px', background: '#10b981' }} />
-            <span>Equinox</span>
+            <span>{t('sunLegendEquinox')}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <span style={{ width: '8px', height: '2px', background: '#64748b' }} />
-            <span>Dec 21</span>
+            <span>{t('sunDateDec21')}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <span style={{ width: '8px', height: '2px', background: '#ea580c' }} />
-            <span>Active Date</span>
+            <span>{t('sunLegendActiveDate')}</span>
           </span>
         </div>
       </div>
@@ -974,7 +975,7 @@ export function SunStudyPanel() {
           textAlign: 'center',
         }}
       >
-        {isLoadingShadows.value ? 'Computing Shadows...' : 'Refresh Shadows'}
+        {isLoadingShadows.value ? t('sunComputingShadows') : t('sunRefreshShadows')}
       </button>
     </div>
   );

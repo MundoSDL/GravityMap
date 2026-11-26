@@ -1,6 +1,6 @@
 // src/map/satellite-layers.ts
 import { signal } from '@preact/signals';
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 import type { DataSourceId } from '../data/sources';
 import { isMapStyleReady } from '../style/solar-lighting';
 

@@ -1,5 +1,5 @@
 // src/map/rtl-text.ts
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 // Self-hosted (BSD-2-Clause) so Arabic/Hebrew labels shape correctly without a
 // third-party CDN. `?url` makes Vite emit it as a hashed asset that resolves
 // under the GitHub Pages subpath (`base: './'`).

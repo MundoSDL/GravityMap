@@ -1,7 +1,11 @@
 // src/ui/StatusBar.tsx
 import { getAttributionsForSources } from '../data/sources';
 import { siteModel } from '../data/site-loader';
-import { satelliteVisible } from '../map/satellite-layers';
+import {
+  SATELLITE_PROVIDERS,
+  satelliteProvider,
+  satelliteVisible,
+} from '../map/satellite-layers';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import type { DrawModeId } from '../storage/projects';
 import {
@@ -43,7 +47,9 @@ export function StatusBar() {
       ? ['photon-osm']
       : ['openfreemap', 'photon-osm'];
   if (satelliteVisible.value) {
-    baseSources.push('eox-s2');
+    baseSources.push(
+      SATELLITE_PROVIDERS[satelliteProvider.value]?.sourceId ?? 'esri-world',
+    );
   }
   const activeSources = siteModel.value
     ? [...baseSources, ...siteModel.value.sourcesUsed]

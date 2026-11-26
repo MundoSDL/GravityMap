@@ -8,7 +8,8 @@ Draw any site boundary anywhere in the world—with first-class regional support
 
 ## Key Features
 
-- **Site Context Extraction (+100 m Buffer):** Streams and stitches 3D building footprints, road/rail hierarchies, waterways, green spaces, and land-use zones from **Overture Maps** and **OpenStreetMap** into a local metric coordinate system (`UTM` + **Jordan Transverse Mercator `EPSG:28193`**).
+- **Site Context Extraction (+100 m Buffer):** Streams and stitches 3D building footprints, road/rail hierarchies, waterways, green spaces, land-use zones, and **cadastral property parcels** (RLP ALKIS, Luxembourg Cadastre, and **Jordan DLS `EPSG:28193` `.geojson`/`.dxf` parcel import**) into a local metric coordinate system (`UTM` + **Jordan Transverse Mercator `EPSG:28193`**).
+- **High-Resolution Aerial & Satellite Imagery:** Sub-meter **Maxar / Esri World Imagery (`0.3 m – 0.5 m / px`, Zoom 19)**, **Germany RLP DOP20 (`20 cm`)** orthophotos, and **EOX Sentinel-2 Cloudless (`10 m`, CC BY 4.0)** rendered cleanly underneath site analysis layers.
 - **Topography, Contours & Slope Analysis:** Decodes global DEM tiles into metric elevation grids, generates marching-squares contour lines (`0.5 m` – `10 m` intervals), and computes Horn's 4-class slope distribution (`0–5°`, `5–15°`, `15–30°`, `>30°`).
 - **Solar, Shadow & Wind Studies:**
   - Real-time building cast-shadow extrusion for any date and time of day, synced with dynamic **Kelvin solar color temperature** (`2800K` golden hour to `6500K` midday daylight).
@@ -16,9 +17,11 @@ Draw any site boundary anywhere in the world—with first-class regional support
   - **16-Sector ERA5 Wind Rose** (annual & seasonal `DJF` / `MAM` / `JJA` / `SON`) powered by Open-Meteo historical reanalysis.
 - **Architectural Diagram Styling:** 6 built-in architectural presets (*Mono Line*, *Figure-Ground*, *Soft Context*, *Night*, *Heights*, *Use*), **24 curated 5-color palettes**, vector SVG hatches, and true paper-millimeter line weights.
 - **Interactive 3D Viewport:** Three.js 3D massing model with buildings anchored to sloped terrain, real-time directional sun shadows, and procedural facade modes (**Jordanian White Limestone `Hajar`**, **Modern Curtain Wall**, **Clay Massing**, and **CAD Wireframe**).
-- **2D & 3D CAD / BIM / 3D-Print Exports:**
+- **2D, 3D & 7-Page Site Report Exports:**
   - **2D Sheets & CAD:** Layered Vector `SVG` (Illustrator / Inkscape), Vector `PDF`, High-DPI `PNG` (`150` / `300 DPI`), and AutoCAD `DXF` (`$INSUNITS = Meters` with 3D Z-elevations on contours).
   - **3D Models & Printing:** McNeel Rhino `3DM`, Trimble SketchUp `SKP` (2017–2026), Wavefront `OBJ + MTL` (`.zip`), binary `GLB` (glTF 2.0), and watertight manifold `STL` with solid plinth base-plates for 3D printing.
+  - **7-Page Architectural Site Report (`PDF`):** A4 landscape multi-page report with vector cover overview, GFA/FAR urban figures, figure-ground & land-use breakdown, contour/slope sheet, solstice/equinox shadow small multiples, seasonal wind roses, and full open-data license registry.
+- **Multilingual UI & Portable `.opensite.json` Projects:** Instant UI switching between **English (`EN`)**, **German (`DE`)**, and **Arabic (`عربي`)**, plus lightweight `.opensite.json` project save/load.
 
 ---
 

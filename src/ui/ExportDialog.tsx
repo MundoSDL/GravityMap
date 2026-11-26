@@ -11,7 +11,13 @@ import {
   Printer,
   X,
 } from 'lucide-preact';
-import { sunAnalysisResult, sunHoursBands } from '../data/analysis-loader';
+import {
+  sunAnalysisResult,
+  sunDateIso,
+  sunHoursBands,
+  sunHoursResult,
+  windRoseResult,
+} from '../data/analysis-loader';
 import { siteModel } from '../data/site-loader';
 import { terrainResult } from '../data/terrain-loader';
 import { exportSiteToDxfBlob } from '../export/dxf';
@@ -458,6 +464,39 @@ export function ExportDialog() {
       );
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  const [isExportingReport, setIsExportingReport] = useState<boolean>(false);
+
+  const handleDownloadReportPdf = async () => {
+    if (!model || isExportingReport) return;
+    setIsExportingReport(true);
+    setExportError(null);
+    try {
+      const { exportSiteReportPdfBlob } = await import('../export/report-pdf');
+      const blob = await exportSiteReportPdfBlob({
+        model,
+        projectTitle: currentProjectName,
+        terrain: terrainResult.value,
+        sunAnalysis: sunAnalysisResult.value,
+        sunHoursGrid: sunHoursResult.value,
+        windRose: windRoseResult.value,
+        analysisDateISO: sunDateIso.value,
+      });
+      const sanitized =
+        currentProjectName
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'site-model';
+      downloadBlob(blob, `${sanitized}-site-report.pdf`);
+    } catch (err) {
+      console.error('Site report PDF generation failed:', err);
+      setExportError(
+        err instanceof Error ? err.message : 'Site report generation failed',
+      );
+    } finally {
+      setIsExportingReport(false);
     }
   };
 
@@ -2310,6 +2349,42 @@ export function ExportDialog() {
                   }}
                 >
                   Cancel
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="export-report-pdf-button"
+                  disabled={!model || isExportingReport || isExporting}
+                  onClick={handleDownloadReportPdf}
+                  title="Generate 7-page A4 Landscape Architectural Site Analysis Report PDF (§6.12)"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px 14px',
+                    borderRadius: '6px',
+                    border: '1px solid #38bdf8',
+                    background: 'rgba(56, 189, 248, 0.14)',
+                    color: '#e0f2fe',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    cursor:
+                      !model || isExportingReport || isExporting
+                        ? 'not-allowed'
+                        : 'pointer',
+                  }}
+                >
+                  {isExportingReport ? (
+                    <>
+                      <Loader2 size={15} className="animate-spin" />
+                      <span>Building 7-Page Report...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Printer size={15} />
+                      <span>7-Page Site Report (PDF)</span>
+                    </>
+                  )}
                 </button>
 
                 <button

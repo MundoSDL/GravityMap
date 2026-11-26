@@ -21,6 +21,7 @@ import {
 import { syncTerrainMapLayers } from './terrain-layers';
 import { syncAnalysisMapLayers } from './analysis-layers';
 import {
+  satelliteProvider,
   satelliteVisible,
   syncSatelliteMapLayer,
 } from './satellite-layers';
@@ -431,7 +432,11 @@ export function MapView() {
       }
 
       syncFallbackBoundaryLayer(targetMap, siteBoundary.value);
-      syncSatelliteMapLayer(targetMap, satelliteVisible.value);
+      syncSatelliteMapLayer(
+        targetMap,
+        satelliteVisible.value,
+        satelliteProvider.value,
+      );
       syncSiteModelLayers(
         targetMap,
         siteModel.value,
@@ -994,7 +999,11 @@ export function MapView() {
 
     // Reactive signal effects
     const disposeSatelliteLayerEffect = effect(() => {
-      syncSatelliteMapLayer(map, satelliteVisible.value);
+      syncSatelliteMapLayer(
+        map,
+        satelliteVisible.value,
+        satelliteProvider.value,
+      );
     });
 
     const disposeSiteLayersEffect = effect(() => {

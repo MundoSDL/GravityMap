@@ -11,15 +11,22 @@ import {
   Building2,
   RotateCcw,
   Globe,
+  FileUp,
 } from 'lucide-preact';
+import { useRef, useState } from 'preact/hooks';
 import {
+  SATELLITE_PROVIDERS,
+  satelliteProvider,
   satelliteVisible,
+  setSatelliteProvider,
   toggleSatelliteImagery,
+  type SatelliteProviderId,
 } from '../map/satellite-layers';
 import {
   abortSiteLoad,
   clearSiteContext,
   heightSourceStats,
+  importUserParcelsIntoSite,
   isLoadingSite,
   layerVisibility,
   loadError,
@@ -75,9 +82,19 @@ const CONTEXT_LAYER_ITEMS: LayerToggleConfig[] = [
     swatchColor: '#ebe7df',
     getCount: (l) => l.landuse.length,
   },
+  {
+    id: 'parcel',
+    label: 'Cadastral Parcels',
+    swatchColor: '#9a3412',
+    getCount: (l) => l.parcel.length,
+  },
 ];
 
 export function SiteLoadPanel() {
+  const parcelFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [parcelImportNotice, setParcelImportNotice] = useState<string | null>(
+    null,
+  );
   const boundary = siteBoundary.value;
   const areaInfo = siteAreaInfo.value;
   const loading = isLoadingSite.value;
@@ -197,14 +214,21 @@ export function SiteLoadPanel() {
         )}
       </div>
 
-      {/* 1b. EOX Sentinel-2 Cloudless Satellite Overlay Toggle */}
-      <div style={{ marginBottom: '14px' }}>
+      {/* 1b. High-Res Aerial & Satellite Imagery Overlay Toggle + Provider Selector */}
+      <div
+        style={{
+          marginBottom: '14px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '6px',
+        }}
+      >
         <button
           type="button"
           data-testid="toggle-satellite-btn"
           aria-pressed={satelliteVisible.value}
           onClick={() => toggleSatelliteImagery()}
-          title="Toggle zero-cost EOX Sentinel-2 Cloudless satellite imagery underneath site analysis layers"
+          title="Toggle zero-cost High-Res Maxar/Esri Aerial (0.3m) or EOX Sentinel-2 satellite imagery underneath site analysis layers"
           style={{
             width: '100%',
             display: 'flex',
@@ -228,7 +252,10 @@ export function SiteLoadPanel() {
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
             <Globe size={14} />
-            <span>EOX Sentinel-2 Satellite Imagery</span>
+            <span>
+              {SATELLITE_PROVIDERS[satelliteProvider.value]?.label ??
+                'High-Res Satellite Imagery'}
+            </span>
           </span>
           <span
             class="mono"
@@ -245,6 +272,56 @@ export function SiteLoadPanel() {
             {satelliteVisible.value ? 'ON' : 'OFF'}
           </span>
         </button>
+
+        {satelliteVisible.value && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '6px',
+              padding: '5px 8px',
+              borderRadius: '5px',
+              background: 'var(--bg-muted)',
+              border: '1px solid var(--border-subtle)',
+              fontSize: '0.71rem',
+            }}
+          >
+            <label
+              htmlFor="satellite-provider-select"
+              style={{ color: 'var(--text-secondary)', fontWeight: 600 }}
+            >
+              Source:
+            </label>
+            <select
+              id="satellite-provider-select"
+              data-testid="satellite-provider-select"
+              value={satelliteProvider.value}
+              onChange={(e) =>
+                setSatelliteProvider(
+                  (e.currentTarget as HTMLSelectElement)
+                    .value as SatelliteProviderId,
+                )
+              }
+              style={{
+                flex: 1,
+                padding: '3px 6px',
+                borderRadius: '4px',
+                border: '1px solid var(--border-strong)',
+                background: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontSize: '0.71rem',
+                fontWeight: 500,
+              }}
+            >
+              {Object.values(SATELLITE_PROVIDERS).map((spec) => (
+                <option key={spec.id} value={spec.id}>
+                  {spec.label} ({spec.resolutionLabel})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Error Notice */}
@@ -475,6 +552,69 @@ export function SiteLoadPanel() {
                 </button>
               );
             })}
+          </div>
+
+          {/* Import Cadastral Parcels (.geojson / .dxf / Jordan DLS JTM EPSG:28193) */}
+          <div style={{ marginTop: '8px' }}>
+            <input
+              ref={parcelFileInputRef}
+              type="file"
+              accept=".geojson,.json,.dxf"
+              style={{ display: 'none' }}
+              onChange={(e) => {
+                const file = (e.currentTarget as HTMLInputElement).files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const text =
+                    typeof reader.result === 'string' ? reader.result : '';
+                  const count = importUserParcelsIntoSite(text, file.name);
+                  setParcelImportNotice(
+                    count > 0
+                      ? `Imported ${count} cadastral parcel(s) from ${file.name}`
+                      : `No closed parcel polygons found in ${file.name}`,
+                  );
+                };
+                reader.readAsText(file);
+                e.currentTarget.value = '';
+              }}
+            />
+            <button
+              type="button"
+              data-testid="panel-import-parcels-btn"
+              onClick={() => parcelFileInputRef.current?.click()}
+              title="Import DLS Jordan (JTM EPSG:28193) or WGS84 cadastral parcels from .geojson or .dxf"
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                padding: '6px 8px',
+                borderRadius: '5px',
+                border: '1px dashed var(--border-strong)',
+                background: 'var(--bg-surface)',
+                color: 'var(--text-secondary)',
+                fontSize: '0.73rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <FileUp size={13} />
+              <span>Import Parcels (.geojson / .dxf / Jordan JTM)</span>
+            </button>
+            {parcelImportNotice && (
+              <div
+                class="mono"
+                style={{
+                  marginTop: '4px',
+                  fontSize: '0.68rem',
+                  color: 'var(--accent)',
+                }}
+              >
+                {parcelImportNotice}
+              </div>
+            )}
           </div>
         </div>
       )}

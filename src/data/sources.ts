@@ -1,7 +1,29 @@
 // src/data/sources.ts
 
+export type DataSourceId =
+  | 'openfreemap'
+  | 'overture-buildings'
+  | 'overture-transportation'
+  | 'overture-base'
+  | 'overture-places'
+  | 'aws-terrarium'
+  | 'open-meteo'
+  | 'open-meteo-archive'
+  | 'photon-osm'
+  | 'nominatim-osm'
+  | 'rlp-alkis-parcels'
+  | 'rlp-alkis'
+  | 'lu-cadastre-parcels'
+  | 'lux-cadastre'
+  | 'eox-sentinel2-2016'
+  | 'eox-sentinel2-latest'
+  | 'eox-s2'
+  | 'esri-world'
+  | 'rlp-dop20'
+  | 'dls-jordan-import';
+
 export interface DataSource {
-  id: string;
+  id: DataSourceId | string;
   name: string;
   provider: string;
   license: string;
@@ -9,7 +31,9 @@ export interface DataSource {
   attribution: string;
   url: string;
   commercialUse: boolean;
+  commercialUseAllowed?: boolean;
   notes?: string;
+  commercialNote?: string;
 }
 
 export const DATA_SOURCES: Record<string, DataSource> = {
@@ -22,6 +46,7 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
     url: 'https://tiles.openfreemap.org',
     commercialUse: true,
+    commercialUseAllowed: true,
     notes: 'Free public tiles. Do not bulk download offline (>3,000 tiles or 50 MB).',
   },
   'overture-buildings': {
@@ -33,6 +58,7 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: '© OpenStreetMap contributors, Overture Maps Foundation',
     url: 'https://docs.overturemaps.org',
     commercialUse: true,
+    commercialUseAllowed: true,
   },
   'overture-transportation': {
     id: 'overture-transportation',
@@ -43,6 +69,7 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: '© OpenStreetMap contributors, Overture Maps Foundation',
     url: 'https://docs.overturemaps.org',
     commercialUse: true,
+    commercialUseAllowed: true,
   },
   'overture-base': {
     id: 'overture-base',
@@ -53,6 +80,7 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: '© OpenStreetMap contributors, Overture Maps Foundation',
     url: 'https://docs.overturemaps.org',
     commercialUse: true,
+    commercialUseAllowed: true,
   },
   'overture-places': {
     id: 'overture-places',
@@ -63,6 +91,7 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: '© Overture Maps Foundation (CDLA-Permissive-2.0)',
     url: 'https://docs.overturemaps.org',
     commercialUse: true,
+    commercialUseAllowed: true,
   },
   'aws-terrarium': {
     id: 'aws-terrarium',
@@ -73,6 +102,7 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: 'Terrain Tiles: Mapzen / AWS Open Data, sources incl. SRTM, EU-DEM, USGS 3DEP',
     url: 'https://registry.opendata.aws/terrain-tiles/',
     commercialUse: true,
+    commercialUseAllowed: true,
   },
   'open-meteo': {
     id: 'open-meteo',
@@ -83,7 +113,26 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: 'Weather data by Open-Meteo.com (CC BY 4.0)',
     url: 'https://open-meteo.com',
     commercialUse: false,
-    notes: 'Free API tier is for non-commercial use (<10,000 calls/day). Commercial use requires self-hosted open data or paid API plan.',
+    commercialUseAllowed: false,
+    notes:
+      'Free API tier is for non-commercial use (<10,000 calls/day). Commercial use requires self-hosted open data or paid API plan.',
+    commercialNote:
+      'Free API tier is for non-commercial use (<10,000 calls/day). Commercial use requires self-hosted open data or paid API plan.',
+  },
+  'open-meteo-archive': {
+    id: 'open-meteo-archive',
+    name: 'Open-Meteo Historical Weather API (ERA5)',
+    provider: 'Open-Meteo.com / Copernicus ERA5',
+    license: 'CC BY 4.0 (API free for non-commercial use)',
+    licenseUrl: 'https://open-meteo.com/en/terms',
+    attribution: 'Weather data by Open-Meteo.com (CC BY 4.0)',
+    url: 'https://open-meteo.com',
+    commercialUse: false,
+    commercialUseAllowed: false,
+    notes:
+      'Free API tier is for non-commercial use (<10,000 calls/day). Commercial use requires self-hosted open data or paid API plan.',
+    commercialNote:
+      'Free API tier is for non-commercial use (<10,000 calls/day). Commercial use requires self-hosted open data or paid API plan.',
   },
   'photon-osm': {
     id: 'photon-osm',
@@ -94,6 +143,7 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: 'Search © OpenStreetMap contributors (via Photon)',
     url: 'https://photon.komoot.io',
     commercialUse: true,
+    commercialUseAllowed: true,
     notes: 'Public instance fair use: debounce 400ms, min 3 chars.',
   },
   'nominatim-osm': {
@@ -105,6 +155,7 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: 'Search © OpenStreetMap contributors (via Nominatim)',
     url: 'https://nominatim.openstreetmap.org',
     commercialUse: true,
+    commercialUseAllowed: true,
     notes: 'Strict policy: max 1 req/s, no autocomplete, explicit Enter search only, cache results.',
   },
   'rlp-alkis-parcels': {
@@ -116,6 +167,18 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: '© GeoBasis-DE / LVermGeoRP (dl-de/by-2-0)',
     url: 'https://lvermgeo.rlp.de',
     commercialUse: true,
+    commercialUseAllowed: true,
+  },
+  'rlp-alkis': {
+    id: 'rlp-alkis',
+    name: 'Rhineland-Palatinate Official Cadastre (ALKIS)',
+    provider: 'LVermGeo Rheinland-Pfalz',
+    license: 'Data licence Germany – attribution – Version 2.0 (dl-de/by-2-0)',
+    licenseUrl: 'https://www.govdata.de/dl-de/by-2-0',
+    attribution: '© GeoBasis-DE / LVermGeoRP (dl-de/by-2-0)',
+    url: 'https://lvermgeo.rlp.de',
+    commercialUse: true,
+    commercialUseAllowed: true,
   },
   'lu-cadastre-parcels': {
     id: 'lu-cadastre-parcels',
@@ -126,6 +189,18 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     attribution: 'Cadastre: ACT Luxembourg (data.public.lu, CC0)',
     url: 'https://data.public.lu',
     commercialUse: true,
+    commercialUseAllowed: true,
+  },
+  'lux-cadastre': {
+    id: 'lux-cadastre',
+    name: 'Luxembourg Official Cadastre (PCN)',
+    provider: 'Administration du cadastre et de la topographie (ACT) Luxembourg',
+    license: 'CC0 1.0 Universal',
+    licenseUrl: 'https://data.public.lu/en/datasets/parcelles-cadastrales-wfs/',
+    attribution: 'Cadastre: ACT Luxembourg (data.public.lu, CC0)',
+    url: 'https://data.public.lu',
+    commercialUse: true,
+    commercialUseAllowed: true,
   },
   'eox-sentinel2-2016': {
     id: 'eox-sentinel2-2016',
@@ -133,9 +208,11 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     provider: 'EOX IT Services GmbH / Copernicus Sentinel',
     license: 'CC BY 4.0',
     licenseUrl: 'https://cloudless.eox.at/license',
-    attribution: 'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)',
+    attribution:
+      'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)',
     url: 'https://cloudless.eox.at',
     commercialUse: true,
+    commercialUseAllowed: true,
   },
   'eox-sentinel2-latest': {
     id: 'eox-sentinel2-latest',
@@ -143,12 +220,68 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     provider: 'EOX IT Services GmbH / Copernicus Sentinel',
     license: 'CC BY-NC-SA 4.0',
     licenseUrl: 'https://cloudless.eox.at/license-non-commercial',
-    attribution: 'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data)',
+    attribution:
+      'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data)',
     url: 'https://cloudless.eox.at',
     commercialUse: false,
+    commercialUseAllowed: false,
     notes: 'Non-commercial only. Switch to 2016 layer for commercial use.',
+    commercialNote: 'Non-commercial only. Switch to 2016 layer for commercial use.',
+  },
+  'eox-s2': {
+    id: 'eox-s2',
+    name: 'EOX Sentinel-2 Cloudless (10m Open)',
+    provider: 'EOX IT Services GmbH / Copernicus Sentinel',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://cloudless.eox.at/license',
+    attribution: 'Sentinel-2 cloudless by EOX — CC BY 4.0',
+    url: 'https://cloudless.eox.at',
+    commercialUse: true,
+    commercialUseAllowed: true,
+  },
+  'esri-world': {
+    id: 'esri-world',
+    name: 'Esri World Imagery (Maxar High-Res)',
+    provider: 'Esri / Maxar / Earthstar Geographics',
+    license: 'Esri Master License Agreement (Free Academic / Non-Commercial & OSM Derived Viewing)',
+    licenseUrl: 'https://www.esri.com/en-us/legal/terms/full-master-agreement',
+    attribution:
+      'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+    url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
+    commercialUse: false,
+    commercialUseAllowed: false,
+    notes:
+      'Switch to EOX Sentinel-2 (2016 CC BY 4.0) or licensed aerial imagery for commercial deployment.',
+    commercialNote:
+      'Switch to EOX Sentinel-2 (2016 CC BY 4.0) or licensed aerial imagery for commercial deployment.',
+  },
+  'rlp-dop20': {
+    id: 'rlp-dop20',
+    name: 'Rhineland-Palatinate DOP20 Aerial Orthophotos (20 cm)',
+    provider: 'LVermGeo Rheinland-Pfalz',
+    license: 'Data licence Germany – attribution – Version 2.0 (dl-de/by-2-0)',
+    licenseUrl: 'https://www.govdata.de/dl-de/by-2-0',
+    attribution: '© GeoBasis-DE / LVermGeoRP — dl-de/by-2-0',
+    url: 'https://geo4.service24.rlp.de/wms/rp_dop20.fcgi',
+    commercialUse: true,
+    commercialUseAllowed: true,
+  },
+  'dls-jordan-import': {
+    id: 'dls-jordan-import',
+    name: 'Imported Cadastral Parcels (GeoJSON / DXF / JTM EPSG:28193)',
+    provider: 'User-imported Cadastral Data (DLS Jordan / Municipal GIS)',
+    license: 'User-supplied Cadastral Data',
+    licenseUrl: 'https://www.dls.gov.jo',
+    attribution: 'User-imported cadastral parcel boundaries (DLS Jordan / Municipal GIS)',
+    url: 'https://www.dls.gov.jo',
+    commercialUse: true,
+    commercialUseAllowed: true,
   },
 };
+
+export function getSourceMetadata(id: DataSourceId | string): DataSource | undefined {
+  return DATA_SOURCES[id];
+}
 
 export function getAttributionsForSources(sourceIds: string[]): string[] {
   const seen = new Set<string>();

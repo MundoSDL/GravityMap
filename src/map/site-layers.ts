@@ -70,6 +70,9 @@ export const GRAVITYMAP_LAYER_Z_ORDER: readonly string[] = [
   // 8. Elevation contours
   'gravitymap-layer-contours-line',
   'gravitymap-layer-contours-label',
+  // 8b. Cadastral parcels (above ground/contours, below roads & buildings)
+  'gravitymap-layer-parcel-line',
+  'gravitymap-layer-parcel-label',
   // 9. Rail & roads
   'gravitymap-layer-rail-line',
   'gravitymap-layer-road-casing',
@@ -395,6 +398,7 @@ export function syncSiteModelLayers(
       'green',
       'water',
       'waterway',
+      'parcel',
       'rail',
       'road',
       'building_part',
@@ -599,6 +603,43 @@ export function syncSiteModelLayers(
         'gravitymap-layer-waterway-line',
         'line-width',
         waterwayLineWidth,
+      );
+    }
+
+    // (4b) parcel (cadastral property boundaries + parcel number labels)
+    const parcelStyle = preset.layers.parcel;
+    const parcelStroke = parcelStyle.stroke ?? '#9a3412';
+    const parcelLineWidth = pxFromMmClamped(
+      parcelStyle.strokeWidth_mm,
+      0.22,
+      scaleRatio,
+    );
+
+    ensureLayer(
+      map,
+      {
+        id: 'gravitymap-layer-parcel-line',
+        type: 'line',
+        source: getSourceId('parcel'),
+        paint: {
+          'line-color': parcelStroke,
+          'line-width': parcelLineWidth,
+          'line-dasharray': parcelStyle.dash ?? [4, 2],
+          'line-opacity': 0.85,
+        },
+      },
+      beforeLayer,
+    );
+    if (map.getLayer('gravitymap-layer-parcel-line')) {
+      map.setPaintProperty(
+        'gravitymap-layer-parcel-line',
+        'line-color',
+        parcelStroke,
+      );
+      map.setPaintProperty(
+        'gravitymap-layer-parcel-line',
+        'line-width',
+        parcelLineWidth,
       );
     }
 
@@ -1043,6 +1084,11 @@ export function syncSiteModelLayers(
       hasModel &&
         (visibility.waterway || visibility.water) &&
         waterwayStyle.visible !== false,
+    );
+    setLayerVisibility(
+      map,
+      'gravitymap-layer-parcel-line',
+      hasModel && visibility.parcel,
     );
     setLayerVisibility(
       map,

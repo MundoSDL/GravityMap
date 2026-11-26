@@ -15,7 +15,9 @@ import {
   siteModel,
   heightSourceStats,
   clearSiteContext,
+  importUserParcelsIntoSite,
 } from '../data/site-loader';
+import { t } from '../i18n/index';
 import { resetStyleToDefault } from '../style/state';
 import { SearchBar } from '../ui/SearchBar';
 import { DrawToolbar } from '../ui/DrawToolbar';
@@ -26,6 +28,12 @@ import { SunStudyPanel } from '../ui/SunStudyPanel';
 import { WindRosePanel } from '../ui/WindRosePanel';
 import { StylePanel } from '../ui/StylePanel';
 import { ExportDialog, openExportDialog } from '../ui/ExportDialog';
+import {
+  LanguageSwitcher,
+  ProjectAndHelpModals,
+  openAboutModal,
+  openProjectModal,
+} from '../ui/ProjectAndHelpModals';
 import { StatusBar } from '../ui/StatusBar';
 import { MapView } from '../map/MapView';
 
@@ -85,7 +93,7 @@ export function App() {
       <header class="top-bar" role="banner">
         <div class="brand">
           <span>GravityMap</span>
-          <span class="brand-badge">v0.1 · Phase 6</span>
+          <span class="brand-badge">{t('brandSubtitle')}</span>
           <span
             data-testid="project-name"
             style={{
@@ -131,7 +139,7 @@ export function App() {
                 cursor: 'pointer',
               }}
             >
-              2D Map
+              {t('view2D')}
             </button>
             <button
               type="button"
@@ -150,7 +158,7 @@ export function App() {
                 cursor: 'pointer',
               }}
             >
-              3D Model
+              {t('view3D')}
             </button>
           </div>
 
@@ -176,13 +184,33 @@ export function App() {
               gap: '5px',
             }}
           >
-            <span>↺ Reset Site & Style</span>
+            <span>{t('resetSiteAndStyle')}</span>
           </button>
+
+          <button
+            type="button"
+            data-testid="open-project-modal-btn"
+            onClick={openProjectModal}
+            title="Project File (.opensite.json), Cadastral Parcels & Local Cache"
+            style={{
+              padding: '6px 10px',
+              borderRadius: '6px',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              fontSize: '0.76rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <span>{t('projectBtn')}</span>
+          </button>
+
           <button
             type="button"
             data-testid="open-export-dialog-btn"
             onClick={openExportDialog}
-            title="Export 2D CAD / Vector Diagram & 3D Rhino/SketchUp/STL/OBJ/GLB (Ctrl/Cmd + E)"
+            title="Export 2D CAD / Vector Diagram, 3D Models & 7-Page Site Report PDF (Ctrl/Cmd + E)"
             style={{
               padding: '6px 12px',
               borderRadius: '6px',
@@ -197,9 +225,35 @@ export function App() {
               gap: '6px',
             }}
           >
-            <span>Export 2D & 3D</span>
+            <span>{t('exportBtn')}</span>
           </button>
-          <div class="mono" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+
+          <LanguageSwitcher />
+
+          <button
+            type="button"
+            data-testid="open-about-modal-btn"
+            onClick={openAboutModal}
+            title={t('helpAboutBtn')}
+            style={{
+              width: '28px',
+              height: '28px',
+              borderRadius: '50%',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              fontSize: '0.8rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            ?
+          </button>
+
+          <div class="mono" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
             Overture: {OVERTURE_LATEST_RELEASE}
           </div>
         </div>
@@ -207,7 +261,7 @@ export function App() {
 
       <main class="workspace-grid">
         <aside class="panel-left" aria-label="Site and Layer Controls">
-          <h2 class="section-title">1. Site Boundary</h2>
+          <h2 class="section-title">{t('section1SiteBoundary')}</h2>
           <DrawToolbar />
 
           <div
@@ -217,7 +271,7 @@ export function App() {
               borderTop: '1px solid var(--border-subtle)',
             }}
           >
-            <h2 class="section-title">2. Context Layers</h2>
+            <h2 class="section-title">{t('section2ContextLayers')}</h2>
             <SiteLoadPanel />
           </div>
 
@@ -228,7 +282,7 @@ export function App() {
               borderTop: '1px solid var(--border-subtle)',
             }}
           >
-            <h2 class="section-title">3. Diagram Style & Solar Atmosphere</h2>
+            <h2 class="section-title">{t('section3StyleAndAtmosphere')}</h2>
             <StylePanel />
           </div>
         </aside>
@@ -271,7 +325,7 @@ export function App() {
         <aside class="panel-right" aria-label="Environmental Analysis and Key Figures">
           <BuildingInspectorCard />
 
-          <h2 class="section-title">Key Figures</h2>
+          <h2 class="section-title">{t('sectionKeyFigures')}</h2>
           <div
             style={{
               padding: '12px',
@@ -286,17 +340,17 @@ export function App() {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Site Status</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{t('siteStatus')}</span>
               <span style={{ fontWeight: 600 }}>
                 {model
-                  ? 'Context Loaded'
+                  ? t('statusContextLoaded')
                   : siteBoundary.value
-                    ? 'Boundary Defined'
-                    : 'Awaiting Boundary'}
+                    ? t('statusBoundaryDefined')
+                    : t('statusAwaitingBoundary')}
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Site Area</span>
+              <span style={{ color: 'var(--text-secondary)' }}>{t('siteArea')}</span>
               <span class="mono" style={{ fontWeight: 600 }}>
                 {siteBoundary.value ? siteAreaInfo.value.primaryLabel : '0 m²'}
               </span>
@@ -304,19 +358,19 @@ export function App() {
             {model && (
               <>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Buildings (+100m)</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>{t('buildingsCount')}</span>
                   <span class="mono" style={{ fontWeight: 600 }}>
                     {model.layers.building.length}
                   </span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Road / Rail Segments</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>{t('roadsAndRailCount')}</span>
                   <span class="mono" style={{ fontWeight: 600 }}>
                     {model.layers.road.length + model.layers.rail.length}
                   </span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Water / Green Areas</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>{t('waterAndGreenCount')}</span>
                   <span class="mono" style={{ fontWeight: 600 }}>
                     {model.layers.water.length +
                       model.layers.waterway.length +
@@ -324,14 +378,14 @@ export function App() {
                   </span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Metric Origin</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>{t('metricOrigin')}</span>
                   <span class="mono" style={{ fontSize: '0.72rem', fontWeight: 500 }}>
                     {model.origin.utmEpsg} ({model.origin.easting}E, {model.origin.northing}N)
                   </span>
                 </div>
                 {isLocationInJordan(model.origin.lat, model.origin.lon) && (
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--text-secondary)' }}>Jordan Cadastral</span>
+                    <span style={{ color: 'var(--text-secondary)' }}>{t('jordanCadastral')}</span>
                     <span
                       class="mono"
                       data-testid="key-figures-jtm"
@@ -358,7 +412,7 @@ export function App() {
             )}
           </div>
 
-          <h2 class="section-title">Terrain, Contours & Slope</h2>
+          <h2 class="section-title">{t('sectionTerrain')}</h2>
           <TerrainPanel />
 
           <div
@@ -368,7 +422,7 @@ export function App() {
               borderTop: '1px solid var(--border-subtle)',
             }}
           >
-            <h2 class="section-title">Sun, Shadows & Solar Hours</h2>
+            <h2 class="section-title">{t('sectionSunStudy')}</h2>
             <SunStudyPanel />
           </div>
 
@@ -379,7 +433,7 @@ export function App() {
               borderTop: '1px solid var(--border-subtle)',
             }}
           >
-            <h2 class="section-title">ERA5 Wind Rose</h2>
+            <h2 class="section-title">{t('sectionWindRose')}</h2>
             <WindRosePanel />
           </div>
         </aside>
@@ -387,6 +441,11 @@ export function App() {
 
       <StatusBar />
       <ExportDialog />
+      <ProjectAndHelpModals
+        onImportParcelsContent={(content, filename) => {
+          importUserParcelsIntoSite(content, filename);
+        }}
+      />
     </div>
   );
 }

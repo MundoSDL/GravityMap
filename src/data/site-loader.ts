@@ -2,6 +2,11 @@
 import { computed, effect, signal } from '@preact/signals';
 import * as Comlink from 'comlink';
 import { computeHeightSourceStats } from '../model/height-rules';
+import { createBufferedBoundary } from '../geo/projection';
+import {
+  fetchRegionalParcelsForBbox,
+  importUserParcelFileContent,
+} from './adapters/parcels';
 import type {
   BuildingProps,
   HeightSource,
@@ -201,6 +206,43 @@ export async function loadSiteForBoundary(
     siteModel.value = result;
     isLoadingSite.value = false;
     activeJobId = null;
+
+    // Attempt regional WFS cadastral parcel load in background (Trier RLP ALKIS / Luxembourg)
+    void (async () => {
+      try {
+        const { bbox } = createBufferedBoundary(
+          boundary,
+          DEFAULT_CONTEXT_BUFFER_M,
+        );
+        const parcelRes = await fetchRegionalParcelsForBbox(
+          bbox,
+          result.origin.lat,
+          result.origin.lon,
+        );
+        const current = siteModel.value;
+        if (
+          current &&
+          current.id === result.id &&
+          parcelRes.features.length > 0
+        ) {
+          const nextSources =
+            parcelRes.sourceId &&
+            !current.sourcesUsed.includes(parcelRes.sourceId)
+              ? [...current.sourcesUsed, parcelRes.sourceId]
+              : current.sourcesUsed;
+          siteModel.value = {
+            ...current,
+            sourcesUsed: nextSources,
+            layers: {
+              ...current.layers,
+              parcel: [...current.layers.parcel, ...parcelRes.features],
+            },
+          };
+        }
+      } catch {
+        // Non-fatal: regional WFS is optional
+      }
+    })();
   } catch (err) {
     if (activeJobId !== jobId) {
       return;
@@ -327,4 +369,39 @@ export function setBuildingHeightOverride(
       building_part: updateFeatureList(model.layers.building_part),
     },
   };
+}
+
+/**
+ * Parses a user-uploaded cadastral parcel file (.geojson, .json, or .dxf — supporting both WGS84
+ * and Jordan Transverse Mercator EPSG:28193) and merges the resulting parcel features into the
+ * active `SiteModel`. Returns the number of imported parcel polygons.
+ */
+export function importUserParcelsIntoSite(
+  content: string,
+  filename: string,
+): number {
+  const imported = importUserParcelFileContent(content, filename);
+  if (imported.length === 0) {
+    return 0;
+  }
+
+  const current = siteModel.value;
+  if (current) {
+    const nextSources = current.sourcesUsed.includes('dls-jordan-import')
+      ? current.sourcesUsed
+      : [...current.sourcesUsed, 'dls-jordan-import'];
+    siteModel.value = {
+      ...current,
+      sourcesUsed: nextSources,
+      layers: {
+        ...current.layers,
+        parcel: [...current.layers.parcel, ...imported],
+      },
+    };
+    layerVisibility.value = {
+      ...layerVisibility.value,
+      parcel: true,
+    };
+  }
+  return imported.length;
 }

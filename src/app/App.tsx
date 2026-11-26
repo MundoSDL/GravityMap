@@ -26,7 +26,12 @@ import { TerrainPanel } from '../ui/TerrainPanel';
 import { SunStudyPanel } from '../ui/SunStudyPanel';
 import { WindRosePanel } from '../ui/WindRosePanel';
 import { StylePanel } from '../ui/StylePanel';
-import { ExportDialog, openExportDialog } from '../ui/ExportDialog';
+import {
+  closeExportDialog,
+  installExportDialogShortcut,
+  isExportDialogOpen,
+  openExportDialog,
+} from '../ui/export-dialog-state';
 import {
   LanguageSwitcher,
   ProjectAndHelpModals,
@@ -40,10 +45,29 @@ export function App() {
   const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
   const [ThreeViewComponent, setThreeViewComponent] =
     useState<ComponentType | null>(null);
+  const [ExportDialogComponent, setExportDialogComponent] =
+    useState<ComponentType | null>(null);
+  const exportDialogOpen = isExportDialogOpen.value;
 
   useEffect(() => {
     void hydrateProjectFromStorage();
   }, []);
+
+  useEffect(() => installExportDialogShortcut(), []);
+
+  // The export dialog (and the 2D/3D exporters it pulls in) is lazy-loaded on first open.
+  useEffect(() => {
+    if (exportDialogOpen && !ExportDialogComponent) {
+      import('../ui/ExportDialog')
+        .then((mod) => {
+          setExportDialogComponent(() => mod.ExportDialog);
+        })
+        .catch((err: unknown) => {
+          console.error('Failed to load the export dialog', err);
+          closeExportDialog();
+        });
+    }
+  }, [exportDialogOpen, ExportDialogComponent]);
 
   useEffect(() => {
     if (viewMode === '3d' && !ThreeViewComponent) {
@@ -442,7 +466,7 @@ export function App() {
       </main>
 
       <StatusBar />
-      <ExportDialog />
+      {ExportDialogComponent && <ExportDialogComponent />}
       <ProjectAndHelpModals
         onImportParcelsContent={(content, filename) => {
           importUserParcelsIntoSite(content, filename);

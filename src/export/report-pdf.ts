@@ -5,13 +5,12 @@ import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon';
 import { centroid } from '@turf/centroid';
 import type { jsPDF as JsPdfType } from 'jspdf';
 import {
-  computeSiteShadows,
   computeSolarPosition,
-  computeSunHoursGrid,
   computeSunPathDiagramData,
   localTimeToUtcDate,
   type SunHoursBandProps,
 } from '../analysis/sun';
+import { computeSiteShadows, computeSunHoursGrid } from '../analysis/sun-shadows';
 import {
   bboxToLocalBounds,
   computeHornSlopeGrid,

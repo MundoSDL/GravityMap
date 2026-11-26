@@ -280,548 +280,27 @@ const EN = {
 export type TranslationKey = keyof typeof EN;
 
 /** Every non-English dictionary must define exactly the English key set. */
-type TranslationDict = Record<TranslationKey, string>;
+export type TranslationDict = Record<TranslationKey, string>;
 
-const DE: TranslationDict = {
-  // Top bar
-  brandSubtitle: 'v1.0 · Offene Standortanalyse',
-  view2D: '2D-Karte',
-  view3D: '3D-Modell',
-  resetSiteAndStyle: '↺ Standort & Stil zurücksetzen',
-  exportBtn: 'Export 2D & 3D',
-  projectBtn: 'Projekt',
-  helpAboutBtn: 'Info & Lizenzen',
-  languageLabel: 'Sprache',
 
-  // Left panel sections
-  section1SiteBoundary: '1. Baugrundstück / Grenze',
-  section2ContextLayers: '2. Kontext-Ebenen',
-  section3StyleAndAtmosphere: '3. Diagrammstil & Sonnenatmosphäre',
 
-  // Right panel sections
-  sectionKeyFigures: 'Kennzahlen',
-  sectionTerrain: 'Gelände, Höhenlinien & Neigung',
-  sectionSunStudy: 'Sonne, Schatten & Sonnenstunden',
-  sectionWindRose: 'ERA5-Windrose',
+/** English is always loaded; other dictionaries are fetched on first use. */
+const loadedDicts: Partial<Record<LocaleId, TranslationDict>> = { en: EN };
 
-  // Key figures labels
-  siteStatus: 'Standortstatus',
-  statusContextLoaded: 'Kontext geladen',
-  statusBoundaryDefined: 'Grenze definiert',
-  statusAwaitingBoundary: 'Grenze zeichnen',
-  siteArea: 'Grundstücksfläche',
-  buildingsCount: 'Gebäude (+100m)',
-  roadsAndRailCount: 'Straßen- / Bahnsegmente',
-  waterAndGreenCount: 'Wasser- / Grünflächen',
-  metricOrigin: 'Metrischer Ursprung',
-  jordanCadastral: 'Jordanisches Kataster',
+/**
+ * Loads (once) and returns the dictionary for `locale`.
+ */
+export async function loadTranslations(locale: LocaleId): Promise<TranslationDict> {
+  const cached = loadedDicts[locale];
+  if (cached) return cached;
+  const dict =
+    locale === 'de' ? (await import('./de')).DE : locale === 'ar' ? (await import('./ar')).AR : EN;
+  loadedDicts[locale] = dict;
+  return dict;
+}
 
-  // Project & Help modal strings
-  projectMenuTitle: 'Projektdatei, Flurstücke & Cache',
-  exportProjectJson: '.opensite.json Projekt exportieren',
-  importProjectJson: '.opensite.json Projekt importieren',
-  importParcelsFile: 'Kataster-Flurstücke importieren (.geojson / .dxf)',
-  aboutModalTitle: 'Über GravityMap — Offene Standortanalyse für Architekten',
-  howItWorksTitle: 'So funktioniert GravityMap (3 Schritte)',
-  step1Title: '1. Ort suchen & Grundstücksgrenze zeichnen',
-  step1Desc:
-    'Suchen Sie einen Ort weltweit und zeichnen Sie einen Kreis, ein Rechteck oder ein Polygon bis zu 9 km².',
-  step2Title: '2. 2D/3D-Kontext & Umweltanalyse laden',
-  step2Desc:
-    'Laden Sie Overture-Gebäude, Straßen, amtliche ALKIS/PCN-Flurstücke, Höhenlinien, Sonnenverlauf/Schattenwurf und ERA5-Windrosen.',
-  step3Title: '3. Gestalten & Exportieren nach CAD, Rhino, SketchUp & PDF',
-  step3Desc:
-    'Wählen Sie Architektur-Stile und exportieren Sie maßstabsgetreue SVG, PDF, DXF, Rhino 3DM, SketchUp SKP, STL, OBJ, GLB oder einen 7-seitigen Standortbericht.',
-  dataSourcesAndLicenses: 'Datenquellen & Offene Lizenzen',
-  cacheAndDiagnostics: 'Lokaler Cache & Diagnose',
-  clearCacheBtn: 'Kachel- & Klima-Cache leeren',
-  copyDebugInfoBtn: 'Diagnosedaten kopieren',
-  debugCopiedMsg: 'Diagnosedaten (JSON) in die Zwischenablage kopiert.',
-  copiedShort: 'Kopiert!',
-  brandVersion: 'v1.0',
-  resetShort: '↺ Zurücksetzen',
-  metricBoxTitle: 'Exaktes Rechteck (Meter)',
-  metricBoxWidth: 'Breite (m)',
-  metricBoxHeight: 'Höhe (m)',
-  metricBoxPlace: 'In Kartenmitte setzen',
-  metricBoxPlaceTitle: 'Ersetzt die Standortgrenze durch ein {width} × {height} m Rechteck in der Mitte der aktuellen Kartenansicht',
-  metricBoxTooLarge: 'Maximale Standortfläche: 9 km²',
-
-  // Common panel controls
-  commonOn: 'An',
-  commonOff: 'Aus',
-  commonOnUpper: 'AN',
-  commonOffUpper: 'AUS',
-  commonComputing: 'Wird berechnet...',
-  commonReset: 'Zurücksetzen',
-  commonCancel: 'Abbrechen',
-  commonSave: 'Speichern',
-
-  // Draw toolbar
-  drawBoundaryTools: 'Grenzwerkzeuge',
-  drawHintLock: 'Außerhalb klicken oder Esc zum Fixieren',
-  drawHintDblClick: 'Doppelklick auf Grenze zum Bearbeiten',
-  drawHintEscCancel: 'Esc zum Abbrechen',
-  drawToolsAriaLabel: 'Werkzeuge zum Zeichnen der Grundstücksgrenze',
-  drawToolCircle: 'Kreis',
-  drawToolCircleDesc: 'Kreisförmige Grundstücksgrenze vom Mittelpunkt nach außen zeichnen (C)',
-  drawToolRectangle: 'Rechteck',
-  drawToolRectangleDesc: 'Rechteckige Grundstücksgrenze zeichnen (R)',
-  drawToolPolygon: 'Polygon',
-  drawToolPolygonDesc: 'Freie Polygongrenze mit mehreren Eckpunkten zeichnen (P)',
-  drawToolSelect: 'Auswählen / Bearbeiten',
-  drawToolSelectDesc: 'Grenze auswählen, um sie zu verschieben oder Eckpunkte zu bearbeiten (S)',
-  drawAreaLimitWarning:
-    'Das Grundstück überschreitet die Höchstgrenze von 9 km² (9.000.000 m²). Bitte zeichnen Sie eine kleinere Grenze, bevor Sie Kontextdaten laden.',
-  drawClearBoundary: 'Grenze löschen (Entf)',
-  drawNoBoundary: 'Keine Grundstücksgrenze gezeichnet',
-  drawBasemapStyle: 'Grundkarten-Stil',
-  basemapPositronDesc: 'Flache graue 2D-Architekturkartografie — 2D-Navigation wie bei Google Maps',
-  basemapBrightDesc:
-    'Flache, kontrastreiche 2D-Referenzkarte (Tageslicht) — 2D-Navigation wie bei Google Maps',
-  basemapDarkDesc: 'Flache dunkle 2D-Karte — 2D-Navigation wie bei Google Maps',
-  basemapLibertyDesc:
-    '3D-Gebäude & Topografie — aktiviert 3D-CAD-Kamerakürzel (Orbit, Neigen, Drehen, Zoom)',
-  basemapNoneLabel: 'Keine / Diagramm (2D)',
-  basemapNoneDesc: 'Leerer 2D-Papierhintergrund für reine Architekturdiagramme',
-
-  // Site load panel
-  siteLoadLoad: 'Standortkontext laden',
-  siteLoadReload: 'Standortkontext neu laden',
-  siteLoadResetTitle: 'Geladenen Standortkontext, Ebenen und manuelle Gebäudehöhen zurücksetzen',
-  siteLoadLoading: 'Kontext wird geladen...',
-  siteLoadCancelTitle: 'Laden des Standorts abbrechen',
-  siteLoadSatelliteTitle:
-    'Kostenlose hochauflösende Maxar/Esri-Luftbilder (0.3m) oder EOX Sentinel-2-Satellitenbilder unter den Analyseebenen ein-/ausblenden',
-  siteLoadSatelliteFallback: 'Hochauflösende Satellitenbilder',
-  siteLoadSourceLabel: 'Quelle:',
-  siteLoadPipelineSteps: 'Verarbeitungsschritte (+100 m Puffer)',
-  siteLoadLoadedLayers: 'Geladene Ebenen',
-  layerBuildings: 'Gebäude',
-  layerRoads: 'Straßen',
-  layerRailways: 'Bahnstrecken',
-  layerWater: 'Gewässer & Wasserläufe',
-  layerGreen: 'Grünflächen',
-  layerLanduse: 'Flächennutzung',
-  layerParcels: 'Katasterflurstücke',
-  siteLoadParcelsImported: '{count} Katasterflurstück(e) aus {file} importiert',
-  siteLoadNoParcelsFound: 'Keine geschlossenen Flurstückspolygone in {file} gefunden',
-  siteLoadImportParcelsTitle:
-    'Katasterflurstücke des DLS Jordanien (JTM EPSG:28193) oder in WGS84 aus .geojson oder .dxf importieren',
-  siteLoadImportParcelsBtn: 'Flurstücke importieren (.geojson / .dxf / Jordanien JTM)',
-  siteLoadHeightMix: 'Herkunft der Gebäudehöhen',
-  siteLoadMeasuredTitle: 'Gemessen: {pct}% ({count})',
-  siteLoadFloorsTitle: 'Aus Geschosszahl: {pct}% ({count})',
-  siteLoadEstimatedTitle: 'Geschätzter Standardwert: {pct}% ({count})',
-  siteLoadMeasuredLegend: '{pct}% gemessen',
-  siteLoadFloorsLegend: '{pct}% Geschosse',
-  siteLoadDefaultLegend: '{pct}% Standard',
-
-  // Style panel
-  stylePresetLabel: 'Vorlage:',
-  styleResetTitle:
-    'Stilvorlage, Palette, Schraffuren und Diagrammmodus auf die Standardwerte von „Soft Context“ zurücksetzen',
-  styleResetBtn: 'Stil zurücksetzen',
-  styleDiagramMode: 'Diagrammmodus (ohne Grundkarte)',
-  styleDiagramModeHint: 'Reiner Architekturhintergrund & Standortvektoren',
-  styleSolarColorTemp: 'Solare Farbtemperatur',
-  styleSolarAuto: 'AUTO',
-  stylePresetsHeading: 'Stilvorlagen (6)',
-  stylePalettesHeading: 'Farbpaletten ({count})',
-  paletteFilterAll: 'Alle (24)',
-  paletteFilterArch: 'Architektur',
-  paletteFilterMaterial: 'Material',
-  paletteFilterEditorial: 'Editorial',
-  paletteFilterNature: 'Natur',
-  paletteFilterDark: 'Dunkel',
-  styleHatchHeading: 'Gebäudeschraffur',
-  hatchSolid: 'Vollfläche',
-  hatchDiagonal: 'Diagonal',
-  hatchCross: 'Kreuz',
-  hatchDots: 'Punkte',
-  styleLineWeightScale: 'Strichstärken-Maßstab',
-  styleCustomPresetsHeading: 'Eigene Vorlagen & JSON',
-  styleCustomPresetPlaceholder: 'Name der eigenen Vorlage...',
-  styleDeletePresetAria: '{name} löschen',
-  styleExportJson: 'JSON exportieren',
-  styleImportJson: 'JSON importieren',
-  styleInvalidJson: 'Ungültige Stil-JSON-Datei',
-
-  // Terrain panel
-  terrainHeading: 'Gelände & Topografie',
-  terrainLayerToggles: 'Ebenen ein-/ausblenden',
-  terrainHillshade: 'AWS Terrarium Schummerung',
-  terrainHillshadeHint: 'Dezente Schattierung · Weltweite Abdeckung',
-  terrainShowHillshade: 'Schummerung einblenden',
-  terrainHideHillshade: 'Schummerung ausblenden',
-  terrainContours: 'Höhenlinien',
-  terrainContourLines: '{count} Linien',
-  terrainIndexContours: '{count} beschriftete Zählkurven ({interval} m)',
-  terrainIntervalValue: 'Abstand: {interval} m',
-  terrainShowContours: 'Höhenlinien einblenden',
-  terrainHideContours: 'Höhenlinien ausblenden',
-  terrainSlope: 'Hangneigungsklassen',
-  terrainSlopeHint: 'Horn (1981), 4-Klassen-Überlagerung',
-  terrainShowSlope: 'Neigungsebene einblenden',
-  terrainHideSlope: 'Neigungsebene ausblenden',
-  terrainSlopeFlat: 'Eben',
-  terrainSlopeGentle: 'Leicht geneigt',
-  terrainSlopeModerate: 'Mäßig geneigt',
-  terrainSlopeSteep: 'Steil',
-  terrainContourInterval: 'Höhenlinienabstand',
-  terrainIntervalAria: 'Auswahl des Höhenlinienabstands',
-  terrainIndexHint: 'Zählkurven fett & beschriftet bei jeder 5. Linie ({interval} m).',
-  terrainStats: 'Geländestatistik',
-  terrainCell: 'Zelle: {size}m',
-  terrainMinElevation: 'Min. Höhe',
-  terrainMaxElevation: 'Max. Höhe',
-  terrainMeanElevation: 'Mittlere Höhe',
-  terrainRelief: 'Relief (ΔZ)',
-  terrainMeanSlope: 'Mittlere Neigung',
-  terrainSlopeDistribution: 'Neigungsverteilung:',
-  terrainAnalyzing: 'DGM-Höhenraster, Höhenlinien & Neigung werden analysiert...',
-  terrainQueued: 'Geländeanalyse in Warteschlange oder wird geladen...',
-  terrainEmptyBefore: 'Zeichnen Sie eine Grundstücksgrenze und klicken Sie auf',
-  terrainEmptyLoadSite: 'Standort laden',
-  terrainEmptyAfter: ', um Höhenlinien, Neigungsanalyse und 3D-Reliefkennwerte zu erzeugen.',
-
-  // Sun study panel
-  sunHeading: 'Sonnen- & Schattenstudie',
-  sunDateSeason: 'Datum & Jahreszeit',
-  sunDateMar20: '20. März',
-  sunDateJun21: '21. Juni',
-  sunDateSep22: '22. Sept.',
-  sunDateDec21: '21. Dez.',
-  sunSpringEquinox: 'Frühlings-Tagundnachtgleiche',
-  sunSummerSolstice: 'Sommersonnenwende',
-  sunAutumnEquinox: 'Herbst-Tagundnachtgleiche',
-  sunWinterSolstice: 'Wintersonnenwende',
-  sunTimeOfDay: 'Tageszeit',
-  sunSolarNoon: 'Sonnenmittag',
-  sunSolarNoonTitle: 'Zum lokalen Sonnenmittag springen',
-  sunAltitude: 'Sonnenhöhe',
-  sunBearing: 'Kompassrichtung',
-  sunTimezone: 'Zeitzone (IANA)',
-  sunShadow10m: 'Schatten 10m-Gebäude',
-  sunBelowHorizon: 'Unter dem Horizont',
-  sunBelowHorizonDiagram: 'Sonne unter dem Horizont',
-  sunMapOverlays: 'Kartenüberlagerungen',
-  sunCastShadows: 'Schattenwurf der Gebäude',
-  sunHoursHeatmap: 'Heatmap der täglichen Sonnenstunden',
-  sunComputingGrid: '2m-Raster wird berechnet...',
-  sunRecalcGrid: 'Sonnenstunden-Raster neu berechnen',
-  sunComputeGrid: 'Sonnenstunden-Raster berechnen',
-  sunPathOnMap: 'Stereografischer Sonnenverlauf auf der Karte',
-  sunPathHeading: 'Stereografischer Sonnenverlauf',
-  sunPathDiagramAria: 'Stereografisches Sonnenstandsdiagramm',
-  sunDownloadSvgTitle: 'Sonnenverlauf als SVG herunterladen',
-  sunEmptyDiagram:
-    'Laden Sie einen Standort, um das stereografische Sonnenstandsdiagramm anzuzeigen.',
-  sunLegendEquinox: 'Tagundnachtgleiche',
-  sunLegendActiveDate: 'Gewähltes Datum',
-  sunComputingShadows: 'Schatten werden berechnet...',
-  sunRefreshShadows: 'Schatten aktualisieren',
-
-  // Wind rose panel
-  windHeading: 'Windrosen-Analyse',
-  windLoadingEra5: 'ERA5 wird geladen...',
-  windSeasonFilter: 'Jahreszeitenfilter',
-  windYear: 'Jahr: {year}',
-  windSeasonAnnual: 'Jahr',
-  windSeasonAnnualDesc: 'Alle 12 Monate',
-  windSeasonDjfDesc: 'Winter (Dez, Jan, Feb)',
-  windSeasonMamDesc: 'Frühling (Mär, Apr, Mai)',
-  windSeasonJjaDesc: 'Sommer (Jun, Jul, Aug)',
-  windSeasonSonDesc: 'Herbst (Sep, Okt, Nov)',
-  windPrevailing: 'Hauptwindrichtung',
-  windCalmHours: 'Windstille Stunden (<0.5 m/s)',
-  windFetching: 'ERA5-Winddaten werden abgerufen...',
-  windEmpty: 'Laden Sie einen Standort, um die Windrose anzuzeigen.',
-  windSpeedClasses: 'Windgeschwindigkeitsklassen (m/s)',
-  windShowMiniOnMap: 'Mini-Windrose auf der Karte anzeigen',
-  windRefreshing: 'Wird aktualisiert...',
-  windRefresh: 'ERA5-Winddaten aktualisieren',
-  windDisclaimer:
-    'Modelldaten (ERA5-Reanalyse über Open-Meteo), Auflösung ~25 km — kein Ersatz für lokale Messungen.',
-  windRoseAria: 'Polares Windrosendiagramm für {season}',
-  windCalm: 'Windstill',
-  windCalmShort: 'Windstill:',
-  windPrevailingShort: 'Vorh.:',
-  windOverlayTitle: 'Wind ({season})',
-  windHideOverlay: 'Windrose auf der Karte ausblenden',
-};
-
-const AR: TranslationDict = {
-  // Top bar
-  brandSubtitle: 'v1.0 · تحليل المواقع المعمارية',
-  view2D: 'خريطة 2D',
-  view3D: 'نموذج 3D',
-  resetSiteAndStyle: '↺ إعادة ضبط الموقع والنمط',
-  exportBtn: 'تصدير 2D و 3D',
-  projectBtn: 'المشروع',
-  helpAboutBtn: 'حول البرنامج والتراخيص',
-  languageLabel: 'اللغة',
-
-  // Left panel sections
-  section1SiteBoundary: '1. حدود الموقع (قطعة الأرض)',
-  section2ContextLayers: '2. طبقات السياق العمراني',
-  section3StyleAndAtmosphere: '3. نمط المخطط والإضاءة الشمسية',
-
-  // Right panel sections
-  sectionKeyFigures: 'المؤشرات والأرقام الرئيسية',
-  sectionTerrain: 'التضاريس وخطوط الكنتور والميول',
-  sectionSunStudy: 'دراسة الشمس والظلال وساعات الإشراق',
-  sectionWindRose: 'وردة الرياح المناخية (ERA5)',
-
-  // Key figures labels
-  siteStatus: 'حالة الموقع',
-  statusContextLoaded: 'تم تحميل السياق',
-  statusBoundaryDefined: 'تم رسم الحدود',
-  statusAwaitingBoundary: 'بانتظار رسم الحدود',
-  siteArea: 'مساحة الموقع',
-  buildingsCount: 'المباني (+100م)',
-  roadsAndRailCount: 'الطرق والسكك الحديدية',
-  waterAndGreenCount: 'المسطحات المائية والخضراء',
-  metricOrigin: 'نقطة الأصل المترية (UTM)',
-  jordanCadastral: 'إحداثيات الأراضي الأردنية (JTM)',
-
-  // Project & Help modal strings
-  projectMenuTitle: 'ملف المشروع، قطع الأراضي والتخزين المؤقت',
-  exportProjectJson: 'تصدير ملف المشروع (.opensite.json)',
-  importProjectJson: 'استيراد ملف المشروع (.opensite.json)',
-  importParcelsFile: 'استيراد مخطط أراضي (.geojson / .dxf — يدعم JTM EPSG:28193)',
-  aboutModalTitle: 'حول GravityMap — أداة مفتوحة المصدر لتحليل المواقع المعمارية',
-  howItWorksTitle: 'كيف يعمل البرنامج (3 خطوات)',
-  step1Title: '1. ابحث عن الموقع وارسم حدود قطعة الأرض',
-  step1Desc:
-    'ابحث عن أي موقع في الأردن أو العالم وارسم دائرة أو مستطيلاً مترياً أو مضلعاً بمساحة تصل إلى 9 كم².',
-  step2Title: '2. حمّل السياق العمراني والتحليل البيئي 2D/3D',
-  step2Desc: 'استخرج المباني والطرق وقطع الأراضي وخطوط الكنتور وحركة الشمس والظلال ووردة الرياح.',
-  step3Title: '3. نسّق المخطط وصدّره إلى AutoCAD و Rhino و SketchUp و PDF',
-  step3Desc:
-    'طبّق أنماط الإظهار المعماري وصدّر ملفات SVG و PDF و DXF و Rhino 3DM و SketchUp SKP و STL أو تقرير موقع من 7 صفحات.',
-  dataSourcesAndLicenses: 'مصادر البيانات والتراخيص المفتوحة',
-  cacheAndDiagnostics: 'التخزين المؤقت والتشخيص',
-  clearCacheBtn: 'مسح ذاكرة التخزين المؤقت',
-  copyDebugInfoBtn: 'نسخ معلومات التشخيص',
-  debugCopiedMsg: 'تم نسخ بيانات التشخيص إلى الحافظة.',
-  copiedShort: 'تم النسخ!',
-  brandVersion: 'v1.0',
-  resetShort: '↺ إعادة ضبط',
-  metricBoxTitle: 'مستطيل بأبعاد مترية دقيقة',
-  metricBoxWidth: 'العرض (م)',
-  metricBoxHeight: 'الطول (م)',
-  metricBoxPlace: 'وضع في المركز',
-  metricBoxPlaceTitle: 'استبدال حدود الموقع بمستطيل {width} × {height} م في مركز عرض الخريطة الحالي',
-  metricBoxTooLarge: 'الحد الأقصى لمساحة الموقع 9 كم²',
-
-  // Common panel controls
-  commonOn: 'تشغيل',
-  commonOff: 'إيقاف',
-  commonOnUpper: 'تشغيل',
-  commonOffUpper: 'إيقاف',
-  commonComputing: 'جارٍ الحساب...',
-  commonReset: 'إعادة ضبط',
-  commonCancel: 'إلغاء',
-  commonSave: 'حفظ',
-
-  // Draw toolbar
-  drawBoundaryTools: 'أدوات الحدود',
-  drawHintLock: 'انقر خارج الحدود أو Esc للتثبيت',
-  drawHintDblClick: 'انقر مرتين على الحدود لتعديلها',
-  drawHintEscCancel: 'Esc للإلغاء',
-  drawToolsAriaLabel: 'أدوات رسم حدود الموقع',
-  drawToolCircle: 'دائرة',
-  drawToolCircleDesc: 'ارسم حدود موقع دائرية من المركز إلى الخارج (C)',
-  drawToolRectangle: 'مستطيل',
-  drawToolRectangleDesc: 'ارسم حدود موقع مستطيلة (R)',
-  drawToolPolygon: 'مضلع',
-  drawToolPolygonDesc: 'ارسم حدوداً مضلعة مخصصة متعددة الرؤوس (P)',
-  drawToolSelect: 'تحديد / تعديل',
-  drawToolSelectDesc: 'حدد الحدود لسحبها أو لتعديل رؤوسها (S)',
-  drawAreaLimitWarning:
-    'تتجاوز مساحة الموقع الحد الأقصى البالغ 9 km² (9,000,000 m²). يرجى رسم حدود أصغر قبل تحميل بيانات السياق.',
-  drawClearBoundary: 'مسح الحدود (Del)',
-  drawNoBoundary: 'لم يتم رسم حدود الموقع بعد',
-  drawBasemapStyle: 'نمط الخريطة الأساسية',
-  basemapPositronDesc: 'خرائط معمارية رمادية مسطحة 2D — تنقل 2D بأسلوب Google Maps',
-  basemapBrightDesc: 'خريطة مرجعية نهارية مسطحة 2D عالية التباين — تنقل 2D بأسلوب Google Maps',
-  basemapDarkDesc: 'خلفية داكنة مسطحة 2D — تنقل 2D بأسلوب Google Maps',
-  basemapLibertyDesc:
-    'مبانٍ وتضاريس 3D — يفعّل اختصارات كاميرا CAD ثلاثية الأبعاد (مدار، إمالة، تدوير، تكبير)',
-  basemapNoneLabel: 'بدون / مخطط (2D)',
-  basemapNoneDesc: 'خلفية ورقية معمارية فارغة 2D للمخططات البحتة',
-
-  // Site load panel
-  siteLoadLoad: 'تحميل سياق الموقع',
-  siteLoadReload: 'إعادة تحميل سياق الموقع',
-  siteLoadResetTitle: 'إعادة ضبط سياق الموقع المحمّل والطبقات وتعديلات ارتفاعات المباني',
-  siteLoadLoading: 'جارٍ تحميل السياق...',
-  siteLoadCancelTitle: 'إلغاء تحميل الموقع',
-  siteLoadSatelliteTitle:
-    'تشغيل/إيقاف صور Maxar/Esri الجوية المجانية عالية الدقة (0.3m) أو صور الأقمار الصناعية EOX Sentinel-2 أسفل طبقات تحليل الموقع',
-  siteLoadSatelliteFallback: 'صور أقمار صناعية عالية الدقة',
-  siteLoadSourceLabel: 'المصدر:',
-  siteLoadPipelineSteps: 'خطوات المعالجة (نطاق +100 m)',
-  siteLoadLoadedLayers: 'الطبقات المحمّلة',
-  layerBuildings: 'المباني',
-  layerRoads: 'الطرق',
-  layerRailways: 'السكك الحديدية',
-  layerWater: 'المسطحات والمجاري المائية',
-  layerGreen: 'المناطق الخضراء',
-  layerLanduse: 'استعمالات الأراضي',
-  layerParcels: 'قطع الأراضي المساحية',
-  siteLoadParcelsImported: 'تم استيراد {count} قطعة أرض مساحية من {file}',
-  siteLoadNoParcelsFound: 'لم يتم العثور على مضلعات قطع أراضٍ مغلقة في {file}',
-  siteLoadImportParcelsTitle:
-    'استيراد قطع أراضي دائرة الأراضي والمساحة الأردنية (JTM EPSG:28193) أو WGS84 من ملفات .geojson أو .dxf',
-  siteLoadImportParcelsBtn: 'استيراد قطع الأراضي (.geojson / .dxf / JTM الأردن)',
-  siteLoadHeightMix: 'مصادر ارتفاعات المباني',
-  siteLoadMeasuredTitle: 'مُقاسة: {pct}% ({count})',
-  siteLoadFloorsTitle: 'من عدد الطوابق: {pct}% ({count})',
-  siteLoadEstimatedTitle: 'قيمة افتراضية تقديرية: {pct}% ({count})',
-  siteLoadMeasuredLegend: '{pct}% مُقاسة',
-  siteLoadFloorsLegend: '{pct}% طوابق',
-  siteLoadDefaultLegend: '{pct}% افتراضية',
-
-  // Style panel
-  stylePresetLabel: 'النمط:',
-  styleResetTitle:
-    'إعادة ضبط النمط ولوحة الألوان والتهشير ووضع المخطط إلى إعدادات Soft Context الافتراضية',
-  styleResetBtn: 'إعادة ضبط النمط',
-  styleDiagramMode: 'وضع المخطط (بدون خريطة أساسية)',
-  styleDiagramModeHint: 'خلفية معمارية بحتة ومتجهات الموقع',
-  styleSolarColorTemp: 'حرارة لون ضوء الشمس',
-  styleSolarAuto: 'تلقائي',
-  stylePresetsHeading: 'أنماط الإظهار (6)',
-  stylePalettesHeading: 'لوحات الألوان ({count})',
-  paletteFilterAll: 'الكل (24)',
-  paletteFilterArch: 'معماري',
-  paletteFilterMaterial: 'مواد',
-  paletteFilterEditorial: 'تحريري',
-  paletteFilterNature: 'طبيعة',
-  paletteFilterDark: 'داكن',
-  styleHatchHeading: 'نمط تهشير المباني',
-  hatchSolid: 'مصمت',
-  hatchDiagonal: 'قطري',
-  hatchCross: 'متقاطع',
-  hatchDots: 'نقاط',
-  styleLineWeightScale: 'مقياس سماكة الخطوط',
-  styleCustomPresetsHeading: 'الأنماط المخصصة و JSON',
-  styleCustomPresetPlaceholder: 'اسم النمط المخصص...',
-  styleDeletePresetAria: 'حذف {name}',
-  styleExportJson: 'تصدير JSON',
-  styleImportJson: 'استيراد JSON',
-  styleInvalidJson: 'ملف JSON للنمط غير صالح',
-
-  // Terrain panel
-  terrainHeading: 'التضاريس والطبوغرافيا',
-  terrainLayerToggles: 'إظهار/إخفاء الطبقات',
-  terrainHillshade: 'تظليل التضاريس AWS Terrarium',
-  terrainHillshadeHint: 'تظليل خفيف · تغطية عالمية',
-  terrainShowHillshade: 'إظهار التظليل',
-  terrainHideHillshade: 'إخفاء التظليل',
-  terrainContours: 'خطوط الكنتور',
-  terrainContourLines: '{count} خط',
-  terrainIndexContours: '{count} خط كنتور رئيسي مُرقّم ({interval} m)',
-  terrainIntervalValue: 'الفاصل: {interval} m',
-  terrainShowContours: 'إظهار خطوط الكنتور',
-  terrainHideContours: 'إخفاء خطوط الكنتور',
-  terrainSlope: 'تصنيف الميول',
-  terrainSlopeHint: 'طبقة Horn (1981) بأربع فئات',
-  terrainShowSlope: 'إظهار طبقة الميول',
-  terrainHideSlope: 'إخفاء طبقة الميول',
-  terrainSlopeFlat: 'مستوٍ',
-  terrainSlopeGentle: 'خفيف',
-  terrainSlopeModerate: 'متوسط',
-  terrainSlopeSteep: 'شديد',
-  terrainContourInterval: 'الفاصل الرأسي للكنتور',
-  terrainIntervalAria: 'اختيار الفاصل الرأسي للكنتور',
-  terrainIndexHint: 'خطوط الكنتور الرئيسية عريضة ومُرقّمة كل 5 خطوط ({interval} m).',
-  terrainStats: 'إحصاءات التضاريس',
-  terrainCell: 'الخلية: {size}m',
-  terrainMinElevation: 'أدنى منسوب',
-  terrainMaxElevation: 'أعلى منسوب',
-  terrainMeanElevation: 'متوسط المنسوب',
-  terrainRelief: 'فرق المنسوب (ΔZ)',
-  terrainMeanSlope: 'متوسط الميل',
-  terrainSlopeDistribution: 'توزيع الميول:',
-  terrainAnalyzing: 'جارٍ تحليل شبكة الارتفاعات DEM وخطوط الكنتور والميول...',
-  terrainQueued: 'تحليل التضاريس في قائمة الانتظار أو قيد التحميل...',
-  terrainEmptyBefore: 'ارسم حدود الموقع ثم انقر على',
-  terrainEmptyLoadSite: 'تحميل الموقع',
-  terrainEmptyAfter: ' لإنشاء خطوط الكنتور وتحليل الميول ومؤشرات التضاريس 3D.',
-
-  // Sun study panel
-  sunHeading: 'دراسة الشمس والظلال',
-  sunDateSeason: 'التاريخ والموسم',
-  sunDateMar20: '20 مارس',
-  sunDateJun21: '21 يونيو',
-  sunDateSep22: '22 سبتمبر',
-  sunDateDec21: '21 ديسمبر',
-  sunSpringEquinox: 'الاعتدال الربيعي',
-  sunSummerSolstice: 'الانقلاب الصيفي',
-  sunAutumnEquinox: 'الاعتدال الخريفي',
-  sunWinterSolstice: 'الانقلاب الشتوي',
-  sunTimeOfDay: 'وقت اليوم',
-  sunSolarNoon: 'الظهيرة الشمسية',
-  sunSolarNoonTitle: 'الانتقال إلى الظهيرة الشمسية المحلية',
-  sunAltitude: 'ارتفاع الشمس',
-  sunBearing: 'اتجاه البوصلة',
-  sunTimezone: 'المنطقة الزمنية (IANA)',
-  sunShadow10m: 'ظل مبنى بارتفاع 10m',
-  sunBelowHorizon: 'تحت الأفق',
-  sunBelowHorizonDiagram: 'الشمس تحت الأفق',
-  sunMapOverlays: 'طبقات الخريطة',
-  sunCastShadows: 'ظلال المباني',
-  sunHoursHeatmap: 'خريطة حرارية لساعات الشمس اليومية',
-  sunComputingGrid: 'جارٍ حساب شبكة 2m...',
-  sunRecalcGrid: 'إعادة حساب شبكة ساعات الشمس',
-  sunComputeGrid: 'حساب شبكة ساعات الشمس',
-  sunPathOnMap: 'مسار الشمس الاستريوغرافي على الخريطة',
-  sunPathHeading: 'مسار الشمس الاستريوغرافي',
-  sunPathDiagramAria: 'مخطط مسار الشمس الاستريوغرافي',
-  sunDownloadSvgTitle: 'تنزيل مسار الشمس بصيغة SVG',
-  sunEmptyDiagram: 'حمّل موقعاً لعرض مخطط مسار الشمس الاستريوغرافي.',
-  sunLegendEquinox: 'الاعتدال',
-  sunLegendActiveDate: 'التاريخ المحدد',
-  sunComputingShadows: 'جارٍ حساب الظلال...',
-  sunRefreshShadows: 'تحديث الظلال',
-
-  // Wind rose panel
-  windHeading: 'تحليل وردة الرياح',
-  windLoadingEra5: 'جارٍ تحميل ERA5...',
-  windSeasonFilter: 'تصفية حسب الموسم',
-  windYear: 'السنة: {year}',
-  windSeasonAnnual: 'سنوي',
-  windSeasonAnnualDesc: 'جميع الأشهر الـ12',
-  windSeasonDjfDesc: 'الشتاء (ديسمبر، يناير، فبراير)',
-  windSeasonMamDesc: 'الربيع (مارس، أبريل، مايو)',
-  windSeasonJjaDesc: 'الصيف (يونيو، يوليو، أغسطس)',
-  windSeasonSonDesc: 'الخريف (سبتمبر، أكتوبر، نوفمبر)',
-  windPrevailing: 'الرياح السائدة',
-  windCalmHours: 'ساعات السكون (<0.5 m/s)',
-  windFetching: 'جارٍ جلب بيانات الرياح ERA5...',
-  windEmpty: 'حمّل موقعاً لعرض وردة الرياح.',
-  windSpeedClasses: 'فئات سرعة الرياح (m/s)',
-  windShowMiniOnMap: 'إظهار وردة رياح مصغّرة على الخريطة',
-  windRefreshing: 'جارٍ التحديث...',
-  windRefresh: 'تحديث بيانات الرياح ERA5',
-  windDisclaimer:
-    'بيانات نموذج مناخي (إعادة تحليل ERA5 عبر Open-Meteo) بدقة ~25 km — لا تُغني عن القياسات المحلية.',
-  windRoseAria: 'مخطط وردة الرياح القطبي لموسم {season}',
-  windCalm: 'سكون',
-  windCalmShort: 'سكون:',
-  windPrevailingShort: 'السائدة:',
-  windOverlayTitle: 'الرياح ({season})',
-  windHideOverlay: 'إخفاء وردة الرياح من الخريطة',
-};
-
-export const TRANSLATIONS: {
-  readonly en: typeof EN;
-  readonly de: TranslationDict;
-  readonly ar: TranslationDict;
-} = { en: EN, de: DE, ar: AR };
+/** The English source dictionary (the full key set). */
+export const EN_TRANSLATIONS: typeof EN = EN;
 
 export const currentLocale = signal<LocaleId>('en');
 
@@ -838,13 +317,30 @@ function applyDocumentLocale(locale: LocaleId): void {
 // Apply the initial locale on startup so lang/dir are always in sync.
 applyDocumentLocale(currentLocale.value);
 
+let pendingLocale: LocaleId | null = null;
+
 /**
- * Sets the active UI language (`'en' | 'de' | 'ar'`).
+ * Sets the active UI language (`'en' | 'de' | 'ar'`). Non-English dictionaries
+ * are lazy-loaded, so the switch happens once the dictionary is available; the
+ * returned promise resolves after the switch. If another `setLocale` call
+ * happens in the meantime, the most recent one wins.
  */
-export function setLocale(locale: LocaleId): void {
+export async function setLocale(locale: LocaleId): Promise<void> {
   if (locale !== 'en' && locale !== 'de' && locale !== 'ar') {
     return;
   }
+  pendingLocale = locale;
+  if (!loadedDicts[locale]) {
+    try {
+      await loadTranslations(locale);
+    } catch (err) {
+      console.error(`Failed to load the ${locale} translations`, err);
+      if (pendingLocale === locale) pendingLocale = null;
+      return;
+    }
+  }
+  if (pendingLocale !== locale) return;
+  pendingLocale = null;
   currentLocale.value = locale;
   applyDocumentLocale(locale);
 }
@@ -856,8 +352,8 @@ export function setLocale(locale: LocaleId): void {
  */
 export function t(key: TranslationKey, params?: Record<string, string | number>): string {
   const locale = currentLocale.value;
-  const dict: TranslationDict = TRANSLATIONS[locale] ?? TRANSLATIONS.en;
-  const text: string = dict[key] ?? TRANSLATIONS.en[key];
+  const dict: TranslationDict = loadedDicts[locale] ?? EN;
+  const text: string = dict[key] ?? EN[key];
   if (!params) return text;
   return text.replace(/\{(\w+)\}/g, (match, name: string) =>
     Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match,

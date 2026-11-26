@@ -1,13 +1,12 @@
 // src/workers/analysis.worker.ts
 import * as Comlink from 'comlink';
 import {
-  computeSiteShadows,
   computeSolarPosition,
-  computeSunHoursGrid,
   localTimeToUtcDate,
   type SolarPositionResult,
   type SunHoursBandProps,
 } from '../analysis/sun';
+import { computeSiteShadows, computeSunHoursGrid } from '../analysis/sun-shadows';
 import type { BuildingProps, SiteModel, SunAnalysis } from '../model/types';
 
 export interface ComputeShadowsParams {

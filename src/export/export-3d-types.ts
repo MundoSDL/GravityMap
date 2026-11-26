@@ -1,11 +1,8 @@
 // src/export/export-3d-types.ts
 import earcut from 'earcut';
 import { bboxToLocalBounds, computeBufferedLocalBounds } from '../analysis/terrain';
-import {
-  featureIntersectsSite,
-  wgs84ToLocalMeters,
-  type UtmOrigin,
-} from '../geo/projection';
+import { wgs84ToLocalMeters, type UtmOrigin } from '../geo/projection';
+import { featureIntersectsSite } from '../geo/site-buffer';
 import type { BuildingProps, RoadProps, SiteModel, TerrainGrid } from '../model/types';
 import { getCombinedAttribution } from './types';
 

@@ -10,12 +10,14 @@ import {
   siteModel,
 } from '../../src/data/site-loader';
 import { contourInterval } from '../../src/data/terrain-loader';
+import { AR } from '../../src/i18n/ar';
+import { DE } from '../../src/i18n/de';
 import {
   currentLocale,
+  EN_TRANSLATIONS,
   LOCALE_LABELS,
   setLocale,
   t,
-  TRANSLATIONS,
   type LocaleId,
   type TranslationKey,
 } from '../../src/i18n/index';
@@ -47,6 +49,8 @@ import {
   toggleDiagramMode,
 } from '../../src/style/state';
 
+
+const TRANSLATIONS = { en: EN_TRANSLATIONS, de: DE, ar: AR } as const;
 const SAMPLE_BOUNDARY: GeoJSON.Feature<GeoJSON.Polygon> = {
   type: 'Feature',
   properties: {},
@@ -118,8 +122,8 @@ const SAMPLE_SITE_MODEL: SiteModel = {
 };
 
 describe('Phase 7 — i18n (EN / DE / AR) & .opensite.json Project Storage', () => {
-  beforeEach(() => {
-    setLocale('en');
+  beforeEach(async () => {
+    await setLocale('en');
     projectName.value = 'Untitled Site';
     setBoundary(null);
     setBasemapStyle('positron');
@@ -134,14 +138,14 @@ describe('Phase 7 — i18n (EN / DE / AR) & .opensite.json Project Storage', () 
   });
 
   describe('1. Internationalization (src/i18n/index.ts)', () => {
-    it('defines non-empty translation strings for all keys across en, de, and ar', () => {
+    it('defines non-empty translation strings for all keys across en, de, and ar', async () => {
       const locales: LocaleId[] = ['en', 'de', 'ar'];
       const enKeys = Object.keys(TRANSLATIONS.en) as TranslationKey[];
       expect(enKeys.length).toBeGreaterThanOrEqual(35);
 
       for (const loc of locales) {
         expect(LOCALE_LABELS[loc]).toBeTruthy();
-        setLocale(loc);
+        await setLocale(loc);
         expect(currentLocale.value).toBe(loc);
 
         for (const key of enKeys) {
@@ -152,16 +156,16 @@ describe('Phase 7 — i18n (EN / DE / AR) & .opensite.json Project Storage', () 
       }
     });
 
-    it('reactively updates t(key) when switching between EN, DE, and AR', () => {
-      setLocale('en');
+    it('reactively updates t(key) when switching between EN, DE, and AR', async () => {
+      await setLocale('en');
       expect(t('section1SiteBoundary')).toBe('1. Site Boundary');
       expect(t('view2D')).toBe('2D Map');
 
-      setLocale('de');
+      await setLocale('de');
       expect(t('section1SiteBoundary')).toContain('Baugrundstück');
       expect(t('view2D')).toBe('2D-Karte');
 
-      setLocale('ar');
+      await setLocale('ar');
       expect(t('section1SiteBoundary')).toContain('حدود الموقع');
       expect(t('jordanCadastral')).toContain('JTM');
     });
@@ -178,7 +182,7 @@ describe('Phase 7 — i18n (EN / DE / AR) & .opensite.json Project Storage', () 
       }
     });
 
-    it('keeps {placeholder} tokens consistent across locales and interpolates params', () => {
+    it('keeps {placeholder} tokens consistent across locales and interpolates params', async () => {
       const tokens = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
       const enKeys = Object.keys(TRANSLATIONS.en) as TranslationKey[];
       for (const key of enKeys) {
@@ -187,20 +191,20 @@ describe('Phase 7 — i18n (EN / DE / AR) & .opensite.json Project Storage', () 
         expect(tokens(TRANSLATIONS.ar[key]), `ar.${key}`).toEqual(enTokens);
       }
 
-      setLocale('en');
+      await setLocale('en');
       expect(t('windYear', { year: 2024 })).toBe('Year: 2024');
-      setLocale('de');
+      await setLocale('de');
       expect(t('styleDeletePresetAria', { name: 'Test' })).toBe('Test löschen');
     });
 
-    it('sets document lang and dir (rtl for Arabic) when switching locale', () => {
-      setLocale('ar');
+    it('sets document lang and dir (rtl for Arabic) when switching locale', async () => {
+      await setLocale('ar');
       expect(document.documentElement.lang).toBe('ar');
       expect(document.documentElement.dir).toBe('rtl');
-      setLocale('de');
+      await setLocale('de');
       expect(document.documentElement.lang).toBe('de');
       expect(document.documentElement.dir).toBe('ltr');
-      setLocale('en');
+      await setLocale('en');
       expect(document.documentElement.dir).toBe('ltr');
     });
   });
@@ -291,7 +295,7 @@ describe('Phase 7 — i18n (EN / DE / AR) & .opensite.json Project Storage', () 
 
   describe('3. Cache Stats & Debug Diagnostics Report (Phase 8 §9)', () => {
     it('builds valid JSON diagnostics with layer counts, UTM/Jordan detection, and zero personal OS paths', async () => {
-      setLocale('ar');
+      await setLocale('ar');
       projectName.value = 'Amman Citadel Test';
       setBoundary(SAMPLE_BOUNDARY);
       siteModel.value = SAMPLE_SITE_MODEL;

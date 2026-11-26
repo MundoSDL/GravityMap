@@ -15,16 +15,23 @@ import {
 } from '../analysis/wind';
 import type { BuildingProps, SunAnalysis, WindRose } from '../model/types';
 import { buildingHeightOverrides, siteModel } from './site-loader';
-import {
-  cancelAnalysisJob,
-  computeShadowsDirect,
-  computeSunHoursDirect,
-  type AnalysisWorkerApi,
-  type ComputeShadowsParams,
-  type ComputeShadowsResult,
-  type ComputeSunHoursParams,
-  type ComputeSunHoursResult,
+import type {
+  AnalysisWorkerApi,
+  ComputeShadowsParams,
+  ComputeShadowsResult,
+  ComputeSunHoursParams,
+  ComputeSunHoursResult,
 } from '../workers/analysis.worker';
+
+type AnalysisWorkerModule = typeof import('../workers/analysis.worker');
+
+// The main-thread fallback (used only when the worker is unavailable or fails)
+// is loaded on demand so its geometry dependencies stay out of the initial bundle.
+let directModule: AnalysisWorkerModule | null = null;
+async function loadDirectModule(): Promise<AnalysisWorkerModule> {
+  directModule ??= await import('../workers/analysis.worker');
+  return directModule;
+}
 
 export type { SolarPresetId, SunHoursBandProps, SunPathDiagramData, WindSeason };
 
@@ -113,7 +120,7 @@ export function abortShadows(): void {
   if (activeShadowJobId) {
     const toCancel = activeShadowJobId;
     activeShadowJobId = null;
-    cancelAnalysisJob(toCancel);
+    directModule?.cancelAnalysisJob(toCancel);
     if (workerRemote) {
       void workerRemote.cancelAnalysisJob(toCancel);
     }
@@ -125,7 +132,7 @@ export function abortSunHours(): void {
   if (activeSunHoursJobId) {
     const toCancel = activeSunHoursJobId;
     activeSunHoursJobId = null;
-    cancelAnalysisJob(toCancel);
+    directModule?.cancelAnalysisJob(toCancel);
     if (workerRemote) {
       void workerRemote.cancelAnalysisJob(toCancel);
     }
@@ -208,10 +215,10 @@ export async function refreshShadowsForCurrentSite(): Promise<void> {
         result = await worker.computeShadowsInstant(params);
       } catch (workerErr) {
         console.warn('Shadow worker failed, falling back to direct:', workerErr);
-        result = computeShadowsDirect(params);
+        result = (await loadDirectModule()).computeShadowsDirect(params);
       }
     } else {
-      result = computeShadowsDirect(params);
+      result = (await loadDirectModule()).computeShadowsDirect(params);
     }
 
     if (activeShadowJobId !== jobId) {
@@ -297,10 +304,10 @@ export async function computeSiteSunHours(): Promise<void> {
         result = await worker.computeSunHours(params);
       } catch (workerErr) {
         console.warn('Sun-hours worker failed, falling back to direct:', workerErr);
-        result = computeSunHoursDirect(params);
+        result = (await loadDirectModule()).computeSunHoursDirect(params);
       }
     } else {
-      result = computeSunHoursDirect(params);
+      result = (await loadDirectModule()).computeSunHoursDirect(params);
     }
 
     if (activeSunHoursJobId !== jobId) {

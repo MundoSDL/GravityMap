@@ -55,11 +55,7 @@ export function serializeSiteToSkpBytes(
 
   // 1. Register all materials FIRST
   const matBuildings = builder.addMaterial('Buildings', [235, 232, 227, 255], 1.0);
-  const matContextBuildings = builder.addMaterial(
-    'Context_Buildings',
-    [199, 196, 191, 255],
-    1.0,
-  );
+  const matContextBuildings = builder.addMaterial('Context_Buildings', [199, 196, 191, 255], 1.0);
   const matTerrain = builder.addMaterial('Terrain', [217, 212, 199, 255], 1.0);
   const matWater = builder.addMaterial('Water', [143, 191, 222, 255], 1.0);
   const matGreen = builder.addMaterial('Green', [173, 201, 163, 255], 1.0);
@@ -123,9 +119,7 @@ export function serializeSiteToSkpBytes(
     }
 
     // Roof cap
-    const roofPoints: Point3[] = ring.map(([x, y]) =>
-      toInches2D(x, y, bldg.topZ),
-    );
+    const roofPoints: Point3[] = ring.map(([x, y]) => toInches2D(x, y, bldg.topZ));
     const holePoints: Point3[][] = bldg.holes2D.map((hole) =>
       hole.map(([hx, hy]) => toInches2D(hx, hy, bldg.topZ)),
     );
@@ -147,16 +141,13 @@ export function serializeSiteToSkpBytes(
         const v11 = topVertices[(r + 1) * cols + (c + 1)]!;
         const v01 = topVertices[(r + 1) * cols + c]!;
 
-        builder.addFace(
-          [toInches(v00), toInches(v10), toInches(v11), toInches(v01)],
-          {
-            material: matTerrain,
-            layer: layerTerrain,
-            autoTriangulate: true,
-            softEdges: true,
-            smoothEdges: true,
-          },
-        );
+        builder.addFace([toInches(v00), toInches(v10), toInches(v11), toInches(v01)], {
+          material: matTerrain,
+          layer: layerTerrain,
+          autoTriangulate: true,
+          softEdges: true,
+          smoothEdges: true,
+        });
       }
     }
   }
@@ -201,13 +192,48 @@ export function serializeSiteToSkpBytes(
   // 3e. Leader text attribution note at the site corner
   const cornerX = geom.bounds.minX * METRES_TO_INCHES;
   const cornerY = geom.bounds.minY * METRES_TO_INCHES;
-  builder.addText(
-    `OpenSite (${model.origin.utmEpsg}) | ${attribution}`,
-    [cornerX, cornerY, 0],
-    [0, -120, 60],
-  );
+  // openskp cannot encode strings of 255+ chars, so the full attribution is split
+  // into stacked notes instead of being truncated (attribution must stay complete).
+  const noteLines = splitSkpTextLines(`GravityMap (${model.origin.utmEpsg}) | ${attribution}`);
+  noteLines.forEach((line, i) => {
+    builder.addText(
+      line,
+      [cornerX, cornerY - i * SKP_NOTE_LINE_SPACING_IN, 0],
+      i === 0 ? [0, -120, 60] : undefined,
+    );
+  });
 
   return builder.toBytes();
+}
+
+/** openskp rejects strings with `length >= 255`. */
+export const SKP_MAX_TEXT_CHARS = 254;
+/** Vertical spacing between stacked attribution notes (inches, ~1.5 m). */
+const SKP_NOTE_LINE_SPACING_IN = 60;
+
+/**
+ * Splits text into chunks of at most `SKP_MAX_TEXT_CHARS`, preferring the
+ * attribution separators (` · `, ` | `, `, `), then spaces, then a hard cut.
+ */
+export function splitSkpTextLines(text: string, max = SKP_MAX_TEXT_CHARS): string[] {
+  const lines: string[] = [];
+  let rest = text.trim();
+  while (rest.length > max) {
+    const window = rest.slice(0, max + 1);
+    let cut = -1;
+    for (const sep of [' · ', ' | ', ', ', ' ']) {
+      const idx = window.lastIndexOf(sep);
+      if (idx > 0) {
+        cut = sep === ', ' ? idx + 1 : idx;
+        break;
+      }
+    }
+    if (cut <= 0) cut = max;
+    lines.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).replace(/^\s*[·|]?\s*/, '');
+  }
+  if (rest.length > 0) lines.push(rest);
+  return lines;
 }
 
 /**

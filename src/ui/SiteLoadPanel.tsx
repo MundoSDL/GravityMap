@@ -33,6 +33,7 @@ import {
   loadError,
   loadSiteForBoundary,
   loadSteps,
+  parcelLoadStatus,
   siteModel,
   toggleLayerVisibility,
 } from '../data/site-loader';
@@ -617,6 +618,19 @@ export function SiteLoadPanel() {
                 }}
               >
                 {parcelImportNotice}
+              </div>
+            )}
+            {parcelLoadStatus.value && (
+              <div
+                data-testid="parcel-wfs-status"
+                class="mono"
+                style={{
+                  marginTop: '4px',
+                  fontSize: '0.68rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                {parcelLoadStatus.value}
               </div>
             )}
           </div>

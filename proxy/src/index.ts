@@ -1,13 +1,24 @@
 // proxy/src/index.ts
+//
+// Minimal CORS proxy (Cloudflare Worker) for official cadastral WFS endpoints.
+// Hardening rules:
+// - Only exact, explicitly configured browser origins may use it (no `*`, no wildcard suffixes).
+// - Only HTTPS requests to the hosts in ALLOWED_HOSTS are forwarded.
+// - Only `Content-Type` is passed through from upstream.
+// - Only 2xx responses are cached.
 
 export interface ProxyEnv {
+  /** Comma-separated list of exact origins, e.g. `https://mundosdl.github.io`. */
   ALLOWED_ORIGIN?: string;
+  /** Set to `"true"` to additionally allow `http://localhost:<port>` / `http://127.0.0.1:<port>` (dev only). */
+  ALLOW_LOCALHOST?: string;
 }
 
 export interface CloudflareRequestInit extends RequestInit {
   cf?: {
     cacheTtl?: number;
     cacheEverything?: boolean;
+    cacheTtlByStatus?: Record<string, number>;
   };
 }
 
@@ -19,30 +30,62 @@ export const ALLOWED_HOSTS: ReadonlySet<string> = new Set([
   'inspire.cadastre.lu',
 ]);
 
-function resolveAllowedOrigin(req: Request, env?: ProxyEnv): string {
-  if (env?.ALLOWED_ORIGIN) {
-    return env.ALLOWED_ORIGIN;
-  }
+const CACHE_TTL_S = 86400;
+const USER_AGENT = 'GravityMap-CORS-Proxy/1.0 (+https://github.com/MundoSDL/gravitymap)';
+const LOCALHOST_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
+
+/**
+ * Returns the request's `Origin` if it is explicitly allowed, otherwise `null`.
+ * Requests without an `Origin` header (non-browser clients) are rejected.
+ */
+export function resolveAllowedOrigin(req: Request, env?: ProxyEnv): string | null {
   const reqOrigin = req.headers.get('Origin');
-  if (
-    reqOrigin &&
-    (reqOrigin.startsWith('http://localhost:') ||
-      reqOrigin.startsWith('http://127.0.0.1:') ||
-      reqOrigin.endsWith('.pages.dev'))
-  ) {
+  if (!reqOrigin) {
+    return null;
+  }
+  const allowList = (env?.ALLOWED_ORIGIN ?? '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/$/, ''))
+    .filter((o) => o.length > 0);
+  if (allowList.includes(reqOrigin)) {
     return reqOrigin;
   }
-  return '*';
+  if (env?.ALLOW_LOCALHOST === 'true' && LOCALHOST_ORIGIN.test(reqOrigin)) {
+    return reqOrigin;
+  }
+  return null;
+}
+
+function corsHeaders(origin: string): Record<string, string> {
+  return {
+    'Access-Control-Allow-Origin': origin,
+    Vary: 'Origin',
+  };
+}
+
+function textResponse(body: string, status: number, origin: string | null): Response {
+  const headers: Record<string, string> = {
+    'Content-Type': 'text/plain; charset=utf-8',
+    'Cache-Control': 'no-store',
+    Vary: 'Origin',
+  };
+  if (origin) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return new Response(body, { status, headers });
 }
 
 export async function handleProxyRequest(req: Request, env?: ProxyEnv): Promise<Response> {
   const allowedOrigin = resolveAllowedOrigin(req, env);
+  if (!allowedOrigin) {
+    return textResponse('origin not allowed', 403, null);
+  }
 
   if (req.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
       headers: {
-        'Access-Control-Allow-Origin': allowedOrigin,
+        ...corsHeaders(allowedOrigin),
         'Access-Control-Allow-Methods': 'GET, OPTIONS',
         'Access-Control-Max-Age': '86400',
       },
@@ -50,69 +93,65 @@ export async function handleProxyRequest(req: Request, env?: ProxyEnv): Promise<
   }
 
   if (req.method !== 'GET') {
-    return new Response('method not allowed', {
-      status: 405,
-      headers: {
-        'Access-Control-Allow-Origin': allowedOrigin,
-      },
-    });
+    return textResponse('method not allowed', 405, allowedOrigin);
   }
 
-  const url = new URL(req.url);
-  const target = url.searchParams.get('url');
+  const target = new URL(req.url).searchParams.get('url');
   if (!target) {
-    return new Response('missing url parameter', {
-      status: 400,
-      headers: {
-        'Access-Control-Allow-Origin': allowedOrigin,
-      },
-    });
+    return textResponse('missing url parameter', 400, allowedOrigin);
   }
 
   let parsedTarget: URL;
   try {
     parsedTarget = new URL(target);
   } catch {
-    return new Response('invalid target url', {
-      status: 400,
-      headers: {
-        'Access-Control-Allow-Origin': allowedOrigin,
-      },
-    });
+    return textResponse('invalid target url', 400, allowedOrigin);
   }
 
-  if (parsedTarget.protocol !== 'https:' || !ALLOWED_HOSTS.has(parsedTarget.hostname)) {
-    return new Response('forbidden target host or protocol', {
-      status: 403,
-      headers: {
-        'Access-Control-Allow-Origin': allowedOrigin,
-      },
-    });
+  if (
+    parsedTarget.protocol !== 'https:' ||
+    parsedTarget.username !== '' ||
+    parsedTarget.password !== '' ||
+    (parsedTarget.port !== '' && parsedTarget.port !== '443') ||
+    !ALLOWED_HOSTS.has(parsedTarget.hostname)
+  ) {
+    return textResponse('forbidden target host or protocol', 403, allowedOrigin);
   }
 
   const fetchInit: CloudflareRequestInit = {
     method: 'GET',
     headers: {
-      'Accept': req.headers.get('Accept') ?? 'application/xml, application/json, text/xml, */*',
-      'User-Agent': 'GravityMap-CORS-Proxy/1.0 (+https://github.com/opensite)',
+      Accept: req.headers.get('Accept') ?? 'application/xml, application/json, text/xml, */*',
+      'User-Agent': USER_AGENT,
     },
     cf: {
-      cacheTtl: 86400,
       cacheEverything: true,
+      // Cache successful responses only; a negative TTL tells Cloudflare not to cache at all.
+      cacheTtlByStatus: { '200-299': CACHE_TTL_S, '300-599': -1 },
     },
   };
 
-  const upstream = await fetch(parsedTarget.toString(), fetchInit);
-  const res = new Response(upstream.body, {
+  let upstream: Response;
+  try {
+    upstream = await fetch(parsedTarget.toString(), fetchInit);
+  } catch {
+    return textResponse('upstream unreachable', 502, allowedOrigin);
+  }
+
+  const ok = upstream.status >= 200 && upstream.status < 300;
+  const headers = new Headers(corsHeaders(allowedOrigin));
+  const contentType = upstream.headers.get('Content-Type');
+  if (contentType) {
+    headers.set('Content-Type', contentType);
+  }
+  headers.set('Cache-Control', ok ? `public, max-age=${CACHE_TTL_S}` : 'no-store');
+  headers.set('X-Content-Type-Options', 'nosniff');
+
+  return new Response(upstream.body, {
     status: upstream.status,
     statusText: upstream.statusText,
-    headers: new Headers(upstream.headers),
+    headers,
   });
-
-  res.headers.set('Access-Control-Allow-Origin', allowedOrigin);
-  res.headers.set('Cache-Control', 'public, max-age=86400');
-
-  return res;
 }
 
 export default {

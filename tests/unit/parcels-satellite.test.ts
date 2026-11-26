@@ -255,20 +255,27 @@ describe('Phase 7 — Multi-Provider Satellite Imagery & Cadastral Parcels', () 
     expect(ALLOWED_HOSTS.has('geo4.service24.rlp.de')).toBe(true);
     expect(ALLOWED_HOSTS.has('wfs.geoportail.lu')).toBe(true);
 
+    const env = { ALLOWED_ORIGIN: 'https://mundosdl.github.io' };
+    const init = (method = 'GET'): RequestInit => ({
+      method,
+      headers: { Origin: 'https://mundosdl.github.io' },
+    });
+
     const postRes = await handleProxyRequest(
-      new Request('https://proxy.workers.dev/?url=https://geo5.service24.rlp.de/wfs', {
-        method: 'POST',
-      }),
+      new Request('https://proxy.workers.dev/?url=https://geo5.service24.rlp.de/wfs', init('POST')),
+      env,
     );
     expect(postRes.status).toBe(405);
 
     const forbiddenHostRes = await handleProxyRequest(
-      new Request('https://proxy.workers.dev/?url=https://evil.example.com/data'),
+      new Request('https://proxy.workers.dev/?url=https://evil.example.com/data', init()),
+      env,
     );
     expect(forbiddenHostRes.status).toBe(403);
 
     const httpOnlyRes = await handleProxyRequest(
-      new Request('https://proxy.workers.dev/?url=http://geo5.service24.rlp.de/wfs'),
+      new Request('https://proxy.workers.dev/?url=http://geo5.service24.rlp.de/wfs', init()),
+      env,
     );
     expect(httpOnlyRes.status).toBe(403);
   });

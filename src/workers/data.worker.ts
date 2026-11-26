@@ -21,11 +21,8 @@ import {
   getCachedTileBuffer,
   setCachedTileBuffer,
 } from '../storage/tile-cache';
-import {
-  computeUtmOrigin,
-  createBufferedBoundary,
-  featureIntersectsSite,
-} from '../geo/projection';
+import { computeUtmOrigin } from '../geo/projection';
+import { createBufferedBoundary, featureIntersectsSite } from '../geo/site-buffer';
 import { normalizeOvertureBuildings } from '../data/adapters/overture-buildings';
 import { normalizeOvertureTransportation } from '../data/adapters/overture-transportation';
 import { normalizeOvertureBaseLayers } from '../data/adapters/overture-base';

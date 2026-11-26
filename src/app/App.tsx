@@ -1,7 +1,6 @@
 // src/app/App.tsx
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
-import { OVERTURE_LATEST_RELEASE } from '../data/overture';
 import type { GeocodingResult } from '../data/geocoder';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import {
@@ -96,7 +95,11 @@ export function App() {
           <span class="brand-badge">{t('brandSubtitle')}</span>
           <span
             data-testid="project-name"
+            title={projectName.value}
             style={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              maxWidth: '180px',
               fontSize: '0.8rem',
               fontWeight: 500,
               color: 'var(--text-secondary)',
@@ -109,7 +112,7 @@ export function App() {
 
         <SearchBar onSelectResult={handleSelectSearchResult} />
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div class="top-bar-actions">
           {/* 2D Map / 3D Model View Switcher */}
           <div
             role="group"
@@ -253,9 +256,6 @@ export function App() {
             ?
           </button>
 
-          <div class="mono" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-            Overture: {OVERTURE_LATEST_RELEASE}
-          </div>
         </div>
       </header>
 

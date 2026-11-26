@@ -838,203 +838,218 @@ export function ThreeView() {
         }}
       />
 
-      {/* Top-Left HUD: Material Mode Switcher & Jordan Regional Badge */}
+      {/* Top HUD row: one wrapping flex row so the left and right groups never
+          overlap in narrow viewports (QA A1) — they wrap onto a second line instead. */}
       <div
-        data-testid="three-material-hud"
+        data-testid="three-top-hud"
         style={{
           position: 'absolute',
           top: '12px',
           left: '12px',
-          zIndex: 15,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          pointerEvents: 'auto',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            padding: '4px',
-            borderRadius: '8px',
-            background: 'rgba(255, 255, 255, 0.92)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid var(--border-subtle, #e0e0dc)',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-          }}
-        >
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '0 8px',
-              fontSize: '0.72rem',
-              fontWeight: 600,
-              color: 'var(--text-secondary)',
-            }}
-          >
-            <Layers size={13} />
-            <span>3D Facade:</span>
-          </span>
-          {FACADE_MODE_OPTIONS.map((opt) => {
-            const isActive = currentFacadeMode === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                data-testid={`three-facade-mode-${opt.id}`}
-                title={opt.label}
-                onClick={() => setActive3DFacadeMode(opt.id)}
-                style={{
-                  padding: '5px 9px',
-                  borderRadius: '5px',
-                  border: isActive
-                    ? '1px solid var(--accent, #1d4ed8)'
-                    : '1px solid transparent',
-                  background: isActive
-                    ? 'var(--accent, #1d4ed8)'
-                    : 'transparent',
-                  color: isActive ? '#ffffff' : 'var(--text-primary, #18181b)',
-                  fontSize: '0.72rem',
-                  fontWeight: isActive ? 600 : 500,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {opt.shortLabel}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Jordan / JTM Regional Architectural Badge */}
-        {isJordanSite && jtmLabel && (
-          <div
-            data-testid="jordan-jtm-badge"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '5px 10px',
-              borderRadius: '6px',
-              background: 'rgba(254, 243, 199, 0.95)',
-              border: '1px solid #f59e0b',
-              color: '#92400e',
-              fontSize: '0.72rem',
-              fontWeight: 600,
-              width: 'fit-content',
-            }}
-          >
-            <Sparkles size={13} />
-            <span>Jordan Regional Mode (Amman Hajar Limestone) · {jtmLabel}</span>
-          </div>
-        )}
-      </div>
-
-      {/* Top-Right HUD: Solar Telemetry, Reset Orbit & 2x / 4x Screenshot Export */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '12px',
           right: '12px',
           zIndex: 15,
           display: 'flex',
-          alignItems: 'center',
+          flexWrap: 'wrap',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
           gap: '8px',
-          pointerEvents: 'auto',
+          pointerEvents: 'none',
         }}
       >
+        {/* Top-Left HUD: Material Mode Switcher & Jordan Regional Badge */}
         <div
-          data-testid="three-solar-pill"
-          class="mono"
+          data-testid="three-material-hud"
           style={{
-            padding: '5px 10px',
-            borderRadius: '9999px',
-            background: 'rgba(255, 255, 255, 0.92)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid var(--border-subtle, #e0e0dc)',
-            fontSize: '0.71rem',
-            fontWeight: 500,
-            color: 'var(--text-secondary)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            pointerEvents: 'auto',
           }}
         >
-          Sun {activeAlt.toFixed(1)}° · {Math.round(activeBearing)}° ·{' '}
-          {activeAtm.kelvin}K
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '4px',
+              borderRadius: '8px',
+              background: 'rgba(255, 255, 255, 0.92)',
+              backdropFilter: 'blur(8px)',
+              border: '1px solid var(--border-subtle, #e0e0dc)',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+            }}
+          >
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '0 8px',
+                fontSize: '0.72rem',
+                fontWeight: 600,
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <Layers size={13} />
+              <span>3D Facade:</span>
+            </span>
+            {FACADE_MODE_OPTIONS.map((opt) => {
+              const isActive = currentFacadeMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`three-facade-mode-${opt.id}`}
+                  title={opt.label}
+                  onClick={() => setActive3DFacadeMode(opt.id)}
+                  style={{
+                    padding: '5px 9px',
+                    borderRadius: '5px',
+                    border: isActive
+                      ? '1px solid var(--accent, #1d4ed8)'
+                      : '1px solid transparent',
+                    background: isActive
+                      ? 'var(--accent, #1d4ed8)'
+                      : 'transparent',
+                    color: isActive ? '#ffffff' : 'var(--text-primary, #18181b)',
+                    fontSize: '0.72rem',
+                    fontWeight: isActive ? 600 : 500,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {opt.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+  
+          {/* Jordan / JTM Regional Architectural Badge */}
+          {isJordanSite && jtmLabel && (
+            <div
+              data-testid="jordan-jtm-badge"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '5px 10px',
+                borderRadius: '6px',
+                background: 'rgba(254, 243, 199, 0.95)',
+                border: '1px solid #f59e0b',
+                color: '#92400e',
+                fontSize: '0.72rem',
+                fontWeight: 600,
+                width: 'fit-content',
+              }}
+            >
+              <Sparkles size={13} />
+              <span>Jordan Regional Mode (Amman Hajar Limestone) · {jtmLabel}</span>
+            </div>
+          )}
         </div>
-
-        <button
-          type="button"
-          data-testid="three-reset-camera-btn"
-          onClick={handleResetCamera}
-          title="Reset 3D Orbit Camera"
+  
+        {/* Top-Right HUD: Solar Telemetry, Reset Orbit & 2x / 4x Screenshot Export */}
+        <div
+          data-testid="three-camera-hud"
           style={{
-            display: 'inline-flex',
+            display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
-            gap: '5px',
-            padding: '6px 10px',
-            borderRadius: '6px',
-            border: '1px solid var(--border-subtle, #e0e0dc)',
-            background: 'rgba(255, 255, 255, 0.92)',
-            color: 'var(--text-primary)',
-            fontSize: '0.73rem',
-            fontWeight: 600,
-            cursor: 'pointer',
+            justifyContent: 'flex-end',
+            gap: '8px',
+            marginLeft: 'auto',
+            pointerEvents: 'auto',
           }}
         >
-          <Compass size={13} />
-          <span>Reset Camera</span>
-        </button>
-
-        <button
-          type="button"
-          data-testid="three-screenshot-2x-btn"
-          disabled={isExportingPng !== null}
-          onClick={() => handleExportScreenshot(2)}
-          title="Export 2× High-Resolution PNG Screenshot"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '5px',
-            padding: '6px 10px',
-            borderRadius: '6px',
-            border: '1px solid var(--border-subtle, #e0e0dc)',
-            background: 'rgba(255, 255, 255, 0.92)',
-            color: 'var(--text-primary)',
-            fontSize: '0.73rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          <Camera size={13} />
-          <span>{isExportingPng === 2 ? 'Rendering 2×...' : '2× PNG'}</span>
-        </button>
-
-        <button
-          type="button"
-          data-testid="three-screenshot-4x-btn"
-          disabled={isExportingPng !== null}
-          onClick={() => handleExportScreenshot(4)}
-          title="Export 4× Ultra-High-Resolution Architectural Presentation PNG"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '5px',
-            padding: '6px 10px',
-            borderRadius: '6px',
-            border: '1px solid var(--accent, #1d4ed8)',
-            background: 'var(--accent, #1d4ed8)',
-            color: '#ffffff',
-            fontSize: '0.73rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          <Camera size={13} />
-          <span>{isExportingPng === 4 ? 'Rendering 4×...' : '4× PNG'}</span>
-        </button>
+          <div
+            data-testid="three-solar-pill"
+            class="mono"
+            style={{
+              padding: '5px 10px',
+              borderRadius: '9999px',
+              background: 'rgba(255, 255, 255, 0.92)',
+              backdropFilter: 'blur(8px)',
+              border: '1px solid var(--border-subtle, #e0e0dc)',
+              fontSize: '0.71rem',
+              fontWeight: 500,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            Sun {activeAlt.toFixed(1)}° · {Math.round(activeBearing)}° ·{' '}
+            {activeAtm.kelvin}K
+          </div>
+  
+          <button
+            type="button"
+            data-testid="three-reset-camera-btn"
+            onClick={handleResetCamera}
+            title="Reset 3D Orbit Camera"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '6px 10px',
+              borderRadius: '6px',
+              border: '1px solid var(--border-subtle, #e0e0dc)',
+              background: 'rgba(255, 255, 255, 0.92)',
+              color: 'var(--text-primary)',
+              fontSize: '0.73rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <Compass size={13} />
+            <span>Reset Camera</span>
+          </button>
+  
+          <button
+            type="button"
+            data-testid="three-screenshot-2x-btn"
+            disabled={isExportingPng !== null}
+            onClick={() => handleExportScreenshot(2)}
+            title="Export 2× High-Resolution PNG Screenshot"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '6px 10px',
+              borderRadius: '6px',
+              border: '1px solid var(--border-subtle, #e0e0dc)',
+              background: 'rgba(255, 255, 255, 0.92)',
+              color: 'var(--text-primary)',
+              fontSize: '0.73rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <Camera size={13} />
+            <span>{isExportingPng === 2 ? 'Rendering 2×...' : '2× PNG'}</span>
+          </button>
+  
+          <button
+            type="button"
+            data-testid="three-screenshot-4x-btn"
+            disabled={isExportingPng !== null}
+            onClick={() => handleExportScreenshot(4)}
+            title="Export 4× Ultra-High-Resolution Architectural Presentation PNG"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '6px 10px',
+              borderRadius: '6px',
+              border: '1px solid var(--accent, #1d4ed8)',
+              background: 'var(--accent, #1d4ed8)',
+              color: '#ffffff',
+              fontSize: '0.73rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <Camera size={13} />
+            <span>{isExportingPng === 4 ? 'Rendering 4×...' : '4× PNG'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Bottom-Left HUD: 3D Massing & Terrain Summary */}
@@ -1046,11 +1061,14 @@ export function ThreeView() {
           left: '12px',
           zIndex: 15,
           display: 'flex',
+          flexWrap: 'wrap',
           alignItems: 'center',
-          gap: '12px',
+          gap: '4px 12px',
+          maxWidth: 'calc(100% - 24px)',
           padding: '6px 12px',
           borderRadius: '6px',
-          background: 'rgba(24, 24, 27, 0.86)',
+          background: 'rgba(15, 23, 42, 0.92)',
+          backdropFilter: 'blur(8px)',
           color: '#f4f4f5',
           fontSize: '0.72rem',
           pointerEvents: 'none',
@@ -1071,7 +1089,7 @@ export function ThreeView() {
           Terrain Relief ΔZ: <strong class="mono">{buildingStats.reliefM} m</strong>
         </span>
         <span>·</span>
-        <span style={{ color: '#a1a1aa' }}>
+        <span style={{ color: '#e4e4e7' }}>
           Left-Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · Click Building: Inspect/Edit Height
         </span>
       </div>

@@ -1,5 +1,6 @@
 // src/ui/StatusBar.tsx
 import { getAttributionsForSources } from '../data/sources';
+import { OVERTURE_LATEST_RELEASE } from '../data/overture';
 import { siteModel } from '../data/site-loader';
 import {
   SATELLITE_PROVIDERS,
@@ -84,6 +85,17 @@ export function StatusBar() {
         </span>
         <span data-testid="status-site-state">
           {hasSite ? 'Site defined' : 'Draw a site boundary'}
+        </span>
+        <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
+          ·
+        </span>
+        <span
+          class="mono"
+          data-testid="status-overture-release"
+          title="Overture Maps data release used for buildings, roads and land use"
+          style={{ whiteSpace: 'nowrap' }}
+        >
+          Overture {OVERTURE_LATEST_RELEASE}
         </span>
       </div>
 

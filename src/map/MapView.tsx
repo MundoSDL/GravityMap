@@ -1242,7 +1242,8 @@ export function MapView() {
           flexDirection: 'column',
           gap: '6px',
           pointerEvents: 'none',
-          maxWidth: '520px',
+          // Leave room for the bottom-right scale bar & attribution (QA A4).
+          maxWidth: 'min(420px, calc(100% - 220px))',
         }}
       >
         {activeGestureLabel && (
@@ -1266,14 +1267,18 @@ export function MapView() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            flexWrap: 'wrap',
+            // Single line so its height is fixed and the mini wind rose can sit
+            // directly above it (QA A4); overflow is clipped, not wrapped.
+            flexWrap: 'nowrap',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
             gap: '8px',
-            padding: '6px 10px',
+            padding: '4px 8px',
             borderRadius: '6px',
             background: 'rgba(255, 255, 255, 0.92)',
             border: '1px solid var(--border-subtle)',
             boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-            fontSize: '0.72rem',
+            fontSize: '0.68rem',
             color: '#18181b',
             backdropFilter: 'blur(6px)',
           }}

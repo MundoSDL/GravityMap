@@ -284,8 +284,9 @@ export function WindRoseMapOverlay() {
       data-testid="wind-map-overlay"
       style={{
         position: 'absolute',
-        bottom: '24px',
-        left: '16px',
+        // Sits above the single-line navigation shortcuts pill (QA A4).
+        bottom: '54px',
+        left: '12px',
         zIndex: 10,
         background: 'rgba(255, 255, 255, 0.94)',
         backdropFilter: 'blur(6px)',

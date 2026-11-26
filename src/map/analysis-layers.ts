@@ -11,6 +11,7 @@ import { basemapStyle } from '../state/project';
 import {
   applySolarLightingToMap,
   computeSolarAtmosphere,
+  isMapStyleReady,
 } from '../style/solar-lighting';
 import { activeStylePreset, solarAtmosphereEnabled } from '../style/state';
 import { is3DBasemapStyle } from './basemaps';
@@ -115,7 +116,7 @@ export function syncAnalysisMapLayers(
   const is3D = is3DBasemapStyle(basemapStyle.value);
   const livePos = solarPosition.value;
 
-  if (!map.isStyleLoaded()) {
+  if (!isMapStyleReady(map)) {
     return;
   }
 

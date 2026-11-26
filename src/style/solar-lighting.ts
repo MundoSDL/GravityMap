@@ -3,6 +3,21 @@ import type maplibregl from 'maplibre-gl';
 
 export const SOLAR_ATMOSPHERE_LAYER_ID = 'gravitymap-layer-solar-atmosphere';
 
+/**
+ * Checks whether the MapLibre style specification itself is loaded and ready for layer/source mutations,
+ * without blocking on in-flight background tile downloads or pending GeoJSON worker updates.
+ */
+export function isMapStyleReady(map: maplibregl.Map): boolean {
+  const internalStyle = (map as unknown as { style?: { _loaded?: boolean } })
+    .style;
+  if (internalStyle && typeof internalStyle._loaded === 'boolean') {
+    return internalStyle._loaded;
+  }
+  return typeof map.isStyleLoaded === 'function'
+    ? Boolean(map.isStyleLoaded())
+    : false;
+}
+
 export interface SolarAtmosphereState {
   kelvin: number;
   phaseLabel:
@@ -180,7 +195,7 @@ export function applySolarLightingToMap(
   bearing_deg: number,
   enabled: boolean,
 ): void {
-  if (!map.isStyleLoaded()) {
+  if (!isMapStyleReady(map)) {
     return;
   }
 

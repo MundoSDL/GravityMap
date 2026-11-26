@@ -19,6 +19,7 @@ import {
   applySolarLightingToMap,
   blendColorWithSolarTint,
   computeSolarAtmosphere,
+  isMapStyleReady,
   SOLAR_ATMOSPHERE_LAYER_ID,
 } from '../style/solar-lighting';
 import {
@@ -239,7 +240,7 @@ function syncBasemapLayerVisibility(
  * so landuse, green, water, roads, shadows, 2D/3D buildings, boundary, and sunpath never overlap in the wrong order.
  */
 export function enforceGravityMapLayerOrder(map: maplibregl.Map): void {
-  if (!map.isStyleLoaded() || typeof map.moveLayer !== 'function') {
+  if (!isMapStyleReady(map) || typeof map.moveLayer !== 'function') {
     return;
   }
 
@@ -357,7 +358,7 @@ export function syncSiteModelLayers(
   const currentSolarPos = solarPosition.value;
   const currentSunAnalysis = sunAnalysisResult.value;
 
-  if (!map.isStyleLoaded()) return;
+  if (!isMapStyleReady(map)) return;
 
   const altitude_deg =
     currentSolarPos?.altitude_deg ?? currentSunAnalysis?.altitude_deg ?? 48;

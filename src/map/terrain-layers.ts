@@ -1,6 +1,7 @@
 // src/map/terrain-layers.ts
 import type maplibregl from 'maplibre-gl';
 import type { TerrainAnalysisResult } from '../data/terrain-loader';
+import { isMapStyleReady } from '../style/solar-lighting';
 
 export const HILLSHADE_SOURCE_ID = 'gravitymap-terrarium-dem';
 export const HILLSHADE_LAYER_ID = 'gravitymap-layer-hillshade';
@@ -74,7 +75,7 @@ function ensureLayer(
  * onto the MapLibre map instance in architectural drawing order.
  */
 export function syncTerrainMapLayers(map: maplibregl.Map, options: SyncTerrainLayersOptions): void {
-  if (!map.isStyleLoaded()) {
+  if (!isMapStyleReady(map)) {
     return;
   }
 

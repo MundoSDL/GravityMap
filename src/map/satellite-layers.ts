@@ -2,6 +2,7 @@
 import { signal } from '@preact/signals';
 import type maplibregl from 'maplibre-gl';
 import type { DataSourceId } from '../data/sources';
+import { isMapStyleReady } from '../style/solar-lighting';
 
 export const SATELLITE_SOURCE_ID = 'gravitymap-eox-sentinel2';
 export const SATELLITE_LAYER_ID = 'gravitymap-layer-satellite';
@@ -128,7 +129,7 @@ export function syncSatelliteMapLayer(
   visible: boolean,
   providerId: SatelliteProviderId = satelliteProvider.value,
 ): void {
-  if (!map.isStyleLoaded()) {
+  if (!isMapStyleReady(map)) {
     return;
   }
 

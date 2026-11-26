@@ -14,6 +14,7 @@ import {
 } from 'terra-draw';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { getBasemapStyleSpec, is3DBasemapStyle } from './basemaps';
+import { isMapStyleReady } from '../style/solar-lighting';
 import {
   attachBuildingInteractions,
   syncSiteModelLayers,
@@ -200,7 +201,7 @@ function syncFallbackBoundaryLayer(
   boundary: GeoJSON.Feature<GeoJSON.Polygon> | null,
   isContextLoaded: boolean = siteModel.value !== null,
 ): void {
-  if (!map.isStyleLoaded()) return;
+  if (!isMapStyleReady(map)) return;
 
   const collection: GeoJSON.FeatureCollection = {
     type: 'FeatureCollection',

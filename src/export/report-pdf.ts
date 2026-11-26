@@ -12,7 +12,12 @@ import {
   localTimeToUtcDate,
   type SunHoursBandProps,
 } from '../analysis/sun';
-import type { TerrainAnalysisResult } from '../analysis/terrain';
+import {
+  bboxToLocalBounds,
+  computeHornSlopeGrid,
+  generateElevationContours,
+  type TerrainAnalysisResult,
+} from '../analysis/terrain';
 import { COMPASS_16_LABELS, WIND_SPEED_CLASSES } from '../analysis/wind';
 import { DATA_SOURCES, getAttributionsForSources, type DataSource } from '../data/sources';
 import { formatJtmCoords, isLocationInJordan, wgs84ToJtm } from '../geo/jordan';
@@ -94,7 +99,39 @@ const A4_HEIGHT_MM = 210;
 const TOTAL_REPORT_PAGES = 7;
 
 export const REPORT_DISCLAIMER_TEXT =
-  'Generated with OpenSite / GravityMap — data may be incomplete; verify before design decisions.';
+  'Generated with OpenSite / GravityMap - data may be incomplete; verify before design decisions.';
+
+/**
+ * Sanitizes text for jsPDF's built-in WinAnsi (Latin-1) Helvetica font so non-Latin1 characters
+ * (such as Greek Sigma `Σ`, Delta `Δ`, minus `−`, en/em-dashes, or bullets `•`) never corrupt
+ * PDF character encoding or trigger wide multibyte kerning bugs.
+ */
+function sanitizePdfText(text: string): string {
+  return text
+    .replace(/\u03A3/g, 'Sum')
+    .replace(/\u0394/g, 'Delta-')
+    .replace(/[\u2013\u2014\u2212]/g, '-')
+    .replace(/\u2022/g, '-')
+    .replace(/\u2192/g, '->')
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
+}
+
+/**
+ * Normalizes legacy/alias dataset IDs to their canonical `DATA_SOURCES` key so datasets
+ * never appear twice on Page 7.
+ */
+function canonicalizeSourceId(sourceId: string): string {
+  if (sourceId === 'open-meteo-archive' || sourceId === 'open-meteo-era5') {
+    return 'open-meteo';
+  }
+  if (sourceId === 'rlp-alkis') {
+    return 'rlp-alkis-parcels';
+  }
+  if (sourceId === 'lux-cadastre') {
+    return 'luxembourg-cadastre';
+  }
+  return sourceId;
+}
 
 /**
  * Resolves metadata for a dataset ID from `DATA_SOURCES` with a safe fallback entry.
@@ -463,10 +500,142 @@ function projectLocalMetersToViewportMm(
   const cy = vp.y_mm + vp.h_mm * 0.5;
   const px = cx + (lx - vp.centerX_m) * vp.mmPerMeter;
   const py = cy - (ly - vp.centerY_m) * vp.mmPerMeter;
-  return [
-    Math.max(vp.x_mm + 0.5, Math.min(vp.x_mm + vp.w_mm - 0.5, px)),
-    Math.max(vp.y_mm + 0.5, Math.min(vp.y_mm + vp.h_mm - 0.5, py)),
+  return [px, py];
+}
+
+/**
+ * Clips a 2D line segment `(x1, y1) -> (x2, y2)` against an axis-aligned rectangle
+ * `[minX, minY, maxX, maxY]` using the Liang-Barsky algorithm.
+ * Returns the clipped segment `[cx1, cy1, cx2, cy2]` or `null` if completely outside.
+ */
+function clipSegmentToRect(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number,
+): [number, number, number, number] | null {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  let t0 = 0;
+  let t1 = 1;
+
+  const checks: ReadonlyArray<[number, number]> = [
+    [-dx, x1 - minX],
+    [dx, maxX - x1],
+    [-dy, y1 - minY],
+    [dy, maxY - y1],
   ];
+
+  for (const [p, q] of checks) {
+    if (Math.abs(p) < 1e-9) {
+      if (q < 0) return null;
+    } else {
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return null;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return null;
+        if (r < t1) t1 = r;
+      }
+    }
+  }
+
+  return [x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy];
+}
+
+/**
+ * Clips a 2D polygon ring against an axis-aligned rectangle `[minX, minY, maxX, maxY]`
+ * using the Sutherland-Hodgman polygon clipping algorithm so out-of-bounds vertices
+ * are never smeared along the viewport border.
+ */
+function clipPolygonRingToRect(
+  ring: ReadonlyArray<[number, number]>,
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number,
+): Array<[number, number]> {
+  if (ring.length < 3) return [];
+
+  type EdgeClipFn = {
+    isInside: (p: [number, number]) => boolean;
+    intersect: (a: [number, number], b: [number, number]) => [number, number];
+  };
+
+  const edges: ReadonlyArray<EdgeClipFn> = [
+    // Left: x >= minX
+    {
+      isInside: (p) => p[0] >= minX,
+      intersect: (a, b) => {
+        const dx = b[0] - a[0];
+        const t = Math.abs(dx) > 1e-9 ? (minX - a[0]) / dx : 0;
+        return [minX, a[1] + t * (b[1] - a[1])];
+      },
+    },
+    // Right: x <= maxX
+    {
+      isInside: (p) => p[0] <= maxX,
+      intersect: (a, b) => {
+        const dx = b[0] - a[0];
+        const t = Math.abs(dx) > 1e-9 ? (maxX - a[0]) / dx : 0;
+        return [maxX, a[1] + t * (b[1] - a[1])];
+      },
+    },
+    // Top: y >= minY
+    {
+      isInside: (p) => p[1] >= minY,
+      intersect: (a, b) => {
+        const dy = b[1] - a[1];
+        const t = Math.abs(dy) > 1e-9 ? (minY - a[1]) / dy : 0;
+        return [a[0] + t * (b[0] - a[0]), minY];
+      },
+    },
+    // Bottom: y <= maxY
+    {
+      isInside: (p) => p[1] <= maxY,
+      intersect: (a, b) => {
+        const dy = b[1] - a[1];
+        const t = Math.abs(dy) > 1e-9 ? (maxY - a[1]) / dy : 0;
+        return [a[0] + t * (b[0] - a[0]), maxY];
+      },
+    },
+  ];
+
+  let output: Array<[number, number]> = [...ring];
+  // Remove duplicate closing vertex if present before Sutherland-Hodgman
+  if (output.length > 2) {
+    const first = output[0]!;
+    const last = output[output.length - 1]!;
+    if (Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-5) {
+      output.pop();
+    }
+  }
+
+  for (const edge of edges) {
+    const input = output;
+    output = [];
+    if (input.length === 0) break;
+
+    let S = input[input.length - 1]!;
+    for (const E of input) {
+      if (edge.isInside(E)) {
+        if (!edge.isInside(S)) {
+          output.push(edge.intersect(S, E));
+        }
+        output.push(E);
+      } else if (edge.isInside(S)) {
+        output.push(edge.intersect(S, E));
+      }
+      S = E;
+    }
+  }
+
+  return output;
 }
 
 function drawPolygonRingMm(
@@ -501,10 +670,18 @@ function drawFeaturePolygonsToViewport(
         ? geom.coordinates.flat()
         : [];
 
+  const minX = vp.x_mm + 0.4;
+  const minY = vp.y_mm + 0.4;
+  const maxX = vp.x_mm + vp.w_mm - 0.4;
+  const maxY = vp.y_mm + vp.h_mm - 0.4;
+
   for (const ring of rings) {
     if (!ring || ring.length < 3) continue;
-    const pts = ring.map((c) => projectToViewportMm(c[0] ?? 0, c[1] ?? 0, origin, vp));
-    drawPolygonRingMm(doc, pts, style);
+    const rawPts = ring.map((c) => projectToViewportMm(c[0] ?? 0, c[1] ?? 0, origin, vp));
+    const clippedPts = clipPolygonRingToRect(rawPts, minX, minY, maxX, maxY);
+    if (clippedPts.length >= 3) {
+      drawPolygonRingMm(doc, clippedPts, style);
+    }
   }
 }
 
@@ -523,6 +700,11 @@ function drawFeatureLinesToViewport(
         ? geom.coordinates
         : [];
 
+  const minX = vp.x_mm + 0.4;
+  const minY = vp.y_mm + 0.4;
+  const maxX = vp.x_mm + vp.w_mm - 0.4;
+  const maxY = vp.y_mm + vp.h_mm - 0.4;
+
   for (const line of lines) {
     if (!line || line.length < 2) continue;
     for (let i = 0; i < line.length - 1; i += 1) {
@@ -530,7 +712,10 @@ function drawFeatureLinesToViewport(
       const p2 = line[i + 1]!;
       const [x1, y1] = projectToViewportMm(p1[0] ?? 0, p1[1] ?? 0, origin, vp);
       const [x2, y2] = projectToViewportMm(p2[0] ?? 0, p2[1] ?? 0, origin, vp);
-      doc.line(x1, y1, x2, y2);
+      const clipped = clipSegmentToRect(x1, y1, x2, y2, minX, minY, maxX, maxY);
+      if (clipped) {
+        doc.line(clipped[0], clipped[1], clipped[2], clipped[3]);
+      }
     }
   }
 }
@@ -598,17 +783,17 @@ function drawNorthArrowAndScaleBar(
   });
 }
 
-function formatCrsHeaderString(origin: SiteModel['origin']): string {
-  const base = `WGS84 (${origin.lat.toFixed(4)}°N, ${origin.lon.toFixed(4)}°E) · ${origin.utmEpsg} (${origin.easting}E, ${origin.northing}N)`;
-  if (isLocationInJordan(origin.lat, origin.lon)) {
-    return `${base} · EPSG:28193 (${formatJtmCoords(origin.lon, origin.lat)})`;
-  }
-  return base;
+function formatCrsHeaderLines(origin: SiteModel['origin']): [string, string] {
+  const line1 = `WGS84: ${origin.lat.toFixed(4)}°N, ${origin.lon.toFixed(4)}°E  |  ${origin.utmEpsg} (${origin.easting}E, ${origin.northing}N)`;
+  const line2 = isLocationInJordan(origin.lat, origin.lon)
+    ? `Jordan National Grid: EPSG:28193 (${formatJtmCoords(origin.lon, origin.lat)})`
+    : `Metric Projection: Universal Transverse Mercator (${origin.utmEpsg})`;
+  return [line1, line2];
 }
 
 /**
- * Draws the standardized architectural sheet frame, header banner, and mandatory §6.12 footer
- * on every page (Pages 1 to 7).
+ * Draws the standardized architectural sheet frame, two-column header banner (guaranteed zero overlap),
+ * and mandatory §6.12 footer on every page (Pages 1 to 7).
  */
 function drawStandardArchitecturalSheetFrame(
   doc: JsPdfType,
@@ -633,36 +818,54 @@ function drawStandardArchitecturalSheetFrame(
 
   // Top Header Banner (y = 8..22 mm)
   doc.setFillColor(15, 23, 42);
-  doc.rect(8, 8, A4_WIDTH_MM - 16, 13.5, 'F');
+  doc.rect(8, 8, A4_WIDTH_MM - 16, 13.8, 'F');
 
   // Sheet Code Badge
   doc.setFillColor(37, 99, 235);
-  doc.rect(11, 10.2, 16, 9, 'F');
+  doc.rect(11, 10.3, 15, 9.2, 'F');
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
+  doc.setFontSize(9.2);
   doc.setTextColor(255, 255, 255);
-  doc.text(sheetCode, 19, 16.0, { align: 'center' });
+  doc.text(sheetCode, 18.5, 16.2, { align: 'center' });
 
-  // Section Title & Project Title
+  // Vertical divider between Left Title Block (x = 29..188) and Right Coordinate Block (x = 191..285)
+  doc.setDrawColor(51, 65, 85);
+  doc.setLineWidth(0.25);
+  doc.line(189, 10.2, 189, 19.6);
+
+  // Left Column: Section Title & Project Title (strictly bounded to 156 mm width so it never crosses x = 188)
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
+  doc.setFontSize(9.2);
   doc.setTextColor(255, 255, 255);
-  doc.text(sectionTitle.toUpperCase(), 31, 14.2);
+  const safeSectionTitle =
+    (doc.splitTextToSize(sanitizePdfText(sectionTitle.toUpperCase()), 156)[0] as
+      | string
+      | undefined) ?? sanitizePdfText(sectionTitle.toUpperCase());
+  doc.text(safeSectionTitle, 29.5, 14.0);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.5);
+  doc.setFontSize(6.8);
   doc.setTextColor(148, 163, 184);
-  doc.text(
-    `PROJECT: ${projectTitle.toUpperCase()}  |  OPENSITE / GRAVITYMAP ARCHITECTURAL SITE ANALYSIS REPORT`,
-    31,
-    18.8,
-  );
+  const safeProjectSub =
+    (doc.splitTextToSize(
+      sanitizePdfText(
+        `PROJECT: ${projectTitle.toUpperCase()}  |  OPENSITE / GRAVITYMAP SITE ANALYSIS REPORT`,
+      ),
+      156,
+    )[0] as string | undefined) ?? '';
+  doc.text(safeProjectSub, 29.5, 18.8);
 
-  // Right header coordinates
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7);
+  // Right Column: 2-line Coordinate Block (x = 191..285 mm, right-aligned at x = 285.5 mm)
+  const [crsLine1, crsLine2] = formatCrsHeaderLines(origin);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.5);
   doc.setTextColor(226, 232, 240);
-  doc.text(formatCrsHeaderString(origin), A4_WIDTH_MM - 12, 15.5, { align: 'right' });
+  doc.text(sanitizePdfText(crsLine1), A4_WIDTH_MM - 11.5, 13.9, { align: 'right' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.3);
+  doc.setTextColor(148, 163, 184);
+  doc.text(sanitizePdfText(crsLine2), A4_WIDTH_MM - 11.5, 18.7, { align: 'right' });
 
   // Bottom Mandatory §6.12 Footer (y = 191..202 mm)
   doc.setDrawColor(15, 23, 42);
@@ -673,24 +876,28 @@ function drawStandardArchitecturalSheetFrame(
   doc.rect(8.2, 191.7, A4_WIDTH_MM - 16.4, 10.1, 'F');
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7);
+  doc.setFontSize(6.8);
   doc.setTextColor(51, 65, 85);
-  doc.text(REPORT_DISCLAIMER_TEXT, 12, 196.2);
+  doc.text(sanitizePdfText(REPORT_DISCLAIMER_TEXT), 12, 196.2);
 
-  const attributionSummary =
+  const attributionSummary = sanitizePdfText(
     getAttributionsForSources(['openfreemap', 'overture-buildings', 'aws-terrarium', 'open-meteo'])
       .slice(0, 3)
-      .join(' · ');
-  doc.setFontSize(6);
+      .join(' | '),
+  );
+  doc.setFontSize(5.8);
   doc.setTextColor(100, 116, 139);
-  doc.text(attributionSummary, 12, 199.8);
+  const safeAttrLine =
+    (doc.splitTextToSize(attributionSummary, 215)[0] as string | undefined) ??
+    attributionSummary;
+  doc.text(safeAttrLine, 12, 199.8);
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
+  doc.setFontSize(7.2);
   doc.setTextColor(15, 23, 42);
   doc.text(
     `Scale ${scaleLabel} @ A4L  |  Page ${pageNumber} of ${TOTAL_REPORT_PAGES}`,
-    A4_WIDTH_MM - 12,
+    A4_WIDTH_MM - 11.5,
     197.2,
     { align: 'right' },
   );
@@ -799,7 +1006,7 @@ function renderPage1CoverOverview(
   const terrainGrid: TerrainGrid | undefined =
     input.terrain?.terrainGrid ?? model.terrain;
   const elevRangeStr = terrainGrid
-    ? `${terrainGrid.minElevation_m.toFixed(0)}–${terrainGrid.maxElevation_m.toFixed(0)} m`
+    ? `${terrainGrid.minElevation_m.toFixed(0)}-${terrainGrid.maxElevation_m.toFixed(0)} m`
     : 'Flat / 0 m';
 
   const windData = input.windRose ?? model.analysis.wind;
@@ -821,7 +1028,7 @@ function renderPage1CoverOverview(
     {
       title: 'ESTIMATED GFA',
       value: `${Math.round(metrics.estimatedGfa_m2).toLocaleString('en-US')} m²`,
-      sub: 'Σ footprint × floors (Est.)',
+      sub: 'Sum(footprint x floors) (Est.)',
     },
     {
       title: 'ESTIMATED FAR',
@@ -1001,12 +1208,12 @@ function renderPage2KeyFiguresTable(
     {
       metric: 'Estimated Gross Floor Area (GFA)',
       value: `${metrics.estimatedGfa_m2.toLocaleString('en-US', { maximumFractionDigits: 0 })} m² (Estimate)`,
-      note: 'Σ (footprint × floors) — Estimate',
+      note: 'Sum (footprint x floors) - Estimate',
     },
     {
       metric: 'Estimated Floor-Area Ratio (FAR)',
       value: `${metrics.estimatedFar.toFixed(3)} (Estimate)`,
-      note: 'Estimated GFA / Site Area — Estimate',
+      note: 'Estimated GFA / Site Area - Estimate',
     },
     {
       metric: 'Mean Building Height',
@@ -1043,14 +1250,14 @@ function renderPage2KeyFiguresTable(
       note: 'Mean grid elevation across DEM',
     },
     {
-      metric: 'Total Vertical Relief (ΔZ)',
+      metric: 'Total Vertical Relief (dZ)',
       value: `${relief.toFixed(1)} m`,
-      note: 'Max Elevation − Min Elevation',
+      note: 'Max Elevation - Min Elevation',
     },
     {
       metric: 'Mean Terrain Slope (°)',
       value: `${meanSlope.toFixed(2)}°`,
-      note: "Horn's 3×3 finite-difference slope",
+      note: "Horn's 3x3 finite-difference slope",
     },
     {
       metric: 'Green & Parkland Area',
@@ -1179,18 +1386,23 @@ function renderPage2KeyFiguresTable(
   doc.rect(barX, barY, barW, barH, 'S');
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(6.8);
+  doc.setFontSize(6.6);
   doc.setTextColor(51, 65, 85);
   doc.text(
-    `Measured LiDAR/OSM (${metrics.heightMix.measuredPct.toFixed(1)}%)   ·   Floor Count × 3.2m (${metrics.heightMix.floorsPct.toFixed(1)}%)   ·   Typology/Class Default (${metrics.heightMix.defaultPct.toFixed(1)}%)`,
+    sanitizePdfText(
+      `Measured LiDAR/OSM (${metrics.heightMix.measuredPct.toFixed(1)}%)   |   Floor Count x 3.2m (${metrics.heightMix.floorsPct.toFixed(1)}%)   |   Typology/Class Default (${metrics.heightMix.defaultPct.toFixed(1)}%)`,
+    ),
     16,
-    176.8,
+    176.2,
   );
-  doc.text(
-    'Note: Gross Floor Area (GFA = Σ footprint × floors) and Floor-Area Ratio (FAR = GFA / Site Area) are morphological estimates derived from roof heights and floor counts.',
-    16,
-    182.2,
-  );
+  const gfaNoteLines = doc.splitTextToSize(
+    sanitizePdfText(
+      'Note: Gross Floor Area (GFA = Sum of footprint x floors) and Floor-Area Ratio (FAR = GFA / Site Area) are morphological estimates derived from roof heights and floor counts.',
+    ),
+    265,
+  ) as string[];
+  doc.setFontSize(6.3);
+  doc.text(gfaNoteLines, 16, 181.2);
 }
 
 // ---------------------------------------------------------------------------
@@ -1425,11 +1637,24 @@ function renderPage4TerrainAndSlope(
     drawFeaturePolygonsToViewport(doc, bldg, model.origin, vp, 'FD');
   }
 
-  // Vector Contours (from terrain.contours or model.layers.contour)
+  // Vector Contours (from terrain.contours, model.layers.contour, or generated on-the-fly from model.terrain)
+  const grid = terrain?.terrainGrid ?? model.terrain;
   const contourFeatures =
     terrain?.contours && terrain.contours.length > 0
       ? terrain.contours
-      : (model.layers.contour ?? []);
+      : model.layers.contour && model.layers.contour.length > 0
+        ? model.layers.contour
+        : grid
+          ? generateElevationContours(
+              grid,
+              model.origin,
+              bboxToLocalBounds(
+                [grid.bbox[0], grid.bbox[1], grid.bbox[2], grid.bbox[3]],
+                model.origin,
+              ),
+              2,
+            )
+          : [];
 
   for (const cf of contourFeatures) {
     const props = (cf.properties ?? {}) as {
@@ -1447,7 +1672,7 @@ function renderPage4TerrainAndSlope(
     }
     drawFeatureLinesToViewport(doc, cf, model.origin, vp);
 
-    // Label index contours at their midpoint
+    // Label index contours at their midpoint (only if midpoint lies strictly inside the viewport box)
     if (isIndex && cf.geometry) {
       const firstLine =
         cf.geometry.type === 'LineString'
@@ -1458,13 +1683,20 @@ function renderPage4TerrainAndSlope(
       if (firstLine && firstLine.length >= 2) {
         const midPt = firstLine[Math.floor(firstLine.length / 2)]!;
         const [mx, my] = projectToViewportMm(midPt[0] ?? 0, midPt[1] ?? 0, model.origin, vp);
-        const labelText = props.label ?? `${props.elevation_m ?? 0} m`;
-        doc.setFillColor(255, 255, 255);
-        doc.rect(mx - 5, my - 1.8, 10, 3.2, 'F');
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(5.5);
-        doc.setTextColor(120, 53, 15);
-        doc.text(labelText, mx, my + 0.5, { align: 'center' });
+        if (
+          mx >= vp.x_mm + 8 &&
+          mx <= vp.x_mm + vp.w_mm - 8 &&
+          my >= vp.y_mm + 10 &&
+          my <= vp.y_mm + vp.h_mm - 8
+        ) {
+          const labelText = sanitizePdfText(props.label ?? `${props.elevation_m ?? 0} m`);
+          doc.setFillColor(255, 255, 255);
+          doc.rect(mx - 5, my - 1.8, 10, 3.2, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(5.5);
+          doc.setTextColor(120, 53, 15);
+          doc.text(labelText, mx, my + 0.5, { align: 'center' });
+        }
       }
     }
   }
@@ -1486,7 +1718,6 @@ function renderPage4TerrainAndSlope(
   // Right Column: Elevation Statistics & 4-Class Slope Breakdown (x = 173..285 mm)
   const rx = 173;
   const rw = 112;
-  const grid = terrain?.terrainGrid ?? model.terrain;
   const minE = grid?.minElevation_m ?? 0;
   const maxE = grid?.maxElevation_m ?? 0;
   const meanE = grid?.meanElevation_m ?? 0;
@@ -1504,7 +1735,7 @@ function renderPage4TerrainAndSlope(
     ['Minimum Elevation (ASL)', `${minE.toFixed(2)} m`],
     ['Maximum Elevation (ASL)', `${maxE.toFixed(2)} m`],
     ['Mean Elevation (ASL)', `${meanE.toFixed(2)} m`],
-    ['Total Site Relief (ΔZ)', `${relief.toFixed(2)} m`],
+    ['Total Site Relief (dZ)', `${relief.toFixed(2)} m`],
     ['Mean Gradient Slope', `${meanSlope.toFixed(2)}° (${(Math.tan((meanSlope * Math.PI) / 180) * 100).toFixed(1)}%)`],
     ['Contour Vector Count', `${contourFeatures.length} isolines`],
   ];
@@ -1537,12 +1768,16 @@ function renderPage4TerrainAndSlope(
   doc.text("4-CLASS SLOPE DISTRIBUTION (HORN'S METHOD)", rx + 3, ry + 5.7);
   ry += 8.5;
 
-  const dist = terrain?.slopeClassDistribution ?? {
-    flatPct: 100,
-    gentlePct: 0,
-    moderatePct: 0,
-    steepPct: 0,
-  };
+  const dist =
+    terrain?.slopeClassDistribution ??
+    (grid
+      ? computeHornSlopeGrid(grid).distribution
+      : {
+          flatPct: 100,
+          gentlePct: 0,
+          moderatePct: 0,
+          steepPct: 0,
+        });
 
   const slopeClasses: ReadonlyArray<{
     label: string;
@@ -1552,22 +1787,22 @@ function renderPage4TerrainAndSlope(
     guidance: string;
   }> = [
     {
-      label: '0–5° Flat',
-      range: '0% – 8.7% grade',
+      label: '0-5° Flat',
+      range: '0% - 8.7% grade',
       pct: dist.flatPct,
       rgb: [34, 197, 94],
       guidance: 'Universal ADA / barrier-free access & slab foundations',
     },
     {
-      label: '5–15° Gentle',
-      range: '8.7% – 26.8% grade',
+      label: '5-15° Gentle',
+      range: '8.7% - 26.8% grade',
       pct: dist.gentlePct,
       rgb: [234, 179, 8],
       guidance: 'Stepped terraces, split-level podiums & minor cut/fill',
     },
     {
-      label: '15–30° Moderate',
-      range: '26.8% – 57.7% grade',
+      label: '15-30° Moderate',
+      range: '26.8% - 57.7% grade',
       pct: dist.moderatePct,
       rgb: [249, 115, 22],
       guidance: 'Retaining walls, hillside piling & erosion drainage control',
@@ -1824,11 +2059,11 @@ function renderPage5SolarAnalysis(
 
   // Color ramp legend
   const rampColors: Array<[string, [number, number, number]]> = [
-    ['0–2h', [59, 130, 246]],
-    ['2–4h', [147, 197, 253]],
-    ['4–6h', [254, 240, 138]],
-    ['6–8h', [251, 191, 36]],
-    ['8–10h', [245, 158, 11]],
+    ['0-2h', [59, 130, 246]],
+    ['2-4h', [147, 197, 253]],
+    ['4-6h', [254, 240, 138]],
+    ['6-8h', [251, 191, 36]],
+    ['8-10h', [245, 158, 11]],
     ['10h+', [217, 119, 6]],
   ];
   const cellW = (shBoxW - 6) / rampColors.length;
@@ -1871,7 +2106,7 @@ function renderPage5SolarAnalysis(
     const bx = 12 + col * (smW + 3.2);
     const by = 111 + row * (smH + 3.5);
 
-    const smVp = createMapViewport(model, bx, by, smW, smH, false);
+    const smVp = createMapViewport(model, bx, by + 5.2, smW, smH - 5.2, false);
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(148, 163, 184);
     doc.setLineWidth(0.25);
@@ -1995,17 +2230,19 @@ function renderPage5SolarAnalysis(
   doc.text('SOLAR ENVELOPE & DAYLIGHTING NOTES', rx + 3, noteY + 6);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(6.3);
+  doc.setFontSize(5.9);
   doc.setTextColor(71, 85, 105);
-  doc.text(
-    [
-      '1. All azimuth bearings are north-based clockwise (0°=N, 90°=E, 180°=S, 270°=W).',
-      '2. Winter Solstice (Dec 21) governs minimum solar access & courtyard spacing.',
-      '3. Summer Solstice (Jun 21) governs horizontal overhang depth & brise-soleil shading.',
-    ],
-    rx + 3,
-    noteY + 11.5,
-  );
+  const solarBullets = [
+    '1. All azimuth bearings are north-based clockwise (0°=N, 90°=E, 180°=S, 270°=W).',
+    '2. Winter Solstice (Dec 21) governs minimum solar access & courtyard spacing.',
+    '3. Summer Solstice (Jun 21) governs horizontal overhang depth & brise-soleil.',
+  ];
+  let noteLineY = noteY + 11.2;
+  for (const bText of solarBullets) {
+    const wrapped = doc.splitTextToSize(sanitizePdfText(bText), rw - 6) as string[];
+    doc.text(wrapped, rx + 3, noteLineY);
+    noteLineY += wrapped.length * 3.6 + 1.2;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -2213,7 +2450,7 @@ function renderPage6WindAnalysis(
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(6.5);
     doc.setTextColor(51, 65, 85);
-    doc.text(cls.label, lx + 6.5, ly + 3.5);
+    doc.text(sanitizePdfText(cls.label), lx + 6.5, ly + 3.5);
   }
 
   // Right Column: Summary Telemetry, 4 Seasonal Cards & Mandatory ERA5 Disclaimer (x = 148..285)
@@ -2285,7 +2522,7 @@ function renderPage6WindAnalysis(
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.2);
     doc.setTextColor(15, 23, 42);
-    doc.text(`${sDef.title} — ${sDef.months}`, sx + 3, sy + 4.8);
+    doc.text(sanitizePdfText(`${sDef.title} - ${sDef.months}`), sx + 3, sy + 4.8);
 
     // Mini vector wind rose on left of card
     drawVectorWindRoseChart(doc, sRose, sx + 21, sy + 28, 16, false);
@@ -2317,17 +2554,15 @@ function renderPage6WindAnalysis(
   doc.text('MANDATORY ERA5 REANALYSIS SPATIAL RESOLUTION DISCLAIMER', rx + 3, 168);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(6.5);
+  doc.setFontSize(6.4);
   doc.setTextColor(120, 53, 15);
-  doc.text(
-    [
-      'Model data (ERA5 reanalysis via Open-Meteo), ~25 km spatial resolution — not a substitute for local',
-      'on-site anemometer measurements or microclimate CFD wind-tunnel simulations around street canyons.',
-      'Attribution: Weather data by Open-Meteo.com (CC BY 4.0) / Copernicus Climate Change Service.',
-    ],
-    rx + 3,
-    173.5,
-  );
+  const era5Lines = doc.splitTextToSize(
+    sanitizePdfText(
+      'Model data (ERA5 reanalysis via Open-Meteo), ~25 km spatial resolution - not a substitute for local on-site anemometer measurements or microclimate CFD wind-tunnel simulations around street canyons. Attribution: Weather data by Open-Meteo.com (CC BY 4.0) / Copernicus Climate Change Service.',
+    ),
+    rw - 6,
+  ) as string[];
+  doc.text(era5Lines, rx + 3, 173.2);
 }
 
 // ---------------------------------------------------------------------------
@@ -2350,26 +2585,31 @@ function renderPage7SourcesAndLicenses(
     vp.scaleLabel,
   );
 
-  // Build deduplicated list of active + core data sources
+  // Build deduplicated list of active + core data sources (canonicalizing aliases like open-meteo-archive -> open-meteo)
   const requestedIds =
     model.sourcesUsed && model.sourcesUsed.length > 0
       ? model.sourcesUsed
       : ['openfreemap', 'overture-buildings', 'overture-transportation', 'overture-base', 'aws-terrarium', 'open-meteo'];
 
-  const seenIds = new Set<string>();
+  const seenCanonicalIds = new Set<string>();
+  const seenNames = new Set<string>();
   const resolvedSources: DataSource[] = [];
+
+  const pushUniqueSource = (rawId: string): void => {
+    const canonicalId = canonicalizeSourceId(rawId);
+    if (seenCanonicalIds.has(canonicalId)) return;
+    const meta = getSourceMetadata(canonicalId);
+    if (seenNames.has(meta.name)) return;
+    seenCanonicalIds.add(canonicalId);
+    seenNames.add(meta.name);
+    resolvedSources.push(meta);
+  };
+
   for (const id of requestedIds) {
-    if (!seenIds.has(id)) {
-      seenIds.add(id);
-      resolvedSources.push(getSourceMetadata(id));
-    }
+    pushUniqueSource(id);
   }
-  // Ensure core analysis datasets appear in the registry table
   for (const coreId of ['openfreemap', 'overture-buildings', 'aws-terrarium', 'open-meteo']) {
-    if (!seenIds.has(coreId)) {
-      seenIds.add(coreId);
-      resolvedSources.push(getSourceMetadata(coreId));
-    }
+    pushUniqueSource(coreId);
   }
 
   const tx = 12;
@@ -2382,65 +2622,91 @@ function renderPage7SourcesAndLicenses(
   doc.setTextColor(255, 255, 255);
   doc.text('OPEN DATA SOURCES, PROVIDERS, LICENSES & MANDATORY ATTRIBUTIONS', tx + 3, 31.7);
 
-  // Table column headers
+  // Table column headers (col1: x=15..82 [67mm], col2: x=84..180 [96mm], col3: x=182..229 [47mm], col4: x=231..283 [52mm])
   doc.setFillColor(241, 245, 249);
   doc.setDrawColor(203, 213, 225);
   doc.setLineWidth(0.2);
   doc.rect(tx, 34.5, tw, 7, 'FD');
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(6.8);
+  doc.setFontSize(6.6);
   doc.setTextColor(51, 65, 85);
   doc.text('DATASET NAME & ID', tx + 3, 39.2);
-  doc.text('PROVIDER & REQUIRED ATTRIBUTION', tx + 74, 39.2);
-  doc.text('OPEN LICENSE', tx + 185, 39.2);
-  doc.text('REFERENCE URL', tx + 236, 39.2);
+  doc.text('PROVIDER & REQUIRED ATTRIBUTION', tx + 72, 39.2);
+  doc.text('OPEN LICENSE', tx + 170, 39.2);
+  doc.text('REFERENCE URL', tx + 219, 39.2);
 
   let ry = 41.5;
-  const rowH = 12.2;
+  const rowH = 14.2;
 
-  for (let i = 0; i < resolvedSources.length && ry + rowH <= 145; i += 1) {
+  for (let i = 0; i < resolvedSources.length && ry + rowH <= 148; i += 1) {
     const src = resolvedSources[i]!;
     doc.setFillColor(i % 2 === 0 ? 255 : 248, i % 2 === 0 ? 255 : 250, i % 2 === 0 ? 255 : 252);
     doc.setDrawColor(226, 232, 240);
     doc.rect(tx, ry, tw, rowH, 'FD');
 
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.2);
-    doc.setTextColor(15, 23, 42);
-    doc.text(src.name.slice(0, 38), tx + 3, ry + 5.0);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(6.0);
-    doc.setTextColor(100, 116, 139);
-    doc.text(`ID: ${src.id} · Commercial: ${src.commercialUse ? 'Yes' : 'Non-Commercial'}`, tx + 3, ry + 9.6);
-
+    // Column 1: Dataset Name (wrapped up to 2 lines within 66 mm) + ID & Commercial flag
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(6.6);
-    doc.setTextColor(30, 64, 175);
-    doc.text(src.attribution.slice(0, 66), tx + 74, ry + 5.0);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(6.0);
-    doc.setTextColor(71, 85, 105);
-    doc.text(src.provider.slice(0, 66), tx + 74, ry + 9.6);
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.5);
     doc.setTextColor(15, 23, 42);
-    doc.text(src.license.slice(0, 30), tx + 185, ry + 5.0);
+    const nameLines = (
+      doc.splitTextToSize(sanitizePdfText(src.name), 66) as string[]
+    ).slice(0, 2);
+    doc.text(nameLines, tx + 3, ry + 4.3);
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(5.8);
+    doc.setFontSize(5.6);
+    doc.setTextColor(100, 116, 139);
+    doc.text(
+      sanitizePdfText(`ID: ${src.id} | Commercial: ${src.commercialUse ? 'Yes' : 'Non-Commercial'}`),
+      tx + 3,
+      ry + 11.8,
+    );
+
+    // Column 2: Required Attribution (wrapped up to 2 lines within 95 mm) + Provider
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.1);
+    doc.setTextColor(30, 64, 175);
+    const attrLines = (
+      doc.splitTextToSize(sanitizePdfText(src.attribution), 95) as string[]
+    ).slice(0, 2);
+    doc.text(attrLines, tx + 72, ry + 4.3);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(5.6);
+    doc.setTextColor(71, 85, 105);
+    const provLine =
+      (doc.splitTextToSize(sanitizePdfText(src.provider), 95)[0] as string | undefined) ?? '';
+    doc.text(provLine, tx + 72, ry + 11.8);
+
+    // Column 3: Open License (wrapped up to 3 lines within 46 mm so full license text is shown)
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(5.9);
+    doc.setTextColor(15, 23, 42);
+    const licLines = (
+      doc.splitTextToSize(sanitizePdfText(src.license), 46) as string[]
+    ).slice(0, 3);
+    doc.text(licLines, tx + 170, ry + 4.3);
+
+    // Column 4: Reference URL & License URL (full URLs at 5.2pt within 52 mm)
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(5.2);
     doc.setTextColor(37, 99, 235);
-    doc.text(src.url.slice(0, 34), tx + 236, ry + 5.0);
-    doc.text(src.licenseUrl.slice(0, 34), tx + 236, ry + 9.6);
+    const urlLines = (
+      doc.splitTextToSize(sanitizePdfText(src.url), 52) as string[]
+    ).slice(0, 1);
+    doc.text(urlLines, tx + 219, ry + 4.5);
+
+    const licUrlLines = (
+      doc.splitTextToSize(sanitizePdfText(src.licenseUrl), 52) as string[]
+    ).slice(0, 2);
+    doc.text(licUrlLines, tx + 219, ry + 8.6);
 
     ry += rowH;
   }
 
   // Methodology, Coordinate Systems & Verification Notes Card
-  const methY = Math.max(ry + 4, 145);
+  const methY = Math.max(ry + 3, 146);
   const methH = 186 - methY;
   doc.setFillColor(248, 250, 252);
   doc.setDrawColor(15, 23, 42);
@@ -2448,23 +2714,25 @@ function renderPage7SourcesAndLicenses(
   doc.rect(tx, methY, tw, methH, 'FD');
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.8);
+  doc.setFontSize(7.6);
   doc.setTextColor(15, 23, 42);
-  doc.text('ARCHITECTURAL METHODOLOGY & PROFESSIONAL VERIFICATION NOTICE', tx + 4, methY + 6.5);
+  doc.text('ARCHITECTURAL METHODOLOGY & PROFESSIONAL VERIFICATION NOTICE', tx + 4, methY + 6.2);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(6.5);
+  doc.setFontSize(6.2);
   doc.setTextColor(51, 65, 85);
-  doc.text(
-    [
-      '• Coordinate Reference Systems: Raw features are stored in WGS84 (EPSG:4326) and projected to local metric UTM (or Jordan Transverse Mercator EPSG:28193).',
-      '• Building Heights & GFA: Apply the 4-tier cascade (1. Measured LiDAR/OSM height -> 2. Floor count × 3.2 m -> 3. Regional/GAM typology class default -> 4. 9 m fallback).',
-      '• Terrain & Solar Analysis: Contours use d3-contour marching squares on AWS Terrarium DEM tiles; solar positions use SunCalc with IANA local timezone & DST.',
-      `• Legal & Design Disclaimer: ${REPORT_DISCLAIMER_TEXT}`,
-    ],
-    tx + 4,
-    methY + 12.2,
-  );
+  const methItems = [
+    '- Coordinate Reference Systems: Raw features are stored in WGS84 (EPSG:4326) and projected to local metric UTM (or Jordan Transverse Mercator EPSG:28193).',
+    '- Building Heights & GFA: Apply the 4-tier cascade (1. Measured LiDAR/OSM height -> 2. Floor count x 3.2 m -> 3. Regional/GAM typology class default -> 4. 9 m fallback).',
+    '- Terrain & Solar Analysis: Contours use d3-contour marching squares on AWS Terrarium DEM tiles; solar positions use SunCalc with IANA local timezone & DST.',
+    `- Legal & Design Disclaimer: ${REPORT_DISCLAIMER_TEXT}`,
+  ];
+  let my = methY + 11.5;
+  for (const item of methItems) {
+    const wrapped = doc.splitTextToSize(sanitizePdfText(item), tw - 8) as string[];
+    doc.text(wrapped, tx + 4, my);
+    my += wrapped.length * 4.2;
+  }
 }
 
 /**

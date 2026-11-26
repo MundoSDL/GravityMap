@@ -474,7 +474,33 @@ export function ExportDialog() {
     setIsExportingReport(true);
     setExportError(null);
     try {
-      const { exportSiteReportPdfBlob } = await import('../export/report-pdf');
+      const [{ exportSiteReportPdfBlob }, { loadWindRoseForLocation }] =
+        await Promise.all([
+          import('../export/report-pdf'),
+          import('../analysis/wind'),
+        ]);
+
+      const seasonalWindRoses: Partial<
+        Record<'DJF' | 'MAM' | 'JJA' | 'SON', NonNullable<typeof windRoseResult.value>>
+      > = {};
+      try {
+        const seasons = ['DJF', 'MAM', 'JJA', 'SON'] as const;
+        const results = await Promise.all(
+          seasons.map((s) =>
+            loadWindRoseForLocation(model.origin.lat, model.origin.lon, s),
+          ),
+        );
+        for (let i = 0; i < seasons.length; i += 1) {
+          const sKey = seasons[i]!;
+          const r = results[i];
+          if (r?.windRose) {
+            seasonalWindRoses[sKey] = r.windRose;
+          }
+        }
+      } catch {
+        // Optional fallback if offline and not cached
+      }
+
       const blob = await exportSiteReportPdfBlob({
         model,
         projectTitle: currentProjectName,
@@ -482,6 +508,7 @@ export function ExportDialog() {
         sunAnalysis: sunAnalysisResult.value,
         sunHoursGrid: sunHoursResult.value,
         windRose: windRoseResult.value,
+        seasonalWindRoses,
         analysisDateISO: sunDateIso.value,
       });
       const sanitized =

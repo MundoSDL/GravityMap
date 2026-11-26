@@ -96,7 +96,7 @@ describe('CORS proxy upstream handling', () => {
 
     const init = fetchMock.mock.calls[0]?.[1] as
       { cf?: { cacheTtlByStatus?: Record<string, number> } } | undefined;
-    expect(init?.cf?.cacheTtlByStatus).toEqual({ '200-299': 86400, '300-599': 0 });
+    expect(init?.cf?.cacheTtlByStatus).toEqual({ '200-299': 86400, '300-599': -1 });
   });
 
   it('does not let caches keep upstream errors', async () => {

@@ -126,8 +126,8 @@ export async function handleProxyRequest(req: Request, env?: ProxyEnv): Promise<
     },
     cf: {
       cacheEverything: true,
-      // Cache successful responses only; never keep upstream errors around.
-      cacheTtlByStatus: { '200-299': CACHE_TTL_S, '300-599': 0 },
+      // Cache successful responses only; a negative TTL tells Cloudflare not to cache at all.
+      cacheTtlByStatus: { '200-299': CACHE_TTL_S, '300-599': -1 },
     },
   };
 

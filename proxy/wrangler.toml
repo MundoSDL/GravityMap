@@ -1,0 +1,11 @@
+# Cloudflare Worker config for the GravityMap CORS proxy (free Workers plan).
+# Deploy:  cd proxy && npx wrangler deploy
+name = "gravitymap-cors-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Comma-separated exact origins allowed to call the proxy. Never use "*".
+ALLOWED_ORIGIN = "https://mundosdl.github.io"
+# Keep "false" in production; set "true" only for a separate dev deployment.
+ALLOW_LOCALHOST = "false"

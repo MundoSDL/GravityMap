@@ -632,10 +632,19 @@ export function MapView() {
       });
     };
 
+    // Set while a basemap `setStyle` is waiting for its `style.load`.
+    let pendingStyleHandler: (() => void) | null = null;
+
     map.on('load', () => {
       applyStyleNavigationCamera(map, basemapStyle.value, false);
       updateScaleAndHud();
-      initTerraDraw(map);
+      // The saved basemap is hydrated asynchronously, so a style swap can already be
+      // pending here. Starting TerraDraw now would add its sources to the outgoing
+      // style; they get wiped when the new style lands and TerraDraw's queued render
+      // then calls setData on a missing source. The pending handler inits it instead.
+      if (!pendingStyleHandler) {
+        initTerraDraw(map);
+      }
     });
 
     map.on('move', updateScaleAndHud);
@@ -1117,8 +1126,6 @@ export function MapView() {
         });
       }
     });
-
-    let pendingStyleHandler: (() => void) | null = null;
 
     const disposeBasemapEffect = effect(() => {
       const nextStyle = basemapStyle.value;

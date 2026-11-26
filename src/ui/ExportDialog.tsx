@@ -1,5 +1,5 @@
 // src/ui/ExportDialog.tsx
-import { useCallback, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import {
   Box,
   Boxes,
@@ -349,6 +349,21 @@ export function ExportDialog() {
       return null;
     }
   }, [model, mode, stylePreset, exportOptions2D, extras]);
+
+  // Render the preview through a blob: <img> so the SVG markup is never parsed into the
+  // live DOM (images run no scripts and load no external resources).
+  const [previewSvgUrl, setPreviewSvgUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!previewSvg) {
+      setPreviewSvgUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(
+      new Blob([previewSvg], { type: 'image/svg+xml' }),
+    );
+    setPreviewSvgUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [previewSvg]);
 
   const toggleLayer = useCallback((layerId: StyledLayerId) => {
     setEnabledLayers((prev) => ({
@@ -1923,11 +1938,12 @@ export function ExportDialog() {
               }}
             >
               <style>{`
-                .export-dialog-preview-wrapper [data-testid="export-svg-preview-frame"] > svg {
-                  width: 100% !important;
-                  height: 100% !important;
+                .export-dialog-preview-wrapper [data-testid="export-svg-preview-frame"] > img {
+                  width: 100%;
+                  height: 100%;
                   display: block;
                   border-radius: 2px;
+                  object-fit: contain;
                 }
               `}</style>
 
@@ -1948,7 +1964,7 @@ export function ExportDialog() {
                 </div>
               ) : !is3D ? (
                 /* 2D Vector SVG Preview Frame */
-                previewSvg ? (
+                previewSvgUrl ? (
                   <div
                     data-testid="export-svg-preview-frame"
                     style={{
@@ -1963,8 +1979,13 @@ export function ExportDialog() {
                       display: 'flex',
                       background: stylePreset.background,
                     }}
-                    dangerouslySetInnerHTML={{ __html: previewSvg }}
-                  />
+                  >
+                    <img
+                      src={previewSvgUrl}
+                      alt="Export preview"
+                      draggable={false}
+                    />
+                  </div>
                 ) : (
                   <div style={{ color: '#94a3b8', fontSize: '0.82rem' }}>
                     Rendering live preview...

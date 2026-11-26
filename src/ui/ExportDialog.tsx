@@ -95,7 +95,7 @@ const FORMAT_2D_TABS: ReadonlyArray<{
   { id: 'svg', label: 'SVG', badge: '.svg', hint: 'Illustrator / Inkscape' },
   { id: 'pdf', label: 'PDF', badge: '.pdf', hint: 'Vector Sheet (Print)' },
   { id: 'png', label: 'PNG', badge: '.png', hint: 'Raster (150/300 DPI)' },
-  { id: 'dxf', label: 'DXF', badge: '.dxf', hint: 'AutoCAD R12 (Meters)' },
+  { id: 'dxf', label: 'DXF', badge: '.dxf', hint: 'AutoCAD R12 (m)' },
 ];
 
 const FORMAT_3D_TABS: ReadonlyArray<{
@@ -792,7 +792,8 @@ export function ExportDialog() {
                         data-testid={`export-format-${tab.id}`}
                         onClick={() => handleSelect2DFormat(tab.id)}
                         style={{
-                          padding: '8px 6px',
+                          padding: '8px 4px',
+                          minWidth: 0,
                           borderRadius: '6px',
                           border: isSelected
                             ? '2px solid var(--accent, #1d4ed8)'
@@ -1948,7 +1949,7 @@ export function ExportDialog() {
               }}
             >
               <style>{`
-                .export-dialog-preview-wrapper svg {
+                .export-dialog-preview-wrapper [data-testid="export-svg-preview-frame"] > svg {
                   width: 100% !important;
                   height: 100% !important;
                   display: block;
@@ -2390,6 +2391,8 @@ export function ExportDialog() {
                     gap: '6px',
                     padding: '8px 14px',
                     borderRadius: '6px',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
                     border: '1px solid #38bdf8',
                     background: 'rgba(56, 189, 248, 0.14)',
                     color: '#e0f2fe',
@@ -2425,6 +2428,8 @@ export function ExportDialog() {
                     gap: '8px',
                     padding: '9px 20px',
                     borderRadius: '6px',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
                     border: 'none',
                     background:
                       !model || isExporting ? '#475569' : 'var(--accent, #1d4ed8)',

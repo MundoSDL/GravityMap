@@ -20,6 +20,7 @@ import {
   syncSiteModelLayers,
 } from './site-layers';
 import { syncTerrainMapLayers } from './terrain-layers';
+import { ensureRtlTextPlugin } from './rtl-text';
 import { syncAnalysisMapLayers } from './analysis-layers';
 import {
   satelliteProvider,
@@ -333,6 +334,9 @@ export function MapView() {
     const initialIs3D = is3DBasemapStyle(initialStyleId);
     appliedStyleRef.current = initialStyleId;
     setIs3DMode(initialIs3D);
+
+    // Must be registered before the first tiles are parsed (QA B1).
+    ensureRtlTextPlugin();
 
     const map = new maplibregl.Map({
       container,
@@ -1232,13 +1236,15 @@ export function MapView() {
         style={{
           position: 'absolute',
           left: '12px',
-          bottom: '12px',
+          // Sits on the row above MapLibre's attribution (which spans most of
+          // the bottom edge at 1280px) and left of the canvas scale bar (QA A4).
+          bottom: '40px',
           zIndex: 10,
           display: 'flex',
           flexDirection: 'column',
           gap: '6px',
           pointerEvents: 'none',
-          maxWidth: '520px',
+          maxWidth: 'min(520px, calc(100% - 140px))',
         }}
       >
         {activeGestureLabel && (
@@ -1262,14 +1268,18 @@ export function MapView() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            flexWrap: 'wrap',
+            // Single line so its height is fixed and the mini wind rose can sit
+            // directly above it (QA A4); overflow is clipped, not wrapped.
+            flexWrap: 'nowrap',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
             gap: '8px',
-            padding: '6px 10px',
+            padding: '4px 8px',
             borderRadius: '6px',
             background: 'rgba(255, 255, 255, 0.92)',
             border: '1px solid var(--border-subtle)',
             boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-            fontSize: '0.72rem',
+            fontSize: '0.68rem',
             color: '#18181b',
             backdropFilter: 'blur(6px)',
           }}

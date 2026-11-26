@@ -13,6 +13,7 @@ import {
   Upload,
 } from 'lucide-preact';
 import { solarPosition, sunAnalysisResult } from '../data/analysis-loader';
+import { t, type TranslationKey } from '../i18n/index';
 import { BUILT_IN_PALETTES } from '../style/palettes';
 import { BUILT_IN_PRESETS } from '../style/presets';
 import { computeSolarAtmosphere } from '../style/solar-lighting';
@@ -44,20 +45,23 @@ import {
   type PrintScaleRatio,
 } from '../style/types';
 
-const HATCH_OPTIONS: Array<{ id: HatchPatternId; label: string }> = [
-  { id: 'none', label: 'Solid' },
-  { id: 'diagonal', label: 'Diagonal' },
-  { id: 'cross', label: 'Cross' },
-  { id: 'dots', label: 'Dots' },
+const HATCH_OPTIONS: Array<{ id: HatchPatternId; labelKey: TranslationKey }> = [
+  { id: 'none', labelKey: 'hatchSolid' },
+  { id: 'diagonal', labelKey: 'hatchDiagonal' },
+  { id: 'cross', labelKey: 'hatchCross' },
+  { id: 'dots', labelKey: 'hatchDots' },
 ];
 
-const CATEGORY_FILTERS: Array<{ id: PaletteCategory | 'all'; label: string }> = [
-  { id: 'all', label: 'All (24)' },
-  { id: 'architectural', label: 'Arch' },
-  { id: 'material', label: 'Material' },
-  { id: 'editorial', label: 'Editorial' },
-  { id: 'nature', label: 'Nature' },
-  { id: 'dark', label: 'Dark' },
+const CATEGORY_FILTERS: Array<{
+  id: PaletteCategory | 'all';
+  labelKey: TranslationKey;
+}> = [
+  { id: 'all', labelKey: 'paletteFilterAll' },
+  { id: 'architectural', labelKey: 'paletteFilterArch' },
+  { id: 'material', labelKey: 'paletteFilterMaterial' },
+  { id: 'editorial', labelKey: 'paletteFilterEditorial' },
+  { id: 'nature', labelKey: 'paletteFilterNature' },
+  { id: 'dark', labelKey: 'paletteFilterDark' },
 ];
 
 export function StylePanel() {
@@ -126,7 +130,7 @@ export function StylePanel() {
       importStylePresetJson(text);
     } catch (err) {
       setImportError(
-        err instanceof Error ? err.message : 'Invalid style JSON file',
+        err instanceof Error ? err.message : t('styleInvalidJson'),
       );
     } finally {
       input.value = '';
@@ -153,13 +157,13 @@ export function StylePanel() {
         }}
       >
         <span>
-          Preset: <strong>{preset.name}</strong>
+          {t('stylePresetLabel')} <strong>{preset.name}</strong>
         </span>
         <button
           type="button"
           data-testid="reset-style-preset-btn"
           onClick={() => resetStyleToDefault()}
-          title="Reset style preset, palette, hatches, and Diagram Mode back to Soft Context defaults"
+          title={t('styleResetTitle')}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -175,7 +179,7 @@ export function StylePanel() {
           }}
         >
           <RotateCcw size={12} />
-          <span>Reset Style</span>
+          <span>{t('styleResetBtn')}</span>
         </button>
       </div>
 
@@ -203,10 +207,10 @@ export function StylePanel() {
             <Layers size={14} style={{ color: 'var(--text-secondary)' }} />
             <div>
               <div style={{ fontSize: '0.78rem', fontWeight: 600 }}>
-                Diagram Mode (No Basemap)
+                {t('styleDiagramMode')}
               </div>
               <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>
-                Pure architectural background & site vectors
+                {t('styleDiagramModeHint')}
               </div>
             </div>
           </div>
@@ -226,7 +230,7 @@ export function StylePanel() {
               cursor: 'pointer',
             }}
           >
-            {isDiagram ? 'ON' : 'OFF'}
+            {isDiagram ? t('commonOnUpper') : t('commonOffUpper')}
           </button>
         </div>
 
@@ -249,7 +253,7 @@ export function StylePanel() {
             />
             <div>
               <div style={{ fontSize: '0.78rem', fontWeight: 600 }}>
-                Solar Color Temp
+                {t('styleSolarColorTemp')}
               </div>
               <div
                 class="mono"
@@ -289,7 +293,9 @@ export function StylePanel() {
                 display: 'inline-block',
               }}
             />
-            <span>{solarEnabled ? 'AUTO' : 'OFF'}</span>
+            <span>
+              {solarEnabled ? t('styleSolarAuto') : t('commonOffUpper')}
+            </span>
           </button>
         </div>
       </div>
@@ -306,7 +312,7 @@ export function StylePanel() {
             marginBottom: '6px',
           }}
         >
-          Style Presets (6)
+          {t('stylePresetsHeading')}
         </div>
         <div
           style={{
@@ -406,7 +412,9 @@ export function StylePanel() {
             }}
           >
             <Palette size={13} />
-            <span>Color Palettes ({BUILT_IN_PALETTES.length})</span>
+            <span>
+              {t('stylePalettesHeading', { count: BUILT_IN_PALETTES.length })}
+            </span>
           </span>
         </div>
 
@@ -438,7 +446,7 @@ export function StylePanel() {
                   cursor: 'pointer',
                 }}
               >
-                {cat.label}
+                {t(cat.labelKey)}
               </button>
             );
           })}
@@ -539,7 +547,7 @@ export function StylePanel() {
             }}
           >
             <Grid size={12} />
-            <span>Building Hatch Pattern</span>
+            <span>{t('styleHatchHeading')}</span>
           </div>
           <div
             style={{
@@ -570,7 +578,7 @@ export function StylePanel() {
                     cursor: 'pointer',
                   }}
                 >
-                  {opt.label}
+                  {t(opt.labelKey)}
                 </button>
               );
             })}
@@ -599,7 +607,7 @@ export function StylePanel() {
               }}
             >
               <Ruler size={12} />
-              <span>Line-Weight Scale</span>
+              <span>{t('styleLineWeightScale')}</span>
             </span>
             <span
               class="mono"
@@ -663,14 +671,14 @@ export function StylePanel() {
             color: 'var(--text-secondary)',
           }}
         >
-          Custom Presets & JSON
+          {t('styleCustomPresetsHeading')}
         </div>
 
         <div style={{ display: 'flex', gap: '6px' }}>
           <input
             type="text"
             data-testid="custom-preset-name-input"
-            placeholder="Custom preset name..."
+            placeholder={t('styleCustomPresetPlaceholder')}
             value={customNameInput}
             onInput={(e) =>
               setCustomNameInput((e.currentTarget as HTMLInputElement).value)
@@ -705,7 +713,7 @@ export function StylePanel() {
             }}
           >
             <Plus size={13} />
-            <span>Save</span>
+            <span>{t('commonSave')}</span>
           </button>
         </div>
 
@@ -745,7 +753,7 @@ export function StylePanel() {
                 </button>
                 <button
                   type="button"
-                  aria-label={`Delete ${cp.name}`}
+                  aria-label={t('styleDeletePresetAria', { name: cp.name })}
                   onClick={() => void deleteCustomPreset(cp.id)}
                   style={{
                     border: 'none',
@@ -784,7 +792,7 @@ export function StylePanel() {
             }}
           >
             <Download size={13} />
-            <span>Export JSON</span>
+            <span>{t('styleExportJson')}</span>
           </button>
 
           <button
@@ -808,7 +816,7 @@ export function StylePanel() {
             }}
           >
             <Upload size={13} />
-            <span>Import JSON</span>
+            <span>{t('styleImportJson')}</span>
           </button>
           <input
             ref={fileInputRef}

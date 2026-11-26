@@ -12,6 +12,7 @@ All libraries and datasets used in GravityMap comply with Rule 2 (Zero Running C
 | `vite` / `@preact/preset-vite` | MIT | Build system & dev server |
 | `typescript` | Apache-2.0 | Static type checking |
 | `maplibre-gl` | BSD-3-Clause | 2D WebGL2 vector/raster map engine |
+| `@mapbox/mapbox-gl-rtl-text` | BSD-2-Clause | Self-hosted MapLibre plugin that shapes Arabic/Hebrew map labels right-to-left (lazy-loaded) |
 | `pmtiles` | BSD-3-Clause | HTTP range-request PMTiles reader & MapLibre protocol |
 | `@mapbox/vector-tile` + `pbf` | BSD-3-Clause | Decoding Mapbox Vector Tiles in Web Workers |
 | `terra-draw` + `terra-draw-maplibre-gl-adapter` | MIT | Interactive polygon, rectangle, and circle drawing |

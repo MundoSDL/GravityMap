@@ -227,6 +227,9 @@ export function syncTerrainMapLayers(map: maplibregl.Map, options: SyncTerrainLa
         layout: {
           'symbol-placement': 'line',
           'text-field': ['get', 'label'],
+          // OpenFreeMap's glyph server only serves Noto Sans stacks; MapLibre's
+          // default ("Open Sans Regular, Arial Unicode MS Regular") 404s there.
+          'text-font': ['Noto Sans Regular'],
           'text-size': 10,
           visibility: options.contoursVisible ? 'visible' : 'none',
         },

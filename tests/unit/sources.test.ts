@@ -1,6 +1,10 @@
 // tests/unit/sources.test.ts
 import { describe, it, expect } from 'vitest';
-import { DATA_SOURCES, getAttributionsForSources } from '../../src/data/sources';
+import {
+  DATA_SOURCES,
+  getAttributionsForSources,
+  getUniqueDataSources,
+} from '../../src/data/sources';
 import {
   OVERTURE_LATEST_RELEASE,
   OVERTURE_FALLBACK_RELEASE,
@@ -42,5 +46,16 @@ describe('Data Sources Registry & Overture Config (Phase 0)', () => {
     expect(url).toBe(
       `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/${OVERTURE_LATEST_RELEASE}/buildings.pmtiles`,
     );
+  });
+});
+
+describe('getUniqueDataSources (QA C1)', () => {
+  it('lists each dataset once even when legacy alias keys exist', () => {
+    const unique = getUniqueDataSources();
+    const names = unique.map((s) => s.name);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names.filter((n) => n === 'Open-Meteo Historical Weather API (ERA5)')).toHaveLength(1);
+    expect(names.filter((n) => n === 'Luxembourg Official Cadastre (PCN)')).toHaveLength(1);
+    expect(unique.length).toBeLessThan(Object.values(DATA_SOURCES).length);
   });
 });

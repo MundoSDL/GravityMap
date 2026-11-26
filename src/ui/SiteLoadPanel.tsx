@@ -14,6 +14,7 @@ import {
   FileUp,
 } from 'lucide-preact';
 import { useRef, useState } from 'preact/hooks';
+import { t, type TranslationKey } from '../i18n/index';
 import {
   SATELLITE_PROVIDERS,
   satelliteProvider,
@@ -40,7 +41,7 @@ import { siteAreaInfo, siteBoundary } from '../state/project';
 
 interface LayerToggleConfig {
   id: LayerId;
-  label: string;
+  labelKey: TranslationKey;
   swatchColor: string;
   getCount: (layers: Record<LayerId, GeoJSON.Feature[]>) => number;
 }
@@ -48,43 +49,43 @@ interface LayerToggleConfig {
 const CONTEXT_LAYER_ITEMS: LayerToggleConfig[] = [
   {
     id: 'building',
-    label: 'Buildings',
+    labelKey: 'layerBuildings',
     swatchColor: '#d6d1c7',
     getCount: (l) => l.building.length,
   },
   {
     id: 'road',
-    label: 'Roads',
+    labelKey: 'layerRoads',
     swatchColor: '#d4d4ce',
     getCount: (l) => l.road.length,
   },
   {
     id: 'rail',
-    label: 'Railways',
+    labelKey: 'layerRailways',
     swatchColor: '#71717a',
     getCount: (l) => l.rail.length,
   },
   {
     id: 'water',
-    label: 'Water & Waterways',
+    labelKey: 'layerWater',
     swatchColor: '#b8d8eb',
     getCount: (l) => l.water.length + l.waterway.length,
   },
   {
     id: 'green',
-    label: 'Green Areas',
+    labelKey: 'layerGreen',
     swatchColor: '#cde0c9',
     getCount: (l) => l.green.length,
   },
   {
     id: 'landuse',
-    label: 'Land Use',
+    labelKey: 'layerLanduse',
     swatchColor: '#ebe7df',
     getCount: (l) => l.landuse.length,
   },
   {
     id: 'parcel',
-    label: 'Cadastral Parcels',
+    labelKey: 'layerParcels',
     swatchColor: '#9a3412',
     getCount: (l) => l.parcel.length,
   },
@@ -140,14 +141,14 @@ export function SiteLoadPanel() {
               }}
             >
               <DownloadCloud size={16} />
-              <span>{model ? 'Reload Site Context' : 'Load Site Context'}</span>
+              <span>{model ? t('siteLoadReload') : t('siteLoadLoad')}</span>
             </button>
             {(model || steps.length > 0 || errorMsg) && (
               <button
                 type="button"
                 data-testid="reset-site-context-btn"
                 onClick={() => clearSiteContext()}
-                title="Reset loaded site context, layers, and building height overrides"
+                title={t('siteLoadResetTitle')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -164,7 +165,7 @@ export function SiteLoadPanel() {
                 }}
               >
                 <RotateCcw size={14} />
-                <span>Reset</span>
+                <span>{t('commonReset')}</span>
               </button>
             )}
           </div>
@@ -186,13 +187,13 @@ export function SiteLoadPanel() {
               }}
             >
               <Loader2 size={15} class="spin-icon" />
-              <span>Loading context...</span>
+              <span>{t('siteLoadLoading')}</span>
             </div>
             <button
               type="button"
               data-testid="cancel-load-btn"
               onClick={() => abortSiteLoad()}
-              title="Cancel site loading"
+              title={t('siteLoadCancelTitle')}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -208,7 +209,7 @@ export function SiteLoadPanel() {
               }}
             >
               <XCircle size={14} />
-              <span>Cancel</span>
+              <span>{t('commonCancel')}</span>
             </button>
           </div>
         )}
@@ -228,7 +229,7 @@ export function SiteLoadPanel() {
           data-testid="toggle-satellite-btn"
           aria-pressed={satelliteVisible.value}
           onClick={() => toggleSatelliteImagery()}
-          title="Toggle zero-cost High-Res Maxar/Esri Aerial (0.3m) or EOX Sentinel-2 satellite imagery underneath site analysis layers"
+          title={t('siteLoadSatelliteTitle')}
           style={{
             width: '100%',
             display: 'flex',
@@ -254,7 +255,7 @@ export function SiteLoadPanel() {
             <Globe size={14} />
             <span>
               {SATELLITE_PROVIDERS[satelliteProvider.value]?.label ??
-                'High-Res Satellite Imagery'}
+                t('siteLoadSatelliteFallback')}
             </span>
           </span>
           <span
@@ -269,7 +270,7 @@ export function SiteLoadPanel() {
               color: satelliteVisible.value ? '#ffffff' : 'var(--text-secondary)',
             }}
           >
-            {satelliteVisible.value ? 'ON' : 'OFF'}
+            {satelliteVisible.value ? t('commonOnUpper') : t('commonOffUpper')}
           </span>
         </button>
 
@@ -291,7 +292,7 @@ export function SiteLoadPanel() {
               htmlFor="satellite-provider-select"
               style={{ color: 'var(--text-secondary)', fontWeight: 600 }}
             >
-              Source:
+              {t('siteLoadSourceLabel')}
             </label>
             <select
               id="satellite-provider-select"
@@ -370,7 +371,7 @@ export function SiteLoadPanel() {
               marginBottom: '8px',
             }}
           >
-            Pipeline Steps (+100 m Buffer)
+            {t('siteLoadPipelineSteps')}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {steps.map((step) => {
@@ -470,7 +471,7 @@ export function SiteLoadPanel() {
                 color: 'var(--text-secondary)',
               }}
             >
-              Loaded Layers
+              {t('siteLoadLoadedLayers')}
             </span>
             <span
               class="mono"
@@ -532,7 +533,7 @@ export function SiteLoadPanel() {
                       }}
                     />
                     <span style={{ fontWeight: isVisible ? 500 : 400 }}>
-                      {item.label}
+                      {t(item.labelKey)}
                     </span>
                   </span>
                   <span
@@ -571,8 +572,11 @@ export function SiteLoadPanel() {
                   const count = importUserParcelsIntoSite(text, file.name);
                   setParcelImportNotice(
                     count > 0
-                      ? `Imported ${count} cadastral parcel(s) from ${file.name}`
-                      : `No closed parcel polygons found in ${file.name}`,
+                      ? t('siteLoadParcelsImported', {
+                          count,
+                          file: file.name,
+                        })
+                      : t('siteLoadNoParcelsFound', { file: file.name }),
                   );
                 };
                 reader.readAsText(file);
@@ -583,7 +587,7 @@ export function SiteLoadPanel() {
               type="button"
               data-testid="panel-import-parcels-btn"
               onClick={() => parcelFileInputRef.current?.click()}
-              title="Import DLS Jordan (JTM EPSG:28193) or WGS84 cadastral parcels from .geojson or .dxf"
+              title={t('siteLoadImportParcelsTitle')}
               style={{
                 width: '100%',
                 display: 'flex',
@@ -601,7 +605,7 @@ export function SiteLoadPanel() {
               }}
             >
               <FileUp size={13} />
-              <span>Import Parcels (.geojson / .dxf / Jordan JTM)</span>
+              <span>{t('siteLoadImportParcelsBtn')}</span>
             </button>
             {parcelImportNotice && (
               <div
@@ -644,7 +648,7 @@ export function SiteLoadPanel() {
             }}
           >
             <Building2 size={13} />
-            <span>Building Height Mix</span>
+            <span>{t('siteLoadHeightMix')}</span>
           </div>
 
           <div
@@ -673,7 +677,10 @@ export function SiteLoadPanel() {
           >
             {stats.measuredPct > 0 && (
               <div
-                title={`Measured: ${stats.measuredPct}% (${stats.measuredCount})`}
+                title={t('siteLoadMeasuredTitle', {
+                  pct: stats.measuredPct,
+                  count: stats.measuredCount,
+                })}
                 style={{
                   width: `${stats.measuredPct}%`,
                   background: '#16a34a',
@@ -682,7 +689,10 @@ export function SiteLoadPanel() {
             )}
             {stats.floorsPct > 0 && (
               <div
-                title={`From floors: ${stats.floorsPct}% (${stats.floorsCount})`}
+                title={t('siteLoadFloorsTitle', {
+                  pct: stats.floorsPct,
+                  count: stats.floorsCount,
+                })}
                 style={{
                   width: `${stats.floorsPct}%`,
                   background: '#2563eb',
@@ -691,7 +701,10 @@ export function SiteLoadPanel() {
             )}
             {stats.estimatedPct > 0 && (
               <div
-                title={`Estimated default: ${stats.estimatedPct}% (${stats.estimatedCount})`}
+                title={t('siteLoadEstimatedTitle', {
+                  pct: stats.estimatedPct,
+                  count: stats.estimatedCount,
+                })}
                 style={{
                   width: `${stats.estimatedPct}%`,
                   background: '#d97706',
@@ -709,9 +722,9 @@ export function SiteLoadPanel() {
               color: 'var(--text-secondary)',
             }}
           >
-            <span style={{ color: '#15803d' }}>● {stats.measuredPct}% measured</span>
-            <span style={{ color: '#1d4ed8' }}>● {stats.floorsPct}% floors</span>
-            <span style={{ color: '#b45309' }}>● {stats.estimatedPct}% default</span>
+            <span style={{ color: '#15803d' }}>● {t('siteLoadMeasuredLegend', { pct: stats.measuredPct })}</span>
+            <span style={{ color: '#1d4ed8' }}>● {t('siteLoadFloorsLegend', { pct: stats.floorsPct })}</span>
+            <span style={{ color: '#b45309' }}>● {t('siteLoadDefaultLegend', { pct: stats.estimatedPct })}</span>
           </div>
         </div>
       )}

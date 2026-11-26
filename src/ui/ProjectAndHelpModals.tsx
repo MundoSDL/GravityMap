@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { DATA_SOURCES } from '../data/sources';
+import { getUniqueDataSources } from '../data/sources';
 import {
   currentLocale,
   LOCALE_LABELS,
@@ -235,6 +235,8 @@ export function ProjectAndHelpModals({
     }
     setDebugCopied(true);
     setStatusNotice(t('debugCopiedMsg'));
+    // Revert the button label so a second copy gives fresh feedback.
+    setTimeout(() => setDebugCopied(false), 2000);
   };
 
   if (!projectOpen && !aboutOpen) {
@@ -501,8 +503,9 @@ export function ProjectAndHelpModals({
                   }}
                 >
                   Upload official cadastral parcel polygons from GeoJSON or
-                  AutoCAD DXF. Automatically detects WGS84 (`EPSG:4326`) and
-                  Jordan Transverse Mercator (`EPSG:28193` JTM).
+                  AutoCAD DXF. Automatically detects WGS84 (
+                  <code class="mono">EPSG:4326</code>) and Jordan Transverse
+                  Mercator (<code class="mono">EPSG:28193</code> JTM).
                 </p>
                 <button
                   type="button"
@@ -627,7 +630,7 @@ export function ProjectAndHelpModals({
                     }}
                   >
                     {debugCopied ? <Check size={13} /> : <Copy size={13} />}
-                    <span>{t('copyDebugInfoBtn')}</span>
+                    <span>{debugCopied ? t('copiedShort') : t('copyDebugInfoBtn')}</span>
                   </button>
                 </div>
               </div>
@@ -876,7 +879,7 @@ export function ProjectAndHelpModals({
                       </tr>
                     </thead>
                     <tbody>
-                      {Object.values(DATA_SOURCES).map((src) => (
+                      {getUniqueDataSources().map((src) => (
                         <tr
                           key={src.id}
                           style={{

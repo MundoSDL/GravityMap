@@ -7,6 +7,7 @@ import {
   clearGeocoderCache,
   resetNominatimRateLimiter,
   MIN_QUERY_LENGTH,
+  dedupeGeocodingResults,
   type GeocodingResult,
 } from '../../src/data/geocoder';
 
@@ -330,5 +331,38 @@ describe('Geocoder Service (Phase 1)', () => {
         }),
       ).rejects.toThrow('Photon geocoding failed with HTTP status 500');
     });
+  });
+});
+
+describe('dedupeGeocodingResults (QA D1)', () => {
+  const base = { subtitle: 'Jordan', source: 'photon-osm' } as const;
+
+  it('collapses identical labels within ~5 km (boundary relation + place node)', () => {
+    const results: GeocodingResult[] = [
+      { ...base, id: 'R1', name: 'Amman', lon: 35.9239, lat: 31.9516 },
+      { ...base, id: 'N1', name: 'Amman', lon: 35.9106, lat: 31.9454 },
+    ];
+    const unique = dedupeGeocodingResults(results);
+    expect(unique).toHaveLength(1);
+    expect(unique[0]?.id).toBe('R1');
+  });
+
+  it('keeps same-named places that are far apart or differ in subtitle', () => {
+    const results: GeocodingResult[] = [
+      { ...base, id: 'A', name: 'Springfield', subtitle: 'Illinois', lon: -89.65, lat: 39.8 },
+      { ...base, id: 'B', name: 'Springfield', subtitle: 'Missouri', lon: -93.29, lat: 37.21 },
+      { ...base, id: 'C', name: 'Springfield', subtitle: 'Illinois', lon: -89.0, lat: 39.8 },
+    ];
+    expect(dedupeGeocodingResults(results)).toHaveLength(3);
+  });
+
+  it('labels same-named distinct places with their type (Amman city vs governorate)', () => {
+    const results: GeocodingResult[] = [
+      { ...base, id: 'N1', name: 'Amman', lon: 35.924, lat: 31.9516, kind: 'city' },
+      { ...base, id: 'R1', name: 'Amman', lon: 36.252, lat: 31.63, kind: 'state' },
+      { ...base, id: 'X', name: 'Zarqa', lon: 36.09, lat: 32.07, kind: 'city' },
+    ];
+    const out = dedupeGeocodingResults(results);
+    expect(out.map((r) => r.subtitle)).toEqual(['City · Jordan', 'Region · Jordan', 'Jordan']);
   });
 });

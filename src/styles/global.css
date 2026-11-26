@@ -70,12 +70,17 @@ body,
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  flex-shrink: 1;
+  white-space: nowrap;
   font-weight: 600;
   font-size: 0.95rem;
   letter-spacing: -0.01em;
 }
 
 .brand-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   padding: 2px 6px;
@@ -83,6 +88,56 @@ body,
   background: var(--bg-muted);
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
+}
+
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Top-bar controls never wrap onto multiple lines inside the 48px header (QA A3). */
+.top-bar button,
+.top-bar-actions > * {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Keep the search input usable at 1280px: it flexes, but never collapses. */
+.top-bar .search-bar-container {
+  flex: 1 1 360px;
+  min-width: 220px;
+  max-width: 360px;
+}
+
+/* Chrome UI is not text-selectable, so drags on sliders/canvas don't start
+   selections across re-rendering Preact text nodes (QA D5). */
+.top-bar,
+.panel-left,
+.panel-right,
+.status-bar,
+button,
+label,
+.section-title {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+select,
+pre,
+code,
+.mono,
+[data-selectable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Text widgets floating on the map follow the UI language again. */
+:root[dir='rtl'] .canvas-viewport .wind-map-overlay {
+  direction: rtl;
 }
 
 .workspace-grid {
@@ -107,6 +162,9 @@ body,
 }
 
 .canvas-viewport {
+  /* Map space stays left-to-right in Arabic: scale bars, north arrow and map
+     HUDs are geographic, not text flow. Arabic strings still shape RTL. */
+  direction: ltr;
   position: relative;
   background: var(--bg-canvas);
   display: flex;

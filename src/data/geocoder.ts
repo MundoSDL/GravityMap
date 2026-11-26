@@ -16,9 +16,66 @@ export interface GeocodingResult {
   lat: number;
   bbox?: [number, number, number, number]; // [minLon, minLat, maxLon, maxLat]
   source: 'photon-osm' | 'nominatim-osm';
+  /** Provider place type (Photon `type`, e.g. "city", "state"), used to tell same-named places apart. */
+  kind?: string;
 }
 
 export const MIN_QUERY_LENGTH = 3;
+
+/** Results with the same label closer than this (degrees, ~5 km) are treated as one place. */
+export const DEDUPE_DISTANCE_DEG = 0.05;
+
+const PLACE_KIND_LABELS: Record<string, string> = {
+  country: 'Country',
+  state: 'Region',
+  county: 'County',
+  city: 'City',
+  district: 'District',
+  locality: 'Locality',
+  street: 'Street',
+  house: 'Address',
+};
+
+const resultLabel = (r: GeocodingResult): string =>
+  `${r.name.toLowerCase()}|${(r.subtitle ?? '').toLowerCase()}`;
+
+/**
+ * Cleans up a result list for the search dropdown:
+ * 1. Drops results that repeat an earlier entry's name + subtitle within
+ *    `DEDUPE_DISTANCE_DEG` (OSM boundary relation + place node of one place).
+ * 2. Results that still share a name + subtitle are different places (e.g.
+ *    Amman city vs. Amman Governorate, ~45 km apart), so their subtitle is
+ *    prefixed with the place type ("City · Jordan", "Region · Jordan").
+ */
+export function dedupeGeocodingResults(results: GeocodingResult[]): GeocodingResult[] {
+  const kept = dropNearbyDuplicates(results);
+  const labelCounts = new Map<string, number>();
+  for (const r of kept) {
+    labelCounts.set(resultLabel(r), (labelCounts.get(resultLabel(r)) ?? 0) + 1);
+  }
+  return kept.map((r) => {
+    const kindLabel = r.kind ? PLACE_KIND_LABELS[r.kind] : undefined;
+    if ((labelCounts.get(resultLabel(r)) ?? 0) < 2 || !kindLabel) return r;
+    return { ...r, subtitle: r.subtitle ? `${kindLabel} · ${r.subtitle}` : kindLabel };
+  });
+}
+
+function dropNearbyDuplicates(results: GeocodingResult[]): GeocodingResult[] {
+  const kept: GeocodingResult[] = [];
+  for (const result of results) {
+    const label = `${result.name.toLowerCase()}|${(result.subtitle ?? '').toLowerCase()}`;
+    const isDuplicate = kept.some(
+      (k) =>
+        `${k.name.toLowerCase()}|${(k.subtitle ?? '').toLowerCase()}` === label &&
+        Math.abs(k.lon - result.lon) < DEDUPE_DISTANCE_DEG &&
+        Math.abs(k.lat - result.lat) < DEDUPE_DISTANCE_DEG,
+    );
+    if (!isDuplicate) {
+      kept.push(result);
+    }
+  }
+  return kept;
+}
 
 // In-memory cache for geocoding queries
 const cache = new Map<string, GeocodingResult[]>();
@@ -47,6 +104,7 @@ interface PhotonProperties {
   city?: string;
   state?: string;
   country?: string;
+  type?: string;
   extent?: [number, number, number, number];
   [key: string]: unknown;
 }
@@ -209,11 +267,13 @@ export async function searchPhoton(
       lat,
       bbox,
       source: 'photon-osm',
+      ...(typeof props.type === 'string' ? { kind: props.type } : {}),
     });
   }
 
-  cache.set(cacheKey, results);
-  return [...results];
+  const unique = dedupeGeocodingResults(results);
+  cache.set(cacheKey, unique);
+  return [...unique];
 }
 
 /**
@@ -335,8 +395,9 @@ export async function searchNominatim(
     });
   }
 
-  cache.set(cacheKey, results);
-  return [...results];
+  const unique = dedupeGeocodingResults(results);
+  cache.set(cacheKey, unique);
+  return [...unique];
 }
 
 /**

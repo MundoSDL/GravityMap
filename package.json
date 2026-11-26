@@ -18,6 +18,7 @@
     "check:overture": "node scripts/check-overture-release.mjs"
   },
   "dependencies": {
+    "@mapbox/mapbox-gl-rtl-text": "0.3.0",
     "@mapbox/vector-tile": "3.0.0",
     "@photostructure/tz-lookup": "^11.7.0",
     "@preact/signals": "2.11.4",

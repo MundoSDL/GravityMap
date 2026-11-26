@@ -20,6 +20,7 @@ import {
   syncSiteModelLayers,
 } from './site-layers';
 import { syncTerrainMapLayers } from './terrain-layers';
+import { ensureRtlTextPlugin } from './rtl-text';
 import { syncAnalysisMapLayers } from './analysis-layers';
 import {
   satelliteProvider,
@@ -333,6 +334,9 @@ export function MapView() {
     const initialIs3D = is3DBasemapStyle(initialStyleId);
     appliedStyleRef.current = initialStyleId;
     setIs3DMode(initialIs3D);
+
+    // Must be registered before the first tiles are parsed (QA B1).
+    ensureRtlTextPlugin();
 
     const map = new maplibregl.Map({
       container,

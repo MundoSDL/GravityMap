@@ -1,5 +1,6 @@
 // src/export/rhino3dm.ts
 import type { RhinoModule } from 'rhino3dm';
+import rhinoWasmUrl from 'rhino3dm/rhino3dm.wasm?url';
 import type { SiteModel } from '../model/types';
 import {
   extractSite3DGeometry,
@@ -15,7 +16,18 @@ let cachedRhinoPromise: Promise<RhinoModule> | null = null;
  */
 export async function getRhino3dmModule(): Promise<RhinoModule> {
   if (!cachedRhinoPromise) {
-    cachedRhinoPromise = import('rhino3dm').then((mod) => mod.default());
+    const nodeProcess = (
+      globalThis as { process?: { versions?: { node?: string } } }
+    ).process;
+    const isNodeRuntime = Boolean(nodeProcess?.versions?.node);
+    cachedRhinoPromise = import('rhino3dm').then((mod) =>
+      isNodeRuntime
+        ? mod.default()
+        : mod.default({
+            locateFile: (file: string) =>
+              file.endsWith('.wasm') ? rhinoWasmUrl : file,
+          }),
+    );
   }
   return cachedRhinoPromise;
 }

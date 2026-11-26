@@ -235,6 +235,8 @@ export function ProjectAndHelpModals({
     }
     setDebugCopied(true);
     setStatusNotice(t('debugCopiedMsg'));
+    // Revert the button label so a second copy gives fresh feedback.
+    setTimeout(() => setDebugCopied(false), 2000);
   };
 
   if (!projectOpen && !aboutOpen) {
@@ -628,7 +630,7 @@ export function ProjectAndHelpModals({
                     }}
                   >
                     {debugCopied ? <Check size={13} /> : <Copy size={13} />}
-                    <span>{t('copyDebugInfoBtn')}</span>
+                    <span>{debugCopied ? t('copiedShort') : t('copyDebugInfoBtn')}</span>
                   </button>
                 </div>
               </div>

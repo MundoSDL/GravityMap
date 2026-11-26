@@ -92,7 +92,9 @@ export function App() {
       <header class="top-bar" role="banner">
         <div class="brand">
           <span>GravityMap</span>
-          <span class="brand-badge">{t('brandSubtitle')}</span>
+          <span class="brand-badge" title={t('brandSubtitle')}>
+            {t('brandVersion')}
+          </span>
           <span
             data-testid="project-name"
             title={projectName.value}
@@ -172,7 +174,7 @@ export function App() {
               clearSiteContext();
               resetStyleToDefault();
             }}
-            title="Reset loaded site context and style presets back to default"
+            title={t('resetSiteAndStyle')}
             style={{
               padding: '6px 10px',
               borderRadius: '6px',
@@ -187,7 +189,7 @@ export function App() {
               gap: '5px',
             }}
           >
-            <span>{t('resetSiteAndStyle')}</span>
+            <span>{t('resetShort')}</span>
           </button>
 
           <button

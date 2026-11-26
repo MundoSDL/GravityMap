@@ -64,6 +64,15 @@ const EN = {
   clearCacheBtn: 'Clear Tile & Climate Cache',
   copyDebugInfoBtn: 'Copy Debug Info',
   debugCopiedMsg: 'Debug diagnostics JSON copied to clipboard.',
+  copiedShort: 'Copied!',
+  brandVersion: 'v1.0',
+  resetShort: '↺ Reset',
+  metricBoxTitle: 'Exact Metric Box',
+  metricBoxWidth: 'Width (m)',
+  metricBoxHeight: 'Height (m)',
+  metricBoxPlace: 'Place at Center',
+  metricBoxPlaceTitle: 'Replace the site boundary with a {width} × {height} m rectangle centred on the current map view',
+  metricBoxTooLarge: 'Max site area is 9 km²',
 
   // Common panel controls
   commonOn: 'On',
@@ -328,6 +337,15 @@ const DE: TranslationDict = {
   clearCacheBtn: 'Kachel- & Klima-Cache leeren',
   copyDebugInfoBtn: 'Diagnosedaten kopieren',
   debugCopiedMsg: 'Diagnosedaten (JSON) in die Zwischenablage kopiert.',
+  copiedShort: 'Kopiert!',
+  brandVersion: 'v1.0',
+  resetShort: '↺ Zurücksetzen',
+  metricBoxTitle: 'Exaktes Rechteck (Meter)',
+  metricBoxWidth: 'Breite (m)',
+  metricBoxHeight: 'Höhe (m)',
+  metricBoxPlace: 'In Kartenmitte setzen',
+  metricBoxPlaceTitle: 'Ersetzt die Standortgrenze durch ein {width} × {height} m Rechteck in der Mitte der aktuellen Kartenansicht',
+  metricBoxTooLarge: 'Maximale Standortfläche: 9 km²',
 
   // Common panel controls
   commonOn: 'An',
@@ -587,6 +605,15 @@ const AR: TranslationDict = {
   clearCacheBtn: 'مسح ذاكرة التخزين المؤقت',
   copyDebugInfoBtn: 'نسخ معلومات التشخيص',
   debugCopiedMsg: 'تم نسخ بيانات التشخيص إلى الحافظة.',
+  copiedShort: 'تم النسخ!',
+  brandVersion: 'v1.0',
+  resetShort: '↺ إعادة ضبط',
+  metricBoxTitle: 'مستطيل بأبعاد مترية دقيقة',
+  metricBoxWidth: 'العرض (م)',
+  metricBoxHeight: 'الطول (م)',
+  metricBoxPlace: 'وضع في المركز',
+  metricBoxPlaceTitle: 'استبدال حدود الموقع بمستطيل {width} × {height} م في مركز عرض الخريطة الحالي',
+  metricBoxTooLarge: 'الحد الأقصى لمساحة الموقع 9 كم²',
 
   // Common panel controls
   commonOn: 'تشغيل',

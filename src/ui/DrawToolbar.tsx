@@ -9,7 +9,9 @@ import {
   AlertTriangle,
   type LucideIcon,
 } from 'lucide-preact';
+import { useState } from 'preact/hooks';
 import { t, type TranslationKey } from '../i18n/index';
+import { createMetricRectanglePolygon, MAX_SITE_AREA_M2 } from '../geo/area';
 import { BASEMAP_OPTIONS } from '../map/basemaps';
 import type { BasemapStyleId, DrawModeId } from '../storage/projects';
 import {
@@ -21,6 +23,8 @@ import {
   setDrawMode,
   setBasemapStyle,
   clearBoundary,
+  setBoundary,
+  mapViewport,
 } from '../state/project';
 
 interface DrawToolItem {
@@ -82,6 +86,25 @@ export function DrawToolbar() {
   const currentBasemap = basemapStyle.value;
   const hasBoundary = siteBoundary.value !== null && siteAreaM2.value > 0;
   const areaInfo = siteAreaInfo.value;
+
+  const [boxWidthM, setBoxWidthM] = useState<number>(300);
+  const [boxHeightM, setBoxHeightM] = useState<number>(300);
+  const boxValid =
+    Number.isFinite(boxWidthM) &&
+    Number.isFinite(boxHeightM) &&
+    boxWidthM > 0 &&
+    boxHeightM > 0 &&
+    boxWidthM * boxHeightM <= MAX_SITE_AREA_M2;
+
+  const handlePlaceMetricBox = () => {
+    if (!boxValid) return;
+    const { lon, lat } = mapViewport.value;
+    // Clear first so the map's boundary effect replaces the existing Terra Draw
+    // polygon instead of keeping the old one.
+    clearBoundary();
+    setDrawMode('static');
+    setBoundary(createMetricRectanglePolygon(lon, lat, boxWidthM, boxHeightM));
+  };
 
   const handleModeClick = (mode: DrawModeId) => {
     if (currentMode === mode) {
@@ -190,6 +213,94 @@ export function DrawToolbar() {
               </button>
             );
           })}
+        </div>
+      </div>
+
+      {/* 1b. Exact metric rectangle (QA D2) */}
+      <div
+        data-testid="metric-box-row"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '6px',
+          marginBottom: '16px',
+        }}
+      >
+        <span
+          style={{
+            fontSize: '0.72rem',
+            fontWeight: 600,
+            textTransform: 'uppercase',
+            letterSpacing: '0.04em',
+            color: 'var(--text-secondary)',
+          }}
+        >
+          {t('metricBoxTitle')}
+        </span>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px' }}>
+          {(
+            [
+              ['width', 'metricBoxWidth', boxWidthM, setBoxWidthM],
+              ['height', 'metricBoxHeight', boxHeightM, setBoxHeightM],
+            ] as const
+          ).map(([id, labelKey, value, setValue]) => (
+            <label
+              key={id}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '2px',
+                flex: 1,
+                minWidth: 0,
+                fontSize: '0.68rem',
+                color: 'var(--text-muted)',
+              }}
+            >
+              <span>{t(labelKey)}</span>
+              <input
+                type="number"
+                min={1}
+                step={10}
+                value={value}
+                data-testid={`metric-box-${id}-input`}
+                class="mono"
+                onInput={(e) => setValue(Number((e.target as HTMLInputElement).value))}
+                style={{
+                  width: '100%',
+                  padding: '5px 6px',
+                  borderRadius: '5px',
+                  border: '1px solid var(--border-subtle)',
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.78rem',
+                }}
+              />
+            </label>
+          ))}
+          <button
+            type="button"
+            data-testid="metric-box-place-btn"
+            disabled={!boxValid}
+            onClick={handlePlaceMetricBox}
+            title={
+              boxValid
+                ? t('metricBoxPlaceTitle', { width: boxWidthM, height: boxHeightM })
+                : t('metricBoxTooLarge')
+            }
+            style={{
+              padding: '6px 8px',
+              borderRadius: '6px',
+              border: '1px solid var(--accent)',
+              background: boxValid ? 'var(--accent)' : 'var(--bg-muted)',
+              color: boxValid ? '#ffffff' : 'var(--text-muted)',
+              fontSize: '0.74rem',
+              fontWeight: 600,
+              cursor: boxValid ? 'pointer' : 'not-allowed',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {t('metricBoxPlace')}
+          </button>
         </div>
       </div>
 

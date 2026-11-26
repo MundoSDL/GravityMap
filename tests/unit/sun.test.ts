@@ -1,11 +1,13 @@
 import { area } from '@turf/area';
 import { describe, expect, it } from 'vitest';
 import {
-  SOLAR_DATE_PRESETS,
   computeBuildingShadowPolygon,
   computeSiteShadows,
-  computeSolarPosition,
   computeSunHoursGrid,
+} from '../../src/analysis/sun-shadows';
+import {
+  SOLAR_DATE_PRESETS,
+  computeSolarPosition,
   computeSunPathDiagramData,
   generateSunPathMapFeatures,
   getLocalSolarNoonMinutes,

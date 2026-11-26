@@ -86,7 +86,7 @@ export function LanguageSwitcher() {
             type="button"
             data-testid={`lang-btn-${loc}`}
             aria-pressed={isSelected}
-            onClick={() => setLocale(loc)}
+            onClick={() => void setLocale(loc)}
             title={`${t('languageLabel')}: ${LOCALE_LABELS[loc]}`}
             style={{
               padding: '3px 8px',

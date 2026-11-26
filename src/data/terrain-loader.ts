@@ -8,14 +8,19 @@ import type {
   SlopePolygonProps,
   TerrainAnalysisResult,
 } from '../analysis/terrain';
-import {
-  cancelTerrainJob,
-  recomputeContoursOnly,
-  runTerrainAnalysisDirect,
-  type TerrainWorkerApi,
-} from '../workers/terrain.worker';
+import type { TerrainWorkerApi } from '../workers/terrain.worker';
 import { siteModel } from './site-loader';
 import type { SiteModel } from '../model/types';
+
+type TerrainWorkerModule = typeof import('../workers/terrain.worker');
+
+// The main-thread fallback (used only when the worker is unavailable or fails)
+// is loaded on demand so its geometry dependencies stay out of the initial bundle.
+let directModule: TerrainWorkerModule | null = null;
+async function loadDirectModule(): Promise<TerrainWorkerModule> {
+  directModule ??= await import('../workers/terrain.worker');
+  return directModule;
+}
 
 export type {
   ContourIntervalM,
@@ -66,7 +71,7 @@ export function abortTerrainLoad(): void {
   if (activeJobId) {
     const jobIdToCancel = activeJobId;
     activeJobId = null;
-    cancelTerrainJob(jobIdToCancel);
+    directModule?.cancelTerrainJob(jobIdToCancel);
     if (workerRemote) {
       void workerRemote.cancelTerrainJob(jobIdToCancel);
     }
@@ -127,10 +132,10 @@ export async function loadTerrainForSite(model: SiteModel): Promise<void> {
         result = await worker.runTerrainAnalysis(params);
       } catch (workerErr) {
         console.warn('Terrain worker failed, falling back to direct execution:', workerErr);
-        result = await runTerrainAnalysisDirect(params);
+        result = await (await loadDirectModule()).runTerrainAnalysisDirect(params);
       }
     } else {
-      result = await runTerrainAnalysisDirect(params);
+      result = await (await loadDirectModule()).runTerrainAnalysisDirect(params);
     }
 
     if (activeJobId !== jobId) {
@@ -200,14 +205,18 @@ export async function setContourInterval(interval: ContourIntervalM): Promise<vo
         );
       } catch (workerErr) {
         console.warn('Worker recomputeContours failed, falling back to direct:', workerErr);
-        newContours = recomputeContoursOnly(
+        newContours = (await loadDirectModule()).recomputeContoursOnly(
           currentResult.terrainGrid,
           currentModel.origin,
           interval,
         );
       }
     } else {
-      newContours = recomputeContoursOnly(currentResult.terrainGrid, currentModel.origin, interval);
+      newContours = (await loadDirectModule()).recomputeContoursOnly(
+        currentResult.terrainGrid,
+        currentModel.origin,
+        interval,
+      );
     }
 
     terrainResult.value = {

@@ -2,7 +2,6 @@
 import { computed, effect, signal } from '@preact/signals';
 import * as Comlink from 'comlink';
 import { computeHeightSourceStats } from '../model/height-rules';
-import { createBufferedBoundary } from '../geo/projection';
 import {
   detectParcelRegion,
   fetchRegionalParcelsForBbox,
@@ -15,13 +14,21 @@ import type {
   SiteModel,
 } from '../model/types';
 import { siteBoundary } from '../state/project';
-import {
-  cancelJob as cancelDirectJob,
-  loadSiteDataDirect,
-  type DataWorkerApi,
-  type LoadSiteWorkerParams,
-  type LoadStepProgress,
+import type {
+  DataWorkerApi,
+  LoadSiteWorkerParams,
+  LoadStepProgress,
 } from '../workers/data.worker';
+
+type DataWorkerModule = typeof import('../workers/data.worker');
+
+// The main-thread fallback (used only when Web Workers are unavailable) is
+// loaded on demand so its geometry dependencies stay out of the initial bundle.
+let directModule: DataWorkerModule | null = null;
+async function loadDirectModule(): Promise<DataWorkerModule> {
+  directModule ??= await import('../workers/data.worker');
+  return directModule;
+}
 
 export type { LoadStepProgress };
 
@@ -125,7 +132,7 @@ export function abortSiteLoad(): void {
   if (activeJobId) {
     const jobIdToCancel = activeJobId;
     activeJobId = null;
-    cancelDirectJob(jobIdToCancel);
+    directModule?.cancelJob(jobIdToCancel);
     if (workerRemote) {
       void workerRemote.cancelJob(jobIdToCancel);
     }
@@ -190,6 +197,7 @@ export async function loadSiteForBoundary(
     if (remote) {
       result = await remote.loadSiteData(params, Comlink.proxy(handleProgress));
     } else {
+      const { loadSiteDataDirect } = await loadDirectModule();
       result = await loadSiteDataDirect(params, handleProgress);
     }
 
@@ -218,6 +226,7 @@ export async function loadSiteForBoundary(
     // Attempt regional WFS cadastral parcel load in background (Trier RLP ALKIS / Luxembourg)
     void (async () => {
       try {
+        const { createBufferedBoundary } = await import('../geo/site-buffer');
         const { bbox } = createBufferedBoundary(
           boundary,
           DEFAULT_CONTEXT_BUFFER_M,

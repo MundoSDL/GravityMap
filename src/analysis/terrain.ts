@@ -1,11 +1,7 @@
 // src/analysis/terrain.ts
 import { contours } from 'd3-contour';
-import {
-  createBufferedBoundary,
-  localMetersToWgs84,
-  wgs84ToLocalMeters,
-  type UtmOrigin,
-} from '../geo/projection';
+import { localMetersToWgs84, wgs84ToLocalMeters, type UtmOrigin } from '../geo/projection';
+import { createBufferedBoundary } from '../geo/site-buffer';
 import type { TerrainGrid } from '../model/types';
 
 export type ContourIntervalM = 0.5 | 1 | 2 | 5 | 10;

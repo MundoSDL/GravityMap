@@ -15,13 +15,8 @@ import {
   tileXYToBBox,
 } from '../../src/data/tiles/tile-math';
 import { createMetricRectanglePolygon } from '../../src/geo/area';
-import {
-  computeUtmOrigin,
-  createBufferedBoundary,
-  featureIntersectsSite,
-  localMetersToWgs84,
-  wgs84ToLocalMeters,
-} from '../../src/geo/projection';
+import { computeUtmOrigin, localMetersToWgs84, wgs84ToLocalMeters } from '../../src/geo/projection';
+import { createBufferedBoundary, featureIntersectsSite } from '../../src/geo/site-buffer';
 import {
   buildTileCacheKey,
   clearTileCache,

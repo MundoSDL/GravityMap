@@ -1,5 +1,4 @@
 // src/ui/ExportDialog.tsx
-import { signal } from '@preact/signals';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import {
   Box,
@@ -20,6 +19,7 @@ import {
 } from '../data/analysis-loader';
 import { siteModel } from '../data/site-loader';
 import { terrainResult } from '../data/terrain-loader';
+import { loadWindRoseForLocation } from '../analysis/wind';
 import { exportSiteToDxfBlob } from '../export/dxf';
 import {
   DEFAULT_EXPORT_3D_OPTIONS,
@@ -53,15 +53,9 @@ import type {
   StyledLayerId,
 } from '../style/types';
 
-export const isExportDialogOpen = signal<boolean>(false);
+import { closeExportDialog, isExportDialogOpen } from './export-dialog-state';
 
-export function openExportDialog(): void {
-  isExportDialogOpen.value = true;
-}
-
-export function closeExportDialog(): void {
-  isExportDialogOpen.value = false;
-}
+export { closeExportDialog, isExportDialogOpen, openExportDialog } from './export-dialog-state';
 
 export type ExportCategoryMode = '2d' | '3d';
 
@@ -235,22 +229,6 @@ export function ExportDialog() {
 
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportError, setExportError] = useState<string | null>(null);
-
-  // Global Keyboard Shortcut: Ctrl/Cmd + E toggles modal, Escape closes
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && (e.key === 'e' || e.key === 'E')) {
-        e.preventDefault();
-        isExportDialogOpen.value = !isExportDialogOpen.value;
-      } else if (e.key === 'Escape' && isExportDialogOpen.value) {
-        e.preventDefault();
-        closeExportDialog();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
 
   const model = siteModel.value;
   const currentProjectName = projectName.value.trim() || 'Untitled Site Plan';
@@ -489,11 +467,7 @@ export function ExportDialog() {
     setIsExportingReport(true);
     setExportError(null);
     try {
-      const [{ exportSiteReportPdfBlob }, { loadWindRoseForLocation }] =
-        await Promise.all([
-          import('../export/report-pdf'),
-          import('../analysis/wind'),
-        ]);
+      const { exportSiteReportPdfBlob } = await import('../export/report-pdf');
 
       const seasonalWindRoses: Partial<
         Record<'DJF' | 'MAM' | 'JJA' | 'SON', NonNullable<typeof windRoseResult.value>>

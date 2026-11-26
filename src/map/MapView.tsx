@@ -1236,14 +1236,15 @@ export function MapView() {
         style={{
           position: 'absolute',
           left: '12px',
-          bottom: '12px',
+          // Sits on the row above MapLibre's attribution (which spans most of
+          // the bottom edge at 1280px) and left of the canvas scale bar (QA A4).
+          bottom: '40px',
           zIndex: 10,
           display: 'flex',
           flexDirection: 'column',
           gap: '6px',
           pointerEvents: 'none',
-          // Leave room for the bottom-right scale bar & attribution (QA A4).
-          maxWidth: 'min(420px, calc(100% - 220px))',
+          maxWidth: 'min(520px, calc(100% - 140px))',
         }}
       >
         {activeGestureLabel && (

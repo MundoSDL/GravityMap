@@ -355,4 +355,14 @@ describe('dedupeGeocodingResults (QA D1)', () => {
     ];
     expect(dedupeGeocodingResults(results)).toHaveLength(3);
   });
+
+  it('labels same-named distinct places with their type (Amman city vs governorate)', () => {
+    const results: GeocodingResult[] = [
+      { ...base, id: 'N1', name: 'Amman', lon: 35.924, lat: 31.9516, kind: 'city' },
+      { ...base, id: 'R1', name: 'Amman', lon: 36.252, lat: 31.63, kind: 'state' },
+      { ...base, id: 'X', name: 'Zarqa', lon: 36.09, lat: 32.07, kind: 'city' },
+    ];
+    const out = dedupeGeocodingResults(results);
+    expect(out.map((r) => r.subtitle)).toEqual(['City · Jordan', 'Region · Jordan', 'Jordan']);
+  });
 });

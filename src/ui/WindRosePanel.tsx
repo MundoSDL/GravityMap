@@ -285,7 +285,7 @@ export function WindRoseMapOverlay() {
       style={{
         position: 'absolute',
         // Sits above the single-line navigation shortcuts pill (QA A4).
-        bottom: '54px',
+        bottom: '72px',
         left: '12px',
         zIndex: 10,
         background: 'rgba(255, 255, 255, 0.94)',

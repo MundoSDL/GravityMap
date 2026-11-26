@@ -135,6 +135,11 @@ code,
   user-select: text;
 }
 
+/* Text widgets floating on the map follow the UI language again. */
+:root[dir='rtl'] .canvas-viewport .wind-map-overlay {
+  direction: rtl;
+}
+
 .workspace-grid {
   display: grid;
   grid-template-columns: 300px 1fr 320px;
@@ -157,6 +162,9 @@ code,
 }
 
 .canvas-viewport {
+  /* Map space stays left-to-right in Arabic: scale bars, north arrow and map
+     HUDs are geographic, not text flow. Arabic strings still shape RTL. */
+  direction: ltr;
   position: relative;
   background: var(--bg-canvas);
   display: flex;

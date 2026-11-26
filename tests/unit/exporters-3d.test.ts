@@ -3,18 +3,9 @@
 import { strFromU8, unzipSync } from 'fflate';
 import { parseSkp } from 'openskp';
 import { describe, expect, it } from 'vitest';
-import {
-  DEFAULT_EXPORT_3D_OPTIONS,
-  extractSite3DGeometry,
-} from '../../src/export/export-3d-types';
-import {
-  exportSiteToGlbBlob,
-  serializeSiteToGlbBytes,
-} from '../../src/export/glb';
-import {
-  exportSiteToObjZipBlob,
-  generateObjAndMtlStrings,
-} from '../../src/export/obj';
+import { DEFAULT_EXPORT_3D_OPTIONS, extractSite3DGeometry } from '../../src/export/export-3d-types';
+import { exportSiteToGlbBlob, serializeSiteToGlbBytes } from '../../src/export/glb';
+import { exportSiteToObjZipBlob, generateObjAndMtlStrings } from '../../src/export/obj';
 import {
   exportSiteTo3dmBlob,
   getRhino3dmModule,
@@ -22,18 +13,18 @@ import {
 } from '../../src/export/rhino3dm';
 import {
   exportSiteToSkpBlob,
+  SKP_MAX_TEXT_CHARS,
   serializeSiteToSkpBytes,
+  splitSkpTextLines,
 } from '../../src/export/skp';
+import { getCombinedAttribution } from '../../src/export/export-3d-types';
 import {
   exportSiteToStlBlob,
   serializeSiteToStlBytes,
   verifyStlWatertightAndNormals,
 } from '../../src/export/stl';
 import { createMetricRectanglePolygon } from '../../src/geo/area';
-import {
-  computeUtmOrigin,
-  localMetersToWgs84,
-} from '../../src/geo/projection';
+import { computeUtmOrigin, localMetersToWgs84 } from '../../src/geo/projection';
 import type {
   AreaProps,
   BuildingProps,
@@ -127,10 +118,7 @@ function buildFixture3DSiteModel(): SiteModel {
     },
     geometry: {
       type: 'LineString',
-      coordinates: [
-        localMetersToWgs84(-80, -35, origin),
-        localMetersToWgs84(80, -35, origin),
-      ],
+      coordinates: [localMetersToWgs84(-80, -35, origin), localMetersToWgs84(80, -35, origin)],
     },
   };
 
@@ -370,6 +358,47 @@ describe('Phase 6 — 3D CAD & 3D Printing Exporters (3DM, SKP, STL, OBJ+MTL, GL
       const blob = await exportSiteToSkpBlob(model);
       expect(blob.size).toBe(skpBytes.byteLength);
     });
+
+    it('splits long attribution (many sources, e.g. RLP parcels) into notes under the 255-char limit without losing text', () => {
+      const model = {
+        ...buildFixture3DSiteModel(),
+        sourcesUsed: [
+          'openfreemap',
+          'overture-buildings',
+          'overture-transportation',
+          'overture-base',
+          'aws-terrarium',
+          'open-meteo-archive',
+          'photon-osm',
+          'rlp-alkis',
+          'esri-world',
+          'rlp-dop20',
+        ],
+      };
+      const attribution = getCombinedAttribution(model.sourcesUsed);
+      expect(attribution.length).toBeGreaterThan(SKP_MAX_TEXT_CHARS);
+
+      const skpBytes = serializeSiteToSkpBytes(model, {
+        ...DEFAULT_EXPORT_3D_OPTIONS,
+        format: 'skp',
+      });
+      const arrayBuf = skpBytes.buffer.slice(
+        skpBytes.byteOffset,
+        skpBytes.byteOffset + skpBytes.byteLength,
+      ) as ArrayBuffer;
+      const texts = parseSkp(arrayBuf).root.texts.map((t) => t.text ?? '');
+      expect(texts.length).toBeGreaterThan(1);
+      expect(texts[0]).toMatch(/^GravityMap \(EPSG:/);
+      for (const t of texts) expect(t.length).toBeLessThanOrEqual(SKP_MAX_TEXT_CHARS);
+      const squash = (v: string) => v.replace(/[\s·|]+/g, '');
+      expect(squash(texts.join(' '))).toContain(squash(attribution));
+    });
+
+    it('splitSkpTextLines hard-wraps text with no separators', () => {
+      const lines = splitSkpTextLines('x'.repeat(600));
+      expect(lines.map((l) => l.length)).toEqual([254, 254, 92]);
+      expect(splitSkpTextLines('short')).toEqual(['short']);
+    });
   });
 
   describe('3. Binary STL Normal & Watertight 2-Manifold Validation', () => {
@@ -423,16 +452,8 @@ describe('Phase 6 — 3D CAD & 3D Printing Exporters (3DM, SKP, STL, OBJ+MTL, GL
       expect(report500.isWatertightManifold).toBe(true);
 
       // Compare first vertex X coordinate: at 1:500 in mm, coordinates are 2.0x the 1:1 meter value
-      const view1 = new DataView(
-        stlMeters.buffer,
-        stlMeters.byteOffset,
-        stlMeters.byteLength,
-      );
-      const view500 = new DataView(
-        stl1to500.buffer,
-        stl1to500.byteOffset,
-        stl1to500.byteLength,
-      );
+      const view1 = new DataView(stlMeters.buffer, stlMeters.byteOffset, stlMeters.byteLength);
+      const view500 = new DataView(stl1to500.buffer, stl1to500.byteOffset, stl1to500.byteLength);
       const xMeters = view1.getFloat32(84 + 12, true);
       const x500Mm = view500.getFloat32(84 + 12, true);
       expect(Math.abs(x500Mm - xMeters * 2)).toBeLessThan(1e-3);
@@ -477,11 +498,7 @@ describe('Phase 6 — 3D CAD & 3D Printing Exporters (3DM, SKP, STL, OBJ+MTL, GL
       expect(glbBytes.byteLength).toBeGreaterThan(500);
       expect(glbBytes.byteLength % 4).toBe(0);
 
-      const view = new DataView(
-        glbBytes.buffer,
-        glbBytes.byteOffset,
-        glbBytes.byteLength,
-      );
+      const view = new DataView(glbBytes.buffer, glbBytes.byteOffset, glbBytes.byteLength);
       const magic = view.getUint32(0, true);
       const version = view.getUint32(4, true);
       const totalLen = view.getUint32(8, true);
@@ -509,9 +526,7 @@ describe('Phase 6 — 3D CAD & 3D Printing Exporters (3DM, SKP, STL, OBJ+MTL, GL
 
       expect(gltf.asset.version).toBe('2.0');
       expect(gltf.asset.extras.origin.utmEpsg).toBe('EPSG:32632');
-      expect(gltf.asset.extras.attribution).toContain(
-        'OpenStreetMap contributors',
-      );
+      expect(gltf.asset.extras.attribution).toContain('OpenStreetMap contributors');
 
       const nodeNames = gltf.nodes.map((n) => n.name);
       expect(nodeNames).toContain('buildings');
@@ -526,9 +541,7 @@ describe('Phase 6 — 3D CAD & 3D Printing Exporters (3DM, SKP, STL, OBJ+MTL, GL
       // Also verify geometry extraction helper metrics
       const extracted = extractSite3DGeometry(model);
       expect(extracted.buildings).toHaveLength(2);
-      expect(extracted.buildings[0]?.topZ).toBeGreaterThan(
-        extracted.buildings[0]?.baseZ ?? 0,
-      );
+      expect(extracted.buildings[0]?.topZ).toBeGreaterThan(extracted.buildings[0]?.baseZ ?? 0);
     });
   });
 });

@@ -4,6 +4,7 @@ import * as Comlink from 'comlink';
 import { computeHeightSourceStats } from '../model/height-rules';
 import { createBufferedBoundary } from '../geo/projection';
 import {
+  detectParcelRegion,
   fetchRegionalParcelsForBbox,
   importUserParcelFileContent,
 } from './adapters/parcels';
@@ -30,6 +31,12 @@ export const siteModel = signal<SiteModel | null>(null);
 export const isLoadingSite = signal<boolean>(false);
 export const loadSteps = signal<LoadStepProgress[]>([]);
 export const loadError = signal<string | null>(null);
+/** Result of the background official-parcel WFS load (only set for regions with a WFS). */
+export const parcelLoadStatus = signal<string | null>(null);
+
+/** Optional CORS proxy for parcel WFS requests, set at build time (see proxy/wrangler.toml). */
+const CORS_PROXY_URL: string | undefined =
+  import.meta.env.VITE_CORS_PROXY_URL?.trim() || undefined;
 
 export const layerVisibility = signal<Record<LayerId, boolean>>({
   building: true,
@@ -152,6 +159,7 @@ export async function loadSiteForBoundary(
   jobCounter += 1;
   const jobId = `job-${Date.now()}-${jobCounter}`;
   activeJobId = jobId;
+  parcelLoadStatus.value = null;
 
   isLoadingSite.value = true;
   loadError.value = null;
@@ -218,8 +226,16 @@ export async function loadSiteForBoundary(
           bbox,
           result.origin.lat,
           result.origin.lon,
+          CORS_PROXY_URL,
         );
         const current = siteModel.value;
+        const region = detectParcelRegion(result.origin.lat, result.origin.lon);
+        if (
+          current?.id === result.id &&
+          (region === 'rlp-alkis' || region === 'lux-cadastre')
+        ) {
+          parcelLoadStatus.value = parcelRes.statusMessage;
+        }
         if (
           current &&
           current.id === result.id &&

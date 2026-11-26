@@ -32,6 +32,9 @@ jobs:
 
       - name: Build production site
         run: npm run build
+        env:
+          # Optional public URL of the parcel CORS proxy Worker (repo Settings → Variables → Actions).
+          VITE_CORS_PROXY_URL: ${{ vars.VITE_CORS_PROXY_URL }}
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

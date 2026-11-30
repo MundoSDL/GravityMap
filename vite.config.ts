@@ -1,6 +1,17 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
 import { DATA_ORIGINS } from './src/data/csp-origins';
+
+/**
+ * Absolute path of the MapLibre RTL text plugin build. The package's "exports" map hides
+ * dist/, so resolve the package entry (wherever npm/pnpm installed it) and step to dist/.
+ */
+function rtlTextPluginPath(): string {
+  const entry = createRequire(import.meta.url).resolve('@mapbox/mapbox-gl-rtl-text');
+  return resolve(dirname(entry), '../dist/mapbox-gl-rtl-text.js');
+}
 
 function originOf(url: string | undefined): string | null {
   if (!url?.trim()) return null;
@@ -58,6 +69,10 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     plugins: [preact(), contentSecurityPolicy(env.VITE_CORS_PROXY_URL)],
+    resolve: {
+      // Regex so the `?url` suffix in src/map/rtl-text.ts is kept after the path swap.
+      alias: [{ find: /^@gravitymap\/rtl-text-plugin(?=\?|$)/, replacement: rtlTextPluginPath() }],
+    },
     worker: {
       format: 'es',
     },

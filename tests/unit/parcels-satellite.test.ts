@@ -5,11 +5,13 @@ import {
   buildLuxembourgParcelWfsUrl,
   buildRlpAlkisWfsUrl,
   detectParcelRegion,
+  fetchRegionalParcelsForBbox,
   importUserParcelFileContent,
   parseRlpAlkisGmlToFeatures,
 } from '../../src/data/adapters/parcels';
 import { DATA_SOURCES, getSourceMetadata } from '../../src/data/sources';
 import { wgs84ToJtm } from '../../src/geo/jordan';
+import { setLocale, t } from '../../src/i18n';
 import {
   SATELLITE_LAYER_ID,
   SATELLITE_PROVIDERS,
@@ -110,6 +112,25 @@ describe('Phase 7 — Multi-Provider Satellite Imagery & Cadastral Parcels', () 
     const luxUrl = buildLuxembourgParcelWfsUrl([6.128, 49.609, 6.135, 49.614]);
     expect(luxUrl).toContain('wfs.geoportail.lu/cadastre_wfs');
     expect(luxUrl).toContain('TYPENAMES=cp:CadastralParcel');
+  });
+
+  it('returns parcel status as a translation key with an English message', async () => {
+    const amman = await fetchRegionalParcelsForBbox([35.9, 31.9, 35.95, 31.96], 31.95, 35.92);
+    expect(amman.status.key).toBe('parcelStatusJordan');
+    expect(amman.statusMessage).toContain('Jordan DLS cadastral parcels');
+
+    const paris = await fetchRegionalParcelsForBbox([2.34, 48.85, 2.36, 48.86], 48.856, 2.352);
+    expect(paris.status.key).toBe('parcelStatusUnsupportedRegion');
+
+    try {
+      await setLocale('de');
+      expect(t(paris.status.key, paris.status.params)).toContain('Rheinland-Pfalz');
+      // statusMessage stays English whatever the UI language is.
+      const again = await fetchRegionalParcelsForBbox([2.34, 48.85, 2.36, 48.86], 48.856, 2.352);
+      expect(again.statusMessage).toContain('Rhineland-Palatinate');
+    } finally {
+      await setLocale('en');
+    }
   });
 
   it('parses RLP ALKIS GML <ave:Flurstueck> responses into normalized ParcelProps features with area_m2 > 0', () => {

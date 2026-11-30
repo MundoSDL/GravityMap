@@ -267,4 +267,35 @@ export const AR: TranslationDict = {
   windPrevailingShort: 'السائدة:',
   windOverlayTitle: 'الرياح ({season})',
   windHideOverlay: 'إخفاء وردة الرياح من الخريطة',
+
+  placeKindCountry: 'دولة',
+  placeKindState: 'منطقة',
+  placeKindCounty: 'مقاطعة',
+  placeKindCity: 'مدينة',
+  placeKindDistrict: 'حي',
+  placeKindLocality: 'بلدة',
+  placeKindStreet: 'شارع',
+  placeKindHouse: 'عنوان',
+
+  overtureReleaseLabel: 'Overture {release}',
+  overtureReleaseTitle: 'إصدار بيانات Overture Maps المستخدم للمباني والطرق واستعمالات الأراضي',
+
+  chunkLoadFailedExport: 'تعذّر تحميل نافذة التصدير. أعد تحميل الصفحة لتحديث GravityMap.',
+  chunkLoadFailedLocale: 'تعذّر تحميل هذه اللغة. أعد تحميل الصفحة لتحديث GravityMap.',
+  chunkLoadFailed3d: 'تعذّر تحميل العرض ثلاثي الأبعاد. أعد تحميل الصفحة لتحديث GravityMap.',
+  dismissNotice: 'إغلاق',
+  reloadPageBtn: 'إعادة التحميل',
+
+  parcelStatusJordan:
+    'قطع الأراضي المساحية لدائرة الأراضي والمساحة (الأردن): استورد حدود القطع من ملف GeoJSON أو DXF محلي (WGS84 / JTM EPSG:28193).',
+  parcelStatusUnsupportedRegion:
+    'قطع الأراضي الرسمية عبر WFS متاحة لولاية راينلاند بفالز (ألمانيا) ولوكسمبورغ. استورد قطع الأراضي من ملف GeoJSON/DXF لهذا الموقع.',
+  parcelStatusCached: 'تم تحميل {count} قطعة أرض رسمية من الذاكرة المؤقتة.',
+  parcelStatusHttpError:
+    'أعادت خدمة WFS الرسمية لقطع الأراضي ({region}) الرمز HTTP {status}. يمكنك استيراد ملف قطع أراضٍ بصيغة GeoJSON أو DXF.',
+  parcelStatusLoaded: 'تم تحميل {count} قطعة أرض مساحية رسمية ({source}).',
+  parcelStatusEmpty:
+    'لم تُرجَع أي قطع أراضٍ رسمية لهذا النطاق. يمكنك استيراد ملف قطع أراضٍ بصيغة GeoJSON أو DXF.',
+  parcelStatusUnreachable:
+    'خدمة WFS الرسمية لقطع الأراضي غير متاحة أو محجوبة بسبب CORS. اضبط وكيل CORS أو استورد ملف قطع أراضٍ محلياً بصيغة GeoJSON/DXF.',
 };

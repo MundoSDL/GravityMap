@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { showAppNotice } from './app-notice';
 import { getUniqueDataSources } from '../data/sources';
 import {
   currentLocale,
@@ -86,7 +87,11 @@ export function LanguageSwitcher() {
             type="button"
             data-testid={`lang-btn-${loc}`}
             aria-pressed={isSelected}
-            onClick={() => void setLocale(loc)}
+            onClick={() => {
+              void setLocale(loc).then((ok) => {
+                if (!ok) showAppNotice('chunkLoadFailedLocale');
+              });
+            }}
             title={`${t('languageLabel')}: ${LOCALE_LABELS[loc]}`}
             style={{
               padding: '3px 8px',
@@ -158,6 +163,14 @@ export function ProjectAndHelpModals({
       void refreshCacheStats();
     }
   }, [projectOpen, refreshCacheStats]);
+
+  // Revert the "Copied!" label after 2 s so a second copy gives fresh feedback;
+  // the timer is cleared if the modal closes or unmounts first.
+  useEffect(() => {
+    if (!debugCopied) return;
+    const timer = setTimeout(() => setDebugCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [debugCopied]);
 
   useEffect(() => {
     if (!projectOpen && !aboutOpen) return;
@@ -235,8 +248,6 @@ export function ProjectAndHelpModals({
     }
     setDebugCopied(true);
     setStatusNotice(t('debugCopiedMsg'));
-    // Revert the button label so a second copy gives fresh feedback.
-    setTimeout(() => setDebugCopied(false), 2000);
   };
 
   if (!projectOpen && !aboutOpen) {

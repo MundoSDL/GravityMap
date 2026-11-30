@@ -6,6 +6,7 @@ import { isLocationInJordan, JTM_EPSG, JTM_PROJ4_DEF } from '../../geo/jordan';
 import { getUtmProjDef } from '../../geo/projection';
 import type { ParcelProps } from '../../model/types';
 import type { DataSourceId } from '../sources';
+import { translateIn, type TranslationKey } from '../../i18n';
 
 export type ParcelRegionId = 'rlp-alkis' | 'lux-cadastre' | 'jordan-dls' | 'generic';
 
@@ -598,6 +599,19 @@ async function setCachedParcels(key: string, entry: CachedParcelEntry): Promise<
   }
 }
 
+/** A parcel-load status as a translation key plus placeholder values. */
+export interface ParcelLoadStatus {
+  key: TranslationKey;
+  params?: Record<string, string | number>;
+}
+
+function parcelStatus(
+  key: TranslationKey,
+  params?: Record<string, string | number>,
+): { status: ParcelLoadStatus; statusMessage: string } {
+  return { status: { key, params }, statusMessage: translateIn('en', key, params) };
+}
+
 /**
  * Attempts to fetch official cadastral parcels for the given site bounding box from regional open WFS
  * endpoints (`rlp-alkis` or `lux-cadastre`) with 7-day IndexedDB caching and a 6-second timeout.
@@ -611,7 +625,10 @@ export async function fetchRegionalParcelsForBbox(
 ): Promise<{
   features: GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, NormalizedParcelProps>[];
   sourceId: DataSourceId | null;
+  /** English text of `status` (kept for logs and tests). */
   statusMessage: string;
+  /** Translatable form of the status for the UI. */
+  status: ParcelLoadStatus;
 }> {
   const region = detectParcelRegion(centerLat, centerLon);
 
@@ -619,8 +636,7 @@ export async function fetchRegionalParcelsForBbox(
     return {
       features: [],
       sourceId: null,
-      statusMessage:
-        'Jordan DLS cadastral parcels: import local GeoJSON or DXF (WGS84 / JTM EPSG:28193) parcel boundaries.',
+      ...parcelStatus('parcelStatusJordan'),
     };
   }
 
@@ -628,8 +644,7 @@ export async function fetchRegionalParcelsForBbox(
     return {
       features: [],
       sourceId: null,
-      statusMessage:
-        'Official WFS parcels are configured for Rhineland-Palatinate (DE) & Luxembourg. Import GeoJSON/DXF parcels for this site.',
+      ...parcelStatus('parcelStatusUnsupportedRegion'),
     };
   }
 
@@ -639,7 +654,7 @@ export async function fetchRegionalParcelsForBbox(
     return {
       features: cached.features,
       sourceId: cached.sourceId,
-      statusMessage: `Loaded ${cached.features.length} official parcels from cache.`,
+      ...parcelStatus('parcelStatusCached', { count: cached.features.length }),
     };
   }
 
@@ -662,7 +677,7 @@ export async function fetchRegionalParcelsForBbox(
       return {
         features: [],
         sourceId: null,
-        statusMessage: `Official ${region} parcel WFS returned HTTP ${response.status}. You can import a GeoJSON or DXF parcel file.`,
+        ...parcelStatus('parcelStatusHttpError', { region, status: response.status }),
       };
     }
 
@@ -701,17 +716,15 @@ export async function fetchRegionalParcelsForBbox(
     return {
       features,
       sourceId: features.length > 0 ? sourceId : null,
-      statusMessage:
-        features.length > 0
-          ? `Loaded ${features.length} official cadastral parcels (${sourceId}).`
-          : 'No official parcels returned for this bounding box. You can import a GeoJSON or DXF parcel file.',
+      ...(features.length > 0
+        ? parcelStatus('parcelStatusLoaded', { count: features.length, source: sourceId })
+        : parcelStatus('parcelStatusEmpty')),
     };
   } catch {
     return {
       features: [],
       sourceId: null,
-      statusMessage:
-        'Official parcel WFS unreachable or blocked by CORS. Configure the CORS proxy or import a local GeoJSON/DXF parcel file.',
+      ...parcelStatus('parcelStatusUnreachable'),
     };
   } finally {
     clearTimeout(timeoutId);

@@ -8,6 +8,8 @@
  * - In-memory cache keyed by `${source}:${normalizedQuery}` to minimize remote network hits.
  */
 
+import { t, type TranslationKey } from '../i18n';
+
 export interface GeocodingResult {
   id: string;
   name: string;
@@ -25,15 +27,16 @@ export const MIN_QUERY_LENGTH = 3;
 /** Results with the same label closer than this (degrees, ~5 km) are treated as one place. */
 export const DEDUPE_DISTANCE_DEG = 0.05;
 
-const PLACE_KIND_LABELS: Record<string, string> = {
-  country: 'Country',
-  state: 'Region',
-  county: 'County',
-  city: 'City',
-  district: 'District',
-  locality: 'Locality',
-  street: 'Street',
-  house: 'Address',
+/** Place types that get a translated prefix when two results share a label. */
+const PLACE_KIND_KEYS: Record<string, TranslationKey> = {
+  country: 'placeKindCountry',
+  state: 'placeKindState',
+  county: 'placeKindCounty',
+  city: 'placeKindCity',
+  district: 'placeKindDistrict',
+  locality: 'placeKindLocality',
+  street: 'placeKindStreet',
+  house: 'placeKindHouse',
 };
 
 const resultLabel = (r: GeocodingResult): string =>
@@ -54,7 +57,8 @@ export function dedupeGeocodingResults(results: GeocodingResult[]): GeocodingRes
     labelCounts.set(resultLabel(r), (labelCounts.get(resultLabel(r)) ?? 0) + 1);
   }
   return kept.map((r) => {
-    const kindLabel = r.kind ? PLACE_KIND_LABELS[r.kind] : undefined;
+    const kindKey = r.kind ? PLACE_KIND_KEYS[r.kind] : undefined;
+    const kindLabel = kindKey ? t(kindKey) : undefined;
     if ((labelCounts.get(resultLabel(r)) ?? 0) < 2 || !kindLabel) return r;
     return { ...r, subtitle: r.subtitle ? `${kindLabel} · ${r.subtitle}` : kindLabel };
   });
@@ -63,10 +67,10 @@ export function dedupeGeocodingResults(results: GeocodingResult[]): GeocodingRes
 function dropNearbyDuplicates(results: GeocodingResult[]): GeocodingResult[] {
   const kept: GeocodingResult[] = [];
   for (const result of results) {
-    const label = `${result.name.toLowerCase()}|${(result.subtitle ?? '').toLowerCase()}`;
+    const label = resultLabel(result);
     const isDuplicate = kept.some(
       (k) =>
-        `${k.name.toLowerCase()}|${(k.subtitle ?? '').toLowerCase()}` === label &&
+        resultLabel(k) === label &&
         Math.abs(k.lon - result.lon) < DEDUPE_DISTANCE_DEG &&
         Math.abs(k.lat - result.lat) < DEDUPE_DISTANCE_DEG,
     );

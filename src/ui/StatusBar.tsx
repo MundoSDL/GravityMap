@@ -1,6 +1,7 @@
 // src/ui/StatusBar.tsx
 import { getAttributionsForSources } from '../data/sources';
 import { OVERTURE_LATEST_RELEASE } from '../data/overture';
+import { t } from '../i18n';
 import { siteModel } from '../data/site-loader';
 import {
   SATELLITE_PROVIDERS,
@@ -92,10 +93,10 @@ export function StatusBar() {
         <span
           class="mono"
           data-testid="status-overture-release"
-          title="Overture Maps data release used for buildings, roads and land use"
+          title={t('overtureReleaseTitle')}
           style={{ whiteSpace: 'nowrap' }}
         >
-          Overture {OVERTURE_LATEST_RELEASE}
+          {t('overtureReleaseLabel', { release: OVERTURE_LATEST_RELEASE })}
         </span>
       </div>
 

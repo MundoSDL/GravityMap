@@ -270,4 +270,38 @@ export const DE: TranslationDict = {
   windPrevailingShort: 'Vorh.:',
   windOverlayTitle: 'Wind ({season})',
   windHideOverlay: 'Windrose auf der Karte ausblenden',
+
+  placeKindCountry: 'Land',
+  placeKindState: 'Region',
+  placeKindCounty: 'Kreis',
+  placeKindCity: 'Stadt',
+  placeKindDistrict: 'Stadtteil',
+  placeKindLocality: 'Ort',
+  placeKindStreet: 'Straße',
+  placeKindHouse: 'Adresse',
+
+  overtureReleaseLabel: 'Overture {release}',
+  overtureReleaseTitle: 'Overture-Maps-Datenrelease für Gebäude, Straßen und Landnutzung',
+
+  chunkLoadFailedExport:
+    'Der Exportdialog konnte nicht geladen werden. Laden Sie die Seite neu, um GravityMap zu aktualisieren.',
+  chunkLoadFailedLocale:
+    'Diese Sprache konnte nicht geladen werden. Laden Sie die Seite neu, um GravityMap zu aktualisieren.',
+  chunkLoadFailed3d:
+    'Die 3D-Ansicht konnte nicht geladen werden. Laden Sie die Seite neu, um GravityMap zu aktualisieren.',
+  dismissNotice: 'Schließen',
+  reloadPageBtn: 'Neu laden',
+
+  parcelStatusJordan:
+    'Katasterflurstücke Jordanien (DLS): lokale GeoJSON- oder DXF-Flurstücksgrenzen importieren (WGS84 / JTM EPSG:28193).',
+  parcelStatusUnsupportedRegion:
+    'Amtliche WFS-Flurstücke sind für Rheinland-Pfalz (DE) und Luxemburg eingerichtet. Importieren Sie für diesen Standort GeoJSON-/DXF-Flurstücke.',
+  parcelStatusCached: '{count} amtliche Flurstücke aus dem Cache geladen.',
+  parcelStatusHttpError:
+    'Der amtliche Flurstücks-WFS ({region}) antwortete mit HTTP {status}. Sie können eine GeoJSON- oder DXF-Flurstücksdatei importieren.',
+  parcelStatusLoaded: '{count} amtliche Katasterflurstücke geladen ({source}).',
+  parcelStatusEmpty:
+    'Für diesen Ausschnitt wurden keine amtlichen Flurstücke geliefert. Sie können eine GeoJSON- oder DXF-Flurstücksdatei importieren.',
+  parcelStatusUnreachable:
+    'Der amtliche Flurstücks-WFS ist nicht erreichbar oder durch CORS blockiert. Richten Sie den CORS-Proxy ein oder importieren Sie eine lokale GeoJSON-/DXF-Flurstücksdatei.',
 };

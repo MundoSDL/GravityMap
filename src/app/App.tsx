@@ -39,6 +39,7 @@ import {
   openProjectModal,
 } from '../ui/ProjectAndHelpModals';
 import { StatusBar } from '../ui/StatusBar';
+import { AppNoticeBanner, showAppNotice } from '../ui/app-notice';
 import { MapView } from '../map/MapView';
 
 export function App() {
@@ -65,15 +66,22 @@ export function App() {
         .catch((err: unknown) => {
           console.error('Failed to load the export dialog', err);
           closeExportDialog();
+          showAppNotice('chunkLoadFailedExport');
         });
     }
   }, [exportDialogOpen, ExportDialogComponent]);
 
   useEffect(() => {
     if (viewMode === '3d' && !ThreeViewComponent) {
-      void import('../three/ThreeView').then((mod) => {
-        setThreeViewComponent(() => mod.ThreeView);
-      });
+      import('../three/ThreeView')
+        .then((mod) => {
+          setThreeViewComponent(() => mod.ThreeView);
+        })
+        .catch((err: unknown) => {
+          console.error('Failed to load the 3D view', err);
+          setViewMode('2d');
+          showAppNotice('chunkLoadFailed3d');
+        });
     }
   }, [viewMode, ThreeViewComponent]);
 
@@ -466,6 +474,7 @@ export function App() {
       </main>
 
       <StatusBar />
+      <AppNoticeBanner />
       {ExportDialogComponent && <ExportDialogComponent />}
       <ProjectAndHelpModals
         onImportParcelsContent={(content, filename) => {

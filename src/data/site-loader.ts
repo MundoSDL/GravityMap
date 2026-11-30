@@ -7,6 +7,7 @@ import {
   fetchRegionalParcelsForBbox,
   importUserParcelFileContent,
 } from './adapters/parcels';
+import type { ParcelLoadStatus } from './adapters/parcels';
 import type {
   BuildingProps,
   HeightSource,
@@ -39,7 +40,7 @@ export const isLoadingSite = signal<boolean>(false);
 export const loadSteps = signal<LoadStepProgress[]>([]);
 export const loadError = signal<string | null>(null);
 /** Result of the background official-parcel WFS load (only set for regions with a WFS). */
-export const parcelLoadStatus = signal<string | null>(null);
+export const parcelLoadStatus = signal<ParcelLoadStatus | null>(null);
 
 /** Optional CORS proxy for parcel WFS requests, set at build time (see proxy/wrangler.toml). */
 const CORS_PROXY_URL: string | undefined =
@@ -243,7 +244,7 @@ export async function loadSiteForBoundary(
           current?.id === result.id &&
           (region === 'rlp-alkis' || region === 'lux-cadastre')
         ) {
-          parcelLoadStatus.value = parcelRes.statusMessage;
+          parcelLoadStatus.value = parcelRes.status;
         }
         if (
           current &&

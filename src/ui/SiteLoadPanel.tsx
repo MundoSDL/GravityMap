@@ -630,7 +630,7 @@ export function SiteLoadPanel() {
                   color: 'var(--text-secondary)',
                 }}
               >
-                {parcelLoadStatus.value}
+                {t(parcelLoadStatus.value.key, parcelLoadStatus.value.params)}
               </div>
             )}
           </div>

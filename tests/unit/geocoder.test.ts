@@ -1,5 +1,6 @@
 // tests/unit/geocoder.test.ts
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { setLocale } from '../../src/i18n';
 import {
   searchPhoton,
   searchNominatim,
@@ -364,5 +365,21 @@ describe('dedupeGeocodingResults (QA D1)', () => {
     ];
     const out = dedupeGeocodingResults(results);
     expect(out.map((r) => r.subtitle)).toEqual(['City · Jordan', 'Region · Jordan', 'Jordan']);
+  });
+
+  it('translates the place-type prefix into the active UI language', async () => {
+    const results: GeocodingResult[] = [
+      { ...base, id: 'N1', name: 'Amman', lon: 35.924, lat: 31.9516, kind: 'city' },
+      { ...base, id: 'R1', name: 'Amman', lon: 36.252, lat: 31.63, kind: 'state' },
+    ];
+    try {
+      expect(await setLocale('de')).toBe(true);
+      expect(dedupeGeocodingResults(results).map((r) => r.subtitle)).toEqual([
+        'Stadt · Jordan',
+        'Region · Jordan',
+      ]);
+    } finally {
+      await setLocale('en');
+    }
   });
 });

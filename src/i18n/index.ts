@@ -275,6 +275,41 @@ const EN = {
   windPrevailingShort: 'Prev:',
   windOverlayTitle: 'Wind ({season})',
   windHideOverlay: 'Hide Wind Rose on Map',
+
+  // Geocoder place types (prefix for same-named results)
+  placeKindCountry: 'Country',
+  placeKindState: 'Region',
+  placeKindCounty: 'County',
+  placeKindCity: 'City',
+  placeKindDistrict: 'District',
+  placeKindLocality: 'Locality',
+  placeKindStreet: 'Street',
+  placeKindHouse: 'Address',
+
+  // Status bar
+  overtureReleaseLabel: 'Overture {release}',
+  overtureReleaseTitle: 'Overture Maps data release used for buildings, roads and land use',
+
+  // Lazy-loaded chunks that fail after a redeploy
+  chunkLoadFailedExport: "Couldn't load the export dialog. Reload the page to update GravityMap.",
+  chunkLoadFailedLocale: "Couldn't load that language. Reload the page to update GravityMap.",
+  chunkLoadFailed3d: "Couldn't load the 3D view. Reload the page to update GravityMap.",
+  dismissNotice: 'Dismiss',
+  reloadPageBtn: 'Reload',
+
+  // Official parcel WFS status
+  parcelStatusJordan:
+    'Jordan DLS cadastral parcels: import local GeoJSON or DXF (WGS84 / JTM EPSG:28193) parcel boundaries.',
+  parcelStatusUnsupportedRegion:
+    'Official WFS parcels are configured for Rhineland-Palatinate (DE) & Luxembourg. Import GeoJSON/DXF parcels for this site.',
+  parcelStatusCached: 'Loaded {count} official parcels from cache.',
+  parcelStatusHttpError:
+    'Official {region} parcel WFS returned HTTP {status}. You can import a GeoJSON or DXF parcel file.',
+  parcelStatusLoaded: 'Loaded {count} official cadastral parcels ({source}).',
+  parcelStatusEmpty:
+    'No official parcels returned for this bounding box. You can import a GeoJSON or DXF parcel file.',
+  parcelStatusUnreachable:
+    'Official parcel WFS unreachable or blocked by CORS. Configure the CORS proxy or import a local GeoJSON/DXF parcel file.',
 } as const;
 
 export type TranslationKey = keyof typeof EN;
@@ -324,10 +359,14 @@ let pendingLocale: LocaleId | null = null;
  * are lazy-loaded, so the switch happens once the dictionary is available; the
  * returned promise resolves after the switch. If another `setLocale` call
  * happens in the meantime, the most recent one wins.
+ *
+ * Resolves to `false` only when the dictionary chunk failed to load (e.g. a tab
+ * left open across a redeploy requests a chunk hash that no longer exists), so
+ * the caller can tell the user to reload. The current language is kept then.
  */
-export async function setLocale(locale: LocaleId): Promise<void> {
+export async function setLocale(locale: LocaleId): Promise<boolean> {
   if (locale !== 'en' && locale !== 'de' && locale !== 'ar') {
-    return;
+    return true;
   }
   pendingLocale = locale;
   if (!loadedDicts[locale]) {
@@ -336,13 +375,14 @@ export async function setLocale(locale: LocaleId): Promise<void> {
     } catch (err) {
       console.error(`Failed to load the ${locale} translations`, err);
       if (pendingLocale === locale) pendingLocale = null;
-      return;
+      return false;
     }
   }
-  if (pendingLocale !== locale) return;
+  if (pendingLocale !== locale) return true;
   pendingLocale = null;
   currentLocale.value = locale;
   applyDocumentLocale(locale);
+  return true;
 }
 
 /**
@@ -351,7 +391,18 @@ export async function setLocale(locale: LocaleId): Promise<void> {
  * placeholders in the translated string.
  */
 export function t(key: TranslationKey, params?: Record<string, string | number>): string {
-  const locale = currentLocale.value;
+  return translateIn(currentLocale.value, key, params);
+}
+
+/**
+ * Like `t()`, but for a fixed locale instead of the active one (falls back to
+ * English if that dictionary isn't loaded). Useful for English log/test text.
+ */
+export function translateIn(
+  locale: LocaleId,
+  key: TranslationKey,
+  params?: Record<string, string | number>,
+): string {
   const dict: TranslationDict = loadedDicts[locale] ?? EN;
   const text: string = dict[key] ?? EN[key];
   if (!params) return text;

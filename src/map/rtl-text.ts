@@ -3,8 +3,9 @@ import * as maplibregl from 'maplibre-gl';
 // Self-hosted (BSD-2-Clause) so Arabic/Hebrew labels shape correctly without a
 // third-party CDN. `?url` makes Vite emit it as a hashed asset that resolves
 // under the GitHub Pages subpath (`base: './'`).
-// The package's "exports" map hides dist/, so import the file by path.
-import rtlTextPluginUrl from '../../node_modules/@mapbox/mapbox-gl-rtl-text/dist/mapbox-gl-rtl-text.js?url';
+// The package's "exports" map hides dist/; `@gravitymap/rtl-text-plugin` is an alias
+// set in vite.config.ts that resolves the real install location of the dist build.
+import rtlTextPluginUrl from '@gravitymap/rtl-text-plugin?url';
 
 /**
  * Registers MapLibre's RTL text plugin once per page so Arabic street and

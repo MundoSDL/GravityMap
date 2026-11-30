@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { handleProxyRequest, resolveAllowedOrigin } from '../../proxy/src/index';
+import {
+  handleProxyRequest,
+  limitBodySize,
+  MAX_BODY_BYTES,
+  resolveAllowedOrigin,
+} from '../../proxy/src/index';
 
 const PROD_ENV = { ALLOWED_ORIGIN: 'https://mundosdl.github.io' };
 const TARGET = 'https://geo5.service24.rlp.de/wfs/alkis_rp.fcgi?SERVICE=WFS';
@@ -118,5 +123,51 @@ describe('CORS proxy upstream handling', () => {
     );
     const res = await handleProxyRequest(req('https://mundosdl.github.io'), PROD_ENV);
     expect(res.status).toBe(502);
+  });
+
+  it('passes a timeout signal upstream and returns 504 when it fires', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      throw new DOMException('The operation timed out.', 'TimeoutError');
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await handleProxyRequest(req('https://mundosdl.github.io'), PROD_ENV);
+    expect(res.status).toBe(504);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('rejects upstream bodies whose Content-Length exceeds the cap', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('x', {
+            status: 200,
+            headers: { 'Content-Length': String(MAX_BODY_BYTES + 1) },
+          }),
+      ),
+    );
+    const res = await handleProxyRequest(req('https://mundosdl.github.io'), PROD_ENV);
+    expect(res.status).toBe(502);
+    expect(await res.text()).toBe('upstream response too large');
+  });
+});
+
+describe('limitBodySize', () => {
+  const streamOf = (...chunks: number[]) =>
+    new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const n of chunks) controller.enqueue(new Uint8Array(n));
+        controller.close();
+      },
+    });
+
+  it('passes bodies within the limit through unchanged', async () => {
+    const out = await new Response(limitBodySize(streamOf(4, 6), 10)).arrayBuffer();
+    expect(out.byteLength).toBe(10);
+  });
+
+  it('errors the stream once the limit is exceeded (no Content-Length needed)', async () => {
+    await expect(new Response(limitBodySize(streamOf(6, 6), 10)).arrayBuffer()).rejects.toThrow();
   });
 });

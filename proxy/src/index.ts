@@ -6,6 +6,7 @@
 // - Only HTTPS requests to the hosts in ALLOWED_HOSTS are forwarded.
 // - Only `Content-Type` is passed through from upstream.
 // - Only 2xx responses are cached.
+// - Upstream requests time out after UPSTREAM_TIMEOUT_MS and bodies are capped at MAX_BODY_BYTES.
 
 export interface ProxyEnv {
   /** Comma-separated list of exact origins, e.g. `https://mundosdl.github.io`. */
@@ -31,6 +32,10 @@ export const ALLOWED_HOSTS: ReadonlySet<string> = new Set([
 ]);
 
 const CACHE_TTL_S = 86400;
+/** Upper bound for the whole upstream request, body included. */
+export const UPSTREAM_TIMEOUT_MS = 15_000;
+/** Largest upstream body the proxy will relay (a WFS page for a 9 km² site is well below this). */
+export const MAX_BODY_BYTES = 25 * 1024 * 1024;
 const USER_AGENT = 'GravityMap-CORS-Proxy/1.0 (+https://github.com/MundoSDL/gravitymap)';
 const LOCALHOST_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
 
@@ -73,6 +78,29 @@ function textResponse(body: string, status: number, origin: string | null): Resp
     headers['Access-Control-Allow-Origin'] = origin;
   }
   return new Response(body, { status, headers });
+}
+
+/**
+ * Passes a body through unchanged but errors the stream once more than `maxBytes`
+ * have gone by, for upstreams that send no (or a wrong) `Content-Length`.
+ */
+export function limitBodySize(
+  body: ReadableStream<Uint8Array>,
+  maxBytes: number,
+): ReadableStream<Uint8Array> {
+  let seen = 0;
+  return body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        seen += chunk.byteLength;
+        if (seen > maxBytes) {
+          controller.error(new Error('upstream response too large'));
+          return;
+        }
+        controller.enqueue(chunk);
+      },
+    }),
+  );
 }
 
 export async function handleProxyRequest(req: Request, env?: ProxyEnv): Promise<Response> {
@@ -120,6 +148,7 @@ export async function handleProxyRequest(req: Request, env?: ProxyEnv): Promise<
 
   const fetchInit: CloudflareRequestInit = {
     method: 'GET',
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     headers: {
       Accept: req.headers.get('Accept') ?? 'application/xml, application/json, text/xml, */*',
       'User-Agent': USER_AGENT,
@@ -134,8 +163,18 @@ export async function handleProxyRequest(req: Request, env?: ProxyEnv): Promise<
   let upstream: Response;
   try {
     upstream = await fetch(parsedTarget.toString(), fetchInit);
-  } catch {
+  } catch (err) {
+    // DOMException is not an `Error` subclass in every runtime, so check the name only.
+    const name = (err as { name?: unknown } | null)?.name;
+    if (name === 'TimeoutError' || name === 'AbortError') {
+      return textResponse('upstream timed out', 504, allowedOrigin);
+    }
     return textResponse('upstream unreachable', 502, allowedOrigin);
+  }
+
+  const declaredLength = Number(upstream.headers.get('Content-Length') ?? NaN);
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    return textResponse('upstream response too large', 502, allowedOrigin);
   }
 
   const ok = upstream.status >= 200 && upstream.status < 300;
@@ -147,7 +186,7 @@ export async function handleProxyRequest(req: Request, env?: ProxyEnv): Promise<
   headers.set('Cache-Control', ok ? `public, max-age=${CACHE_TTL_S}` : 'no-store');
   headers.set('X-Content-Type-Options', 'nosniff');
 
-  return new Response(upstream.body, {
+  return new Response(upstream.body ? limitBodySize(upstream.body, MAX_BODY_BYTES) : null, {
     status: upstream.status,
     statusText: upstream.statusText,
     headers,

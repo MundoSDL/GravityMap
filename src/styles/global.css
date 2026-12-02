@@ -1,37 +1,95 @@
 /* src/styles/global.css */
-:root {
-  --bg-surface: #ffffff;
-  --bg-muted: #f6f6f4;
-  --bg-canvas: #ecece8;
-  --text-primary: #161616;
-  --text-secondary: #525252;
-  --text-muted: #767676;
-  --border-subtle: #e0e0dc;
-  --border-strong: #c6c6c0;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-subtle: #eff6ff;
+/* Gamut Panel UI tokens (the GravityMap UI design system). Light is the base; dark overrides it.
+   The older token names below are aliases, so existing components follow the same palette. */
+:root,
+[data-theme='light'] {
+  --bg: #f0f0f0;
+  --fg: #1e1e1e;
+  --muted: #6b6b6b;
+  --line: rgba(0, 0, 0, 0.12);
+  --field: rgba(0, 0, 0, 0.045);
+  --hover: rgba(0, 0, 0, 0.07);
+  --stage: rgba(0, 0, 0, 0.06);
+  --focus: #1f6feb;
+  --danger: #c2412d;
+  --warn: #8c5e00;
+  --ok: #2f6b3a;
+  --mark-sand: #f4dccb;
+  --mark-apricot: #e8a07a;
+  --mark-clay: #c9572e;
+  --mark-umber: #6b2a17;
+  /* The mark colour that reads as text on --bg (links, highlighted figures). */
+  --mark-text: var(--mark-umber);
+  --shadow-page: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 24px rgba(0, 0, 0, 0.14);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.28);
+
+  /* Solid versions of the translucent tokens, for cards and popovers. */
+  --bg-surface: var(--bg);
+  --bg-muted: #e5e5e5;
+  --bg-hover: #dfdfdf;
+  --bg-canvas: #e2e2e2;
+  --text-primary: var(--fg);
+  --text-secondary: #474747;
+  --text-muted: var(--muted);
+  --border-subtle: var(--line);
+  --border-strong: rgba(0, 0, 0, 0.24);
+  /* Gamut has no colour accent: selection is the foreground colour. */
+  --accent: var(--fg);
+  --accent-hover: var(--fg);
+  --accent-contrast: var(--bg);
+  --accent-subtle: var(--bg-hover);
   --bg-panel: var(--bg-surface);
-  --ok-text: #065f46;
-  --warn-text: #92400e;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  --ok-text: var(--ok);
+  --warn-text: var(--warn);
+  --danger-bg: rgba(194, 65, 45, 0.1);
+  --warn-bg: rgba(232, 176, 75, 0.16);
+  --ok-bg: rgba(47, 107, 58, 0.1);
+  /* Cards that sit on the map keep the map's paper colour in both themes. */
+  --map-card: rgba(251, 250, 247, 0.96);
+  --map-card-fg: #1e1e1e;
+  --map-card-muted: #5e5e5e;
+
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-22: 22px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --control-h: 26px;
+  --segment-h: 24px;
+  --label-w: 64px;
+  --font-ui: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: var(--font-ui);
+  /* Gamut has no monospace face: figures use tabular Montserrat. */
+  --font-mono: var(--font-ui);
 }
 
 [data-theme='dark'] {
-  --bg-surface: #18181b;
-  --bg-muted: #222226;
-  --bg-canvas: #101012;
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --border-subtle: #2e2e33;
-  --border-strong: #3f3f46;
-  --accent: #3b82f6;
-  --accent-hover: #60a5fa;
-  --accent-subtle: #1e293b;
-  --ok-text: #6ee7b7;
-  --warn-text: #fcd34d;
+  --bg: #2b2b2b;
+  --fg: #e6e6e6;
+  --muted: #9a9a9a;
+  --line: rgba(255, 255, 255, 0.12);
+  --field: rgba(255, 255, 255, 0.06);
+  --hover: rgba(255, 255, 255, 0.09);
+  --stage: rgba(0, 0, 0, 0.18);
+  --focus: #6aa6ff;
+  --danger: #ff8a7a;
+  --warn: #e8b04b;
+  --ok: #8fcf9a;
+  --mark-text: var(--mark-apricot);
+
+  --bg-muted: #383838;
+  --bg-hover: #3f3f3f;
+  --bg-canvas: #232323;
+  --text-secondary: #c4c4c4;
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --danger-bg: rgba(255, 138, 122, 0.12);
+  --warn-bg: rgba(232, 176, 75, 0.14);
+  --ok-bg: rgba(143, 207, 154, 0.12);
 }
 
 *,
@@ -48,10 +106,45 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: var(--font-sans);
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
+  font: 400 12px/1.4 var(--font-ui);
+  background-color: var(--bg);
+  color: var(--fg);
   -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 1.5px solid var(--focus);
+  outline-offset: 1px;
+}
+
+b,
+strong,
+h1,
+h2,
+h3,
+h4,
+th {
+  font-weight: 500;
+}
+
+a {
+  color: var(--mark-text);
+}
+
+a:hover {
+  color: var(--fg);
 }
 
 .app-shell {
@@ -61,14 +154,15 @@ body,
   height: 100%;
 }
 
+/* ---------------------------------------------------------------- top bar */
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   padding: 0 16px;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-subtle);
-  gap: 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  gap: 14px;
 }
 
 .brand {
@@ -78,21 +172,33 @@ body,
   min-width: 0;
   flex-shrink: 1;
   white-space: nowrap;
-  font-weight: 600;
-  font-size: 0.95rem;
-  letter-spacing: -0.01em;
+}
+
+.brand-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.brand-name {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
 .brand-badge {
   flex-shrink: 0;
   white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--bg-muted);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.brand-place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .top-bar-actions {
@@ -115,7 +221,7 @@ body,
   width: 100%;
 }
 
-/* Top-bar menus: Project, Style, Sources, Help. */
+/* Top-bar menus: Project, Style, Sources, Help (Gamut page tabs). */
 .menu-bar {
   display: flex;
   align-items: center;
@@ -127,20 +233,18 @@ body,
 }
 
 .menu-btn {
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: none;
+  color: var(--muted);
   cursor: pointer;
 }
 
 .menu-btn:hover,
 .menu-btn[aria-expanded='true'] {
-  background: var(--bg-muted);
+  background: var(--hover);
+  color: var(--fg);
 }
 
 .menu-list {
@@ -149,25 +253,23 @@ body,
   inset-inline-start: 0;
   z-index: 1200;
   min-width: 220px;
-  padding: 4px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
 }
 
 .menu-item {
   display: block;
   width: 100%;
-  padding: 7px 10px;
+  padding: 5px 8px;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.8rem;
+  color: var(--fg);
   text-align: start;
   text-decoration: none;
   cursor: pointer;
@@ -175,59 +277,74 @@ body,
 
 .menu-item:hover,
 .menu-item:focus-visible {
-  background: var(--bg-muted);
+  background: var(--hover);
   outline: none;
 }
 
+/* Gamut segmented control: a hairline box, the chosen part on the hover tint. */
 .segmented {
   display: inline-flex;
-  padding: 2px;
-  border-radius: 7px;
-  background: var(--bg-muted);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
 }
 
 .segmented button {
-  padding: 4px 10px;
-  border-radius: 5px;
+  height: var(--segment-h);
+  padding: 0 10px;
   border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
+  background: none;
+  color: var(--muted);
   cursor: pointer;
 }
 
+.segmented button + button {
+  border-inline-start: 1px solid var(--line);
+}
+
+.segmented button:hover {
+  color: var(--fg);
+}
+
 .segmented button[aria-pressed='true'] {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--hover);
+  color: var(--fg);
 }
 
 .btn-primary,
 .btn-secondary {
-  padding: 6px 12px;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
+  height: var(--control-h);
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn-primary {
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: #ffffff;
+  border: 1px solid var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 500;
 }
 
-.btn-primary:hover {
-  background: var(--accent-hover);
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.88;
 }
 
 .btn-secondary {
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-primary);
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--fg);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* Chrome UI is not text-selectable, so drags on sliders/canvas don't start
@@ -259,24 +376,25 @@ code,
   direction: rtl;
 }
 
+/* ---------------------------------------------------------------- workspace */
 .workspace-grid {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 320px;
+  grid-template-columns: 296px minmax(0, 1fr) 344px;
   height: 100%;
   overflow: hidden;
 }
 
 .panel-left {
-  background: var(--bg-surface);
-  border-right: 1px solid var(--border-subtle);
-  padding: 16px;
+  background: var(--bg);
+  border-inline-end: 1px solid var(--line);
+  padding: 4px 16px 24px;
   overflow-y: auto;
 }
 
 .panel-right {
-  background: var(--bg-surface);
-  border-left: 1px solid var(--border-subtle);
-  padding: 16px;
+  background: var(--bg);
+  border-inline-start: 1px solid var(--line);
+  padding: 0 16px 16px;
   overflow-y: auto;
   overflow-x: hidden;
   min-width: 0;
@@ -287,7 +405,7 @@ code,
      HUDs are geographic, not text flow. Arabic strings still shape RTL. */
   direction: ltr;
   position: relative;
-  background: var(--bg-canvas);
+  background: #efece6;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -298,113 +416,120 @@ code,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   white-space: nowrap;
   overflow: hidden;
-  padding: 0 12px;
-  font-size: 0.75rem;
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  padding: 0 16px;
+  font-size: 11px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
 }
 
-/* Sections stacked in the side panels. */
-.panel-section + .panel-section {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-subtle);
+/* Sections stacked in the side panels: hairline between, small caps label on top. */
+.panel-section {
+  padding: 14px 0 10px;
+  border-bottom: 1px solid var(--line);
 }
 
-/* Right panel: eight study tabs, two rows of four. */
+.panel-section:last-child {
+  border-bottom: 0;
+}
+
+.section-title {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* Right panel: eight study tabs as Gamut page tabs, wrapping onto two lines. */
 .study-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 2px;
-  padding: 2px;
-  margin-bottom: 14px;
-  border-radius: 7px;
-  background: var(--bg-muted);
-  border: 1px solid var(--border-subtle);
+  margin: 0 -16px 0;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--line);
 }
 
 .study-tab {
-  padding: 5px 2px;
+  padding: 5px 10px;
   border: none;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.72rem;
-  font-weight: 500;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
   cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.study-tab:hover {
+  color: var(--fg);
+}
+
 .study-tab.planned {
-  color: var(--text-muted);
+  opacity: 0.7;
 }
 
 .study-tab[aria-selected='true'] {
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font-weight: 600;
-  box-shadow: 0 0 0 1px var(--border-strong);
-}
-
-.study-tab:focus-visible,
-.menu-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  background: var(--hover);
+  color: var(--fg);
+  opacity: 1;
 }
 
 .planned-text {
-  font-size: 0.82rem;
   line-height: 1.5;
-  color: var(--text-primary);
+  color: var(--fg);
   margin-bottom: 8px;
 }
 
 .planned-note {
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .study-panel .btn-primary {
   margin-top: 6px;
 }
 
+/* Key figures: Gamut stat tiles. */
 .key-figures {
-  padding: 12px;
-  border-radius: 6px;
-  background: var(--bg-muted);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.8rem;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
 .kv-row {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--field);
+  min-width: 0;
 }
 
 .kv-label {
-  color: var(--text-secondary);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.kv-row > :last-child {
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .key-figures-note {
-  padding-top: 6px;
-  margin-top: 2px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 0.74rem;
-  color: var(--text-secondary);
+  grid-column: 1 / -1;
+  padding-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
 }
 
-/* Form fields shared by left-panel sections. */
+/* ---------------------------------------------------------------- form fields */
 .date-time {
   display: flex;
   flex-direction: column;
@@ -412,9 +537,9 @@ code,
 }
 
 .field-hint {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  line-height: 1.4;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
 }
 
 .field-label {
@@ -422,74 +547,83 @@ code,
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 4px;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--text-secondary);
+  margin-top: 2px;
+  color: var(--muted);
 }
 
 .field-aside {
-  font-weight: 500;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .field-label .mono.field-aside {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
 }
 
 .field-input {
-  padding: 6px 8px;
-  border-radius: 4px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.8rem;
+  height: var(--control-h);
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--field);
+  color: var(--fg);
   color-scheme: inherit;
+  outline: none;
+}
+
+.field-input:focus {
+  border-color: var(--focus);
 }
 
 .field-range {
   width: 100%;
-  accent-color: var(--accent);
+  accent-color: var(--mark-apricot);
   cursor: pointer;
 }
 
+/* Chip rows are Gamut segmented rows. */
 .chip-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.chip-row-time {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
 }
 
 .chip {
-  padding: 5px 2px;
-  border-radius: 4px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.72rem;
+  flex: 1;
+  min-width: 0;
+  height: var(--segment-h);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.chip + .chip {
+  border-inline-start: 1px solid var(--line);
+}
+
+.chip:hover:not(:disabled) {
+  color: var(--fg);
+}
+
 .chip[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-subtle);
-  color: var(--accent);
-  font-weight: 600;
+  background: var(--hover);
+  color: var(--fg);
 }
 
 .chip:disabled {
-  color: var(--text-muted);
+  opacity: 0.45;
   cursor: default;
+}
+
+.chip-row-time .chip:last-child {
+  flex: 1.6;
 }
 
 .play-btn {
@@ -497,60 +631,50 @@ code,
   margin-top: 2px;
 }
 
-/* Layer list: grip, colour chip, name, count, show/hide. */
+/* ---------------------------------------------------------------- layer list */
 .layer-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 2px;
   margin-top: 8px;
 }
 
 .layer-row {
   display: grid;
-  grid-template-columns: 18px 24px minmax(0, 1fr) auto 26px;
+  grid-template-columns: 12px 22px minmax(0, 1fr) auto 24px;
   align-items: center;
   gap: 6px;
-  padding: 3px 4px;
-  border-radius: 5px;
-  border: 1px solid transparent;
-  background: var(--bg-surface);
+  padding: 1px 0;
+  border-radius: var(--radius-sm);
 }
 
 .layer-row:hover {
-  background: var(--bg-muted);
+  background: var(--field);
 }
 
 .layer-row.dragging {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
 .layer-row.drop-target {
-  border-color: var(--accent);
+  box-shadow: inset 0 2px 0 var(--focus);
 }
 
 .layer-grip {
   border: none;
   background: transparent;
-  color: var(--text-muted);
-  font-size: 0.7rem;
+  color: var(--muted);
+  font-size: 10px;
   letter-spacing: -1px;
   cursor: grab;
   padding: 2px 0;
 }
 
-.layer-grip:focus-visible,
-.layer-eye:focus-visible,
-.layer-chip:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
 .layer-chip {
-  width: 24px;
-  height: 16px;
+  width: 22px;
+  height: 14px;
   padding: 0;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line);
   border-radius: 3px;
   background: none;
   cursor: pointer;
@@ -572,50 +696,58 @@ code,
 
 .layer-name {
   min-width: 0;
-  padding: 3px 4px;
+  height: 24px;
+  padding: 0 6px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.8rem;
+  color: var(--fg);
 }
 
 .layer-name::placeholder {
-  color: var(--text-primary);
+  color: var(--fg);
   opacity: 1;
 }
 
-.layer-name:hover,
+.layer-name:hover {
+  background: var(--field);
+}
+
 .layer-name:focus {
-  border-color: var(--border-strong);
-  background: var(--bg-surface);
+  border-color: var(--focus);
+  background: var(--field);
   outline: none;
 }
 
 .layer-count {
-  font-size: 0.7rem;
-  color: var(--text-muted);
+  font-size: 11px;
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 
 .layer-eye {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
+  width: 24px;
   height: 24px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--fg);
   cursor: pointer;
 }
 
-.layer-eye[aria-pressed='false'] {
-  color: var(--text-muted);
+.layer-eye:hover {
+  background: var(--hover);
 }
 
-/* Diagram presets: save row and tiles. */
+.layer-eye[aria-pressed='false'] {
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- diagram presets */
 .diagram-presets {
   display: flex;
   flex-direction: column;
@@ -636,7 +768,7 @@ code,
   list-style: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
 
 .preset-tile-wrap {
@@ -646,26 +778,27 @@ code,
 .preset-tile {
   width: 100%;
   display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 7px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font: inherit;
+  flex-direction: column-reverse;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--fg);
   text-align: start;
   cursor: pointer;
 }
 
+.preset-tile:hover {
+  background: var(--field);
+}
+
 .preset-tile[aria-pressed='true'] {
-  border: 1.5px solid var(--accent);
-  background: var(--accent-subtle);
+  border-color: var(--fg);
+  background: var(--hover);
 }
 
 .preset-tile-name {
-  font-size: 0.76rem;
-  font-weight: 600;
   padding-inline-end: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -674,10 +807,9 @@ code,
 
 .preset-strip {
   display: flex;
-  height: 8px;
+  height: 22px;
   border-radius: 3px;
   overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.15);
 }
 
 .preset-strip i {
@@ -686,34 +818,283 @@ code,
 
 .preset-delete {
   position: absolute;
-  top: 3px;
-  inset-inline-end: 3px;
+  bottom: 6px;
+  inset-inline-end: 4px;
   width: 20px;
   height: 20px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-muted);
-  font-size: 0.9rem;
+  color: var(--muted);
+  font-size: 15px;
   line-height: 1;
   cursor: pointer;
 }
 
 .preset-delete:hover,
 .preset-delete:focus-visible {
-  background: var(--bg-muted);
-  color: var(--text-primary);
+  color: var(--fg);
 }
 
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }
 
-.section-title {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
+/* ---------------------------------------------------------------- map controls (redesign) */
+.map-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: #fbfaf7;
+  color: #1e1e1e;
+  font: 500 11px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.map-btn[aria-pressed='true'] {
+  background: #1e1e1e;
+  border-color: #1e1e1e;
+  color: #fbfaf7;
+}
+
+.map-card {
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--map-card);
+  color: var(--map-card-fg);
+  box-shadow: var(--shadow-page);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.map-card .muted {
+  color: var(--map-card-muted);
+  font-size: 11px;
+}
+
+/* ---------------------------------------------------------------- canvas overlays (redesign) */
+.canvas-overlays {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.canvas-overlays > * {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.canvas-sun-card {
+  top: 12px;
+  inset-inline-end: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.canvas-sun-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.north-arrow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--map-card-fg);
+  cursor: pointer;
+}
+
+.north-arrow:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.north-arrow svg {
+  display: block;
+  transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.canvas-kelvin {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.canvas-kelvin-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mark-apricot);
+}
+
+.canvas-scale-bar {
+  bottom: 12px;
+  inset-inline-start: 12px;
+  padding: 5px 8px 6px;
+  user-select: none;
+}
+
+.canvas-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 3px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--map-card-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.canvas-scale-track {
+  display: flex;
+  height: 4px;
+  border: 1px solid var(--map-card-fg);
+}
+
+.canvas-scale-track span {
+  flex: 1;
+}
+
+.canvas-scale-track span:first-child {
+  background: var(--map-card-fg);
+}
+
+.canvas-map-switch {
+  bottom: 36px;
+  inset-inline-end: 12px;
+  display: flex;
+  gap: 4px;
+}
+
+/* MapLibre zoom buttons, styled as map buttons */
+.maplibregl-ctrl-group {
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: #fbfaf7 !important;
+  box-shadow: var(--shadow-page) !important;
+}
+
+.maplibregl-ctrl-group button {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.maplibregl-ctrl-attrib {
+  font: 400 10px/1.4 var(--font-ui);
+}
+
+.site-load-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-primary.site-load-btn {
+  flex: 1;
+}
+
+/* Site section (DrawToolbar) */
+.field-label-text {
+  color: var(--muted);
+}
+
+.draw-tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+}
+
+.draw-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.metric-box-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.metric-box-field .field-input {
+  width: 100%;
+}
+
+.basemap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: 100%;
+}
+
+.basemap-grid button[aria-checked='true'] {
+  background: var(--hover);
+  color: var(--fg);
+}
+
+.basemap-grid button:nth-child(odd) {
+  border-inline-start: none;
+}
+
+.basemap-grid button:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+}
+
+.metric-box-field .field-input {
+  box-sizing: border-box;
+  min-width: 56px;
+  padding: 0 4px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.draw-tools button {
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.draw-tools svg {
+  flex-shrink: 0;
+}
+
+.canvas-scale-bar {
+  min-width: 132px;
+}
+
+.canvas-scale-labels {
+  gap: 8px;
+}
+
+.canvas-map-switch {
+  bottom: 44px;
+}
+
+.site-load-panel-gap,
+[data-testid='draw-toolbar'] + * {
+  margin-top: 12px;
+}
+
+/* The redesign's shape switch is text only; the shortcut letter is in each button's tooltip. */
+.draw-tools svg {
+  display: none;
 }

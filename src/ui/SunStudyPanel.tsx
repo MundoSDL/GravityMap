@@ -31,13 +31,13 @@ import {
 import { t } from '../i18n/index';
 
 const SUN_HOURS_COLOR_RAMP = [
-  { hours: '0h', color: '#312e81' },
-  { hours: '0.5h', color: '#1d4ed8' },
-  { hours: '2h', color: '#0284c7' },
-  { hours: '4h', color: '#14b8a6' },
+  { hours: '0h', color: 'var(--fg)' },
+  { hours: '0.5h', color: 'var(--mark-text)' },
+  { hours: '2h', color: 'var(--mark-text)' },
+  { hours: '4h', color: 'var(--ok-text)' },
   { hours: '6h', color: '#facc15' },
-  { hours: '8h', color: '#f59e0b' },
-  { hours: '10h+', color: '#ea580c' },
+  { hours: '8h', color: 'var(--warn-text)' },
+  { hours: '10h+', color: 'var(--warn-text)' },
 ];
 
 const CARDINAL_DIRECTIONS = [
@@ -133,7 +133,7 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
         cy={cy}
         r={R}
         fill="#fafafa"
-        stroke="#94a3b8"
+        stroke="var(--border-strong)"
         stroke-width="1.2"
       />
 
@@ -148,7 +148,7 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
               cy={cy}
               r={rRing}
               fill="none"
-              stroke="#e2e8f0"
+              stroke="var(--line)"
               stroke-dasharray="2,3"
               stroke-width="0.8"
             />
@@ -156,7 +156,7 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
               x={cx + 3}
               y={cy - rRing + 8}
               font-size="7"
-              fill="#94a3b8"
+              fill="var(--muted)"
               font-family="system-ui, sans-serif"
             >
               {altDeg}°
@@ -166,8 +166,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
       })}
 
       {/* 3. Radial Cardinal Axis Lines */}
-      <line x1={cx} y1={cy - R} x2={cx} y2={cy + R} stroke="#f1f5f9" stroke-width="0.75" />
-      <line x1={cx - R} y1={cy} x2={cx + R} y2={cy} stroke="#f1f5f9" stroke-width="0.75" />
+      <line x1={cx} y1={cy - R} x2={cx} y2={cy + R} stroke="var(--line)" stroke-width="0.75" />
+      <line x1={cx - R} y1={cy} x2={cx + R} y2={cy} stroke="var(--line)" stroke-width="0.75" />
 
       {/* 4. Solstice & Equinox Reference Solar Tracks */}
       {/* Summer Solstice (Jun 21) - warm gold */}
@@ -190,7 +190,7 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
       <path
         d={buildPathD(diagram.tracks.winterSolstice)}
         fill="none"
-        stroke="#64748b"
+        stroke="var(--border-strong)"
         stroke-width="1.2"
         stroke-dasharray="3,2"
       />
@@ -251,8 +251,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
           y={cy + 4}
           text-anchor="middle"
           font-size="8"
-          font-weight="600"
-          fill="#94a3b8"
+          font-weight="500"
+          fill="var(--muted)"
           font-family="system-ui, sans-serif"
         >
           {t('sunBelowHorizonDiagram')}
@@ -265,8 +265,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
         y={12}
         text-anchor="middle"
         font-size="9"
-        font-weight="700"
-        fill="#0f172a"
+        font-weight="500"
+        fill="var(--fg)"
         font-family="system-ui, sans-serif"
       >
         N
@@ -276,8 +276,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
         y={size - 3}
         text-anchor="middle"
         font-size="9"
-        font-weight="600"
-        fill="#64748b"
+        font-weight="500"
+        fill="var(--muted)"
         font-family="system-ui, sans-serif"
       >
         S
@@ -287,8 +287,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
         y={cy + 3}
         text-anchor="end"
         font-size="9"
-        font-weight="600"
-        fill="#64748b"
+        font-weight="500"
+        fill="var(--muted)"
         font-family="system-ui, sans-serif"
       >
         E
@@ -298,8 +298,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
         y={cy + 3}
         text-anchor="start"
         font-size="9"
-        font-weight="600"
-        fill="#64748b"
+        font-weight="500"
+        fill="var(--muted)"
         font-family="system-ui, sans-serif"
       >
         W
@@ -340,7 +340,7 @@ export function SunStudyPanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Sun size={18} style={{ color: 'var(--accent, #f59e0b)' }} />
-          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{t('sunHeading')}</span>
+          <span style={{ fontWeight: 500, fontSize: '0.88rem' }}>{t('sunHeading')}</span>
         </div>
         {loading && (
           <div
@@ -366,9 +366,9 @@ export function SunStudyPanel() {
           style={{
             padding: '8px 10px',
             borderRadius: '6px',
-            background: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#991b1b',
+            background: 'var(--danger-bg)',
+            border: '1px solid var(--danger)',
+            color: 'var(--danger)',
             fontSize: '0.75rem',
             display: 'flex',
             alignItems: 'flex-start',
@@ -404,8 +404,8 @@ export function SunStudyPanel() {
             {t('sunAltitude')}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <SunMedium size={14} style={{ color: isDaylight ? '#f59e0b' : '#94a3b8' }} />
-            <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
+            <SunMedium size={14} style={{ color: isDaylight ? 'var(--warn-text)' : 'var(--muted)' }} />
+            <span style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
               {isDaylight ? `${altitudeDeg.toFixed(1)}°` : `${altitudeDeg.toFixed(1)}°`}
             </span>
           </div>
@@ -427,7 +427,7 @@ export function SunStudyPanel() {
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Compass size={14} style={{ color: 'var(--accent, #f59e0b)' }} />
-            <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
+            <span style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
               {bearingDeg.toFixed(1)}° {getCardinal(bearingDeg)}
             </span>
           </div>
@@ -450,7 +450,7 @@ export function SunStudyPanel() {
           <span
             style={{
               fontSize: '0.78rem',
-              fontWeight: 600,
+              fontWeight: 500,
               color: 'var(--text-primary, #0f172a)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
@@ -478,8 +478,8 @@ export function SunStudyPanel() {
           <span
             style={{
               fontSize: '0.85rem',
-              fontWeight: 700,
-              color: isDaylight ? 'var(--text-primary, #0f172a)' : '#94a3b8',
+              fontWeight: 500,
+              color: isDaylight ? 'var(--text-primary, #0f172a)' : 'var(--muted)',
             }}
           >
             {isDaylight ? `${shadowLen10m.toFixed(1)} m` : t('sunBelowHorizon')}
@@ -505,7 +505,7 @@ export function SunStudyPanel() {
             alignItems: 'center',
             gap: '6px',
             fontSize: '0.74rem',
-            fontWeight: 600,
+            fontWeight: 500,
             color: 'var(--text-secondary, #64748b)',
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
@@ -536,7 +536,7 @@ export function SunStudyPanel() {
           {isShadowsOn ? (
             <Eye size={15} style={{ color: 'var(--accent, #f59e0b)' }} />
           ) : (
-            <EyeOff size={15} style={{ color: '#94a3b8' }} />
+            <EyeOff size={15} style={{ color: 'var(--muted)' }} />
           )}
         </button>
 
@@ -562,7 +562,7 @@ export function SunStudyPanel() {
             {isSunHoursOn ? (
               <Eye size={15} style={{ color: 'var(--accent, #f59e0b)' }} />
             ) : (
-              <EyeOff size={15} style={{ color: '#94a3b8' }} />
+              <EyeOff size={15} style={{ color: 'var(--muted)' }} />
             )}
           </button>
 
@@ -588,7 +588,7 @@ export function SunStudyPanel() {
                   />
                 ))}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', color: '#64748b' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', color: 'var(--muted)' }}>
                 <span>0h</span>
                 <span>2h</span>
                 <span>4h</span>
@@ -607,7 +607,7 @@ export function SunStudyPanel() {
                   border: '1px solid var(--border-subtle, #cbd5e1)',
                   background: 'var(--bg-muted, #f8fafc)',
                   fontSize: '0.7rem',
-                  fontWeight: 600,
+                  fontWeight: 500,
                   cursor: isLoadingSunHours.value ? 'not-allowed' : 'pointer',
                 }}
               >
@@ -642,7 +642,7 @@ export function SunStudyPanel() {
           {isSunPathOn ? (
             <Eye size={15} style={{ color: 'var(--accent, #f59e0b)' }} />
           ) : (
-            <EyeOff size={15} style={{ color: '#94a3b8' }} />
+            <EyeOff size={15} style={{ color: 'var(--muted)' }} />
           )}
         </button>
       </div>
@@ -671,7 +671,7 @@ export function SunStudyPanel() {
           <span
             style={{
               fontSize: '0.74rem',
-              fontWeight: 600,
+              fontWeight: 500,
               color: 'var(--text-secondary, #64748b)',
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
@@ -692,7 +692,7 @@ export function SunStudyPanel() {
               border: '1px solid var(--border-subtle, #cbd5e1)',
               background: 'var(--bg-panel, #ffffff)',
               fontSize: '0.68rem',
-              fontWeight: 600,
+              fontWeight: 500,
               color: 'var(--text-primary, #0f172a)',
               cursor: 'pointer',
             }}
@@ -718,21 +718,21 @@ export function SunStudyPanel() {
         )}
 
         {/* Legend for tracks */}
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', fontSize: '0.66rem', color: '#64748b' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', fontSize: '0.66rem', color: 'var(--muted)' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ width: '8px', height: '2px', background: '#f59e0b' }} />
+            <span style={{ width: '8px', height: '2px', background: 'var(--warn)' }} />
             <span>{t('sunDateJun21')}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ width: '8px', height: '2px', background: '#10b981' }} />
+            <span style={{ width: '8px', height: '2px', background: 'var(--ok)' }} />
             <span>{t('sunLegendEquinox')}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ width: '8px', height: '2px', background: '#64748b' }} />
+            <span style={{ width: '8px', height: '2px', background: 'var(--muted)' }} />
             <span>{t('sunDateDec21')}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ width: '8px', height: '2px', background: '#ea580c' }} />
+            <span style={{ width: '8px', height: '2px', background: 'var(--warn)' }} />
             <span>{t('sunLegendActiveDate')}</span>
           </span>
         </div>

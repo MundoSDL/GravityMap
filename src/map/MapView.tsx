@@ -253,7 +253,7 @@ function syncFallbackBoundaryLayer(
       type: 'fill',
       source: BOUNDARY_FALLBACK_SOURCE,
       paint: {
-        'fill-color': '#1d4ed8',
+        'fill-color': '#c9572e',
         'fill-opacity': targetFillOpacity,
       },
     });
@@ -263,7 +263,7 @@ function syncFallbackBoundaryLayer(
       type: 'line',
       source: BOUNDARY_FALLBACK_SOURCE,
       paint: {
-        'line-color': '#1d4ed8',
+        'line-color': '#c9572e',
         'line-width': 2.0,
         'line-opacity': targetLineOpacity,
       },
@@ -358,12 +358,12 @@ export function MapView() {
     mapRef.current = map;
 
     map.addControl(
+      // Zoom only: the north arrow in the sun card (CanvasOverlays) resets the bearing.
       new maplibregl.NavigationControl({
-        showCompass: true,
+        showCompass: false,
         showZoom: true,
-        visualizePitch: true,
       }),
-      'top-right',
+      'top-left',
     );
     map.addControl(
       new maplibregl.AttributionControl({ compact: true }),
@@ -478,29 +478,29 @@ export function MapView() {
           new TerraDrawPolygonMode({
             editable: true,
             styles: {
-              fillColor: '#1d4ed8',
+              fillColor: '#c9572e',
               fillOpacity: 0.15,
-              outlineColor: '#1d4ed8',
+              outlineColor: '#c9572e',
               outlineWidth: 2,
               closingPointColor: '#ffffff',
-              closingPointOutlineColor: '#1d4ed8',
+              closingPointOutlineColor: '#c9572e',
               closingPointWidth: 5,
               closingPointOutlineWidth: 2,
             },
           }),
           new TerraDrawRectangleMode({
             styles: {
-              fillColor: '#1d4ed8',
+              fillColor: '#c9572e',
               fillOpacity: 0.15,
-              outlineColor: '#1d4ed8',
+              outlineColor: '#c9572e',
               outlineWidth: 2,
             },
           }),
           new TerraDrawCircleMode({
             styles: {
-              fillColor: '#1d4ed8',
+              fillColor: '#c9572e',
               fillOpacity: 0.15,
-              outlineColor: '#1d4ed8',
+              outlineColor: '#c9572e',
               outlineWidth: 2,
             },
           }),
@@ -541,9 +541,9 @@ export function MapView() {
           new TerraDrawRenderMode({
             modeName: 'static',
             styles: {
-              polygonFillColor: '#1d4ed8',
+              polygonFillColor: '#c9572e',
               polygonFillOpacity: 0,
-              polygonOutlineColor: '#1d4ed8',
+              polygonOutlineColor: '#c9572e',
               polygonOutlineWidth: 0,
             },
           }),
@@ -1257,13 +1257,13 @@ export function MapView() {
           left: '12px',
           // Sits on the row above MapLibre's attribution (which spans most of
           // the bottom edge at 1280px) and left of the canvas scale bar (QA A4).
-          bottom: '40px',
+          bottom: '52px',
           zIndex: 10,
           display: 'flex',
           flexDirection: 'column',
           gap: '6px',
           pointerEvents: 'none',
-          maxWidth: 'min(520px, calc(100% - 140px))',
+          maxWidth: 'min(520px, calc(100% - 300px))',
         }}
       >
         {activeGestureLabel && (
@@ -1272,10 +1272,10 @@ export function MapView() {
               alignSelf: 'flex-start',
               padding: '5px 10px',
               borderRadius: '6px',
-              background: 'var(--accent)',
-              color: '#ffffff',
+              background: 'var(--map-card-fg)',
+              color: 'var(--map-card)',
               fontSize: '0.75rem',
-              fontWeight: 600,
+              fontWeight: 500,
               boxShadow: '0 4px 12px rgba(0, 0, 0, 0.18)',
             }}
           >
@@ -1295,24 +1295,23 @@ export function MapView() {
             gap: '8px',
             padding: '4px 8px',
             borderRadius: '6px',
-            background: 'rgba(255, 255, 255, 0.92)',
-            border: '1px solid var(--border-subtle)',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-            fontSize: '0.68rem',
-            color: '#18181b',
+            background: 'var(--map-card)',
+            boxShadow: 'var(--shadow-page)',
+            fontSize: '11px',
+            color: 'var(--map-card-fg)',
             backdropFilter: 'blur(6px)',
           }}
         >
           <span
             style={{
-              fontWeight: 700,
-              color: is3DMode ? 'var(--accent)' : '#3f3f46',
+              fontWeight: 500,
+              color: 'var(--map-card-fg)',
             }}
           >
             {is3DMode ? t('nav3DTitle') : t('nav2DTitle')}
           </span>
 
-          <span style={{ color: '#a1a1aa' }}>|</span>
+          <span style={{ color: 'var(--map-card-muted)' }}>|</span>
 
           {is3DMode ? (
             <>
@@ -1343,7 +1342,7 @@ export function MapView() {
               <span>
                 <kbd class="mono">{t('kbdScroll')}</kbd> / <kbd class="mono">{t('kbdDoubleClick')}</kbd> {t('navZoom')}
               </span>
-              <span style={{ color: '#71717a' }}>
+              <span style={{ color: 'var(--map-card-muted)' }}>
                 {t('nav3DHint')}
               </span>
             </>

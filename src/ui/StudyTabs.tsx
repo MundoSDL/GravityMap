@@ -49,7 +49,7 @@ function KeyFigures() {
   return (
     <div class="key-figures" data-testid="key-figures">
       <Row label="siteStatus">
-        <span style={{ fontWeight: 600 }}>
+        <span style={{ fontWeight: 500 }}>
           {model
             ? t('statusContextLoaded')
             : siteBoundary.value
@@ -58,24 +58,24 @@ function KeyFigures() {
         </span>
       </Row>
       <Row label="siteArea">
-        <span class="mono" style={{ fontWeight: 600 }}>
+        <span class="mono" style={{ fontWeight: 500 }}>
           {siteBoundary.value ? siteAreaInfo.value.primaryLabel : '0 m²'}
         </span>
       </Row>
       {model && (
         <>
           <Row label="buildingsCount">
-            <span class="mono" style={{ fontWeight: 600 }}>
+            <span class="mono" style={{ fontWeight: 500 }}>
               {model.layers.building.length}
             </span>
           </Row>
           <Row label="roadsAndRailCount">
-            <span class="mono" style={{ fontWeight: 600 }}>
+            <span class="mono" style={{ fontWeight: 500 }}>
               {model.layers.road.length + model.layers.rail.length}
             </span>
           </Row>
           <Row label="waterAndGreenCount">
-            <span class="mono" style={{ fontWeight: 600 }}>
+            <span class="mono" style={{ fontWeight: 500 }}>
               {model.layers.water.length + model.layers.waterway.length + model.layers.green.length}
             </span>
           </Row>
@@ -89,7 +89,7 @@ function KeyFigures() {
               <span
                 class="mono"
                 data-testid="key-figures-jtm"
-                style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--accent)' }}
+                style={{ fontSize: '0.72rem', fontWeight: 500, color: 'var(--accent)' }}
               >
                 EPSG:28193 ({formatJtmCoords(model.origin.lon, model.origin.lat)})
               </span>

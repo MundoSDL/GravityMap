@@ -155,7 +155,7 @@ const PAD = 6;
 const btn = {
   font: 'inherit',
   fontSize: '0.8rem',
-  fontWeight: 600,
+  fontWeight: 500,
   padding: '6px 12px',
   borderRadius: '6px',
   border: '1px solid var(--border-strong)',
@@ -167,7 +167,7 @@ const primary = {
   ...btn,
   background: 'var(--accent)',
   borderColor: 'var(--accent)',
-  color: '#fff',
+  color: 'var(--accent-contrast)',
 };
 const card = {
   position: 'fixed',
@@ -215,7 +215,7 @@ function TourOffer({ text }: { text: TourText }) {
       }}
       style={{ ...card, insetInlineEnd: '16px', bottom: '44px' }}
     >
-      <h2 id="tour-offer-title" style={{ margin: '0 0 4px', fontSize: '0.95rem', fontWeight: 700 }}>
+      <h2 id="tour-offer-title" style={{ margin: '0 0 4px', fontSize: '0.95rem', fontWeight: 500 }}>
         {text.offerTitle}
       </h2>
       <p id="tour-offer-body" style={{ margin: '0 0 12px', color: 'var(--text-secondary)' }}>
@@ -339,7 +339,7 @@ function TourSteps({ text, steps }: { text: TourText; steps: Step[] }) {
             position: 'fixed',
             inset: 0,
             zIndex: 1200,
-            background: 'rgba(15, 23, 42, 0.55)',
+            background: 'var(--bg-canvas)',
           }}
         />
       )}
@@ -368,7 +368,7 @@ function TourSteps({ text, steps }: { text: TourText; steps: Step[] }) {
         </p>
         <h2
           id="tour-step-title"
-          style={{ margin: '0 0 4px', fontSize: '0.95rem', fontWeight: 700 }}
+          style={{ margin: '0 0 4px', fontSize: '0.95rem', fontWeight: 500 }}
         >
           {step.title}
         </h2>

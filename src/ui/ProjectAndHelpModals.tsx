@@ -74,14 +74,7 @@ export function LanguageSwitcher() {
       data-testid="language-switcher"
       role="group"
       aria-label={t('languageLabel')}
-      style={{
-        display: 'inline-flex',
-        padding: '2px',
-        borderRadius: '7px',
-        background: 'var(--bg-muted)',
-        border: '1px solid var(--border-subtle)',
-        gap: '2px',
-      }}
+      class="segmented"
     >
       {LOCALE_ORDER.map((loc) => {
         const isSelected = active === loc;
@@ -97,17 +90,6 @@ export function LanguageSwitcher() {
               });
             }}
             title={`${t('languageLabel')}: ${LOCALE_LABELS[loc]}`}
-            style={{
-              padding: '3px 8px',
-              borderRadius: '5px',
-              border: 'none',
-              background: isSelected ? 'var(--accent)' : 'transparent',
-              color: isSelected ? '#ffffff' : 'var(--text-secondary)',
-              fontSize: '0.73rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              lineHeight: 1.3,
-            }}
           >
             {LOCALE_LABELS[loc]}
           </button>
@@ -274,7 +256,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
             position: 'fixed',
             inset: 0,
             zIndex: 1100,
-            background: 'rgba(15, 23, 42, 0.55)',
+            background: 'var(--bg-canvas)',
             backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'center',
@@ -314,7 +296,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   style={{
                     margin: 0,
                     fontSize: '0.95rem',
-                    fontWeight: 700,
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                   }}
                 >
@@ -357,7 +339,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   style={{
                     display: 'block',
                     fontSize: '0.75rem',
-                    fontWeight: 600,
+                    fontWeight: 500,
                     color: 'var(--text-secondary)',
                     marginBottom: '6px',
                   }}
@@ -380,7 +362,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                     background: 'var(--bg-surface)',
                     color: 'var(--text-primary)',
                     fontSize: '0.84rem',
-                    fontWeight: 600,
+                    fontWeight: 500,
                   }}
                 />
               </div>
@@ -400,7 +382,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                 <div
                   style={{
                     fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                     display: 'flex',
                     alignItems: 'center',
@@ -432,9 +414,9 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                       borderRadius: '6px',
                       border: '1px solid var(--accent)',
                       background: 'var(--accent)',
-                      color: '#ffffff',
+                      color: 'var(--accent-contrast)',
                       fontSize: '0.78rem',
-                      fontWeight: 600,
+                      fontWeight: 500,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -458,7 +440,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                       background: 'var(--bg-surface)',
                       color: 'var(--text-primary)',
                       fontSize: '0.78rem',
-                      fontWeight: 600,
+                      fontWeight: 500,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -495,7 +477,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                 <div
                   style={{
                     fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                     display: 'flex',
                     alignItems: 'center',
@@ -526,7 +508,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                     background: 'var(--bg-surface)',
                     color: 'var(--text-primary)',
                     fontSize: '0.78rem',
-                    fontWeight: 600,
+                    fontWeight: 500,
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -569,7 +551,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   <div
                     style={{
                       fontSize: '0.78rem',
-                      fontWeight: 700,
+                      fontWeight: 500,
                       color: 'var(--text-primary)',
                       display: 'flex',
                       alignItems: 'center',
@@ -585,7 +567,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                     style={{
                       fontSize: '0.72rem',
                       color: 'var(--text-secondary)',
-                      fontWeight: 600,
+                      fontWeight: 500,
                     }}
                   >
                     {t('cacheItems', { n: cacheStats.entryCount, size: cacheStats.formattedSize })}
@@ -605,7 +587,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                       background: 'var(--bg-surface)',
                       color: 'var(--text-primary)',
                       fontSize: '0.75rem',
-                      fontWeight: 600,
+                      fontWeight: 500,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -629,7 +611,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                       background: 'var(--bg-surface)',
                       color: 'var(--text-primary)',
                       fontSize: '0.75rem',
-                      fontWeight: 600,
+                      fontWeight: 500,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -653,7 +635,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                       background: 'var(--bg-surface)',
                       color: 'var(--text-primary)',
                       fontSize: '0.75rem',
-                      fontWeight: 600,
+                      fontWeight: 500,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -673,11 +655,11 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   style={{
                     padding: '9px 12px',
                     borderRadius: '6px',
-                    background: 'rgba(16, 185, 129, 0.12)',
+                    background: 'var(--ok-bg)',
                     border: '1px solid rgba(16, 185, 129, 0.35)',
-                    color: '#065f46',
+                    color: 'var(--ok-text)',
                     fontSize: '0.76rem',
-                    fontWeight: 600,
+                    fontWeight: 500,
                   }}
                 >
                   {statusNotice}
@@ -690,11 +672,11 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   style={{
                     padding: '9px 12px',
                     borderRadius: '6px',
-                    background: 'rgba(239, 68, 68, 0.12)',
+                    background: 'var(--danger-bg)',
                     border: '1px solid rgba(239, 68, 68, 0.35)',
-                    color: '#991b1b',
+                    color: 'var(--danger)',
                     fontSize: '0.76rem',
-                    fontWeight: 600,
+                    fontWeight: 500,
                   }}
                 >
                   {errorNotice}
@@ -719,7 +701,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
             position: 'fixed',
             inset: 0,
             zIndex: 1100,
-            background: 'rgba(15, 23, 42, 0.58)',
+            background: 'var(--bg-canvas)',
             backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'center',
@@ -760,7 +742,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   style={{
                     margin: 0,
                     fontSize: '0.96rem',
-                    fontWeight: 700,
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                   }}
                 >
@@ -841,7 +823,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                 style={{
                   margin: 0,
                   fontSize: '0.84rem',
-                  fontWeight: 600,
+                  fontWeight: 500,
                   color: 'var(--text-primary)',
                 }}
               >
@@ -880,7 +862,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   style={{
                     margin: '0 0 10px 0',
                     fontSize: '0.84rem',
-                    fontWeight: 700,
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                     display: 'flex',
                     alignItems: 'center',
@@ -923,7 +905,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                       <div
                         style={{
                           fontSize: '0.78rem',
-                          fontWeight: 700,
+                          fontWeight: 500,
                           color: 'var(--text-primary)',
                           marginBottom: '5px',
                         }}
@@ -950,7 +932,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   style={{
                     margin: '0 0 10px 0',
                     fontSize: '0.84rem',
-                    fontWeight: 700,
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                     display: 'flex',
                     alignItems: 'center',
@@ -997,7 +979,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                             borderBottom: '1px solid var(--border-subtle)',
                           }}
                         >
-                          <td style={{ padding: '8px 10px', fontWeight: 600 }}>
+                          <td style={{ padding: '8px 10px', fontWeight: 500 }}>
                             <a
                               href={src.url}
                               target="_blank"
@@ -1032,7 +1014,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                               style={{
                                 padding: '2px 6px',
                                 borderRadius: '4px',
-                                fontWeight: 600,
+                                fontWeight: 500,
                                 fontSize: '0.68rem',
                                 background: src.commercialUse
                                   ? 'rgba(16, 185, 129, 0.14)'
@@ -1064,7 +1046,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   style={{
                     margin: '0 0 10px 0',
                     fontSize: '0.84rem',
-                    fontWeight: 700,
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                     display: 'flex',
                     alignItems: 'center',
@@ -1104,7 +1086,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                           background: 'var(--bg-surface)',
                           border: '1px solid var(--border-strong)',
                           fontSize: '0.7rem',
-                          fontWeight: 700,
+                          fontWeight: 500,
                         }}
                       >
                         {item.key}

@@ -113,23 +113,16 @@ export function App() {
     <div class="app-shell">
       <header class="top-bar" role="banner">
         <div class="brand">
-          <span>GravityMap</span>
+          <svg class="brand-mark" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8.5" fill="none" stroke="var(--mark-clay)" stroke-width="1.5" />
+            <circle cx="10" cy="10" r="5" fill="none" stroke="var(--mark-apricot)" stroke-width="1.5" />
+            <circle cx="10" cy="10" r="1.8" fill="var(--fg)" />
+          </svg>
+          <span class="brand-name">GravityMap</span>
           <span class="brand-badge" title={t('brandSubtitle')}>
             {t('brandVersion')}
           </span>
-          <span
-            data-testid="project-name"
-            title={projectName.value}
-            style={{
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              maxWidth: '180px',
-              fontSize: '0.8rem',
-              fontWeight: 500,
-              color: 'var(--text-secondary)',
-              marginLeft: '6px',
-            }}
-          >
+          <span class="brand-place" data-testid="project-name" title={projectName.value}>
             {projectName.value}
           </span>
         </div>
@@ -244,10 +237,8 @@ export function App() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: '#f5f4f0',
-                    color: 'var(--text-secondary)',
-                    fontSize: '0.84rem',
-                    fontWeight: 600,
+                    background: 'var(--bg-canvas)',
+                    color: 'var(--muted)',
                   }}
                 >
                   {t('loading3D')}

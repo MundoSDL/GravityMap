@@ -3,18 +3,11 @@ import { getAttributionsForSources } from '../data/sources';
 import { OVERTURE_LATEST_RELEASE } from '../data/overture';
 import { currentLocale, t, type TranslationKey } from '../i18n';
 import { legalUrl } from '../privacy/legal-links';
-import { siteModel } from '../data/site-loader';
+import { heightSourceStats, siteModel } from '../data/site-loader';
 import { SATELLITE_PROVIDERS, satelliteProvider, satelliteVisible } from '../map/satellite-layers';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import type { DrawModeId } from '../storage/projects';
-import {
-  drawMode,
-  siteBoundary,
-  siteAreaM2,
-  cursorCoords,
-  scaleBarInfo,
-  basemapStyle,
-} from '../state/project';
+import { drawMode, siteBoundary, siteAreaM2, cursorCoords, basemapStyle } from '../state/project';
 
 const MODE_LABELS: Record<DrawModeId, TranslationKey> = {
   static: 'modeNavigate',
@@ -38,7 +31,7 @@ function formatCoordinates(coords: { lon: number; lat: number } | null): string 
 export function StatusBar() {
   const modeLabel = t(MODE_LABELS[drawMode.value] ?? 'modeNavigate');
   const hasSite = siteBoundary.value !== null && siteAreaM2.value > 0;
-  const scale = scaleBarInfo.value;
+  const heights = heightSourceStats.value;
   const coordsText = formatCoordinates(cursorCoords.value);
 
   const baseSources =
@@ -66,7 +59,7 @@ export function StatusBar() {
         <span
           data-testid="status-draw-mode"
           style={{
-            fontWeight: 600,
+            fontWeight: 500,
             color: drawMode.value !== 'static' ? 'var(--accent)' : 'var(--text-primary)',
           }}
         >
@@ -104,31 +97,21 @@ export function StatusBar() {
         )}
       </div>
 
-      {/* Center-Left: Visual Scale Bar */}
-      <div
-        data-testid="status-scale-bar"
-        aria-label={t('statusScaleLabel', { scale: scale.label })}
-        style={{
-          flexShrink: 0,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}
-      >
+      {/* Height sources of the loaded buildings (the map has its own scale bar). */}
+      {heights.total > 0 && (
         <div
-          style={{
-            width: `${scale.widthPx}px`,
-            height: '6px',
-            borderLeft: '1.5px solid var(--text-primary)',
-            borderRight: '1.5px solid var(--text-primary)',
-            borderBottom: '1.5px solid var(--text-primary)',
-            transition: 'width 0.1s ease-out',
-          }}
-        />
-        <span class="mono" style={{ fontSize: '0.72rem' }}>
-          {scale.label}
-        </span>
-      </div>
+          data-testid="status-height-mix"
+          title={t('siteLoadHeightMix')}
+          style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
+        >
+          {t('statusHeightsLabel')}{' '}
+          {[
+            t('siteLoadMeasuredLegend', { pct: heights.measuredPct }),
+            t('siteLoadFloorsLegend', { pct: heights.floorsPct }),
+            t('siteLoadDefaultLegend', { pct: heights.estimatedPct }),
+          ].join(' · ')}
+        </div>
+      )}
 
       {/* Center-Right: Live cursor coordinates */}
       <div

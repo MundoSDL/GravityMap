@@ -160,7 +160,7 @@ export function StylePanel() {
             background: 'var(--bg-surface)',
             color: 'var(--text-primary)',
             fontSize: '0.72rem',
-            fontWeight: 600,
+            fontWeight: 500,
             cursor: 'pointer',
           }}
         >
@@ -192,7 +192,7 @@ export function StylePanel() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Layers size={14} style={{ color: 'var(--text-secondary)' }} />
             <div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 500 }}>
                 {t('styleDiagramMode')}
               </div>
               <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>
@@ -210,9 +210,9 @@ export function StylePanel() {
               borderRadius: '999px',
               border: '1px solid var(--border-strong)',
               background: isDiagram ? 'var(--accent)' : 'var(--bg-surface)',
-              color: isDiagram ? '#ffffff' : 'var(--text-primary)',
+              color: isDiagram ? 'var(--accent-contrast)' : 'var(--text-primary)',
               fontSize: '0.72rem',
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
@@ -234,11 +234,11 @@ export function StylePanel() {
             <Sun
               size={14}
               style={{
-                color: solarEnabled ? '#d97706' : 'var(--text-secondary)',
+                color: solarEnabled ? 'var(--warn-text)' : 'var(--text-secondary)',
               }}
             />
             <div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 500 }}>
                 {t('styleSolarColorTemp')}
               </div>
               <div
@@ -263,9 +263,9 @@ export function StylePanel() {
               borderRadius: '999px',
               border: '1px solid var(--border-strong)',
               background: solarEnabled ? 'var(--accent)' : 'var(--bg-surface)',
-              color: solarEnabled ? '#ffffff' : 'var(--text-primary)',
+              color: solarEnabled ? 'var(--accent-contrast)' : 'var(--text-primary)',
               fontSize: '0.72rem',
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
@@ -291,7 +291,7 @@ export function StylePanel() {
         <div
           style={{
             fontSize: '0.72rem',
-            fontWeight: 600,
+            fontWeight: 500,
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
             color: 'var(--text-secondary)',
@@ -345,7 +345,7 @@ export function StylePanel() {
                 <div
                   style={{
                     fontSize: '0.76rem',
-                    fontWeight: isSelected ? 700 : 600,
+                    fontWeight: isSelected ? 500 : 500,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -391,7 +391,7 @@ export function StylePanel() {
               alignItems: 'center',
               gap: '5px',
               fontSize: '0.72rem',
-              fontWeight: 600,
+              fontWeight: 500,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
               color: 'var(--text-secondary)',
@@ -428,7 +428,7 @@ export function StylePanel() {
                   background: active ? 'var(--text-primary)' : 'var(--bg-muted)',
                   color: active ? 'var(--bg-surface)' : 'var(--text-secondary)',
                   fontSize: '0.67rem',
-                  fontWeight: active ? 600 : 500,
+                  fontWeight: active ? 500 : 500,
                   cursor: 'pointer',
                 }}
               >
@@ -477,7 +477,7 @@ export function StylePanel() {
                 <span
                   style={{
                     fontSize: '0.69rem',
-                    fontWeight: isSelected ? 600 : 500,
+                    fontWeight: isSelected ? 500 : 500,
                     color: 'var(--text-primary)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -525,7 +525,7 @@ export function StylePanel() {
               alignItems: 'center',
               gap: '5px',
               fontSize: '0.71rem',
-              fontWeight: 600,
+              fontWeight: 500,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
               color: 'var(--text-secondary)',
@@ -558,9 +558,9 @@ export function StylePanel() {
                       ? '1px solid var(--accent)'
                       : '1px solid var(--border-subtle)',
                     background: active ? 'var(--accent)' : 'var(--bg-surface)',
-                    color: active ? '#ffffff' : 'var(--text-primary)',
+                    color: active ? 'var(--accent-contrast)' : 'var(--text-primary)',
                     fontSize: '0.71rem',
-                    fontWeight: active ? 600 : 500,
+                    fontWeight: active ? 500 : 500,
                     cursor: 'pointer',
                   }}
                 >
@@ -586,7 +586,7 @@ export function StylePanel() {
                 alignItems: 'center',
                 gap: '5px',
                 fontSize: '0.71rem',
-                fontWeight: 600,
+                fontWeight: 500,
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
                 color: 'var(--text-secondary)',
@@ -626,9 +626,9 @@ export function StylePanel() {
                       ? '1px solid var(--accent)'
                       : '1px solid var(--border-subtle)',
                     background: active ? 'var(--accent)' : 'var(--bg-surface)',
-                    color: active ? '#ffffff' : 'var(--text-primary)',
+                    color: active ? 'var(--accent-contrast)' : 'var(--text-primary)',
                     fontSize: '0.7rem',
-                    fontWeight: active ? 600 : 500,
+                    fontWeight: active ? 500 : 500,
                     cursor: 'pointer',
                   }}
                 >
@@ -651,7 +651,7 @@ export function StylePanel() {
         <div
           style={{
             fontSize: '0.71rem',
-            fontWeight: 600,
+            fontWeight: 500,
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
             color: 'var(--text-secondary)',
@@ -720,7 +720,7 @@ export function StylePanel() {
         {importError && (
           <div
             role="alert"
-            style={{ fontSize: '0.71rem', color: '#dc2626' }}
+            style={{ fontSize: '0.71rem', color: 'var(--danger)' }}
           >
             {importError}
           </div>

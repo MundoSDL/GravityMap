@@ -887,7 +887,7 @@ export function ThreeView() {
                 gap: '4px',
                 padding: '0 8px',
                 fontSize: '0.72rem',
-                fontWeight: 600,
+                fontWeight: 500,
                 color: 'var(--text-secondary)',
               }}
             >
@@ -914,7 +914,7 @@ export function ThreeView() {
                       : 'transparent',
                     color: isActive ? '#ffffff' : 'var(--text-primary, #18181b)',
                     fontSize: '0.72rem',
-                    fontWeight: isActive ? 600 : 500,
+                    fontWeight: isActive ? 500 : 500,
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
                   }}
@@ -939,7 +939,7 @@ export function ThreeView() {
                 border: '1px solid #f59e0b',
                 color: '#92400e',
                 fontSize: '0.72rem',
-                fontWeight: 600,
+                fontWeight: 500,
                 width: 'fit-content',
               }}
             >
@@ -995,7 +995,7 @@ export function ThreeView() {
               background: 'rgba(255, 255, 255, 0.92)',
               color: 'var(--text-primary)',
               fontSize: '0.73rem',
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
@@ -1019,7 +1019,7 @@ export function ThreeView() {
               background: 'rgba(255, 255, 255, 0.92)',
               color: 'var(--text-primary)',
               fontSize: '0.73rem',
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
@@ -1043,7 +1043,7 @@ export function ThreeView() {
               background: 'var(--accent, #1d4ed8)',
               color: '#ffffff',
               fontSize: '0.73rem',
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
@@ -1122,7 +1122,7 @@ export function ThreeView() {
           >
             <div
               style={{
-                fontWeight: 700,
+                fontWeight: 500,
                 fontSize: '0.92rem',
                 marginBottom: '6px',
                 color: 'var(--text-primary)',

@@ -88,7 +88,7 @@ export function BuildingHoverTooltip() {
     >
       <div
         style={{
-          fontWeight: 600,
+          fontWeight: 500,
           color: '#ffffff',
           marginBottom: '4px',
           whiteSpace: 'nowrap',
@@ -115,7 +115,7 @@ export function BuildingHoverTooltip() {
             display: 'flex',
             alignItems: 'center',
             gap: '5px',
-            fontWeight: 600,
+            fontWeight: 500,
             color: '#ffffff',
           }}
         >
@@ -127,7 +127,7 @@ export function BuildingHoverTooltip() {
               borderRadius: '3px',
               background: badge.bg,
               color: badge.color,
-              fontWeight: 600,
+              fontWeight: 500,
             }}
           >
             {badge.label}
@@ -242,7 +242,7 @@ export function BuildingInspectorCard() {
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            fontWeight: 600,
+            fontWeight: 500,
             color: 'var(--accent)',
             fontSize: '0.76rem',
             textTransform: 'uppercase',
@@ -285,7 +285,7 @@ export function BuildingInspectorCard() {
         {props.name && (
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span style={{ color: 'var(--text-secondary)' }}>{t('inspName')}</span>
-            <span style={{ fontWeight: 600 }}>{props.name}</span>
+            <span style={{ fontWeight: 500 }}>{props.name}</span>
           </div>
         )}
 
@@ -303,7 +303,7 @@ export function BuildingInspectorCard() {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              fontWeight: 600,
+              fontWeight: 500,
             }}
           >
             <span>{props.height_m.toFixed(1)} m</span>
@@ -315,7 +315,7 @@ export function BuildingInspectorCard() {
                 borderRadius: '3px',
                 background: badge.bg,
                 color: badge.color,
-                fontWeight: 600,
+                fontWeight: 500,
               }}
             >
               {badge.label}
@@ -362,7 +362,7 @@ export function BuildingInspectorCard() {
           style={{
             display: 'block',
             fontSize: '0.72rem',
-            fontWeight: 600,
+            fontWeight: 500,
             color: 'var(--text-secondary)',
             marginBottom: '6px',
           }}
@@ -406,7 +406,7 @@ export function BuildingInspectorCard() {
               background: 'var(--accent)',
               color: '#ffffff',
               fontSize: '0.76rem',
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >

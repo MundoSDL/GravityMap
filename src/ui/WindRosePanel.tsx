@@ -114,7 +114,7 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
               cy={cy}
               r={r}
               fill="none"
-              stroke="#e2e8f0"
+              stroke="var(--line)"
               stroke-dasharray="2,3"
               stroke-width="0.8"
             />
@@ -122,7 +122,7 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
               x={cx + 3}
               y={cy - r + 8}
               font-size="7"
-              fill="#64748b"
+              fill="var(--muted)"
               font-family="system-ui, sans-serif"
             >
               {pct}%
@@ -143,7 +143,7 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
             y1={cy}
             x2={x2}
             y2={y2}
-            stroke="#f1f5f9"
+            stroke="var(--line)"
             stroke-width="0.75"
           />
         );
@@ -167,7 +167,7 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
               curR = rOuter;
 
               const speedClass = WIND_SPEED_CLASSES[binIdx];
-              const color = speedClass ? speedClass.color : '#3b82f6';
+              const color = speedClass ? speedClass.color : 'var(--mark-text)';
               const pathD = createWedgePath(cx, cy, rInner, rOuter, startAngle, endAngle);
 
               return (
@@ -175,7 +175,7 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
                   key={`bin-${binIdx}`}
                   d={pathD}
                   fill={color}
-                  stroke="#ffffff"
+                  stroke="var(--bg)"
                   stroke-width="0.4"
                   opacity={0.92}
                 >
@@ -194,8 +194,8 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
         cx={cx}
         cy={cy}
         r={rCalm}
-        fill="#ffffff"
-        stroke="#94a3b8"
+        fill="var(--accent-contrast)"
+        stroke="var(--border-strong)"
         stroke-width="1.2"
       />
       <text
@@ -203,8 +203,8 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
         y={cy - 2}
         text-anchor="middle"
         font-size="8"
-        font-weight="700"
-        fill="#0f172a"
+        font-weight="500"
+        fill="var(--fg)"
         font-family="system-ui, sans-serif"
       >
         {t('windCalm')}
@@ -214,8 +214,8 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
         y={cy + 8}
         text-anchor="middle"
         font-size="7.5"
-        font-weight="600"
-        fill="#475569"
+        font-weight="500"
+        fill="var(--muted)"
         font-family="system-ui, sans-serif"
       >
         {rose.calmPercent.toFixed(1)}%
@@ -227,8 +227,8 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
         y={12}
         text-anchor="middle"
         font-size="9"
-        font-weight="700"
-        fill="#0f172a"
+        font-weight="500"
+        fill="var(--fg)"
         font-family="system-ui, sans-serif"
       >
         N
@@ -238,8 +238,8 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
         y={size - 3}
         text-anchor="middle"
         font-size="9"
-        font-weight="600"
-        fill="#475569"
+        font-weight="500"
+        fill="var(--muted)"
         font-family="system-ui, sans-serif"
       >
         S
@@ -249,8 +249,8 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
         y={cy + 3}
         text-anchor="end"
         font-size="9"
-        font-weight="600"
-        fill="#475569"
+        font-weight="500"
+        fill="var(--muted)"
         font-family="system-ui, sans-serif"
       >
         E
@@ -260,8 +260,8 @@ export function WindRoseSvg({ rose, size = 230 }: WindRoseSvgProps) {
         y={cy + 3}
         text-anchor="start"
         font-size="9"
-        font-weight="600"
-        fill="#475569"
+        font-weight="500"
+        fill="var(--muted)"
         font-family="system-ui, sans-serif"
       >
         W
@@ -313,7 +313,7 @@ export function WindRoseMapOverlay() {
         <span
           style={{
             fontSize: '0.7rem',
-            fontWeight: 700,
+            fontWeight: 500,
             color: 'var(--text-primary, #0f172a)',
             display: 'flex',
             alignItems: 'center',
@@ -348,7 +348,7 @@ export function WindRoseMapOverlay() {
           color: 'var(--text-secondary, #475569)',
           textAlign: 'center',
           width: '100%',
-          borderTop: '1px solid #f1f5f9',
+          borderTop: '1px solid var(--line)',
           paddingTop: '4px',
           display: 'flex',
           justifyContent: 'space-between',
@@ -385,7 +385,7 @@ export function WindRosePanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Wind size={18} style={{ color: 'var(--accent, #3b82f6)' }} />
-          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{t('windHeading')}</span>
+          <span style={{ fontWeight: 500, fontSize: '0.88rem' }}>{t('windHeading')}</span>
         </div>
         {loading && (
           <div
@@ -411,9 +411,9 @@ export function WindRosePanel() {
           style={{
             padding: '8px 10px',
             borderRadius: '6px',
-            background: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#991b1b',
+            background: 'var(--danger-bg)',
+            border: '1px solid var(--danger)',
+            color: 'var(--danger)',
             fontSize: '0.75rem',
             display: 'flex',
             alignItems: 'flex-start',
@@ -443,7 +443,7 @@ export function WindRosePanel() {
             alignItems: 'center',
             justifyContent: 'space-between',
             fontSize: '0.74rem',
-            fontWeight: 600,
+            fontWeight: 500,
             color: 'var(--text-secondary, #64748b)',
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
@@ -451,7 +451,7 @@ export function WindRosePanel() {
         >
           <span>{t('windSeasonFilter')}</span>
           {rose && (
-            <span style={{ fontWeight: 500, textTransform: 'none', color: '#475569' }}>
+            <span style={{ fontWeight: 500, textTransform: 'none', color: 'var(--muted)' }}>
               {t('windYear', { year: rose.year })}
             </span>
           )}
@@ -473,8 +473,8 @@ export function WindRosePanel() {
                     ? '1px solid var(--accent, #3b82f6)'
                     : '1px solid var(--border-subtle, #e2e8f0)',
                   background: isActive ? 'var(--accent, #3b82f6)' : 'var(--bg-panel, #ffffff)',
-                  color: isActive ? '#ffffff' : 'var(--text-primary, #0f172a)',
-                  fontWeight: isActive ? 600 : 500,
+                  color: isActive ? 'var(--accent-contrast)' : 'var(--text-primary, #0f172a)',
+                  fontWeight: isActive ? 500 : 500,
                   fontSize: '0.72rem',
                   cursor: 'pointer',
                   textAlign: 'center',
@@ -513,7 +513,7 @@ export function WindRosePanel() {
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Compass size={14} style={{ color: 'var(--accent, #3b82f6)' }} />
-              <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
+              <span style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
                 {rose.prevailingDirection}
               </span>
             </div>
@@ -533,7 +533,7 @@ export function WindRosePanel() {
             <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
               {t('windCalmHours')}
             </span>
-            <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
+            <span style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
               {rose.calmPercent.toFixed(1)}%
             </span>
           </div>
@@ -573,7 +573,7 @@ export function WindRosePanel() {
           <div
             style={{
               fontSize: '0.68rem',
-              fontWeight: 600,
+              fontWeight: 500,
               color: 'var(--text-secondary, #64748b)',
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
@@ -600,7 +600,7 @@ export function WindRosePanel() {
                     borderRadius: '2px',
                     background: wc.color,
                     flexShrink: 0,
-                    border: '1px solid rgba(0,0,0,0.1)',
+                    border: '1px solid var(--line)',
                   }}
                 />
                 <span>{wc.label}</span>
@@ -624,7 +624,7 @@ export function WindRosePanel() {
           background: isMapOverlayOn ? 'var(--accent-subtle)' : 'var(--bg-muted, #f8fafc)',
           color: isMapOverlayOn ? 'var(--accent, #3b82f6)' : 'var(--text-primary, #0f172a)',
           fontSize: '0.78rem',
-          fontWeight: 600,
+          fontWeight: 500,
           cursor: 'pointer',
           transition: 'all 0.15s ease',
         }}
@@ -666,7 +666,7 @@ export function WindRosePanel() {
           padding: '6px 8px',
           background: 'var(--bg-muted, #f8fafc)',
           borderRadius: '4px',
-          borderLeft: '3px solid #94a3b8',
+          borderLeft: '3px solid var(--border-strong)',
         }}
       >
         {t('windDisclaimer')}

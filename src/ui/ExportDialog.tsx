@@ -595,7 +595,7 @@ export function ExportDialog() {
                 id="export-dialog-title"
                 style={{
                   fontSize: '1.15rem',
-                  fontWeight: 600,
+                  fontWeight: 500,
                   letterSpacing: '-0.01em',
                   lineHeight: 1.2,
                 }}
@@ -696,9 +696,9 @@ export function ExportDialog() {
                   padding: '8px 12px',
                   borderRadius: '6px',
                   border: 'none',
-                  background: !is3D ? '#ffffff' : 'transparent',
+                  background: !is3D ? 'var(--bg-surface)' : 'transparent',
                   color: !is3D ? 'var(--accent, #1d4ed8)' : 'var(--text-secondary, #525252)',
-                  fontWeight: !is3D ? 700 : 500,
+                  fontWeight: !is3D ? 500 : 500,
                   fontSize: '0.82rem',
                   cursor: 'pointer',
                   boxShadow: !is3D ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none',
@@ -720,9 +720,9 @@ export function ExportDialog() {
                   padding: '8px 12px',
                   borderRadius: '6px',
                   border: 'none',
-                  background: is3D ? '#ffffff' : 'transparent',
+                  background: is3D ? 'var(--bg-surface)' : 'transparent',
                   color: is3D ? 'var(--accent, #1d4ed8)' : 'var(--text-secondary, #525252)',
-                  fontWeight: is3D ? 700 : 500,
+                  fontWeight: is3D ? 500 : 500,
                   fontSize: '0.82rem',
                   cursor: 'pointer',
                   boxShadow: is3D ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none',
@@ -739,7 +739,7 @@ export function ExportDialog() {
               <label
                 style={{
                   fontSize: '0.75rem',
-                  fontWeight: 700,
+                  fontWeight: 500,
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                   color: 'var(--text-secondary, #525252)',
@@ -755,7 +755,7 @@ export function ExportDialog() {
                 <div
                   style={{
                     fontSize: '0.7rem',
-                    fontWeight: 600,
+                    fontWeight: 500,
                     color: !is3D ? 'var(--accent, #1d4ed8)' : 'var(--text-muted, #767676)',
                     marginBottom: '4px',
                     display: 'flex',
@@ -803,7 +803,7 @@ export function ExportDialog() {
                           transition: 'all 0.12s ease',
                         }}
                       >
-                        <span style={{ fontWeight: 700, fontSize: '0.86rem' }}>
+                        <span style={{ fontWeight: 500, fontSize: '0.86rem' }}>
                           {tab.label}
                         </span>
                         <span
@@ -831,7 +831,7 @@ export function ExportDialog() {
                 <div
                   style={{
                     fontSize: '0.7rem',
-                    fontWeight: 600,
+                    fontWeight: 500,
                     color: is3D ? 'var(--accent, #1d4ed8)' : 'var(--text-muted, #767676)',
                     marginBottom: '4px',
                     display: 'flex',
@@ -878,7 +878,7 @@ export function ExportDialog() {
                           transition: 'all 0.12s ease',
                         }}
                       >
-                        <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>
+                        <span style={{ fontWeight: 500, fontSize: '0.85rem' }}>
                           {tab.label}
                         </span>
                         <span
@@ -908,10 +908,10 @@ export function ExportDialog() {
                     marginTop: '8px',
                     padding: '8px 10px',
                     borderRadius: '6px',
-                    background: '#fef3c7',
-                    border: '1px solid #fde68a',
+                    background: 'var(--warn-bg)',
+                    border: '1px solid var(--warn)',
                     fontSize: '0.74rem',
-                    color: '#92400e',
+                    color: 'var(--warn-text)',
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: '8px',
@@ -961,7 +961,7 @@ export function ExportDialog() {
                   <label
                     style={{
                       fontSize: '0.75rem',
-                      fontWeight: 700,
+                      fontWeight: 500,
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       color: 'var(--text-secondary, #525252)',
@@ -1013,7 +1013,7 @@ export function ExportDialog() {
                                 paperSize === sz
                                   ? 'var(--accent, #1d4ed8)'
                                   : 'var(--text-primary, #161616)',
-                              fontWeight: paperSize === sz ? 700 : 500,
+                              fontWeight: paperSize === sz ? 500 : 500,
                               fontSize: '0.78rem',
                               cursor: 'pointer',
                             }}
@@ -1069,7 +1069,7 @@ export function ExportDialog() {
                                 orientation === ort.id
                                   ? 'var(--accent, #1d4ed8)'
                                   : 'var(--text-primary, #161616)',
-                              fontWeight: orientation === ort.id ? 700 : 500,
+                              fontWeight: orientation === ort.id ? 500 : 500,
                               fontSize: '0.78rem',
                               cursor: 'pointer',
                             }}
@@ -1177,7 +1177,7 @@ export function ExportDialog() {
                                 clipMode === m.id
                                   ? 'var(--accent, #1d4ed8)'
                                   : 'var(--text-primary, #161616)',
-                              fontWeight: clipMode === m.id ? 700 : 500,
+                              fontWeight: clipMode === m.id ? 500 : 500,
                               fontSize: '0.72rem',
                               cursor: 'pointer',
                             }}
@@ -1234,7 +1234,7 @@ export function ExportDialog() {
                                   dpi === d.id
                                     ? 'var(--accent, #1d4ed8)'
                                     : 'var(--text-primary, #161616)',
-                                fontWeight: dpi === d.id ? 700 : 500,
+                                fontWeight: dpi === d.id ? 500 : 500,
                                 fontSize: '0.72rem',
                                 cursor: 'pointer',
                               }}
@@ -1289,7 +1289,7 @@ export function ExportDialog() {
                   <label
                     style={{
                       fontSize: '0.75rem',
-                      fontWeight: 700,
+                      fontWeight: 500,
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       color: 'var(--text-secondary, #525252)',
@@ -1372,7 +1372,7 @@ export function ExportDialog() {
                     <label
                       style={{
                         fontSize: '0.75rem',
-                        fontWeight: 700,
+                        fontWeight: 500,
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em',
                         color: 'var(--text-secondary, #525252)',
@@ -1474,7 +1474,7 @@ export function ExportDialog() {
                   <label
                     style={{
                       fontSize: '0.75rem',
-                      fontWeight: 700,
+                      fontWeight: 500,
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       color: 'var(--text-secondary, #525252)',
@@ -1524,7 +1524,7 @@ export function ExportDialog() {
                               clipMode === 'buffer'
                                 ? 'var(--accent, #1d4ed8)'
                                 : 'var(--text-primary, #161616)',
-                            fontWeight: clipMode === 'buffer' ? 700 : 500,
+                            fontWeight: clipMode === 'buffer' ? 500 : 500,
                             fontSize: '0.76rem',
                             cursor: 'pointer',
                           }}
@@ -1550,7 +1550,7 @@ export function ExportDialog() {
                               clipMode === 'boundary'
                                 ? 'var(--accent, #1d4ed8)'
                                 : 'var(--text-primary, #161616)',
-                            fontWeight: clipMode === 'boundary' ? 700 : 500,
+                            fontWeight: clipMode === 'boundary' ? 500 : 500,
                             fontSize: '0.76rem',
                             cursor: 'pointer',
                           }}
@@ -1595,7 +1595,7 @@ export function ExportDialog() {
                             color: !flattenTerrain
                               ? 'var(--accent, #1d4ed8)'
                               : 'var(--text-primary, #161616)',
-                            fontWeight: !flattenTerrain ? 700 : 500,
+                            fontWeight: !flattenTerrain ? 500 : 500,
                             fontSize: '0.76rem',
                             cursor: 'pointer',
                           }}
@@ -1618,7 +1618,7 @@ export function ExportDialog() {
                             color: flattenTerrain
                               ? 'var(--accent, #1d4ed8)'
                               : 'var(--text-primary, #161616)',
-                            fontWeight: flattenTerrain ? 700 : 500,
+                            fontWeight: flattenTerrain ? 500 : 500,
                             fontSize: '0.76rem',
                             cursor: 'pointer',
                           }}
@@ -1752,7 +1752,7 @@ export function ExportDialog() {
                       <span
                         style={{
                           fontSize: '0.78rem',
-                          fontWeight: 700,
+                          fontWeight: 500,
                           color: 'var(--accent, #1d4ed8)',
                           textTransform: 'uppercase',
                           letterSpacing: '0.04em',
@@ -1816,13 +1816,13 @@ export function ExportDialog() {
                                     : '1px solid var(--border-subtle, #e0e0dc)',
                                 background:
                                   basePlateThickness_m === th
-                                    ? '#ffffff'
-                                    : 'rgba(255, 255, 255, 0.6)',
+                                    ? 'var(--bg-surface)'
+                                    : 'var(--bg-muted)',
                                 color:
                                   basePlateThickness_m === th
                                     ? 'var(--accent, #1d4ed8)'
                                     : 'var(--text-primary, #161616)',
-                                fontWeight: basePlateThickness_m === th ? 700 : 500,
+                                fontWeight: basePlateThickness_m === th ? 500 : 500,
                                 fontSize: '0.74rem',
                                 cursor: 'pointer',
                               }}
@@ -1882,7 +1882,7 @@ export function ExportDialog() {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              background: '#0f172a',
+              background: 'var(--bg-canvas)',
               overflow: 'hidden',
             }}
           >
@@ -1893,17 +1893,17 @@ export function ExportDialog() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '10px 16px',
-                background: '#1e293b',
-                borderBottom: '1px solid #334155',
-                color: '#f8fafc',
+                background: 'var(--bg-muted)',
+                borderBottom: '1px solid var(--line)',
+                color: 'var(--fg)',
                 fontSize: '0.78rem',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontWeight: 600 }}>
+                <span style={{ fontWeight: 500 }}>
                   {!is3D ? t('exPreview') : t('exSpec3D')}
                 </span>
-                <span style={{ color: '#94a3b8' }}>
+                <span style={{ color: 'var(--muted)' }}>
                   {!is3D
                     ? `${stylePreset.name} · ${paperDims.scaleLabel}`
                     : `${format3d.toUpperCase()} · ${clipMode === 'buffer' ? t('exClipContextShort') : t('exClipBoundaryShort')}`}
@@ -1913,7 +1913,7 @@ export function ExportDialog() {
                 style={{
                   fontFamily: 'var(--font-mono, monospace)',
                   fontSize: '0.72rem',
-                  color: '#64748b',
+                  color: 'var(--muted)',
                 }}
               >
                 {!is3D
@@ -1949,7 +1949,7 @@ export function ExportDialog() {
               {!model ? (
                 <div
                   style={{
-                    color: '#94a3b8',
+                    color: 'var(--muted)',
                     textAlign: 'center',
                     maxWidth: '360px',
                     fontSize: '0.85rem',
@@ -1986,7 +1986,7 @@ export function ExportDialog() {
                     />
                   </div>
                 ) : (
-                  <div style={{ color: '#94a3b8', fontSize: '0.82rem' }}>
+                  <div style={{ color: 'var(--muted)', fontSize: '0.82rem' }}>
                     {t('exRenderingPreview')}
                   </div>
                 )
@@ -1997,11 +1997,11 @@ export function ExportDialog() {
                   style={{
                     width: '100%',
                     maxWidth: '680px',
-                    background: '#1e293b',
-                    border: '1px solid #334155',
+                    background: 'var(--bg-muted)',
+                    border: '1px solid var(--line)',
                     borderRadius: '10px',
                     padding: '24px',
-                    color: '#f8fafc',
+                    color: 'var(--fg)',
                     boxShadow: '0 16px 48px rgba(0, 0, 0, 0.4)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -2014,17 +2014,17 @@ export function ExportDialog() {
                       display: 'flex',
                       alignItems: 'flex-start',
                       justifyContent: 'space-between',
-                      borderBottom: '1px solid #334155',
+                      borderBottom: '1px solid var(--line)',
                       paddingBottom: '14px',
                     }}
                   >
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Boxes size={20} style={{ color: '#60a5fa' }} />
+                        <Boxes size={20} style={{ color: 'var(--mark-text)' }} />
                         <h3
                           style={{
                             fontSize: '1.05rem',
-                            fontWeight: 700,
+                            fontWeight: 500,
                             letterSpacing: '-0.01em',
                             margin: 0,
                           }}
@@ -2039,7 +2039,7 @@ export function ExportDialog() {
                       <p
                         style={{
                           fontSize: '0.78rem',
-                          color: '#94a3b8',
+                          color: 'var(--muted)',
                           marginTop: '4px',
                           marginBottom: 0,
                           lineHeight: 1.4,
@@ -2062,11 +2062,11 @@ export function ExportDialog() {
                       style={{
                         fontFamily: 'var(--font-mono, monospace)',
                         fontSize: '0.74rem',
-                        fontWeight: 700,
+                        fontWeight: 500,
                         padding: '4px 8px',
                         borderRadius: '4px',
-                        background: '#334155',
-                        color: '#60a5fa',
+                        background: 'var(--bg-muted)',
+                        color: 'var(--mark-text)',
                       }}
                     >
                       {format3d.toUpperCase()}
@@ -2084,18 +2084,18 @@ export function ExportDialog() {
                     {/* Buildings Metric */}
                     <div
                       style={{
-                        background: '#0f172a',
+                        background: 'var(--bg-canvas)',
                         padding: '12px',
                         borderRadius: '6px',
-                        border: '1px solid #334155',
+                        border: '1px solid var(--line)',
                       }}
                     >
                       <div
                         style={{
                           fontSize: '0.7rem',
-                          color: '#94a3b8',
+                          color: 'var(--muted)',
                           textTransform: 'uppercase',
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       >
                         {t('exSpecBuildings')}
@@ -2103,17 +2103,17 @@ export function ExportDialog() {
                       <div
                         style={{
                           fontSize: '1.2rem',
-                          fontWeight: 700,
-                          color: '#f8fafc',
+                          fontWeight: 500,
+                          color: 'var(--fg)',
                           marginTop: '2px',
                         }}
                       >
                         {includeBuildings ? buildingCount + buildingPartCount : 0}{' '}
-                        <span style={{ fontSize: '0.75rem', fontWeight: 400, color: '#94a3b8' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--muted)' }}>
                           {t('exVolumes')}
                         </span>
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--muted)', marginTop: '4px' }}>
                         {t('exSpecBuildingsSub', { b: buildingCount, p: buildingPartCount })} · {flattenTerrain ? t('exFlatShort') : t('exOnTerrainShort')}
                       </div>
                     </div>
@@ -2121,18 +2121,18 @@ export function ExportDialog() {
                     {/* Topography Metric */}
                     <div
                       style={{
-                        background: '#0f172a',
+                        background: 'var(--bg-canvas)',
                         padding: '12px',
                         borderRadius: '6px',
-                        border: '1px solid #334155',
+                        border: '1px solid var(--line)',
                       }}
                     >
                       <div
                         style={{
                           fontSize: '0.7rem',
-                          color: '#94a3b8',
+                          color: 'var(--muted)',
                           textTransform: 'uppercase',
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       >
                         {t('exSpecTerrain')}
@@ -2140,8 +2140,8 @@ export function ExportDialog() {
                       <div
                         style={{
                           fontSize: '1.2rem',
-                          fontWeight: 700,
-                          color: '#f8fafc',
+                          fontWeight: 500,
+                          color: 'var(--fg)',
                           marginTop: '2px',
                         }}
                       >
@@ -2149,7 +2149,7 @@ export function ExportDialog() {
                           ? `${Math.round(model.terrain.minElevation_m)}m .. ${Math.round(model.terrain.maxElevation_m)}m`
                           : t('exFlatGround')}
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--muted)', marginTop: '4px' }}>
                         {model.terrain
                           ? t('exGrid', { cell: model.terrain.cellSize_m, w: model.terrain.width, h: model.terrain.height })
                           : t('exNoDem')}
@@ -2159,18 +2159,18 @@ export function ExportDialog() {
                     {/* Infrastructure Metric */}
                     <div
                       style={{
-                        background: '#0f172a',
+                        background: 'var(--bg-canvas)',
                         padding: '12px',
                         borderRadius: '6px',
-                        border: '1px solid #334155',
+                        border: '1px solid var(--line)',
                       }}
                     >
                       <div
                         style={{
                           fontSize: '0.7rem',
-                          color: '#94a3b8',
+                          color: 'var(--muted)',
                           textTransform: 'uppercase',
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       >
                         {t('exSpecRoads')}
@@ -2178,17 +2178,17 @@ export function ExportDialog() {
                       <div
                         style={{
                           fontSize: '1.2rem',
-                          fontWeight: 700,
-                          color: '#f8fafc',
+                          fontWeight: 500,
+                          color: 'var(--fg)',
                           marginTop: '2px',
                         }}
                       >
                         {includeRoadsAndContours ? roadCount + contourCount : 0}{' '}
-                        <span style={{ fontSize: '0.75rem', fontWeight: 400, color: '#94a3b8' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--muted)' }}>
                           {t('exLines')}
                         </span>
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--muted)', marginTop: '4px' }}>
                         {t('exSpecRoadsSub', { r: roadCount, c: contourCount, w: waterCount, g: greenCount })}
                       </div>
                     </div>
@@ -2196,18 +2196,18 @@ export function ExportDialog() {
                     {/* Coordinate Reference System Metric */}
                     <div
                       style={{
-                        background: '#0f172a',
+                        background: 'var(--bg-canvas)',
                         padding: '12px',
                         borderRadius: '6px',
-                        border: '1px solid #334155',
+                        border: '1px solid var(--line)',
                       }}
                     >
                       <div
                         style={{
                           fontSize: '0.7rem',
-                          color: '#94a3b8',
+                          color: 'var(--muted)',
                           textTransform: 'uppercase',
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       >
                         {t('exCrs')}
@@ -2215,17 +2215,17 @@ export function ExportDialog() {
                       <div
                         style={{
                           fontSize: '1.05rem',
-                          fontWeight: 700,
-                          color: '#60a5fa',
+                          fontWeight: 500,
+                          color: 'var(--mark-text)',
                           marginTop: '2px',
                           fontFamily: 'var(--font-mono, monospace)',
                         }}
                       >
                         {model.origin.utmEpsg}
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '4px' }}>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--muted)', marginTop: '4px' }}>
                         {inJordan ? (
-                          <span style={{ color: '#38bdf8' }}>
+                          <span style={{ color: 'var(--mark-text)' }}>
                             {t('exJordanGrid')} <strong>EPSG:28193 (JTM)</strong> ({jtmFormatted})
                           </span>
                         ) : (
@@ -2238,19 +2238,19 @@ export function ExportDialog() {
                   {/* Autodesk Revit Note per §6.11 */}
                   <div
                     style={{
-                      background: 'rgba(59, 130, 246, 0.1)',
-                      border: '1px solid rgba(59, 130, 246, 0.3)',
+                      background: 'var(--bg-muted)',
+                      border: '1px solid var(--line)',
                       borderRadius: '6px',
                       padding: '10px 14px',
                       fontSize: '0.78rem',
                       lineHeight: 1.45,
-                      color: '#bfdbfe',
+                      color: 'var(--mark-text)',
                       display: 'flex',
                       alignItems: 'flex-start',
                       gap: '10px',
                     }}
                   >
-                    <Info size={16} style={{ color: '#60a5fa', flexShrink: 0, marginTop: '2px' }} />
+                    <Info size={16} style={{ color: 'var(--mark-text)', flexShrink: 0, marginTop: '2px' }} />
                     <div>
                       <strong>{t('exRevitLabel')}</strong> {t('exRevitText')}
                     </div>
@@ -2260,19 +2260,19 @@ export function ExportDialog() {
                   {format3d === 'stl' && (
                     <div
                       style={{
-                        background: 'rgba(34, 197, 94, 0.1)',
-                        border: '1px solid rgba(34, 197, 94, 0.3)',
+                        background: 'var(--ok-bg)',
+                        border: '1px solid var(--ok)',
                         borderRadius: '6px',
                         padding: '10px 14px',
                         fontSize: '0.78rem',
                         lineHeight: 1.45,
-                        color: '#bbf7d0',
+                        color: 'var(--ok-text)',
                         display: 'flex',
                         alignItems: 'flex-start',
                         gap: '10px',
                       }}
                     >
-                      <Printer size={16} style={{ color: '#4ade80', flexShrink: 0, marginTop: '2px' }} />
+                      <Printer size={16} style={{ color: 'var(--ok-text)', flexShrink: 0, marginTop: '2px' }} />
                       <div>
                         <strong>{t('exPrintReady')}</strong>{' '}
                         {t('exPrintUnits', { units: stlScaleRatio === 1 ? t('exPrint1') : t('exPrintN', { n: stlScaleRatio }) })}{' '}
@@ -2285,9 +2285,9 @@ export function ExportDialog() {
                   <div
                     style={{
                       fontSize: '0.7rem',
-                      color: '#64748b',
+                      color: 'var(--muted)',
                       lineHeight: 1.4,
-                      borderTop: '1px solid #334155',
+                      borderTop: '1px solid var(--line)',
                       paddingTop: '10px',
                     }}
                   >
@@ -2302,8 +2302,8 @@ export function ExportDialog() {
               <div
                 style={{
                   padding: '8px 16px',
-                  background: '#ef4444',
-                  color: '#ffffff',
+                  background: 'var(--danger)',
+                  color: 'var(--accent-contrast)',
                   fontSize: '0.78rem',
                 }}
               >
@@ -2315,42 +2315,42 @@ export function ExportDialog() {
             <footer
               style={{
                 padding: '16px 20px',
-                background: '#1e293b',
-                borderTop: '1px solid #334155',
+                background: 'var(--bg-muted)',
+                borderTop: '1px solid var(--line)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
               }}
             >
-              <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>
+              <div style={{ color: 'var(--muted)', fontSize: '0.75rem' }}>
                 {!is3D ? (
                   <>
                     {t('exFooterFormat')}{' '}
-                    <strong style={{ color: '#f8fafc', textTransform: 'uppercase' }}>
+                    <strong style={{ color: 'var(--fg)', textTransform: 'uppercase' }}>
                       {format2d}
                     </strong>{' '}
                     · {t('exFooterPaper')}{' '}
-                    <strong style={{ color: '#f8fafc' }}>
+                    <strong style={{ color: 'var(--fg)' }}>
                       {paperSize} ({t(orientation === 'landscape' ? 'exLandscape' : 'exPortrait')})
                     </strong>{' '}
-                    · {t('exFooterScale')} <strong style={{ color: '#f8fafc' }}>{paperDims.scaleLabel}</strong>
+                    · {t('exFooterScale')} <strong style={{ color: 'var(--fg)' }}>{paperDims.scaleLabel}</strong>
                   </>
                 ) : (
                   <>
                     {t('exFooterFormat')}{' '}
-                    <strong style={{ color: '#f8fafc', textTransform: 'uppercase' }}>
+                    <strong style={{ color: 'var(--fg)', textTransform: 'uppercase' }}>
                       {format3d === 'obj' ? 'OBJ (.ZIP)' : format3d}
                     </strong>{' '}
                     · {t('exFooterClip')}{' '}
-                    <strong style={{ color: '#f8fafc' }}>
+                    <strong style={{ color: 'var(--fg)' }}>
                       {clipMode === 'buffer' ? t('exClipContextShort') : t('exClipBoundaryShort')}
                     </strong>{' '}
-                    · CRS: <strong style={{ color: '#f8fafc' }}>{model?.origin.utmEpsg ?? 'UTM'}</strong>
+                    · CRS: <strong style={{ color: 'var(--fg)' }}>{model?.origin.utmEpsg ?? 'UTM'}</strong>
                     {inJordan && (
                       <>
                         {' '}
                         · JTM:{' '}
-                        <strong style={{ color: '#38bdf8' }}>EPSG:28193</strong>
+                        <strong style={{ color: 'var(--mark-text)' }}>EPSG:28193</strong>
                       </>
                     )}
                   </>
@@ -2364,9 +2364,9 @@ export function ExportDialog() {
                   style={{
                     padding: '8px 16px',
                     borderRadius: '6px',
-                    border: '1px solid #475569',
+                    border: '1px solid var(--line)',
                     background: 'transparent',
-                    color: '#e2e8f0',
+                    color: 'var(--fg)',
                     fontSize: '0.82rem',
                     fontWeight: 500,
                     cursor: 'pointer',
@@ -2389,11 +2389,11 @@ export function ExportDialog() {
                     borderRadius: '6px',
                     whiteSpace: 'nowrap',
                     flexShrink: 0,
-                    border: '1px solid #38bdf8',
-                    background: 'rgba(56, 189, 248, 0.14)',
-                    color: '#e0f2fe',
+                    border: '1px solid var(--line)',
+                    background: 'var(--bg-muted)',
+                    color: 'var(--mark-text)',
                     fontSize: '0.8rem',
-                    fontWeight: 600,
+                    fontWeight: 500,
                     cursor:
                       !model || isExportingReport || isExporting
                         ? 'not-allowed'
@@ -2429,9 +2429,9 @@ export function ExportDialog() {
                     border: 'none',
                     background:
                       !model || isExporting ? '#475569' : 'var(--accent, #1d4ed8)',
-                    color: '#ffffff',
+                    color: 'var(--accent-contrast)',
                     fontSize: '0.84rem',
-                    fontWeight: 600,
+                    fontWeight: 500,
                     cursor: !model || isExporting ? 'not-allowed' : 'pointer',
                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
                     transition: 'background 0.12s ease',

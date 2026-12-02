@@ -52,7 +52,7 @@ export function AppNoticeBanner() {
           borderRadius: '5px',
           border: 'none',
           background: 'var(--accent)',
-          color: '#fff',
+          color: 'var(--accent-contrast)',
           cursor: 'pointer',
           fontSize: '0.78rem',
         }}

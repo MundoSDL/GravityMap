@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.2.17 — Phase 9: Gamut Panel UI look
+
+- The app now uses Gamut Panel UI, the base of the GravityMap UI design system:
+  - Montserrat at 400 and 500;
+  - the Gamut dark (#2b2b2b) and light (#f0f0f0) grounds;
+  - hairline segmented controls and flat sections with small uppercase headings;
+  - the primary button in the text colour.
+- About 180 hard-coded slate and blue colours in the panels and dialogs now use the design tokens, and bold text is capped at 500.
+- The top bar has the logo mark, the name and the place.
+- The map controls follow the "GravityMap App Redesign" canvas:
+  - zoom buttons top left;
+  - a sun card top right, with the north arrow (click to turn back to north), "Sun 214° · 52° high" and the study date and time;
+  - the scale bar bottom left;
+  - Plan · Satellite buttons bottom right. The satellite source picker stays in the Site section.
+- The site outline is clay instead of blue.
+- The Site section has a Circle · Rectangle · Polygon · Edit switch, plain fields and "Load site context" as the primary button.
+- The status bar shows the building height mix ("heights: 61% measured · 28% floors · 11% default") instead of a second scale bar.
+- New strings are in English, German and Arabic.
+
 ## v0.2.16 — Phase 9: German and Arabic for the export dialog
 
 - About 120 hard-coded English strings in the export dialog now come from the dictionaries:

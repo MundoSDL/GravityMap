@@ -24,7 +24,7 @@ const SLOPE_CLASSES = [
     id: 'flat',
     range: '0–5°',
     labelKey: 'terrainSlopeFlat',
-    color: '#dcfce7',
+    color: 'var(--ok-text)',
     textColor: '#166534',
   },
   {
@@ -45,7 +45,7 @@ const SLOPE_CLASSES = [
     id: 'steep',
     range: '>30°',
     labelKey: 'terrainSlopeSteep',
-    color: '#f87171',
+    color: 'var(--danger)',
     textColor: '#991b1b',
   },
 ] as const;
@@ -78,7 +78,7 @@ export function TerrainPanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Mountain size={18} style={{ color: 'var(--accent)' }} />
-          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{t('terrainHeading')}</span>
+          <span style={{ fontWeight: 500, fontSize: '0.88rem' }}>{t('terrainHeading')}</span>
         </div>
         {loading && (
           <div
@@ -104,9 +104,9 @@ export function TerrainPanel() {
           style={{
             padding: '8px 10px',
             borderRadius: '6px',
-            background: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#991b1b',
+            background: 'var(--danger-bg)',
+            border: '1px solid var(--danger)',
+            color: 'var(--danger)',
             fontSize: '0.75rem',
             display: 'flex',
             alignItems: 'flex-start',
@@ -136,7 +136,7 @@ export function TerrainPanel() {
             alignItems: 'center',
             gap: '6px',
             fontSize: '0.74rem',
-            fontWeight: 600,
+            fontWeight: 500,
             color: 'var(--text-secondary)',
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
@@ -328,7 +328,7 @@ export function TerrainPanel() {
                     height: '10px',
                     borderRadius: '2px',
                     backgroundColor: sc.color,
-                    border: '1px solid rgba(0,0,0,0.1)',
+                    border: '1px solid var(--line)',
                   }}
                 />
                 <span>{`${sc.range} ${t(sc.labelKey)}`}</span>
@@ -356,7 +356,7 @@ export function TerrainPanel() {
             <span
               style={{
                 fontSize: '0.74rem',
-                fontWeight: 600,
+                fontWeight: 500,
                 color: 'var(--text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
@@ -365,7 +365,7 @@ export function TerrainPanel() {
               {t('terrainContourInterval')}
             </span>
           </div>
-          <span class="mono" style={{ fontSize: '0.75rem', fontWeight: 600 }}>
+          <span class="mono" style={{ fontSize: '0.75rem', fontWeight: 500 }}>
             {currentInterval} m
           </span>
         </div>
@@ -397,8 +397,8 @@ export function TerrainPanel() {
                   border: 'none',
                   borderRight: interval !== 10 ? '1px solid var(--border-subtle)' : 'none',
                   background: isSelected ? 'var(--accent)' : 'transparent',
-                  color: isSelected ? '#ffffff' : 'var(--text-primary)',
-                  fontWeight: isSelected ? 600 : 400,
+                  color: isSelected ? 'var(--accent-contrast)' : 'var(--text-primary)',
+                  fontWeight: isSelected ? 500 : 400,
                   fontSize: '0.75rem',
                   fontFamily: 'var(--font-mono)',
                   cursor: loading ? 'not-allowed' : 'pointer',
@@ -434,7 +434,7 @@ export function TerrainPanel() {
             <span
               style={{
                 fontSize: '0.74rem',
-                fontWeight: 600,
+                fontWeight: 500,
                 color: 'var(--text-secondary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
@@ -458,32 +458,32 @@ export function TerrainPanel() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{t('terrainMinElevation')}</span>
-              <span class="mono" style={{ fontWeight: 600 }}>
+              <span class="mono" style={{ fontWeight: 500 }}>
                 {result.terrainGrid.minElevation_m.toFixed(1)} m
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{t('terrainMaxElevation')}</span>
-              <span class="mono" style={{ fontWeight: 600 }}>
+              <span class="mono" style={{ fontWeight: 500 }}>
                 {result.terrainGrid.maxElevation_m.toFixed(1)} m
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{t('terrainMeanElevation')}</span>
-              <span class="mono" style={{ fontWeight: 600 }}>
+              <span class="mono" style={{ fontWeight: 500 }}>
                 {result.terrainGrid.meanElevation_m.toFixed(1)} m
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{t('terrainRelief')}</span>
-              <span class="mono" style={{ fontWeight: 600 }}>
+              <span class="mono" style={{ fontWeight: 500 }}>
                 {(result.terrainGrid.maxElevation_m - result.terrainGrid.minElevation_m).toFixed(1)}{' '}
                 m
               </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gridColumn: 'span 2' }}>
               <span style={{ color: 'var(--text-secondary)' }}>{t('terrainMeanSlope')}</span>
-              <span class="mono" style={{ fontWeight: 600 }}>
+              <span class="mono" style={{ fontWeight: 500 }}>
                 {result.terrainGrid.meanSlope_deg.toFixed(1)}°
               </span>
             </div>
@@ -501,7 +501,7 @@ export function TerrainPanel() {
                 height: '10px',
                 borderRadius: '4px',
                 overflow: 'hidden',
-                border: '1px solid rgba(0,0,0,0.1)',
+                border: '1px solid var(--line)',
                 width: '100%',
               }}
             >
@@ -547,25 +547,25 @@ export function TerrainPanel() {
               }}
             >
               <div style={{ textAlign: 'center' }}>
-                <span class="mono" style={{ fontWeight: 600, color: '#166534' }}>
+                <span class="mono" style={{ fontWeight: 500, color: 'var(--ok-text)' }}>
                   {result.slopeClassDistribution.flatPct.toFixed(1)}%
                 </span>
                 <div>0–5°</div>
               </div>
               <div style={{ textAlign: 'center' }}>
-                <span class="mono" style={{ fontWeight: 600, color: '#854d0e' }}>
+                <span class="mono" style={{ fontWeight: 500, color: 'var(--warn-text)' }}>
                   {result.slopeClassDistribution.gentlePct.toFixed(1)}%
                 </span>
                 <div>5–15°</div>
               </div>
               <div style={{ textAlign: 'center' }}>
-                <span class="mono" style={{ fontWeight: 600, color: '#9a3412' }}>
+                <span class="mono" style={{ fontWeight: 500, color: 'var(--warn-text)' }}>
                   {result.slopeClassDistribution.moderatePct.toFixed(1)}%
                 </span>
                 <div>15–30°</div>
               </div>
               <div style={{ textAlign: 'center' }}>
-                <span class="mono" style={{ fontWeight: 600, color: '#991b1b' }}>
+                <span class="mono" style={{ fontWeight: 500, color: 'var(--danger)' }}>
                   {result.slopeClassDistribution.steepPct.toFixed(1)}%
                 </span>
                 <div>&gt;30°</div>

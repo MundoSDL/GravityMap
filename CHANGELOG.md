@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.13 — Phase 9: layer list
+
+- A Layers list in the left panel: drag a layer, or use the arrow keys on its grip, to reorder. The list order is the draw order on the map: the top layer is drawn on top. Shadows stay under the buildings; the site boundary stays on top.
+- Type in a layer's name to rename it. A colour chip per layer changes its main colour in the current style.
+- Show or hide each layer, with its feature count once site data is loaded.
+- Order and names are kept in the browser project; order, names and colours are saved in `.opensite.json` files (`layerList`). Project → Reset site and style resets the list too.
+- "Load site data" moved into the Site section.
+
 ## v0.2.12 — Phase 9: exact site sizes
 
 - "Exact size" in the Site section: choose Rectangle or Circle, type the width and depth in metres, and place the shape at the map centre. A circle with different width and depth becomes an ellipse.

@@ -20,7 +20,6 @@ import {
   blendColorWithSolarTint,
   computeSolarAtmosphere,
   isMapStyleReady,
-  SOLAR_ATMOSPHERE_LAYER_ID,
 } from '../style/solar-lighting';
 import {
   activeStylePreset,
@@ -31,6 +30,7 @@ import {
 } from '../style/state';
 import type { AttributeColorRule, LayerStyle } from '../style/types';
 import { is3DBasemapStyle } from './basemaps';
+import { DEFAULT_LAYER_ORDER, layerOrder, mapZOrder } from '../state/layers';
 
 export const DIAGRAM_BG_LAYER_ID = 'gravitymap-layer-diagram-bg';
 export const BUILDING_FILL_LAYER_ID = 'gravitymap-layer-building-fill';
@@ -43,63 +43,13 @@ export const BUILDING_PART_3D_LAYER_ID = 'gravitymap-layer-building-part-3d';
 export const BUILDING_LABEL_LAYER_ID = 'gravitymap-layer-building-label';
 
 const BOUNDARY_FALLBACK_FILL_LAYER = 'gravitymap-site-boundary-fill';
-const BOUNDARY_FALLBACK_LINE_LAYER = 'gravitymap-site-boundary-line';
 
 /**
- * Canonical bottom-to-top Z-order for all GravityMap layers on the MapLibre canvas.
- * Cast shadows (10) sit strictly ABOVE ground, green, water, and roads (3-9)
- * and strictly BELOW 2D/3D buildings (11-12).
+ * Default bottom-to-top Z-order of all GravityMap layers on the MapLibre canvas. The context
+ * layers follow the user's layer list (`src/state/layers.ts`); cast shadows always sit just
+ * below the buildings, and the site boundary, sun path and solar tint stay on top.
  */
-export const GRAVITYMAP_LAYER_Z_ORDER: readonly string[] = [
-  // 1. Diagram background
-  DIAGRAM_BG_LAYER_ID,
-  // 2. Terrain hillshade
-  'gravitymap-layer-hillshade',
-  // 3. Landuse
-  'gravitymap-layer-landuse-fill',
-  // 4. Terrain slope classes
-  'gravitymap-layer-slope-fill',
-  // 5. Green areas
-  'gravitymap-layer-green-fill',
-  'gravitymap-layer-green-line',
-  // 6. Water & waterways
-  'gravitymap-layer-water-fill',
-  'gravitymap-layer-water-line',
-  'gravitymap-layer-waterway-line',
-  // 7. Sun-hours heatmap
-  'gravitymap-layer-sunhours-fill',
-  // 8. Elevation contours
-  'gravitymap-layer-contours-line',
-  'gravitymap-layer-contours-label',
-  // 8b. Cadastral parcels (above ground/contours, below roads & buildings)
-  'gravitymap-layer-parcel-line',
-  'gravitymap-layer-parcel-label',
-  // 9. Rail & roads
-  'gravitymap-layer-rail-line',
-  'gravitymap-layer-road-casing',
-  'gravitymap-layer-road-fill',
-  // 10. Building cast shadows (above ground/streets, below buildings)
-  'gravitymap-layer-shadows-fill',
-  'gravitymap-layer-shadows-line',
-  // 11. 2D building footprints & hatches
-  BUILDING_PART_FILL_LAYER_ID,
-  BUILDING_PART_LINE_LAYER_ID,
-  BUILDING_FILL_LAYER_ID,
-  BUILDING_HATCH_LAYER_ID,
-  BUILDING_LINE_LAYER_ID,
-  BUILDING_LABEL_LAYER_ID,
-  // 12. 3D building extrusions (Liberty 3D mode)
-  BUILDING_PART_3D_LAYER_ID,
-  BUILDING_3D_LAYER_ID,
-  // 13. Site boundary
-  BOUNDARY_FALLBACK_FILL_LAYER,
-  BOUNDARY_FALLBACK_LINE_LAYER,
-  // 14. On-map stereographic sun path overlay
-  'gravitymap-layer-sunpath-lines',
-  'gravitymap-layer-sunpath-markers',
-  // 15. Solar color-temperature atmospheric tint
-  SOLAR_ATMOSPHERE_LAYER_ID,
-] as const;
+export const GRAVITYMAP_LAYER_Z_ORDER: readonly string[] = mapZOrder(DEFAULT_LAYER_ORDER);
 
 const EMPTY_FEATURE_COLLECTION: GeoJSON.FeatureCollection = {
   type: 'FeatureCollection',
@@ -245,7 +195,7 @@ export function enforceGravityMapLayerOrder(map: maplibregl.Map): void {
   }
 
   try {
-    const existingGravityLayers = GRAVITYMAP_LAYER_Z_ORDER.filter((id) =>
+    const existingGravityLayers = mapZOrder(layerOrder.value).filter((id) =>
       Boolean(map.getLayer(id)),
     );
 

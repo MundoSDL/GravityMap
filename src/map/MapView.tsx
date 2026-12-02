@@ -14,10 +14,12 @@ import {
 } from 'terra-draw';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { getBasemapStyleSpec, is3DBasemapStyle } from './basemaps';
+import { layerOrder } from '../state/layers';
 import { isMapStyleReady } from '../style/solar-lighting';
 import {
   attachBuildingInteractions,
   syncSiteModelLayers,
+  enforceGravityMapLayerOrder,
 } from './site-layers';
 import { syncTerrainMapLayers } from './terrain-layers';
 import { ensureMapLibreWorkerUrl } from './maplibre-worker';
@@ -1034,6 +1036,12 @@ export function MapView() {
       );
     });
 
+    // The layer list's order is the draw order: re-sort the map whenever it changes.
+    const disposeLayerOrderEffect = effect(() => {
+      void layerOrder.value;
+      enforceGravityMapLayerOrder(map);
+    });
+
     const disposeTerrainLayersEffect = effect(() => {
       syncTerrainMapLayers(map, {
         hillshadeVisible: hillshadeVisible.value,
@@ -1174,6 +1182,7 @@ export function MapView() {
       detachBuildingInteractions();
       disposeSatelliteLayerEffect();
       disposeSiteLayersEffect();
+      disposeLayerOrderEffect();
       disposeTerrainLayersEffect();
       disposeAnalysisLayersEffect();
       disposeDrawModeEffect();

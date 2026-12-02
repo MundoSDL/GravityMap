@@ -234,6 +234,12 @@ describe('Phase 7 — i18n (EN / DE / AR) & .opensite.json Project Storage', () 
       // Verify license compliance (§6.13): raw Overture building features are NOT embedded
       expect(rawParsed.schema).toBe('opensite-project-v1');
       expect(rawParsed.layers).toBeUndefined();
+      // The layer list holds only settings: order, names and colours, no features.
+      expect(Object.keys(rawParsed.layerList as object).sort()).toEqual([
+        'colors',
+        'names',
+        'order',
+      ]);
       expect(jsonText).not.toContain('"height_source":"class_default"');
       expect(rawParsed.licenseNote).toContain('not redistributed');
 

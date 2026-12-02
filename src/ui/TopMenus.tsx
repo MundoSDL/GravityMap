@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { currentLocale, t, type TranslationKey } from '../i18n/index';
 import { clearSiteContext } from '../data/site-loader';
 import { resetStyleToDefault } from '../style/state';
+import { resetLayerList } from '../state/layers';
 import { legalUrl } from '../privacy/legal-links';
 import { openAboutModal, openProjectModal } from './ProjectAndHelpModals';
 import { startTour } from './tour/tour-state';
@@ -37,6 +38,7 @@ const MENUS: MenuDef[] = [
         run: () => {
           clearSiteContext();
           resetStyleToDefault();
+          resetLayerList();
         },
       },
     ],

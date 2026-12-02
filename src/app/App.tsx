@@ -12,6 +12,7 @@ import { SiteLoadPanel } from '../ui/SiteLoadPanel';
 import { StudyTabs } from '../ui/StudyTabs';
 import { TopMenus } from '../ui/TopMenus';
 import { DateTimePanel } from '../ui/DateTimePanel';
+import { LayerList } from '../ui/LayerList';
 import { applyTheme, setTheme, theme } from '../ui/theme-state';
 import {
   closeExportDialog,
@@ -209,6 +210,7 @@ export function App() {
           <section class="panel-section">
             <h2 class="section-title">{t('sectionSite')}</h2>
             <DrawToolbar />
+            <SiteLoadPanel />
           </section>
           <section class="panel-section">
             <h2 class="section-title">{t('sectionDateTime')}</h2>
@@ -216,7 +218,7 @@ export function App() {
           </section>
           <section class="panel-section">
             <h2 class="section-title">{t('sectionLayers')}</h2>
-            <SiteLoadPanel />
+            <LayerList />
           </section>
         </aside>
 

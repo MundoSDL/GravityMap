@@ -6,15 +6,13 @@ import {
   AlertCircle,
   DownloadCloud,
   XCircle,
-  Eye,
-  EyeOff,
   Building2,
   RotateCcw,
   Globe,
   FileUp,
 } from 'lucide-preact';
 import { useRef, useState } from 'preact/hooks';
-import { t, type TranslationKey } from '../i18n/index';
+import { t } from '../i18n/index';
 import {
   SATELLITE_PROVIDERS,
   satelliteProvider,
@@ -29,68 +27,13 @@ import {
   heightSourceStats,
   importUserParcelsIntoSite,
   isLoadingSite,
-  layerVisibility,
   loadError,
   loadSiteForBoundary,
   loadSteps,
   parcelLoadStatus,
   siteModel,
-  toggleLayerVisibility,
 } from '../data/site-loader';
-import type { LayerId } from '../model/types';
 import { siteAreaInfo, siteBoundary } from '../state/project';
-
-interface LayerToggleConfig {
-  id: LayerId;
-  labelKey: TranslationKey;
-  swatchColor: string;
-  getCount: (layers: Record<LayerId, GeoJSON.Feature[]>) => number;
-}
-
-const CONTEXT_LAYER_ITEMS: LayerToggleConfig[] = [
-  {
-    id: 'building',
-    labelKey: 'layerBuildings',
-    swatchColor: '#d6d1c7',
-    getCount: (l) => l.building.length,
-  },
-  {
-    id: 'road',
-    labelKey: 'layerRoads',
-    swatchColor: '#d4d4ce',
-    getCount: (l) => l.road.length,
-  },
-  {
-    id: 'rail',
-    labelKey: 'layerRailways',
-    swatchColor: '#71717a',
-    getCount: (l) => l.rail.length,
-  },
-  {
-    id: 'water',
-    labelKey: 'layerWater',
-    swatchColor: '#b8d8eb',
-    getCount: (l) => l.water.length + l.waterway.length,
-  },
-  {
-    id: 'green',
-    labelKey: 'layerGreen',
-    swatchColor: '#cde0c9',
-    getCount: (l) => l.green.length,
-  },
-  {
-    id: 'landuse',
-    labelKey: 'layerLanduse',
-    swatchColor: '#ebe7df',
-    getCount: (l) => l.landuse.length,
-  },
-  {
-    id: 'parcel',
-    labelKey: 'layerParcels',
-    swatchColor: '#9a3412',
-    getCount: (l) => l.parcel.length,
-  },
-];
 
 export function SiteLoadPanel() {
   const parcelFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -103,7 +46,6 @@ export function SiteLoadPanel() {
   const steps = loadSteps.value;
   const errorMsg = loadError.value;
   const model = siteModel.value;
-  const visibility = layerVisibility.value;
   const stats = heightSourceStats.value;
 
   const canLoad = boundary !== null && !areaInfo.exceedsMaxLimit && !loading;
@@ -455,109 +397,8 @@ export function SiteLoadPanel() {
           data-testid="context-layer-toggles"
           style={{ marginBottom: '16px' }}
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '8px',
-            }}
-          >
-            <span
-              style={{
-                fontSize: '0.72rem',
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              {t('siteLoadLoadedLayers')}
-            </span>
-            <span
-              class="mono"
-              style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}
-            >
-              {model.origin.utmEpsg}
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {CONTEXT_LAYER_ITEMS.map((item) => {
-              const isVisible = visibility[item.id];
-              const count = item.getCount(model.layers);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-testid={`layer-toggle-${item.id}`}
-                  aria-pressed={isVisible}
-                  onClick={() => toggleLayerVisibility(item.id)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '6px 8px',
-                    borderRadius: '5px',
-                    border: '1px solid var(--border-subtle)',
-                    background: isVisible
-                      ? 'var(--bg-surface)'
-                      : 'var(--bg-muted)',
-                    color: isVisible
-                      ? 'var(--text-primary)'
-                      : 'var(--text-muted)',
-                    fontSize: '0.78rem',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                  }}
-                >
-                  <span
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                    }}
-                  >
-                    {isVisible ? (
-                      <Eye size={14} style={{ color: 'var(--text-secondary)' }} />
-                    ) : (
-                      <EyeOff size={14} style={{ color: 'var(--text-muted)' }} />
-                    )}
-                    <span
-                      style={{
-                        width: '10px',
-                        height: '10px',
-                        borderRadius: '2px',
-                        background: item.swatchColor,
-                        border: '1px solid rgba(0,0,0,0.2)',
-                        display: 'inline-block',
-                      }}
-                    />
-                    <span style={{ fontWeight: isVisible ? 500 : 400 }}>
-                      {t(item.labelKey)}
-                    </span>
-                  </span>
-                  <span
-                    class="mono"
-                    data-testid={`layer-count-${item.id}`}
-                    style={{
-                      fontSize: '0.7rem',
-                      padding: '1px 6px',
-                      borderRadius: '999px',
-                      background: 'var(--bg-muted)',
-                      color: 'var(--text-secondary)',
-                      border: '1px solid var(--border-subtle)',
-                    }}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
           {/* Import Cadastral Parcels (.geojson / .dxf / Jordan DLS JTM EPSG:28193) */}
-          <div style={{ marginTop: '8px' }}>
+          <div>
             <input
               ref={parcelFileInputRef}
               type="file"

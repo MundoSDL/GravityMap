@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.4 — Phase 9: free and open source note
+
+- Welcome screen: "Free and open source." now opens the data sources line (EN, DE, AR).
+- Help → About: a first line "GravityMap is free and open source." (EN, DE, AR).
+
 ## v0.2.3 — Phase 9: welcome screen wording
 
 - First use case now reads "Site analysis diagrams for early design and concept" (EN, DE, AR), from edits on the design canvas.

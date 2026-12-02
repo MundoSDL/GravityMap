@@ -13,6 +13,7 @@ export const AR: TranslationDict = {
   projectBtn: 'المشروع',
   helpAboutBtn: 'حول البرنامج والتراخيص',
   openWelcomeBtn: 'شاشة الترحيب',
+  aboutFreeOpenSource: 'GravityMap مجاني ومفتوح المصدر.',
   languageLabel: 'اللغة',
 
   // Left panel sections
@@ -65,7 +66,8 @@ export const AR: TranslationDict = {
   metricBoxWidth: 'العرض (م)',
   metricBoxHeight: 'الطول (م)',
   metricBoxPlace: 'وضع في المركز',
-  metricBoxPlaceTitle: 'استبدال حدود الموقع بمستطيل {width} × {height} م في مركز عرض الخريطة الحالي',
+  metricBoxPlaceTitle:
+    'استبدال حدود الموقع بمستطيل {width} × {height} م في مركز عرض الخريطة الحالي',
   metricBoxTooLarge: 'الحد الأقصى لمساحة الموقع 9 كم²',
 
   // Common panel controls

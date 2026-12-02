@@ -13,6 +13,7 @@ export const DE: TranslationDict = {
   projectBtn: 'Projekt',
   helpAboutBtn: 'Info & Lizenzen',
   openWelcomeBtn: 'Willkommensbildschirm',
+  aboutFreeOpenSource: 'GravityMap ist kostenlos und Open Source.',
   languageLabel: 'Sprache',
 
   // Left panel sections
@@ -66,7 +67,8 @@ export const DE: TranslationDict = {
   metricBoxWidth: 'Breite (m)',
   metricBoxHeight: 'Höhe (m)',
   metricBoxPlace: 'In Kartenmitte setzen',
-  metricBoxPlaceTitle: 'Ersetzt die Standortgrenze durch ein {width} × {height} m Rechteck in der Mitte der aktuellen Kartenansicht',
+  metricBoxPlaceTitle:
+    'Ersetzt die Standortgrenze durch ein {width} × {height} m Rechteck in der Mitte der aktuellen Kartenansicht',
   metricBoxTooLarge: 'Maximale Standortfläche: 9 km²',
 
   // Common panel controls

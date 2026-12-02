@@ -778,6 +778,18 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                 gap: '20px',
               }}
             >
+              <p
+                data-testid="about-free-open-source"
+                style={{
+                  margin: 0,
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {t('aboutFreeOpenSource')}
+              </p>
+
               {/* 3-Step Visual Explainer (§7.2 / §7.5) */}
               <div>
                 <h3

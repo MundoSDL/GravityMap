@@ -19,6 +19,7 @@ const EN = {
   projectBtn: 'Project',
   helpAboutBtn: 'About & Licenses',
   openWelcomeBtn: 'Welcome screen',
+  aboutFreeOpenSource: 'GravityMap is free and open source.',
   languageLabel: 'Language',
 
   // Left panel sections

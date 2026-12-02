@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.2 — Phase 9: welcome screen content
+
+- The three steps (search, draw, load) are replaced by a short summary of what GravityMap offers and a "Use it for" list for architects: site analysis diagrams for competitions and early design; sun, shadow and wind studies; context models for Rhino, SketchUp and 3D printing; drawings and a site report as SVG, DXF and PDF. In English, German and Arabic.
+- "Free, no account needed." is now "Free and open source."
+- From review comments on the "Welcome screen" design board.
+
 ## v0.2.1 — Phase 9: welcome and loading screen
 
 - A welcome screen built into `index.html` (plain HTML and CSS, Montserrat, GravityMap UI colours) shows before any JavaScript runs. It has the logo, one line on what the app does, three steps, Start, "Free, no account needed", the data sources and "Don't show again".

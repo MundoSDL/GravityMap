@@ -43,10 +43,10 @@
       #gmw h1 { margin: 18px 0 6px; font-size: 22px; line-height: 1.2; font-weight: 500; }
       #gmw p { margin: 0; }
       #gmw .m { color: var(--mu); font-size: 12px; }
-      #gmw ol { margin: 18px 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-      #gmw li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; background: var(--fd); }
-      #gmw li b { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center;
-        background: #6b2a17; color: #f4dccb; font-size: 11px; font-weight: 500; }
+      #gmw h2 { margin: 16px 0 6px; font-size: 12px; font-weight: 500; }
+      #gmw ul { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 5px; }
+      #gmw li { display: flex; gap: 9px; }
+      #gmw li::before { content: ''; width: 6px; height: 6px; margin-top: 7px; flex: none; border-radius: 1px; background: #c9572e; }
       #gmw .a { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 18px 0 14px; }
       #gmw button { font: inherit; font-weight: 500; height: 32px; padding: 0 18px; border-radius: 4px; cursor: pointer;
         border: 1px solid var(--fg); background: var(--fg); color: var(--bg); white-space: nowrap; }
@@ -74,13 +74,15 @@
           GravityMap
         </div>
         <h1 id="gmw-t" data-k="t">Site analysis in your browser</h1>
-        <p id="gmw-d" class="m" data-k="d">Study the buildings, terrain, sun and wind of any site, then export drawings and 3D models.</p>
-        <ol>
-          <li><b>1</b><span data-k="s1">Search a place</span></li>
-          <li><b>2</b><span data-k="s2">Draw your site</span></li>
-          <li><b>3</b><span data-k="s3">Load free data</span></li>
-        </ol>
-        <p data-k="f">Free, no account needed.</p>
+        <p id="gmw-d" class="m" data-k="d">GravityMap turns any place into a site study: buildings, roads, terrain, sun, shadows and wind from open data, ready to draw on and export.</p>
+        <h2 data-k="u">Use it for</h2>
+        <ul>
+          <li data-k="u1">Site analysis diagrams for competitions and early design</li>
+          <li data-k="u2">Sun, shadow and wind studies for massing and orientation</li>
+          <li data-k="u3">Context models for Rhino, SketchUp and 3D printing</li>
+          <li data-k="u4">Drawings and a site report as SVG, DXF and PDF</li>
+        </ul>
+        <p data-k="f">Free and open source.</p>
         <div class="a">
           <button id="gmw-go" type="button" data-k="go" autofocus>Start</button>
           <label><input id="gmw-h" type="checkbox" checked /><span data-k="h">Don't show again</span></label>
@@ -100,11 +102,13 @@
       {
         "de": {
           "t": "Standortanalyse im Browser",
-          "d": "Untersuchen Sie Gebäude, Gelände, Sonne und Wind an jedem Ort und exportieren Sie Zeichnungen und 3D-Modelle.",
-          "s1": "Ort suchen",
-          "s2": "Grundstück zeichnen",
-          "s3": "Kostenlose Daten laden",
-          "f": "Kostenlos, ohne Konto.",
+          "d": "GravityMap macht aus jedem Ort eine Standortstudie: Gebäude, Straßen, Gelände, Sonne, Schatten und Wind aus offenen Daten, bereit zum Zeichnen und Exportieren.",
+          "u": "Nutzen Sie es für",
+          "u1": "Standortanalysen für Wettbewerbe und frühe Entwurfsphasen",
+          "u2": "Sonnen-, Schatten- und Windstudien für Baukörper und Ausrichtung",
+          "u3": "Umgebungsmodelle für Rhino, SketchUp und 3D-Druck",
+          "u4": "Zeichnungen und einen Standortbericht als SVG, DXF und PDF",
+          "f": "Kostenlos und Open Source.",
           "go": "Start",
           "h": "Nicht mehr anzeigen",
           "l": "GravityMap wird geladen … {n} %",
@@ -114,11 +118,13 @@
         },
         "ar": {
           "t": "تحليل المواقع في متصفحك",
-          "d": "ادرس المباني والتضاريس والشمس والرياح لأي موقع، ثم صدّر الرسومات والنماذج ثلاثية الأبعاد.",
-          "s1": "ابحث عن مكان",
-          "s2": "ارسم موقعك",
-          "s3": "حمّل البيانات المجانية",
-          "f": "مجاني، بدون حساب.",
+          "d": "يحوّل GravityMap أي مكان إلى دراسة موقع: المباني والطرق والتضاريس والشمس والظلال والرياح من بيانات مفتوحة، جاهزة للرسم والتصدير.",
+          "u": "استخدمه في",
+          "u1": "مخططات تحليل الموقع للمسابقات والمراحل الأولى من التصميم",
+          "u2": "دراسات الشمس والظل والرياح لتحديد الكتل والتوجيه",
+          "u3": "نماذج المحيط لبرامج Rhino وSketchUp والطباعة ثلاثية الأبعاد",
+          "u4": "رسومات وتقرير موقع بصيغ SVG وDXF وPDF",
+          "f": "مجاني ومفتوح المصدر.",
           "go": "ابدأ",
           "h": "لا تعرض هذا مرة أخرى",
           "l": "جارٍ تحميل GravityMap… {n}٪",

@@ -23,7 +23,14 @@ import { clearMyData } from '../privacy/clear-data';
 import { legalUrl } from '../privacy/legal-links';
 import { startTour } from './tour/tour-state';
 import { getUniqueDataSources } from '../data/sources';
-import { currentLocale, LOCALE_LABELS, setLocale, t, type LocaleId } from '../i18n/index';
+import {
+  currentLocale,
+  LOCALE_LABELS,
+  setLocale,
+  t,
+  type LocaleId,
+  type TranslationKey,
+} from '../i18n/index';
 import { projectName } from '../state/project';
 import {
   buildDebugDiagnosticsReport,
@@ -110,17 +117,17 @@ export function LanguageSwitcher() {
   );
 }
 
-const KEYBOARD_SHORTCUTS: ReadonlyArray<{ key: string; action: string }> = [
-  { key: 'R', action: 'Draw Metric Rectangle Boundary' },
-  { key: 'C', action: 'Draw Circle Boundary' },
-  { key: 'P', action: 'Draw Custom Polygon Boundary' },
-  { key: 'S', action: 'Select & Edit Boundary Vertices' },
-  { key: '2', action: 'Switch to 2D Map & Diagram Viewport' },
-  { key: '3', action: 'Switch to 3D Architectural Massing Viewport' },
-  { key: 'N', action: 'Reset Map Compass North / Pitch' },
-  { key: 'Ctrl/Cmd + E', action: 'Open 2D & 3D CAD / BIM Export Dialog' },
-  { key: 'Esc', action: 'Cancel Drawing / Close Active Dialog' },
-  { key: 'Delete', action: 'Clear Active Site Boundary' },
+const KEYBOARD_SHORTCUTS: ReadonlyArray<{ key: string; action: TranslationKey }> = [
+  { key: 'R', action: 'kbRectangle' },
+  { key: 'C', action: 'kbCircle' },
+  { key: 'P', action: 'kbPolygon' },
+  { key: 'S', action: 'kbSelect' },
+  { key: '2', action: 'kb2D' },
+  { key: '3', action: 'kb3D' },
+  { key: 'N', action: 'kbNorth' },
+  { key: 'Ctrl/Cmd + E', action: 'kbExport' },
+  { key: 'Esc', action: 'kbEscape' },
+  { key: 'Delete', action: 'kbDelete' },
 ];
 
 export interface ProjectAndHelpModalsProps {
@@ -190,9 +197,11 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
     try {
       const text = await file.text();
       const imported = validateAndApplyOpenSiteProjectJson(text);
-      setStatusNotice(`Loaded project "${imported.projectName}" (${imported.style.presetId}).`);
+      setStatusNotice(
+        t('noticeProjectLoaded', { name: imported.projectName, style: imported.style.presetId }),
+      );
     } catch (err) {
-      setErrorNotice(err instanceof Error ? err.message : 'Failed to import project file.');
+      setErrorNotice(err instanceof Error ? err.message : t('noticeProjectFailed'));
     } finally {
       input.value = '';
     }
@@ -209,12 +218,12 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
       const text = await file.text();
       if (onImportParcelsContent) {
         onImportParcelsContent(text, file.name);
-        setStatusNotice(`Imported cadastral parcels from "${file.name}".`);
+        setStatusNotice(t('noticeParcelsImported', { file: file.name }));
       } else {
-        setStatusNotice(`Read "${file.name}" (${text.length} bytes).`);
+        setStatusNotice(t('noticeFileRead', { file: file.name, bytes: text.length }));
       }
     } catch (err) {
-      setErrorNotice(err instanceof Error ? err.message : 'Failed to read parcels file.');
+      setErrorNotice(err instanceof Error ? err.message : t('noticeParcelsFailed'));
     } finally {
       input.value = '';
     }
@@ -223,7 +232,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
   const handleClearCache = async () => {
     const cleared = await clearAllCachedTilesAndClimate();
     await refreshCacheStats();
-    setStatusNotice(`Cleared ${cleared} cached tile/climate entries.`);
+    setStatusNotice(t('noticeCacheCleared', { n: cleared }));
   };
 
   const handleClearMyData = async () => {
@@ -315,7 +324,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
               <button
                 type="button"
                 data-testid="close-project-modal-btn"
-                aria-label="Close Project Dialog"
+                aria-label={t('closeProjectDialog')}
                 onClick={closeProjectModal}
                 style={{
                   background: 'transparent',
@@ -353,7 +362,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                     marginBottom: '6px',
                   }}
                 >
-                  Active Project Title
+                  {t('projectTitleLabel')}
                 </label>
                 <input
                   id="project-name-input"
@@ -399,7 +408,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   }}
                 >
                   <FileJson size={15} style={{ color: 'var(--accent)' }} />
-                  <span>OpenSite Project File (.opensite.json)</span>
+                  <span>{t('projectFileHeading')}</span>
                 </div>
                 <p
                   style={{
@@ -409,9 +418,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                     lineHeight: 1.45,
                   }}
                 >
-                  Saves your site boundary polygon, building height overrides, style preset, color
-                  palette, and solar/wind settings without redistributing raw Overture/OSM data
-                  (§6.13).
+                  {t('projectFileText')}
                 </p>
 
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -496,7 +503,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   }}
                 >
                   <MapPin size={15} style={{ color: 'var(--accent)' }} />
-                  <span>Cadastral Parcels Upload (Jordan DLS / GAM JTM & Global)</span>
+                  <span>{t('parcelsHeading')}</span>
                 </div>
                 <p
                   style={{
@@ -506,9 +513,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                     lineHeight: 1.45,
                   }}
                 >
-                  Upload official cadastral parcel polygons from GeoJSON or AutoCAD DXF.
-                  Automatically detects WGS84 (<code class="mono">EPSG:4326</code>) and Jordan
-                  Transverse Mercator (<code class="mono">EPSG:28193</code> JTM).
+                  {t('parcelsText')}
                 </p>
                 <button
                   type="button"
@@ -583,7 +588,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                       fontWeight: 600,
                     }}
                   >
-                    {cacheStats.entryCount} items ({cacheStats.formattedSize})
+                    {t('cacheItems', { n: cacheStats.entryCount, size: cacheStats.formattedSize })}
                   </span>
                 </div>
 
@@ -806,7 +811,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
               <button
                 type="button"
                 data-testid="close-about-modal-btn"
-                aria-label="Close About Dialog"
+                aria-label={t('closeAboutDialog')}
                 onClick={closeAboutModal}
                 style={{
                   background: 'transparent',
@@ -978,10 +983,10 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                           borderBottom: '1px solid var(--border-subtle)',
                         }}
                       >
-                        <th style={{ padding: '8px 10px' }}>Dataset</th>
-                        <th style={{ padding: '8px 10px' }}>License</th>
-                        <th style={{ padding: '8px 10px' }}>Commercial</th>
-                        <th style={{ padding: '8px 10px' }}>Required Attribution</th>
+                        <th style={{ padding: '8px 10px' }}>{t('thDataset')}</th>
+                        <th style={{ padding: '8px 10px' }}>{t('thLicense')}</th>
+                        <th style={{ padding: '8px 10px' }}>{t('thCommercial')}</th>
+                        <th style={{ padding: '8px 10px' }}>{t('thAttribution')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1035,7 +1040,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                                 color: src.commercialUse ? 'var(--ok-text)' : 'var(--warn-text)',
                               }}
                             >
-                              {src.commercialUse ? 'Yes' : 'Non-Commercial'}
+                              {src.commercialUse ? t('commercialYes') : t('commercialNo')}
                             </span>
                           </td>
                           <td
@@ -1067,7 +1072,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   }}
                 >
                   <Keyboard size={15} style={{ color: 'var(--accent)' }} />
-                  <span>Keyboard Shortcuts</span>
+                  <span>{t('keyboardShortcuts')}</span>
                 </h3>
                 <div
                   style={{
@@ -1090,7 +1095,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                         fontSize: '0.73rem',
                       }}
                     >
-                      <span style={{ color: 'var(--text-secondary)' }}>{item.action}</span>
+                      <span style={{ color: 'var(--text-secondary)' }}>{t(item.action)}</span>
                       <kbd
                         class="mono"
                         style={{

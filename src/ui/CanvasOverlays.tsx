@@ -3,6 +3,16 @@ import { solarPosition } from '../data/analysis-loader';
 import { scaleBarInfo } from '../state/project';
 import { computeSolarAtmosphere } from '../style/solar-lighting';
 import { solarAtmosphereEnabled } from '../style/state';
+import { t, type TranslationKey } from '../i18n/index';
+import type { SolarAtmosphereState } from '../style/solar-lighting';
+
+const PHASE_KEY: Record<SolarAtmosphereState['phaseLabel'], TranslationKey> = {
+  Night: 'phaseNight',
+  'Twilight / Dawn': 'phaseTwilight',
+  'Golden Hour': 'phaseGolden',
+  'Morning / Afternoon': 'phaseMorning',
+  'Midday Daylight': 'phaseMidday',
+};
 
 export interface CanvasOverlaysProps {
   cameraBearing: number;
@@ -75,7 +85,7 @@ export function CanvasOverlays({
         {atm && (
           <div
             data-testid="solar-atmosphere-pill"
-            title={`Live Solar Color Temperature: ${atm.kelvin}K (${atm.phaseLabel})\nComputed from solar altitude and bearing`}
+            title={t('solarLightTitle', { kelvin: atm.kelvin, phase: t(PHASE_KEY[atm.phaseLabel]) })}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -106,7 +116,7 @@ export function CanvasOverlays({
               }}
             />
             <span>
-              {atm.kelvin}K · {atm.phaseLabel}
+              {atm.kelvin}K · {t(PHASE_KEY[atm.phaseLabel])}
             </span>
           </div>
         )}
@@ -115,8 +125,8 @@ export function CanvasOverlays({
         <button
           type="button"
           data-testid="north-arrow-button"
-          aria-label="Reset North"
-          title={`Reset view to North (bearing 0°)\nCurrent bearing: ${Math.round(cameraBearing)}°`}
+          aria-label={t('resetNorth')}
+          title={t('resetNorthTitle', { bearing: Math.round(cameraBearing) })}
           onClick={onResetNorth}
           style={{
             width: '36px',
@@ -248,7 +258,7 @@ export function CanvasOverlays({
       >
         <div
           data-testid="canvas-scale-bar"
-          title={`Graphic architectural scale: 0 to ${currentScale.label}`}
+          title={t('scaleBarTitle', { scale: currentScale.label })}
           style={{
             display: 'flex',
             flexDirection: 'column',

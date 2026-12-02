@@ -15,6 +15,7 @@ import {
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { getBasemapStyleSpec, is3DBasemapStyle } from './basemaps';
 import { layerOrder } from '../state/layers';
+import { t } from '../i18n/index';
 import { isMapStyleReady } from '../style/solar-lighting';
 import {
   attachBuildingInteractions,
@@ -692,7 +693,7 @@ export function MapView() {
         (isSpaceHeld && e.button === 0) ||
         (e.button === 1 && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey)
       ) {
-        return { action: 'pan', label: 'Pan (Space / Middle Drag)' };
+        return { action: 'pan', label: t('gesturePan') };
       }
 
       // 3D-only CAD camera shortcuts (disabled when in 2D Google Maps styles)
@@ -706,7 +707,7 @@ export function MapView() {
         ((e.ctrlKey || e.metaKey) && e.altKey && e.button === 0) ||
         (e.shiftKey && e.button === 2)
       ) {
-        return { action: 'zoom', label: '3D Zoom (Hold Z / Ctrl+Alt + Drag)' };
+        return { action: 'zoom', label: t('gestureZoom') };
       }
 
       // Pure Tilt (Pitch): T + Drag OR Shift + Alt + Drag OR Shift + Middle Drag
@@ -715,22 +716,22 @@ export function MapView() {
         (e.shiftKey && e.altKey && e.button === 0) ||
         (e.shiftKey && e.button === 1)
       ) {
-        return { action: 'tilt', label: '3D Tilt / Pitch (Hold T / Shift+Alt + Drag)' };
+        return { action: 'tilt', label: t('gestureTilt') };
       }
 
       // Pure Rotate (Bearing): Ctrl/Cmd + Left Drag
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.button === 0) {
-        return { action: 'rotate', label: '3D Rotate Bearing (Ctrl + Drag)' };
+        return { action: 'rotate', label: t('gestureRotate') };
       }
 
       // 3D Orbit (Rotate + Tilt together): Alt/Option + Left Drag OR Right Drag (button === 2)
       if ((e.altKey && !e.shiftKey && !e.ctrlKey && e.button === 0) || e.button === 2) {
-        return { action: 'orbit', label: '3D Orbit (Alt + Drag / Right Drag)' };
+        return { action: 'orbit', label: t('gestureOrbit') };
       }
 
       // Shift + Left Drag in 3D static/navigate mode: Orbit (Tilt + Rotate) like SketchUp/Rhino
       if (e.shiftKey && !e.altKey && !e.ctrlKey && e.button === 0 && drawMode.value === 'static') {
-        return { action: 'orbit', label: '3D Orbit (Shift + Drag)' };
+        return { action: 'orbit', label: t('gestureOrbitShift') };
       }
 
       return { action: 'none', label: null };
@@ -1229,7 +1230,7 @@ export function MapView() {
         ref={containerRef}
         class="map-canvas"
         data-testid="map-canvas"
-        aria-label="Interactive Site Map"
+        aria-label={t('mapRegionLabel')}
         style={{ width: '100%', height: '100%', position: 'relative' }}
       />
 
@@ -1308,7 +1309,7 @@ export function MapView() {
               color: is3DMode ? 'var(--accent)' : '#3f3f46',
             }}
           >
-            {is3DMode ? '3D CAD Navigation' : '2D Google Maps Navigation'}
+            {is3DMode ? t('nav3DTitle') : t('nav2DTitle')}
           </span>
 
           <span style={{ color: '#a1a1aa' }}>|</span>
@@ -1316,34 +1317,34 @@ export function MapView() {
           {is3DMode ? (
             <>
               <span>
-                <kbd class="mono">Alt+Drag</kbd> / <kbd class="mono">Right-Drag</kbd> Orbit
+                <kbd class="mono">Alt+Drag</kbd> / <kbd class="mono">Right-Drag</kbd> {t('navOrbit')}
               </span>
               <span>
-                <kbd class="mono">T+Drag</kbd> Tilt ({cameraHud.pitch}°)
+                <kbd class="mono">T+Drag</kbd> {t('navTilt')} ({cameraHud.pitch}°)
               </span>
               <span>
-                <kbd class="mono">Ctrl+Drag</kbd> Rotate ({cameraHud.bearing}°)
+                <kbd class="mono">Ctrl+Drag</kbd> {t('navRotate')} ({cameraHud.bearing}°)
               </span>
               <span>
-                <kbd class="mono">Z+Drag</kbd> Zoom
+                <kbd class="mono">Z+Drag</kbd> {t('navZoom')}
               </span>
               <span>
-                <kbd class="mono">Space+Drag</kbd> Pan
+                <kbd class="mono">Space+Drag</kbd> {t('navPan')}
               </span>
               <span>
-                <kbd class="mono">N</kbd> Reset North
+                <kbd class="mono">N</kbd> {t('resetNorth')}
               </span>
             </>
           ) : (
             <>
               <span>
-                <kbd class="mono">Left-Drag</kbd> / <kbd class="mono">Space+Drag</kbd> Pan
+                <kbd class="mono">Left-Drag</kbd> / <kbd class="mono">Space+Drag</kbd> {t('navPan')}
               </span>
               <span>
-                <kbd class="mono">Scroll</kbd> / <kbd class="mono">Dbl-Click</kbd> Zoom
+                <kbd class="mono">{t('kbdScroll')}</kbd> / <kbd class="mono">{t('kbdDoubleClick')}</kbd> {t('navZoom')}
               </span>
               <span style={{ color: '#71717a' }}>
-                (Switch to <strong>Liberty 3D</strong> for Tilt/Orbit/Rotate)
+                {t('nav3DHint')}
               </span>
             </>
           )}

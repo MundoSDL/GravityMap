@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.2.15 — Phase 9: German and Arabic for the workspace
+
+- About 110 strings that were written straight into the components now come from the English, German and Arabic dictionaries:
+  - building inspector;
+  - status bar;
+  - search box;
+  - map overlays and navigation hints;
+  - 3D view toolbar, info strip and empty state;
+  - project dialog, keyboard shortcuts and data-sources table.
+- Building uses ("Residential", "Commercial" …) and sunlight phases ("Golden hour" …) are translated for display only. The values the app stores and compares stay the same.
+- A unit test checks that the former English strings do not come back.
+- Still in English on purpose: dataset names, licence names and attribution credits, which must be shown as the provider gives them. The export dialog follows in v0.2.16.
+
 ## v0.2.14 — Phase 9: diagram presets as tiles
 
 - The Diagrams tab opens with "Diagram presets": name the current map and save it as a preset. A preset keeps the style and the layer list (order, names, which layers show).

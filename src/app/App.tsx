@@ -222,7 +222,7 @@ export function App() {
           </section>
         </aside>
 
-        <section class="canvas-viewport" aria-label="Map and 3D Viewport">
+        <section class="canvas-viewport" aria-label={t('viewportLabel')}>
           <div
             style={{
               width: '100%',
@@ -250,7 +250,7 @@ export function App() {
                     fontWeight: 600,
                   }}
                 >
-                  Loading 3D Architectural Viewport...
+                  {t('loading3D')}
                 </div>
               )}
             </div>

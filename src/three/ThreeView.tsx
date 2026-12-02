@@ -17,6 +17,7 @@ import {
   siteModel,
 } from '../data/site-loader';
 import { contoursVisible } from '../data/terrain-loader';
+import { t, type TranslationKey } from '../i18n/index';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import { wgs84ToLocalMeters } from '../geo/projection';
 import type { BuildingProps, SiteModel } from '../model/types';
@@ -46,28 +47,28 @@ interface PickableBuildingEntry {
 
 const FACADE_MODE_OPTIONS: Array<{
   id: FacadeStyleMode;
-  label: string;
-  shortLabel: string;
+  label: TranslationKey;
+  shortLabel: TranslationKey;
 }> = [
   {
     id: 'textured-limestone',
-    label: 'Jordanian Limestone (Textured)',
-    shortLabel: 'Limestone',
+    label: 'facadeLimestone',
+    shortLabel: 'facadeLimestoneShort',
   },
   {
     id: 'textured-modern',
-    label: 'Modern Glass & Concrete',
-    shortLabel: 'Modern Glass',
+    label: 'facadeModern',
+    shortLabel: 'facadeModernShort',
   },
   {
     id: 'clay',
-    label: 'Architectural Clay / White Massing',
-    shortLabel: 'Clay Massing',
+    label: 'facadeClay',
+    shortLabel: 'facadeClayShort',
   },
   {
     id: 'wireframe',
-    label: 'Wireframe',
-    shortLabel: 'Wireframe',
+    label: 'facadeWireframe',
+    shortLabel: 'facadeWireframe',
   },
 ];
 
@@ -891,7 +892,7 @@ export function ThreeView() {
               }}
             >
               <Layers size={13} />
-              <span>3D Facade:</span>
+              <span>{t('facadeHeading')}</span>
             </span>
             {FACADE_MODE_OPTIONS.map((opt) => {
               const isActive = currentFacadeMode === opt.id;
@@ -900,7 +901,7 @@ export function ThreeView() {
                   key={opt.id}
                   type="button"
                   data-testid={`three-facade-mode-${opt.id}`}
-                  title={opt.label}
+                  title={t(opt.label)}
                   onClick={() => setActive3DFacadeMode(opt.id)}
                   style={{
                     padding: '5px 9px',
@@ -918,7 +919,7 @@ export function ThreeView() {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {opt.shortLabel}
+                  {t(opt.shortLabel)}
                 </button>
               );
             })}
@@ -983,7 +984,7 @@ export function ThreeView() {
             type="button"
             data-testid="three-reset-camera-btn"
             onClick={handleResetCamera}
-            title="Reset 3D Orbit Camera"
+            title={t('resetCameraTitle')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -999,7 +1000,7 @@ export function ThreeView() {
             }}
           >
             <Compass size={13} />
-            <span>Reset Camera</span>
+            <span>{t('resetCamera')}</span>
           </button>
   
           <button
@@ -1007,7 +1008,7 @@ export function ThreeView() {
             data-testid="three-screenshot-2x-btn"
             disabled={isExportingPng !== null}
             onClick={() => handleExportScreenshot(2)}
-            title="Export 2× High-Resolution PNG Screenshot"
+            title={t('png2xTitle')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -1023,7 +1024,7 @@ export function ThreeView() {
             }}
           >
             <Camera size={13} />
-            <span>{isExportingPng === 2 ? 'Rendering 2×...' : '2× PNG'}</span>
+            <span>{isExportingPng === 2 ? t('pngRendering', { n: 2 }) : '2× PNG'}</span>
           </button>
   
           <button
@@ -1031,7 +1032,7 @@ export function ThreeView() {
             data-testid="three-screenshot-4x-btn"
             disabled={isExportingPng !== null}
             onClick={() => handleExportScreenshot(4)}
-            title="Export 4× Ultra-High-Resolution Architectural Presentation PNG"
+            title={t('png4xTitle')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -1047,7 +1048,7 @@ export function ThreeView() {
             }}
           >
             <Camera size={13} />
-            <span>{isExportingPng === 4 ? 'Rendering 4×...' : '4× PNG'}</span>
+            <span>{isExportingPng === 4 ? t('pngRendering', { n: 4 }) : '4× PNG'}</span>
           </button>
         </div>
       </div>
@@ -1077,20 +1078,20 @@ export function ThreeView() {
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
           <Eye size={13} />
           <span>
-            Site Buildings: <strong class="mono">{buildingStats.siteCount}</strong>
+            {t('hudSiteBuildings')} <strong class="mono">{buildingStats.siteCount}</strong>
           </span>
         </span>
         <span>·</span>
         <span>
-          Context (+100m): <strong class="mono">{buildingStats.contextCount}</strong>
+          {t('hudContext')} <strong class="mono">{buildingStats.contextCount}</strong>
         </span>
         <span>·</span>
         <span>
-          Terrain Relief ΔZ: <strong class="mono">{buildingStats.reliefM} m</strong>
+          {t('hudRelief')} <strong class="mono">{buildingStats.reliefM} m</strong>
         </span>
         <span>·</span>
         <span style={{ color: '#e4e4e7' }}>
-          Left-Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · Click Building: Inspect/Edit Height
+          {t('hud3DControls')}
         </span>
       </div>
 
@@ -1127,7 +1128,7 @@ export function ThreeView() {
                 color: 'var(--text-primary)',
               }}
             >
-              No 3D Site Model Loaded Yet
+              {t('threeEmptyTitle')}
             </div>
             <div
               style={{
@@ -1136,9 +1137,7 @@ export function ThreeView() {
                 lineHeight: 1.5,
               }}
             >
-              Draw a site boundary on the 2D map and click{' '}
-              <strong>Load Site Context</strong> to generate the 3D terrain mesh,
-              extruded buildings, and live solar shadow study.
+              {t('threeEmptyText')}
             </div>
           </div>
         </div>

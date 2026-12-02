@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { Search, X, MapPin, Loader2 } from 'lucide-preact';
 import { searchPlace, type GeocodingResult, MIN_QUERY_LENGTH } from '../data/geocoder';
+import { t } from '../i18n/index';
 
 export interface SearchBarProps {
   onSelectResult: (result: GeocodingResult) => void;
@@ -325,8 +326,8 @@ export function SearchBar({ onSelectResult }: SearchBarProps) {
           type="text"
           class="search-input"
           value={query}
-          placeholder="Search city, address, or landmark (e.g. Trier Hauptmarkt)..."
-          aria-label="Search location"
+          placeholder={t('searchPlaceholder')}
+          aria-label={t('searchLabel')}
           role="combobox"
           aria-expanded={isOpen}
           aria-autocomplete="list"
@@ -340,7 +341,7 @@ export function SearchBar({ onSelectResult }: SearchBarProps) {
           <button
             type="button"
             class="search-clear-btn"
-            aria-label="Clear search"
+            aria-label={t('searchClear')}
             onClick={handleClear}
           >
             <X size={15} />
@@ -353,7 +354,7 @@ export function SearchBar({ onSelectResult }: SearchBarProps) {
           id="search-results-list"
           class="search-results-dropdown"
           role="listbox"
-          aria-label="Location suggestions"
+          aria-label={t('searchSuggestions')}
         >
           {results.map((result, idx) => (
             <li

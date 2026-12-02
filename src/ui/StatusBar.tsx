@@ -1,7 +1,7 @@
 // src/ui/StatusBar.tsx
 import { getAttributionsForSources } from '../data/sources';
 import { OVERTURE_LATEST_RELEASE } from '../data/overture';
-import { currentLocale, t } from '../i18n';
+import { currentLocale, t, type TranslationKey } from '../i18n';
 import { legalUrl } from '../privacy/legal-links';
 import { siteModel } from '../data/site-loader';
 import { SATELLITE_PROVIDERS, satelliteProvider, satelliteVisible } from '../map/satellite-layers';
@@ -16,12 +16,12 @@ import {
   basemapStyle,
 } from '../state/project';
 
-const MODE_LABELS: Record<DrawModeId, string> = {
-  static: 'Navigate',
-  select: 'Select / Edit',
-  polygon: 'Polygon',
-  rectangle: 'Rectangle',
-  circle: 'Circle',
+const MODE_LABELS: Record<DrawModeId, TranslationKey> = {
+  static: 'modeNavigate',
+  select: 'drawToolSelect',
+  polygon: 'drawToolPolygon',
+  rectangle: 'drawToolRectangle',
+  circle: 'drawToolCircle',
 };
 
 function formatCoordinates(coords: { lon: number; lat: number } | null): string {
@@ -36,7 +36,7 @@ function formatCoordinates(coords: { lon: number; lat: number } | null): string 
 }
 
 export function StatusBar() {
-  const modeLabel = MODE_LABELS[drawMode.value] ?? 'Navigate';
+  const modeLabel = t(MODE_LABELS[drawMode.value] ?? 'modeNavigate');
   const hasSite = siteBoundary.value !== null && siteAreaM2.value > 0;
   const scale = scaleBarInfo.value;
   const coordsText = formatCoordinates(cursorCoords.value);
@@ -70,13 +70,13 @@ export function StatusBar() {
             color: drawMode.value !== 'static' ? 'var(--accent)' : 'var(--text-primary)',
           }}
         >
-          Mode: {modeLabel}
+          {t('statusMode', { mode: modeLabel })}
         </span>
         <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
           ·
         </span>
         <span data-testid="status-site-state">
-          {hasSite ? 'Site defined' : 'Draw a site boundary'}
+          {hasSite ? t('statusSiteDefined') : t('statusDrawSite')}
         </span>
         <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
           ·
@@ -107,7 +107,7 @@ export function StatusBar() {
       {/* Center-Left: Visual Scale Bar */}
       <div
         data-testid="status-scale-bar"
-        aria-label={`Map scale ${scale.label}`}
+        aria-label={t('statusScaleLabel', { scale: scale.label })}
         style={{
           flexShrink: 0,
           display: 'flex',
@@ -134,7 +134,7 @@ export function StatusBar() {
       <div
         class="mono"
         data-testid="status-cursor-coords"
-        aria-label="Cursor coordinates"
+        aria-label={t('statusCoordsLabel')}
         style={{
           minWidth: '155px',
           textAlign: 'right',

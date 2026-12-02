@@ -1,7 +1,6 @@
 // src/ui/SunStudyPanel.tsx
 import {
   AlertCircle,
-  Clock,
   Compass,
   Download,
   Eye,
@@ -11,17 +10,13 @@ import {
   Sun,
   SunMedium,
 } from 'lucide-preact';
-import type { SolarPresetId, SunPathDiagramData, SunPathTrack } from '../analysis/sun';
+import type { SunPathDiagramData, SunPathTrack } from '../analysis/sun';
 import {
   analysisError,
-  applySolarPreset,
   computeSiteSunHours,
   isLoadingShadows,
   isLoadingSunHours,
   refreshShadowsForCurrentSite,
-  setSunDateIso,
-  setSunTimeMinutes,
-  setSunTimeToSolarNoon,
   shadowsVisible,
   solarPosition,
   sunDateIso,
@@ -29,24 +24,11 @@ import {
   sunHoursVisible,
   sunPathDiagram,
   sunPathOverlayVisible,
-  sunTimeMinutes,
   toggleShadows,
   toggleSunHours,
   toggleSunPathOverlay,
 } from '../data/analysis-loader';
-import { t, type TranslationKey } from '../i18n/index';
-
-const PRESET_BUTTONS: Array<{
-  id: SolarPresetId;
-  labelKey: TranslationKey;
-  monthDay: string;
-  titleKey: TranslationKey;
-}> = [
-  { id: 'spring_equinox', labelKey: 'sunDateMar20', monthDay: '03-20', titleKey: 'sunSpringEquinox' },
-  { id: 'summer_solstice', labelKey: 'sunDateJun21', monthDay: '06-21', titleKey: 'sunSummerSolstice' },
-  { id: 'autumn_equinox', labelKey: 'sunDateSep22', monthDay: '09-22', titleKey: 'sunAutumnEquinox' },
-  { id: 'winter_solstice', labelKey: 'sunDateDec21', monthDay: '12-21', titleKey: 'sunWinterSolstice' },
-];
+import { t } from '../i18n/index';
 
 const SUN_HOURS_COLOR_RAMP = [
   { hours: '0h', color: '#312e81' },
@@ -69,12 +51,6 @@ function getCardinal(deg: number): string {
   const norm = (((deg % 360) + 360) % 360);
   const idx = Math.round(norm / 22.5) % 16;
   return CARDINAL_DIRECTIONS[idx] ?? 'N';
-}
-
-function formatMinutes(mins: number): string {
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
 }
 
 /**
@@ -337,7 +313,6 @@ export function SunStudyPanel() {
   const isSunHoursOn = sunHoursVisible.value;
   const isSunPathOn = sunPathOverlayVisible.value;
   const currentDateIso = sunDateIso.value;
-  const currentMinutes = sunTimeMinutes.value;
   const solPos = solarPosition.value;
   const diagram = sunPathDiagram.value;
   const loading = isLoadingShadows.value || isLoadingSunHours.value;
@@ -404,201 +379,6 @@ export function SunStudyPanel() {
           <span>{errorMsg}</span>
         </div>
       )}
-
-      {/* 2. Date Picker & Solstice/Equinox Presets Card */}
-      <div
-        style={{
-          background: 'var(--bg-muted, #f8fafc)',
-          border: '1px solid var(--border-subtle, #e2e8f0)',
-          borderRadius: '6px',
-          padding: '10px 12px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            fontSize: '0.74rem',
-            fontWeight: 600,
-            color: 'var(--text-secondary, #64748b)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-          }}
-        >
-          <span>{t('sunDateSeason')}</span>
-          <span style={{ fontSize: '0.72rem', fontWeight: 500, color: 'var(--text-secondary, #64748b)' }}>
-            {timezone}
-          </span>
-        </div>
-
-        <input
-          type="date"
-          value={currentDateIso}
-          onChange={(e) => setSunDateIso(e.currentTarget.value)}
-          style={{
-            padding: '6px 8px',
-            borderRadius: '4px',
-            border: '1px solid var(--border-subtle, #cbd5e1)',
-            background: 'var(--bg-panel, #ffffff)',
-            fontSize: '0.8rem',
-            color: 'var(--text-primary, #0f172a)',
-            fontFamily: 'inherit',
-          }}
-        />
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
-          {PRESET_BUTTONS.map((p) => {
-            const isActive = currentDateIso.endsWith(p.monthDay);
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => applySolarPreset(p.id)}
-                title={t(p.titleKey)}
-                style={{
-                  padding: '5px 2px',
-                  borderRadius: '4px',
-                  border: isActive
-                    ? '1px solid var(--accent, #f59e0b)'
-                    : '1px solid var(--border-subtle, #e2e8f0)',
-                  background: isActive ? '#fef3c7' : 'var(--bg-panel, #ffffff)',
-                  color: isActive ? '#b45309' : 'var(--text-primary, #0f172a)',
-                  fontWeight: isActive ? 600 : 500,
-                  fontSize: '0.72rem',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                }}
-              >
-                {t(p.labelKey)}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 3. Live Time Slider (05:00 to 21:00) */}
-      <div
-        style={{
-          background: 'var(--bg-muted, #f8fafc)',
-          border: '1px solid var(--border-subtle, #e2e8f0)',
-          borderRadius: '6px',
-          padding: '10px 12px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.74rem',
-              fontWeight: 600,
-              color: 'var(--text-secondary, #64748b)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-            }}
-          >
-            <Clock size={13} />
-            <span>{t('sunTimeOfDay')}</span>
-          </div>
-          <span
-            data-testid="sun-time-badge"
-            style={{
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              padding: '2px 8px',
-              borderRadius: '4px',
-              background: '#fef3c7',
-              color: '#b45309',
-              fontFamily: 'monospace',
-            }}
-          >
-            {formatMinutes(currentMinutes)}
-          </span>
-        </div>
-
-        <input
-          type="range"
-          min={300}
-          max={1260}
-          step={5}
-          value={currentMinutes}
-          onInput={(e) => setSunTimeMinutes(Number(e.currentTarget.value))}
-          style={{ width: '100%', cursor: 'pointer', accentColor: 'var(--accent, #f59e0b)' }}
-        />
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
-          <button
-            type="button"
-            onClick={() => setSunTimeMinutes(9 * 60)}
-            style={{
-              padding: '4px 2px',
-              fontSize: '0.7rem',
-              border: '1px solid var(--border-subtle, #e2e8f0)',
-              borderRadius: '4px',
-              background: currentMinutes === 9 * 60 ? '#fef3c7' : 'var(--bg-panel, #ffffff)',
-              color: currentMinutes === 9 * 60 ? '#b45309' : 'inherit',
-              cursor: 'pointer',
-            }}
-          >
-            09:00
-          </button>
-          <button
-            type="button"
-            onClick={() => setSunTimeMinutes(12 * 60)}
-            style={{
-              padding: '4px 2px',
-              fontSize: '0.7rem',
-              border: '1px solid var(--border-subtle, #e2e8f0)',
-              borderRadius: '4px',
-              background: currentMinutes === 12 * 60 ? '#fef3c7' : 'var(--bg-panel, #ffffff)',
-              color: currentMinutes === 12 * 60 ? '#b45309' : 'inherit',
-              cursor: 'pointer',
-            }}
-          >
-            12:00
-          </button>
-          <button
-            type="button"
-            onClick={() => setSunTimeMinutes(15 * 60)}
-            style={{
-              padding: '4px 2px',
-              fontSize: '0.7rem',
-              border: '1px solid var(--border-subtle, #e2e8f0)',
-              borderRadius: '4px',
-              background: currentMinutes === 15 * 60 ? '#fef3c7' : 'var(--bg-panel, #ffffff)',
-              color: currentMinutes === 15 * 60 ? '#b45309' : 'inherit',
-              cursor: 'pointer',
-            }}
-          >
-            15:00
-          </button>
-          <button
-            type="button"
-            onClick={setSunTimeToSolarNoon}
-            title={t('sunSolarNoonTitle')}
-            style={{
-              padding: '4px 2px',
-              fontSize: '0.7rem',
-              fontWeight: 600,
-              border: '1px solid var(--border-subtle, #e2e8f0)',
-              borderRadius: '4px',
-              background: 'var(--bg-panel, #ffffff)',
-              color: '#d97706',
-              cursor: 'pointer',
-            }}
-          >
-            {t('sunSolarNoon')}
-          </button>
-        </div>
-      </div>
 
       {/* 4. Solar Telemetry Card (Altitude, Bearing, Timezone, 10m Shadow) */}
       <div

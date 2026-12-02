@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.11 — Phase 9: one Date · Time control
+
+- A Date · Time section in the left panel, between Site and Layers: date, the solstice and equinox presets, a time slider, quick times, solar noon, and "Play the day", which steps through the day.
+- It drives every sun tool: shadows, sun path, sun hours and the 3D view's sunlight. The Sun panel no longer has its own date and time controls.
+- A test fails if any other tool adds its own date or time control.
+
 ## v0.2.10 — Phase 9: dark and light themes
 
 - A Dark / Light switch in the top bar. The choice is remembered (`gm.theme`, already listed on the "What we store" page); without one, GravityMap follows the system setting. The welcome screen follows the same choice.

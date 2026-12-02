@@ -1,0 +1,428 @@
+// scripts/legal-content.ts
+// Text of the privacy policy, "What we store" and terms of use pages, in English, German and
+// Arabic. `scripts/build-legal.ts` turns it into static pages in `public/legal/`.
+// These are drafts, not legal advice: have them reviewed before launch (plan, Phase 9).
+
+export type Lang = 'en' | 'de' | 'ar';
+export type PageId = 'privacy' | 'storage' | 'terms';
+
+/** The controller. */
+export const OPERATOR = 'Mundooo';
+/** Contact for privacy requests. Empty until the operator supplies one. */
+export const CONTACT_EMAIL = '';
+export const LAST_UPDATED = '2026-12-02';
+export const REPO_URL = 'https://github.com/MundoSDL/gravitymap';
+
+export interface Section {
+  h: string;
+  /** HTML. `{op}`, `{contact}`, `{storage}`, `{terms}`, `{privacy}`, `{recipients}`, `{repo}` are filled in. */
+  body: string;
+}
+
+export interface LangContent {
+  name: string;
+  dir: 'ltr' | 'rtl';
+  titles: Record<PageId, string>;
+  back: string;
+  updated: string;
+  contactMissing: string;
+  privacy: Section[];
+  recipientCols: [string, string, string, string];
+  regions: Record<'EU' | 'CH' | 'US', string>;
+  onOpen: string;
+  purposes: Record<string, string>;
+  storageIntro: string;
+  storageCols: [string, string, string, string];
+  storageWhere: Record<'localStorage' | 'indexedDB', string>;
+  storageItems: Record<string, string>;
+  untilCleared: string;
+  /** `{n}` is the number of days. */
+  cacheRefresh: string;
+  clearH: string;
+  clearBody: string;
+  clearBtn: string;
+  clearConfirm: string;
+  clearDone: string;
+  noScript: string;
+  terms: Section[];
+}
+
+export const CONTENT: Record<Lang, LangContent> = {
+  en: {
+    name: 'English',
+    dir: 'ltr',
+    titles: { privacy: 'Privacy policy', storage: 'What we store', terms: 'Terms of use' },
+    back: 'Back to GravityMap',
+    updated: 'Last updated',
+    contactMissing: '(contact email to be added)',
+    privacy: [
+      {
+        h: 'In short',
+        body: '<ul><li>GravityMap sets <strong>no cookies</strong> and has <strong>no analytics, tracking, advertising or accounts</strong>.</li><li>No personal data is sent to us. Your projects and settings are saved only in your own browser.</li><li>To show maps and data, your browser contacts the outside services listed below. They receive your IP address and what you ask for, such as a search or the area of your site.</li></ul>',
+      },
+      {
+        h: 'Who is responsible',
+        body: '<p>GravityMap is run by <strong>{op}</strong>, based in Jordan, who is the controller under the EU General Data Protection Regulation (GDPR). Contact: {contact}.</p>',
+      },
+      {
+        h: 'What is processed, why, and on what legal basis',
+        body: '<ul><li><strong>Data stored on your device:</strong> your current project, style presets, settings and caches of downloaded map data. It never leaves your browser. The full list is on <a href="{storage}">What we store</a>. Storing it is strictly necessary for the service you ask for, so no consent banner is needed (ePrivacy Directive Art. 5(3)).</li><li><strong>IP address and request details</strong> (time, browser, requested address): every web request reveals them to the server that answers it. Legal basis: providing the service you asked for (GDPR Art. 6(1)(b)) and our legitimate interest in running the site reliably and securely (Art. 6(1)(f)).</li><li><strong>Search text:</strong> when you search for a place, the text is sent to Photon and Nominatim.</li><li><strong>Location of your site:</strong> requests for map tiles, buildings, terrain, weather, imagery and parcels show which area you are studying.</li></ul><p>Only the map tiles for the opening view (OpenFreeMap) and the site itself (GitHub Pages) are loaded before you do anything. Every other service is contacted only when you search, draw or load data.</p>',
+      },
+      {
+        h: 'Who receives data',
+        body: '{recipients}<p>Each service decides how long it keeps its server logs; see its own policy.</p>',
+      },
+      {
+        h: 'Transfers outside the EU',
+        body: '<p>Some services are based in the USA (marked above). These companies state that they protect transfers with the EU–US Data Privacy Framework or the EU standard contractual clauses; the details are in their policies. Switzerland, where Open-Meteo is based, has an EU adequacy decision. No personal data is sent to {op}.</p>',
+      },
+      {
+        h: 'How long data is kept',
+        body: '<ul><li>On your device: until you delete it with <strong>Clear my data</strong> (Project settings, or <a href="{storage}">What we store</a>) or with your browser settings. Map caches are refreshed after 7 to 365 days.</li><li>At the outside services: according to their own policies.</li></ul>',
+      },
+      {
+        h: 'Your rights',
+        body: '<p>Under the GDPR you have the right to access, rectification, erasure, restriction of processing, data portability, and to object to processing based on legitimate interest (Art. 15–21). You can also complain to a data protection supervisory authority, in particular in the EU country where you live or work.</p><p>Because {op} holds no data about you, you exercise most of these rights directly: <strong>Clear my data</strong> erases everything on your device, and exporting your project file gives you your data in a portable format. For server logs, contact the service concerned; we will help if you write to {contact}. If you are in Jordan, you also have rights under the Personal Data Protection Law (Law No. 24 of 2023).</p>',
+      },
+      {
+        h: 'No automated decisions',
+        body: '<p>There is no automated decision-making or profiling.</p>',
+      },
+      {
+        h: 'Changes',
+        body: '<p>If this policy changes, the date at the top changes and the change is noted in the <a href="{repo}/blob/main/CHANGELOG.md">changelog</a>. Anything that would need your consent, such as analytics, will not run until you have opted in.</p>',
+      },
+    ],
+    recipientCols: ['Service', 'What for', 'Servers contacted', 'Based in'],
+    regions: { EU: 'EU', CH: 'Switzerland', US: 'USA' },
+    onOpen: 'contacted when the app opens',
+    purposes: {
+      hosting: 'Hosts the website',
+      basemap: 'Base map tiles',
+      aws: 'Buildings, roads and land use (Overture Maps); terrain heights',
+      weather: 'Historical weather and wind',
+      photon: 'Place search',
+      nominatim: 'Place search (fallback)',
+      esri: 'Satellite imagery, if you turn it on',
+      eox: 'Satellite imagery, if you choose it',
+      rlp: 'Land parcels in Rhineland-Palatinate (Germany)',
+      lux: 'Land parcels in Luxembourg',
+      proxy: 'Forwards requests to services that need it',
+    },
+    storageIntro:
+      '<p>GravityMap saves the following in your browser so your work is still there next time and map data does not have to be downloaded again. Nothing here is sent to us or used for tracking. Map caches are kept separately for each key prefix listed; “…” stands for the area or tile.</p>',
+    storageCols: ['Key', 'Where', 'What it holds and why', 'How long'],
+    storageWhere: { localStorage: 'Local storage', indexedDB: 'IndexedDB' },
+    storageItems: {
+      welcome: 'Remembers that you ticked “Don’t show again” on the welcome screen.',
+      locale: 'The language you chose.',
+      theme: 'The light or dark theme you chose.',
+      project:
+        'Your current project: site boundary, layers, style and settings, so it reopens where you left off.',
+      projectLegacy: 'A project saved by an older version. Read once and replaced.',
+      presets: 'Style presets you saved.',
+      tiles: 'Downloaded buildings, roads and terrain tiles, so they load faster next time.',
+      parcels: 'Downloaded land parcels.',
+      wind: 'Downloaded weather and wind data.',
+    },
+    untilCleared: 'Until you clear it',
+    cacheRefresh: 'Refreshed after {n} days; kept until you clear it',
+    clearH: 'Clear my data',
+    clearBody:
+      '<p>This deletes everything in the table above from this browser. Export your project first if you want to keep it.</p>',
+    clearBtn: 'Clear my data',
+    clearConfirm:
+      'Delete your project, presets, settings and map caches from this browser? This cannot be undone.',
+    clearDone: 'Done. GravityMap data has been deleted from this browser.',
+    noScript:
+      'Clearing needs JavaScript. You can also use Project settings in GravityMap, or your browser’s site data settings.',
+    terms: [
+      {
+        h: 'Free and open source',
+        body: '<p>GravityMap is free to use and open source under the <a href="{repo}/blob/main/LICENSE">MIT License</a>. It is run by {op}. You need no account.</p>',
+      },
+      {
+        h: 'No warranty',
+        body: '<p>GravityMap is provided “as is”, without warranty of any kind. It may contain errors, and the outside data services may be unavailable or change.</p>',
+      },
+      {
+        h: 'Not surveyed data or professional advice',
+        body: '<p>Maps, buildings, terrain, sun, shadow, wind and parcel data come from open sources and models. They are not surveyed or official data and may be incomplete or out of date. GravityMap does not replace professional, legal, surveying or engineering advice. Check anything you rely on, for example for permits, construction or contracts.</p>',
+      },
+      {
+        h: 'Data licences',
+        body: '<p>The map data keeps its own licences, for example ODbL (OpenStreetMap, Overture Maps) and CC BY 4.0 (Open-Meteo, Sentinel-2 imagery). When you publish drawings or models made with GravityMap, keep the attribution that GravityMap adds. The full list is in Help → About and in <a href="{repo}/blob/main/docs/LICENSES.md">LICENSES.md</a>.</p>',
+      },
+      {
+        h: 'Fair use',
+        body: '<p>Follow the usage policies of the services GravityMap uses. Do not use GravityMap for bulk downloading, scraping or automated mass requests.</p>',
+      },
+      {
+        h: 'Limitation of liability',
+        body: '<p>As far as the law allows, {op} is not liable for any damage arising from the use of GravityMap or its data. This does not limit liability that cannot be limited by law, such as for intent or gross negligence.</p>',
+      },
+      {
+        h: 'Governing law',
+        body: '<p>These terms are governed by the laws of the Hashemite Kingdom of Jordan. If you are a consumer, this does not take away the protection of the mandatory laws of the country where you live.</p>',
+      },
+      {
+        h: 'Changes',
+        body: '<p>If these terms change, the date at the top changes and the change is noted in the <a href="{repo}/blob/main/CHANGELOG.md">changelog</a>. Questions: {contact}. See also the <a href="{privacy}">privacy policy</a>.</p>',
+      },
+    ],
+  },
+
+  de: {
+    name: 'Deutsch',
+    dir: 'ltr',
+    titles: {
+      privacy: 'Datenschutzerklärung',
+      storage: 'Was wir speichern',
+      terms: 'Nutzungsbedingungen',
+    },
+    back: 'Zurück zu GravityMap',
+    updated: 'Stand',
+    contactMissing: '(Kontakt-E-Mail folgt)',
+    privacy: [
+      {
+        h: 'Kurz gesagt',
+        body: '<ul><li>GravityMap setzt <strong>keine Cookies</strong> und nutzt <strong>keine Analyse, kein Tracking, keine Werbung und keine Konten</strong>.</li><li>Es werden keine personenbezogenen Daten an uns gesendet. Ihre Projekte und Einstellungen werden nur in Ihrem eigenen Browser gespeichert.</li><li>Um Karten und Daten anzuzeigen, verbindet sich Ihr Browser mit den unten genannten Diensten. Sie erhalten Ihre IP-Adresse und Ihre Anfrage, zum Beispiel eine Suche oder den Bereich Ihres Standorts.</li></ul>',
+      },
+      {
+        h: 'Verantwortlicher',
+        body: '<p>GravityMap wird von <strong>{op}</strong> mit Sitz in Jordanien betrieben, Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO). Kontakt: {contact}.</p>',
+      },
+      {
+        h: 'Welche Daten, wozu und auf welcher Rechtsgrundlage',
+        body: '<ul><li><strong>Auf Ihrem Gerät gespeicherte Daten:</strong> Ihr aktuelles Projekt, Stilvorlagen, Einstellungen und Zwischenspeicher heruntergeladener Kartendaten. Sie verlassen Ihren Browser nie. Die vollständige Liste steht unter <a href="{storage}">Was wir speichern</a>. Die Speicherung ist für den von Ihnen gewünschten Dienst unbedingt erforderlich, daher ist keine Einwilligung nötig (§ 25 Abs. 2 TDDDG, Art. 5 Abs. 3 ePrivacy-Richtlinie).</li><li><strong>IP-Adresse und Anfragedaten</strong> (Zeit, Browser, abgerufene Adresse): Jede Anfrage übermittelt sie an den antwortenden Server. Rechtsgrundlage: Erbringung des gewünschten Dienstes (Art. 6 Abs. 1 lit. b DSGVO) und unser berechtigtes Interesse an einem zuverlässigen und sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</li><li><strong>Suchtext:</strong> Wenn Sie nach einem Ort suchen, geht der Text an Photon und Nominatim.</li><li><strong>Lage Ihres Standorts:</strong> Anfragen nach Kacheln, Gebäuden, Gelände, Wetter, Luftbildern und Flurstücken zeigen, welchen Bereich Sie untersuchen.</li></ul><p>Vor Ihrer ersten Aktion werden nur die Website selbst (GitHub Pages) und die Kartenkacheln der Startansicht (OpenFreeMap) geladen. Alle anderen Dienste werden erst kontaktiert, wenn Sie suchen, zeichnen oder Daten laden.</p>',
+      },
+      {
+        h: 'Empfänger',
+        body: '{recipients}<p>Wie lange ein Dienst seine Server-Protokolle aufbewahrt, regelt seine eigene Datenschutzerklärung.</p>',
+      },
+      {
+        h: 'Übermittlung in Drittländer',
+        body: '<p>Einige Dienste haben ihren Sitz in den USA (oben gekennzeichnet). Diese Unternehmen geben an, Übermittlungen über das EU-US Data Privacy Framework oder EU-Standardvertragsklauseln abzusichern; Einzelheiten stehen in ihren Datenschutzerklärungen. Für die Schweiz, den Sitz von Open-Meteo, besteht ein Angemessenheitsbeschluss der EU. An {op} werden keine personenbezogenen Daten übermittelt.</p>',
+      },
+      {
+        h: 'Speicherdauer',
+        body: '<ul><li>Auf Ihrem Gerät: bis Sie sie mit <strong>Meine Daten löschen</strong> (Projekteinstellungen oder <a href="{storage}">Was wir speichern</a>) oder über Ihre Browsereinstellungen löschen. Kartenzwischenspeicher werden nach 7 bis 365 Tagen erneuert.</li><li>Bei den Diensten: gemäß deren eigenen Richtlinien.</li></ul>',
+      },
+      {
+        h: 'Ihre Rechte',
+        body: '<p>Nach der DSGVO haben Sie das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch gegen Verarbeitungen aufgrund berechtigter Interessen (Art. 15–21). Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, insbesondere in dem EU-Land, in dem Sie leben oder arbeiten.</p><p>Da {op} keine Daten über Sie speichert, können Sie die meisten Rechte selbst ausüben: <strong>Meine Daten löschen</strong> entfernt alles auf Ihrem Gerät, und der Export Ihrer Projektdatei liefert Ihre Daten in einem übertragbaren Format. Zu Server-Protokollen wenden Sie sich an den jeweiligen Dienst; wir helfen gern, schreiben Sie an {contact}. In Jordanien haben Sie zudem Rechte nach dem Datenschutzgesetz (Gesetz Nr. 24 von 2023).</p>',
+      },
+      {
+        h: 'Keine automatisierten Entscheidungen',
+        body: '<p>Es gibt keine automatisierte Entscheidungsfindung und kein Profiling.</p>',
+      },
+      {
+        h: 'Änderungen',
+        body: '<p>Ändert sich diese Erklärung, ändert sich das Datum oben, und die Änderung wird im <a href="{repo}/blob/main/CHANGELOG.md">Änderungsprotokoll</a> vermerkt. Alles, was eine Einwilligung erfordert, etwa Analyse, läuft erst nach Ihrer ausdrücklichen Zustimmung.</p>',
+      },
+    ],
+    recipientCols: ['Dienst', 'Zweck', 'Kontaktierte Server', 'Sitz'],
+    regions: { EU: 'EU', CH: 'Schweiz', US: 'USA' },
+    onOpen: 'beim Öffnen der App kontaktiert',
+    purposes: {
+      hosting: 'Hostet die Website',
+      basemap: 'Grundkarten-Kacheln',
+      aws: 'Gebäude, Straßen und Landnutzung (Overture Maps); Geländehöhen',
+      weather: 'Historische Wetter- und Winddaten',
+      photon: 'Ortssuche',
+      nominatim: 'Ortssuche (Ersatz)',
+      esri: 'Satellitenbilder, wenn Sie sie einschalten',
+      eox: 'Satellitenbilder, wenn Sie sie wählen',
+      rlp: 'Flurstücke in Rheinland-Pfalz',
+      lux: 'Flurstücke in Luxemburg',
+      proxy: 'Leitet Anfragen an Dienste weiter, die das erfordern',
+    },
+    storageIntro:
+      '<p>GravityMap speichert Folgendes in Ihrem Browser, damit Ihre Arbeit beim nächsten Mal noch da ist und Kartendaten nicht erneut heruntergeladen werden müssen. Nichts davon wird an uns gesendet oder zum Tracking genutzt. Zwischenspeicher werden je Schlüsselpräfix abgelegt; „…“ steht für den Bereich oder die Kachel.</p>',
+    storageCols: ['Schlüssel', 'Ort', 'Inhalt und Zweck', 'Dauer'],
+    storageWhere: { localStorage: 'Local Storage', indexedDB: 'IndexedDB' },
+    storageItems: {
+      welcome:
+        'Merkt sich, dass Sie auf dem Willkommensbildschirm „Nicht mehr anzeigen“ gewählt haben.',
+      locale: 'Die gewählte Sprache.',
+      theme: 'Das gewählte helle oder dunkle Design.',
+      project:
+        'Ihr aktuelles Projekt: Standortgrenze, Ebenen, Stil und Einstellungen, damit es dort weitergeht, wo Sie aufgehört haben.',
+      projectLegacy:
+        'Ein von einer älteren Version gespeichertes Projekt. Wird einmal gelesen und ersetzt.',
+      presets: 'Von Ihnen gespeicherte Stilvorlagen.',
+      tiles:
+        'Heruntergeladene Gebäude-, Straßen- und Geländekacheln, damit sie beim nächsten Mal schneller laden.',
+      parcels: 'Heruntergeladene Flurstücke.',
+      wind: 'Heruntergeladene Wetter- und Winddaten.',
+    },
+    untilCleared: 'Bis Sie es löschen',
+    cacheRefresh: 'Nach {n} Tagen erneuert; bleibt, bis Sie es löschen',
+    clearH: 'Meine Daten löschen',
+    clearBody:
+      '<p>Damit wird alles aus der Tabelle oben aus diesem Browser gelöscht. Exportieren Sie Ihr Projekt vorher, wenn Sie es behalten möchten.</p>',
+    clearBtn: 'Meine Daten löschen',
+    clearConfirm:
+      'Projekt, Vorlagen, Einstellungen und Kartenzwischenspeicher aus diesem Browser löschen? Das kann nicht rückgängig gemacht werden.',
+    clearDone: 'Fertig. Die GravityMap-Daten wurden aus diesem Browser gelöscht.',
+    noScript:
+      'Zum Löschen wird JavaScript benötigt. Sie können auch die Projekteinstellungen in GravityMap oder die Website-Daten-Einstellungen Ihres Browsers verwenden.',
+    terms: [
+      {
+        h: 'Kostenlos und Open Source',
+        body: '<p>GravityMap ist kostenlos und Open Source unter der <a href="{repo}/blob/main/LICENSE">MIT-Lizenz</a>. Betreiber ist {op}. Ein Konto ist nicht nötig.</p>',
+      },
+      {
+        h: 'Keine Gewährleistung',
+        body: '<p>GravityMap wird „wie besehen“ und ohne jede Gewährleistung bereitgestellt. Es kann Fehler enthalten, und die externen Datendienste können ausfallen oder sich ändern.</p>',
+      },
+      {
+        h: 'Keine Vermessungsdaten oder Fachberatung',
+        body: '<p>Karten, Gebäude, Gelände, Sonne, Schatten, Wind und Flurstücke stammen aus offenen Quellen und Modellen. Sie sind keine vermessenen oder amtlichen Daten und können unvollständig oder veraltet sein. GravityMap ersetzt keine fachliche, rechtliche, vermessungstechnische oder ingenieurtechnische Beratung. Prüfen Sie alles, worauf Sie sich verlassen, etwa für Genehmigungen, Bau oder Verträge.</p>',
+      },
+      {
+        h: 'Datenlizenzen',
+        body: '<p>Die Kartendaten behalten ihre eigenen Lizenzen, zum Beispiel ODbL (OpenStreetMap, Overture Maps) und CC BY 4.0 (Open-Meteo, Sentinel-2-Bilder). Wenn Sie mit GravityMap erstellte Zeichnungen oder Modelle veröffentlichen, behalten Sie die von GravityMap hinzugefügten Quellenangaben bei. Die vollständige Liste steht unter Hilfe → Über und in <a href="{repo}/blob/main/docs/LICENSES.md">LICENSES.md</a>.</p>',
+      },
+      {
+        h: 'Faire Nutzung',
+        body: '<p>Beachten Sie die Nutzungsrichtlinien der Dienste, die GravityMap verwendet. Nutzen Sie GravityMap nicht für Massen-Downloads, Scraping oder automatisierte Massenanfragen.</p>',
+      },
+      {
+        h: 'Haftungsbeschränkung',
+        body: '<p>Soweit gesetzlich zulässig, haftet {op} nicht für Schäden aus der Nutzung von GravityMap oder seiner Daten. Die Haftung, die gesetzlich nicht beschränkt werden kann, etwa für Vorsatz oder grobe Fahrlässigkeit, bleibt unberührt.</p>',
+      },
+      {
+        h: 'Anwendbares Recht',
+        body: '<p>Es gilt das Recht des Haschemitischen Königreichs Jordanien. Als Verbraucher behalten Sie den Schutz der zwingenden Vorschriften des Landes, in dem Sie leben.</p>',
+      },
+      {
+        h: 'Änderungen',
+        body: '<p>Ändern sich diese Bedingungen, ändert sich das Datum oben, und die Änderung wird im <a href="{repo}/blob/main/CHANGELOG.md">Änderungsprotokoll</a> vermerkt. Fragen: {contact}. Siehe auch die <a href="{privacy}">Datenschutzerklärung</a>.</p>',
+      },
+    ],
+  },
+
+  ar: {
+    name: 'العربية',
+    dir: 'rtl',
+    titles: { privacy: 'سياسة الخصوصية', storage: 'ما الذي نخزّنه', terms: 'شروط الاستخدام' },
+    back: 'العودة إلى GravityMap',
+    updated: 'آخر تحديث',
+    contactMissing: '(سيُضاف بريد التواصل)',
+    privacy: [
+      {
+        h: 'باختصار',
+        body: '<ul><li>لا يضع GravityMap <strong>أي ملفات تعريف ارتباط (كوكيز)</strong>، ولا يستخدم <strong>التحليلات أو التتبّع أو الإعلانات أو الحسابات</strong>.</li><li>لا تُرسَل إلينا أي بيانات شخصية. تُحفظ مشاريعك وإعداداتك في متصفحك فقط.</li><li>لعرض الخرائط والبيانات، يتصل متصفحك بالخدمات الخارجية المذكورة أدناه. تتلقى هذه الخدمات عنوان IP الخاص بك وما تطلبه، مثل نص البحث أو منطقة موقعك.</li></ul>',
+      },
+      {
+        h: 'الجهة المسؤولة',
+        body: '<p>يُدار GravityMap من قِبل <strong>{op}</strong> ومقرّه الأردن، وهو الجهة المسؤولة (المتحكّم) بموجب اللائحة العامة لحماية البيانات في الاتحاد الأوروبي (GDPR). للتواصل: {contact}.</p>',
+      },
+      {
+        h: 'ما الذي يُعالَج ولماذا وعلى أي أساس قانوني',
+        body: '<ul><li><strong>البيانات المخزّنة على جهازك:</strong> مشروعك الحالي وأنماطك المحفوظة وإعداداتك ونسخ مؤقتة من بيانات الخرائط التي نُزّلت. لا تغادر متصفحك أبدًا. القائمة الكاملة في صفحة <a href="{storage}">ما الذي نخزّنه</a>. تخزينها ضروري حتمًا للخدمة التي تطلبها، لذا لا حاجة إلى طلب موافقة (المادة 5(3) من توجيه الخصوصية الإلكترونية).</li><li><strong>عنوان IP وتفاصيل الطلب</strong> (الوقت والمتصفح والعنوان المطلوب): كل طلب على الويب يكشفها للخادم الذي يجيب عنه. الأساس القانوني: تقديم الخدمة التي طلبتها (المادة 6(1)(ب) من GDPR) ومصلحتنا المشروعة في تشغيل الموقع بموثوقية وأمان (المادة 6(1)(و)).</li><li><strong>نص البحث:</strong> عند البحث عن مكان يُرسَل النص إلى Photon وNominatim.</li><li><strong>موقع المشروع:</strong> طلبات بلاطات الخرائط والمباني والتضاريس والطقس والصور الجوية وقطع الأراضي تكشف المنطقة التي تدرسها.</li></ul><p>قبل أن تقوم بأي إجراء، لا يُحمَّل إلا الموقع نفسه (GitHub Pages) وبلاطات خريطة العرض الافتتاحي (OpenFreeMap). أما بقية الخدمات فلا يُتصل بها إلا عند البحث أو الرسم أو تحميل البيانات.</p>',
+      },
+      {
+        h: 'من يتلقى البيانات',
+        body: '{recipients}<p>تحدد كل خدمة مدة احتفاظها بسجلات خوادمها، راجع سياستها الخاصة.</p>',
+      },
+      {
+        h: 'النقل خارج الاتحاد الأوروبي',
+        body: '<p>بعض الخدمات مقرّها في الولايات المتحدة (مشار إليها أعلاه). تذكر هذه الشركات أنها تحمي عمليات النقل عبر إطار خصوصية البيانات بين الاتحاد الأوروبي والولايات المتحدة أو البنود التعاقدية القياسية للاتحاد الأوروبي، والتفاصيل في سياساتها. وتتمتع سويسرا، مقر Open-Meteo، بقرار كفاية من الاتحاد الأوروبي. لا تُرسَل أي بيانات شخصية إلى {op}.</p>',
+      },
+      {
+        h: 'مدة الاحتفاظ بالبيانات',
+        body: '<ul><li>على جهازك: حتى تحذفها بزر <strong>مسح بياناتي</strong> (في إعدادات المشروع أو في صفحة <a href="{storage}">ما الذي نخزّنه</a>) أو من إعدادات متصفحك. تُحدَّث النسخ المؤقتة للخرائط بعد 7 إلى 365 يومًا.</li><li>لدى الخدمات الخارجية: وفق سياساتها الخاصة.</li></ul>',
+      },
+      {
+        h: 'حقوقك',
+        body: '<p>بموجب GDPR لك الحق في الوصول إلى بياناتك وتصحيحها ومحوها وتقييد معالجتها ونقلها، والاعتراض على المعالجة القائمة على المصلحة المشروعة (المواد 15–21). ويمكنك أيضًا تقديم شكوى إلى سلطة رقابية لحماية البيانات، ولا سيما في دولة الاتحاد الأوروبي التي تعيش أو تعمل فيها.</p><p>بما أن {op} لا يحتفظ بأي بيانات عنك، يمكنك ممارسة معظم هذه الحقوق بنفسك: زر <strong>مسح بياناتي</strong> يمحو كل شيء على جهازك، وتصدير ملف المشروع يمنحك بياناتك بصيغة قابلة للنقل. بخصوص سجلات الخوادم، تواصل مع الخدمة المعنية، وسنساعدك إن راسلتنا على {contact}. وإن كنت في الأردن فلك أيضًا الحقوق الواردة في قانون حماية البيانات الشخصية (القانون رقم 24 لسنة 2023).</p>',
+      },
+      {
+        h: 'لا قرارات آلية',
+        body: '<p>لا توجد قرارات آلية ولا تنميط.</p>',
+      },
+      {
+        h: 'التغييرات',
+        body: '<p>إذا تغيّرت هذه السياسة يتغيّر التاريخ في أعلى الصفحة ويُذكر التغيير في <a href="{repo}/blob/main/CHANGELOG.md">سجل التغييرات</a>. وأي ميزة تتطلب موافقتك، مثل التحليلات، لن تعمل قبل أن توافق عليها صراحةً.</p>',
+      },
+    ],
+    recipientCols: ['الخدمة', 'الغرض', 'الخوادم التي يُتصل بها', 'المقر'],
+    regions: { EU: 'الاتحاد الأوروبي', CH: 'سويسرا', US: 'الولايات المتحدة' },
+    onOpen: 'يُتصل بها عند فتح التطبيق',
+    purposes: {
+      hosting: 'استضافة الموقع',
+      basemap: 'بلاطات الخريطة الأساسية',
+      aws: 'المباني والطرق واستعمالات الأراضي (Overture Maps)، وارتفاعات التضاريس',
+      weather: 'بيانات الطقس والرياح التاريخية',
+      photon: 'البحث عن الأماكن',
+      nominatim: 'البحث عن الأماكن (بديل)',
+      esri: 'صور الأقمار الصناعية، إذا فعّلتها',
+      eox: 'صور الأقمار الصناعية، إذا اخترتها',
+      rlp: 'قطع الأراضي في راينلاند بفالتس (ألمانيا)',
+      lux: 'قطع الأراضي في لوكسمبورغ',
+      proxy: 'تمرير الطلبات إلى الخدمات التي تحتاج ذلك',
+    },
+    storageIntro:
+      '<p>يحفظ GravityMap ما يلي في متصفحك لكي يبقى عملك موجودًا في المرة القادمة ولا يلزم تنزيل بيانات الخرائط من جديد. لا يُرسَل شيء من ذلك إلينا ولا يُستخدم للتتبّع. تُحفظ النسخ المؤقتة لكل بادئة مفتاح على حدة، وتشير «…» إلى المنطقة أو البلاطة.</p>',
+    storageCols: ['المفتاح', 'المكان', 'المحتوى والغرض', 'المدة'],
+    storageWhere: { localStorage: 'التخزين المحلي', indexedDB: 'IndexedDB' },
+    storageItems: {
+      welcome: 'يتذكر أنك اخترت «لا تعرض هذا مرة أخرى» في شاشة الترحيب.',
+      locale: 'اللغة التي اخترتها.',
+      theme: 'المظهر الفاتح أو الداكن الذي اخترته.',
+      project: 'مشروعك الحالي: حدود الموقع والطبقات والنمط والإعدادات، ليُفتح من حيث توقفت.',
+      projectLegacy: 'مشروع حفظه إصدار أقدم. يُقرأ مرة واحدة ثم يُستبدل.',
+      presets: 'الأنماط التي حفظتها.',
+      tiles: 'بلاطات المباني والطرق والتضاريس التي نُزّلت، لتُحمَّل أسرع في المرة القادمة.',
+      parcels: 'قطع الأراضي التي نُزّلت.',
+      wind: 'بيانات الطقس والرياح التي نُزّلت.',
+    },
+    untilCleared: 'حتى تحذفه',
+    cacheRefresh: 'يُحدَّث بعد {n} يومًا، ويبقى حتى تحذفه',
+    clearH: 'مسح بياناتي',
+    clearBody:
+      '<p>يحذف هذا كل ما في الجدول أعلاه من هذا المتصفح. صدّر مشروعك أولًا إن أردت الاحتفاظ به.</p>',
+    clearBtn: 'مسح بياناتي',
+    clearConfirm:
+      'حذف مشروعك وأنماطك وإعداداتك والنسخ المؤقتة للخرائط من هذا المتصفح؟ لا يمكن التراجع عن ذلك.',
+    clearDone: 'تم. حُذفت بيانات GravityMap من هذا المتصفح.',
+    noScript:
+      'يتطلب المسح تفعيل JavaScript. يمكنك أيضًا استخدام إعدادات المشروع في GravityMap أو إعدادات بيانات المواقع في متصفحك.',
+    terms: [
+      {
+        h: 'مجاني ومفتوح المصدر',
+        body: '<p>GravityMap مجاني ومفتوح المصدر بموجب <a href="{repo}/blob/main/LICENSE">رخصة MIT</a>، ويديره {op}. لا تحتاج إلى حساب.</p>',
+      },
+      {
+        h: 'بلا ضمان',
+        body: '<p>يُقدَّم GravityMap «كما هو» دون أي ضمان. قد يحتوي على أخطاء، وقد تتوقف خدمات البيانات الخارجية أو تتغير.</p>',
+      },
+      {
+        h: 'ليست بيانات مساحية ولا استشارة مهنية',
+        body: '<p>الخرائط والمباني والتضاريس والشمس والظلال والرياح وقطع الأراضي مصدرها بيانات ونماذج مفتوحة، وليست بيانات مساحية أو رسمية، وقد تكون ناقصة أو قديمة. لا يغني GravityMap عن الاستشارة المهنية أو القانونية أو المساحية أو الهندسية. تحقّق من كل ما تعتمد عليه، مثل التراخيص أو البناء أو العقود.</p>',
+      },
+      {
+        h: 'تراخيص البيانات',
+        body: '<p>تحتفظ بيانات الخرائط بتراخيصها الخاصة، مثل ODbL (OpenStreetMap وOverture Maps) وCC BY 4.0 (Open-Meteo وصور Sentinel-2). عند نشر رسومات أو نماذج أعددتها بـGravityMap، أبقِ على الإسناد الذي يضيفه GravityMap. القائمة الكاملة في المساعدة ← حول وفي <a href="{repo}/blob/main/docs/LICENSES.md">LICENSES.md</a>.</p>',
+      },
+      {
+        h: 'الاستخدام العادل',
+        body: '<p>التزم بسياسات الاستخدام للخدمات التي يعتمد عليها GravityMap. لا تستخدم GravityMap للتنزيل الجماعي أو الكشط أو الطلبات الآلية الكثيفة.</p>',
+      },
+      {
+        h: 'حدود المسؤولية',
+        body: '<p>في الحدود التي يسمح بها القانون، لا يتحمل {op} المسؤولية عن أي ضرر ينشأ عن استخدام GravityMap أو بياناته. ولا يحدّ ذلك من المسؤولية التي لا يجوز تحديدها قانونًا، كحالات القصد أو الإهمال الجسيم.</p>',
+      },
+      {
+        h: 'القانون الواجب التطبيق',
+        body: '<p>تخضع هذه الشروط لقوانين المملكة الأردنية الهاشمية. وإن كنت مستهلكًا، فلا ينتقص ذلك من الحماية التي تمنحك إياها القوانين الإلزامية في البلد الذي تعيش فيه.</p>',
+      },
+      {
+        h: 'التغييرات',
+        body: '<p>إذا تغيّرت هذه الشروط يتغيّر التاريخ في أعلى الصفحة ويُذكر التغيير في <a href="{repo}/blob/main/CHANGELOG.md">سجل التغييرات</a>. للأسئلة: {contact}. راجع أيضًا <a href="{privacy}">سياسة الخصوصية</a>.</p>',
+      },
+    ],
+  },
+};

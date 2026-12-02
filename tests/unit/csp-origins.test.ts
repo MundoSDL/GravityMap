@@ -22,7 +22,7 @@ const SOURCES: Record<string, string> = Object.fromEntries(
  * Files that only hold attribution, licence and documentation links (rendered as
  * hyperlinks or written into export metadata), never fetched by the app.
  */
-const LINK_ONLY_FILES = new Set(['data/sources.ts']);
+const LINK_ONLY_FILES = new Set(['data/sources.ts', 'privacy/recipients.ts']);
 
 /** Origins that appear in `src/` but are not fetched at runtime. */
 const NOT_FETCHED: Record<string, string> = {
@@ -36,8 +36,8 @@ function originsIn(text: string): string[] {
     .split('\n')
     .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
     .join('\n');
-  return [...code.matchAll(/https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?=[/'"`:?$]|\s)/gi)].map((m) =>
-    new URL(m[0]).origin,
+  return [...code.matchAll(/https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?=[/'"`:?$]|\s)/gi)].map(
+    (m) => new URL(m[0]).origin,
   );
 }
 

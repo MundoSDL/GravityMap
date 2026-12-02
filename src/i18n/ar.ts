@@ -57,6 +57,15 @@ export const AR: TranslationDict = {
   dataSourcesAndLicenses: 'مصادر البيانات والتراخيص المفتوحة',
   cacheAndDiagnostics: 'التخزين المؤقت والتشخيص',
   clearCacheBtn: 'مسح ذاكرة التخزين المؤقت',
+  clearMyDataBtn: 'مسح بياناتي',
+  clearMyDataConfirm:
+    'حذف مشروعك وأنماطك وإعداداتك والنسخ المؤقتة للخرائط من هذا المتصفح؟ صدّر مشروعك أولًا إن أردت الاحتفاظ به. لا يمكن التراجع عن ذلك.',
+  legalPrivacy: 'الخصوصية',
+  legalStorage: 'ما الذي نخزّنه',
+  legalTerms: 'الشروط',
+  legalSectionTitle: 'الخصوصية والشروط',
+  legalSectionBody:
+    'تُحفظ مشاريعك وإعداداتك في هذا المتصفح فقط. لا يضع GravityMap ملفات كوكيز ولا يتتبّع أي شيء.',
   copyDebugInfoBtn: 'نسخ معلومات التشخيص',
   debugCopiedMsg: 'تم نسخ بيانات التشخيص إلى الحافظة.',
   copiedShort: 'تم النسخ!',

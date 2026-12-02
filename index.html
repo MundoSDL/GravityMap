@@ -59,6 +59,8 @@
       #gmw .g i { display: block; height: 100%; width: 0; background: #e8a07a; transition: width .2s; }
       #gmw .e { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--ln); margin-bottom: 14px; }
       #gmw .src { border-top: 1px solid var(--ln); padding-top: 12px; }
+      #gmw .nt { margin: 0 0 10px; }
+      #gmw a { color: inherit; text-underline-offset: 2px; }
     </style>
   </head>
   <body>
@@ -94,6 +96,7 @@
           <span data-k="e">GravityMap couldn't load. Reload the page to try again.</span>
           <button id="gmw-r" type="button" data-k="r">Reload</button>
         </div>
+        <p class="m nt"><span data-k="n">Saved only in this browser. No cookies, no tracking.</span> <a id="gmw-pp" data-k="pp" href="legal/privacy.en.html">Privacy</a></p>
         <p class="m src"><span data-k="f">Free and open source.</span> <span data-k="src">Data:</span> OpenStreetMap · Overture Maps · OpenFreeMap · Open‑Meteo · AWS Terrain Tiles</p>
       </div>
     </div>
@@ -113,6 +116,8 @@
           "e": "GravityMap konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.",
           "r": "Neu laden",
           "f": "Kostenlos und Open Source.",
+          "n": "Nur in diesem Browser gespeichert. Keine Cookies, kein Tracking.",
+          "pp": "Datenschutz",
           "src": "Daten:"
         },
         "ar": {
@@ -129,6 +134,8 @@
           "e": "تعذّر تحميل GravityMap. أعد تحميل الصفحة للمحاولة مرة أخرى.",
           "r": "إعادة التحميل",
           "f": "مجاني ومفتوح المصدر.",
+          "n": "يُحفظ في هذا المتصفح فقط. بلا كوكيز وبلا تتبّع.",
+          "pp": "الخصوصية",
           "src": "البيانات:"
         },
         "en": {
@@ -151,6 +158,7 @@
           for (var j = 0; j < ks.length; j++) if (tr[ks[j].getAttribute('data-k')]) ks[j].textContent = tr[ks[j].getAttribute('data-k')];
         }
         w.lang = lang; w.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('gmw-pp').href = 'legal/privacy.' + lang + '.html';
         var ready = false, waiting = false, open = root.getAttribute('data-gmw') !== 'off';
         // Real progress: the app's start-up files (entry script, preloaded chunks, stylesheet) that have finished.
         var urls = {}, total = 0, done = 0, els = document.querySelectorAll('script[type=module][src],link[rel=modulepreload],link[rel=stylesheet]');

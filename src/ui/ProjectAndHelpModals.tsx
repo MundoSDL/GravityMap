@@ -19,6 +19,8 @@ import {
 } from 'lucide-preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { showAppNotice } from './app-notice';
+import { clearMyData } from '../privacy/clear-data';
+import { legalUrl } from '../privacy/legal-links';
 import { getUniqueDataSources } from '../data/sources';
 import { currentLocale, LOCALE_LABELS, setLocale, t, type LocaleId } from '../i18n/index';
 import { projectName } from '../state/project';
@@ -221,6 +223,12 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
     const cleared = await clearAllCachedTilesAndClimate();
     await refreshCacheStats();
     setStatusNotice(`Cleared ${cleared} cached tile/climate entries.`);
+  };
+
+  const handleClearMyData = async () => {
+    if (!window.confirm(t('clearMyDataConfirm'))) return;
+    await clearMyData();
+    window.location.reload();
   };
 
   const handleCopyDebugInfo = async () => {
@@ -605,6 +613,30 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
 
                   <button
                     type="button"
+                    data-testid="clear-my-data-btn"
+                    onClick={handleClearMyData}
+                    style={{
+                      flex: 1,
+                      padding: '7px 10px',
+                      borderRadius: '6px',
+                      border: '1px solid var(--border-strong)',
+                      background: 'var(--bg-surface)',
+                      color: 'var(--text-primary)',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    <Trash2 size={13} />
+                    <span>{t('clearMyDataBtn')}</span>
+                  </button>
+
+                  <button
+                    type="button"
                     data-testid="copy-debug-info-btn"
                     onClick={handleCopyDebugInfo}
                     style={{
@@ -789,6 +821,32 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
               >
                 {t('aboutFreeOpenSource')}
               </p>
+
+              <div
+                data-testid="about-legal"
+                style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}
+              >
+                <p style={{ margin: '0 0 4px' }}>{t('legalSectionBody')}</p>
+                <nav
+                  aria-label={t('legalSectionTitle')}
+                  style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}
+                >
+                  <a
+                    href={legalUrl('privacy', currentLocale.value)}
+                    target="_blank"
+                    rel="noopener"
+                    data-testid="about-privacy-link"
+                  >
+                    {t('legalPrivacy')}
+                  </a>
+                  <a href={legalUrl('storage', currentLocale.value)} target="_blank" rel="noopener">
+                    {t('legalStorage')}
+                  </a>
+                  <a href={legalUrl('terms', currentLocale.value)} target="_blank" rel="noopener">
+                    {t('legalTerms')}
+                  </a>
+                </nav>
+              </div>
 
               {/* 3-Step Visual Explainer (§7.2 / §7.5) */}
               <div>

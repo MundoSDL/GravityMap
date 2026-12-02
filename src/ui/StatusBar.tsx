@@ -1,13 +1,10 @@
 // src/ui/StatusBar.tsx
 import { getAttributionsForSources } from '../data/sources';
 import { OVERTURE_LATEST_RELEASE } from '../data/overture';
-import { t } from '../i18n';
+import { currentLocale, t } from '../i18n';
+import { legalUrl } from '../privacy/legal-links';
 import { siteModel } from '../data/site-loader';
-import {
-  SATELLITE_PROVIDERS,
-  satelliteProvider,
-  satelliteVisible,
-} from '../map/satellite-layers';
+import { SATELLITE_PROVIDERS, satelliteProvider, satelliteVisible } from '../map/satellite-layers';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import type { DrawModeId } from '../storage/projects';
 import {
@@ -45,13 +42,9 @@ export function StatusBar() {
   const coordsText = formatCoordinates(cursorCoords.value);
 
   const baseSources =
-    basemapStyle.value === 'none'
-      ? ['photon-osm']
-      : ['openfreemap', 'photon-osm'];
+    basemapStyle.value === 'none' ? ['photon-osm'] : ['openfreemap', 'photon-osm'];
   if (satelliteVisible.value) {
-    baseSources.push(
-      SATELLITE_PROVIDERS[satelliteProvider.value]?.sourceId ?? 'esri-world',
-    );
+    baseSources.push(SATELLITE_PROVIDERS[satelliteProvider.value]?.sourceId ?? 'esri-world');
   }
   const activeSources = siteModel.value
     ? [...baseSources, ...siteModel.value.sourcesUsed]
@@ -73,10 +66,7 @@ export function StatusBar() {
           data-testid="status-draw-mode"
           style={{
             fontWeight: 600,
-            color:
-              drawMode.value !== 'static'
-                ? 'var(--accent)'
-                : 'var(--text-primary)',
+            color: drawMode.value !== 'static' ? 'var(--accent)' : 'var(--text-primary)',
           }}
         >
           Mode: {modeLabel}
@@ -138,6 +128,16 @@ export function StatusBar() {
       >
         {coordsText}
       </div>
+
+      <a
+        href={legalUrl('privacy', currentLocale.value)}
+        target="_blank"
+        rel="noopener"
+        data-testid="status-privacy-link"
+        style={{ fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}
+      >
+        {t('legalPrivacy')}
+      </a>
 
       {/* Right: Dynamic Attribution */}
       <div

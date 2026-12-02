@@ -58,6 +58,15 @@ export const DE: TranslationDict = {
   dataSourcesAndLicenses: 'Datenquellen & Offene Lizenzen',
   cacheAndDiagnostics: 'Lokaler Cache & Diagnose',
   clearCacheBtn: 'Kachel- & Klima-Cache leeren',
+  clearMyDataBtn: 'Meine Daten löschen',
+  clearMyDataConfirm:
+    'Projekt, Vorlagen, Einstellungen und Kartenzwischenspeicher aus diesem Browser löschen? Exportieren Sie Ihr Projekt vorher, wenn Sie es behalten möchten. Das kann nicht rückgängig gemacht werden.',
+  legalPrivacy: 'Datenschutz',
+  legalStorage: 'Was wir speichern',
+  legalTerms: 'Nutzungsbedingungen',
+  legalSectionTitle: 'Datenschutz & Bedingungen',
+  legalSectionBody:
+    'Ihre Projekte und Einstellungen werden nur in diesem Browser gespeichert. GravityMap setzt keine Cookies und verfolgt nichts.',
   copyDebugInfoBtn: 'Diagnosedaten kopieren',
   debugCopiedMsg: 'Diagnosedaten (JSON) in die Zwischenablage kopiert.',
   copiedShort: 'Kopiert!',

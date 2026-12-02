@@ -64,6 +64,15 @@ const EN = {
   dataSourcesAndLicenses: 'Data Sources & Open Licenses',
   cacheAndDiagnostics: 'Local Cache & Diagnostics',
   clearCacheBtn: 'Clear Tile & Climate Cache',
+  clearMyDataBtn: 'Clear my data',
+  clearMyDataConfirm:
+    'Delete your project, presets, settings and map caches from this browser? Export your project first if you want to keep it. This cannot be undone.',
+  legalPrivacy: 'Privacy',
+  legalStorage: 'What we store',
+  legalTerms: 'Terms',
+  legalSectionTitle: 'Privacy & terms',
+  legalSectionBody:
+    'Your projects and settings are saved only in this browser. GravityMap sets no cookies and tracks nothing.',
   copyDebugInfoBtn: 'Copy Debug Info',
   debugCopiedMsg: 'Debug diagnostics JSON copied to clipboard.',
   copiedShort: 'Copied!',

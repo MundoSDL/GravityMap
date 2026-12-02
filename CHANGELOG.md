@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.3 — Phase 9: welcome screen wording
+
+- First use case now reads "Site analysis diagrams for early design and concept" (EN, DE, AR), from edits on the design canvas.
+- Removed the "Free and open source." line from the welcome screen in all three languages.
+
 ## v0.2.2 — Phase 9: welcome screen content
 
 - The three steps (search, draw, load) are replaced by a short summary of what GravityMap offers and a "Use it for" list for architects: site analysis diagrams for competitions and early design; sun, shadow and wind studies; context models for Rhino, SketchUp and 3D printing; drawings and a site report as SVG, DXF and PDF. In English, German and Arabic.

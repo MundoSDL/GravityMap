@@ -8,3 +8,17 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** The welcome screen's controls, defined by the inline script in `index.html`. */
+interface GmWelcome {
+  /** The app has rendered; a waiting Start closes the screen. */
+  ready(): void;
+  /** Show the load-failure message with its Reload button. */
+  fail(): void;
+  /** Reopen the screen (Help → Welcome). */
+  open(): void;
+}
+
+interface Window {
+  gmWelcome?: GmWelcome;
+}

@@ -3,14 +3,204 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       name="description"
       content="GravityMap — Free, open-source architectural site analysis, 2D diagrams, 3D site models, solar/wind analysis, and CAD exports."
     />
     <title>GravityMap — Architectural Site Analysis</title>
+    <!-- Welcome screen (Phase 9). Plain HTML and CSS so it shows before any JavaScript runs. -->
+    <script>
+      // Runs before the first paint: hide the welcome screen for returning users, set its
+      // theme. A failed app script is caught here so the screen can offer a reload.
+      (function () {
+        var d = document.documentElement, s = null, th = null;
+        try { s = localStorage.getItem('gm.welcome'); th = localStorage.getItem('gm.theme'); } catch (e) {}
+        if (s === 'hide') d.setAttribute('data-gmw', 'off');
+        if (th !== 'dark' && th !== 'light') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.setAttribute('data-gmw-theme', th);
+        window.gmWelcomeFailed = false;
+        addEventListener('error', function (e) {
+          var el = e.target;
+          if (el && (el.tagName === 'SCRIPT' || (el.tagName === 'LINK' && el.rel === 'modulepreload'))) {
+            window.gmWelcomeFailed = true;
+            if (window.gmWelcome) window.gmWelcome.fail();
+          }
+        }, true);
+      })();
+    </script>
+    <style>
+      @font-face { font-family: Montserrat; font-weight: 400; font-display: swap; src: url(/fonts/montserrat-latin-400-normal.woff2) format('woff2'); }
+      @font-face { font-family: Montserrat; font-weight: 500; font-display: swap; src: url(/fonts/montserrat-latin-500-normal.woff2) format('woff2'); }
+      #gmw { --bg: #f0f0f0; --fg: #1e1e1e; --mu: #6b6b6b; --ln: rgba(0,0,0,.12); --fd: rgba(0,0,0,.045);
+        position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+        padding: 16px; background: rgba(20,20,20,.55); font: 400 13px/1.5 Montserrat, 'Helvetica Neue', Arial, sans-serif; }
+      [data-gmw-theme='dark'] #gmw { --bg: #2b2b2b; --fg: #e6e6e6; --mu: #9a9a9a; --ln: rgba(255,255,255,.12); --fd: rgba(255,255,255,.06); }
+      [data-gmw='off'] #gmw, #gmw[hidden], #gmw [hidden] { display: none !important; }
+      #gmw .c { width: min(440px, 100%); max-height: 100%; overflow: auto; padding: 28px; border-radius: 6px;
+        background: var(--bg); color: var(--fg); box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+      #gmw .b { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+      #gmw h1 { margin: 18px 0 6px; font-size: 22px; line-height: 1.2; font-weight: 500; }
+      #gmw p { margin: 0; }
+      #gmw .m { color: var(--mu); font-size: 12px; }
+      #gmw ol { margin: 18px 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+      #gmw li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; background: var(--fd); }
+      #gmw li b { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center;
+        background: #6b2a17; color: #f4dccb; font-size: 11px; font-weight: 500; }
+      #gmw .a { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 18px 0 14px; }
+      #gmw button { font: inherit; font-weight: 500; height: 32px; padding: 0 18px; border-radius: 4px; cursor: pointer;
+        border: 1px solid var(--fg); background: var(--fg); color: var(--bg); white-space: nowrap; }
+      #gmw button:disabled { opacity: .45; cursor: default; }
+      #gmw button:focus-visible, #gmw input:focus-visible { outline: 2px solid #1f6feb; outline-offset: 2px; }
+      [data-gmw-theme='dark'] #gmw button:focus-visible, [data-gmw-theme='dark'] #gmw input:focus-visible { outline-color: #6aa6ff; }
+      #gmw label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+      #gmw input { margin: 0; accent-color: var(--fg); }
+      #gmw .g { height: 4px; border-radius: 2px; background: var(--fd); overflow: hidden; margin-bottom: 6px; }
+      #gmw .g i { display: block; height: 100%; width: 0; background: #e8a07a; transition: width .2s; }
+      #gmw .e { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--ln); margin-bottom: 14px; }
+      #gmw .src { border-top: 1px solid var(--ln); padding-top: 12px; }
+    </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="gmw" role="dialog" aria-modal="true" aria-labelledby="gmw-t" aria-describedby="gmw-d">
+      <div class="c">
+        <div class="b">
+          <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8.5" fill="none" stroke="#c9572e" stroke-width="1.5" />
+            <circle cx="10" cy="10" r="5" fill="none" stroke="#e8a07a" stroke-width="1.5" />
+            <circle cx="10" cy="10" r="1.8" fill="currentColor" />
+          </svg>
+          GravityMap
+        </div>
+        <h1 id="gmw-t" data-k="t">Site analysis in your browser</h1>
+        <p id="gmw-d" class="m" data-k="d">Study the buildings, terrain, sun and wind of any site, then export drawings and 3D models.</p>
+        <ol>
+          <li><b>1</b><span data-k="s1">Search a place</span></li>
+          <li><b>2</b><span data-k="s2">Draw your site</span></li>
+          <li><b>3</b><span data-k="s3">Load free data</span></li>
+        </ol>
+        <p data-k="f">Free, no account needed.</p>
+        <div class="a">
+          <button id="gmw-go" type="button" data-k="go" autofocus>Start</button>
+          <label><input id="gmw-h" type="checkbox" checked /><span data-k="h">Don't show again</span></label>
+        </div>
+        <div id="gmw-p" hidden>
+          <div class="g"><i id="gmw-pb"></i></div>
+          <p id="gmw-ps" class="m" role="status" aria-live="polite"></p>
+        </div>
+        <div id="gmw-e" class="e" role="alert" hidden>
+          <span data-k="e">GravityMap couldn't load. Reload the page to try again.</span>
+          <button id="gmw-r" type="button" data-k="r">Reload</button>
+        </div>
+        <p class="m src"><span data-k="src">Data:</span> OpenStreetMap · Overture Maps · OpenFreeMap · Open‑Meteo · AWS Terrain Tiles</p>
+      </div>
+    </div>
+    <script type="application/json" id="gmw-i18n">
+      {
+        "de": {
+          "t": "Standortanalyse im Browser",
+          "d": "Untersuchen Sie Gebäude, Gelände, Sonne und Wind an jedem Ort und exportieren Sie Zeichnungen und 3D-Modelle.",
+          "s1": "Ort suchen",
+          "s2": "Grundstück zeichnen",
+          "s3": "Kostenlose Daten laden",
+          "f": "Kostenlos, ohne Konto.",
+          "go": "Start",
+          "h": "Nicht mehr anzeigen",
+          "l": "GravityMap wird geladen … {n} %",
+          "e": "GravityMap konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.",
+          "r": "Neu laden",
+          "src": "Daten:"
+        },
+        "ar": {
+          "t": "تحليل المواقع في متصفحك",
+          "d": "ادرس المباني والتضاريس والشمس والرياح لأي موقع، ثم صدّر الرسومات والنماذج ثلاثية الأبعاد.",
+          "s1": "ابحث عن مكان",
+          "s2": "ارسم موقعك",
+          "s3": "حمّل البيانات المجانية",
+          "f": "مجاني، بدون حساب.",
+          "go": "ابدأ",
+          "h": "لا تعرض هذا مرة أخرى",
+          "l": "جارٍ تحميل GravityMap… {n}٪",
+          "e": "تعذّر تحميل GravityMap. أعد تحميل الصفحة للمحاولة مرة أخرى.",
+          "r": "إعادة التحميل",
+          "src": "البيانات:"
+        },
+        "en": {
+          "l": "Loading GravityMap… {n}%"
+        }
+      }
+    </script>
+    <script>
+      // Welcome screen behaviour: language, real loading progress, Start, keyboard, Help reopen.
+      (function () {
+        var w = document.getElementById('gmw'), go = document.getElementById('gmw-go'), cb = document.getElementById('gmw-h');
+        var app = document.getElementById('app'), root = document.documentElement;
+        var all = JSON.parse(document.getElementById('gmw-i18n').textContent), lang = 'en', saved = null;
+        try { saved = localStorage.getItem('gm.locale'); } catch (e) {}
+        var prefs = saved ? [saved] : navigator.languages || [navigator.language || 'en'];
+        for (var i = 0; i < prefs.length; i++) { var p = String(prefs[i]).slice(0, 2).toLowerCase(); if (p === 'de' || p === 'ar' || p === 'en') { lang = p; break; } }
+        var tr = all[lang] || {};
+        if (lang !== 'en') {
+          var ks = w.querySelectorAll('[data-k]');
+          for (var j = 0; j < ks.length; j++) if (tr[ks[j].getAttribute('data-k')]) ks[j].textContent = tr[ks[j].getAttribute('data-k')];
+        }
+        w.lang = lang; w.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        var ready = false, waiting = false, open = root.getAttribute('data-gmw') !== 'off';
+        // Real progress: the app's start-up files (entry script, preloaded chunks, stylesheet) that have finished.
+        var urls = {}, total = 0, done = 0, els = document.querySelectorAll('script[type=module][src],link[rel=modulepreload],link[rel=stylesheet]');
+        for (var k = 0; k < els.length; k++) { urls[els[k].src || els[k].href] = 1; total++; }
+        function show() {
+          var n = ready ? 100 : Math.min(95, Math.round((done / (total || 1)) * 95));
+          document.getElementById('gmw-pb').style.width = n + '%';
+          document.getElementById('gmw-ps').textContent = (tr.l || all.en.l).replace('{n}', n);
+        }
+        if (window.PerformanceObserver) {
+          try {
+            new PerformanceObserver(function (l) {
+              l.getEntries().forEach(function (en) { if (urls[en.name]) { urls[en.name] = 0; done++; } });
+              if (waiting) show();
+            }).observe({ type: 'resource', buffered: true });
+          } catch (e) {}
+        }
+        function setInert(v) { if (app) { if (v) app.setAttribute('inert', ''); else app.removeAttribute('inert'); } }
+        function close() {
+          try { if (cb.checked) localStorage.setItem('gm.welcome', 'hide'); else localStorage.removeItem('gm.welcome'); } catch (e) {}
+          w.hidden = true; open = false; waiting = false; setInert(false);
+          var first = root.getAttribute('data-gmw') !== 'off';
+          root.setAttribute('data-gmw', 'off');
+          dispatchEvent(new CustomEvent('gm:welcome-closed', { detail: { firstVisit: first } }));
+        }
+        function start() {
+          if (window.gmWelcomeFailed) return;
+          if (ready) return close();
+          waiting = true; go.disabled = true;
+          document.getElementById('gmw-p').hidden = false; show();
+        }
+        go.addEventListener('click', start);
+        document.getElementById('gmw-r').addEventListener('click', function () { location.reload(); });
+        w.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' || (e.key === 'Enter' && e.target.tagName !== 'BUTTON')) { e.preventDefault(); start(); }
+          else if (e.key === 'Tab') {
+            var f = [].filter.call(w.querySelectorAll('button,input'), function (x) { return !x.disabled && x.offsetParent; });
+            var a = f[0], z = f[f.length - 1];
+            if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+            else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+          }
+        });
+        window.gmWelcome = {
+          ready: function () { ready = true; if (waiting) { show(); close(); } },
+          fail: function () { root.removeAttribute('data-gmw'); w.hidden = false; setInert(true); document.getElementById('gmw-e').hidden = false; document.getElementById('gmw-p').hidden = true; go.disabled = true; },
+          open: function () {
+            var s = null; try { s = localStorage.getItem('gm.welcome'); } catch (e) {}
+            cb.checked = s === 'hide'; go.disabled = false; document.getElementById('gmw-p').hidden = true;
+            root.removeAttribute('data-gmw'); w.hidden = false; open = true; setInert(true); go.focus();
+          },
+        };
+        if (window.gmWelcomeFailed) window.gmWelcome.fail();
+        if (open) { setInert(true); go.focus(); }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

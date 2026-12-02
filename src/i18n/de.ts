@@ -12,6 +12,7 @@ export const DE: TranslationDict = {
   exportBtn: 'Export 2D & 3D',
   projectBtn: 'Projekt',
   helpAboutBtn: 'Info & Lizenzen',
+  openWelcomeBtn: 'Willkommensbildschirm',
   languageLabel: 'Sprache',
 
   // Left panel sections

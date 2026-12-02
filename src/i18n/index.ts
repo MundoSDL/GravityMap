@@ -18,6 +18,7 @@ const EN = {
   exportBtn: 'Export 2D & 3D',
   projectBtn: 'Project',
   helpAboutBtn: 'About & Licenses',
+  openWelcomeBtn: 'Welcome screen',
   languageLabel: 'Language',
 
   // Left panel sections
@@ -382,7 +383,40 @@ export async function setLocale(locale: LocaleId): Promise<boolean> {
   pendingLocale = null;
   currentLocale.value = locale;
   applyDocumentLocale(locale);
+  try {
+    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+  } catch {
+    // Storage blocked (private mode, tests): the choice just isn't remembered.
+  }
   return true;
+}
+
+/** `localStorage` key for the chosen language. The welcome screen in `index.html` reads it too. */
+export const LOCALE_STORAGE_KEY = 'gm.locale';
+
+/**
+ * The language to start in: the saved choice, otherwise the first of the browser's
+ * languages that GravityMap has, otherwise English. Same rule as the welcome screen.
+ */
+export function preferredLocale(): LocaleId {
+  let saved: string | null;
+  try {
+    saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+  } catch {
+    saved = null;
+  }
+  const candidates: readonly string[] = saved
+    ? [saved]
+    : typeof navigator !== 'undefined'
+      ? navigator.languages?.length
+        ? navigator.languages
+        : [navigator.language ?? 'en']
+      : ['en'];
+  for (const candidate of candidates) {
+    const code = String(candidate).slice(0, 2).toLowerCase();
+    if (code === 'en' || code === 'de' || code === 'ar') return code;
+  }
+  return 'en';
 }
 
 /**

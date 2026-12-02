@@ -748,6 +748,27 @@ export function ProjectAndHelpModals({
               </div>
               <button
                 type="button"
+                data-testid="open-welcome-btn"
+                onClick={() => {
+                  closeAboutModal();
+                  window.gmWelcome?.open();
+                }}
+                style={{
+                  marginInlineStart: 'auto',
+                  marginInlineEnd: '8px',
+                  padding: '4px 10px',
+                  borderRadius: '5px',
+                  border: '1px solid var(--border-strong)',
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  cursor: 'pointer',
+                  fontSize: '0.78rem',
+                }}
+              >
+                {t('openWelcomeBtn')}
+              </button>
+              <button
+                type="button"
                 data-testid="close-about-modal-btn"
                 aria-label="Close About Dialog"
                 onClick={closeAboutModal}

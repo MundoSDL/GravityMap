@@ -1,8 +1,15 @@
 # Changelog
 
-## Unreleased
+## v0.2.1 — Phase 9: welcome and loading screen
 
-- Phase 9: welcome and loading screen (in progress; will be 0.2.1).
+- A welcome screen built into `index.html` (plain HTML and CSS, Montserrat, GravityMap UI colours) shows before any JavaScript runs. It has the logo, one line on what the app does, three steps, Start, "Free, no account needed", the data sources and "Don't show again".
+- The app keeps downloading behind it. Start closes it once the app is ready; before that, it shows real progress (start-up files finished, from Resource Timing) and closes when loading ends.
+- It shows on the first visit. "Don't show again" is ticked by default, so returning users go straight to the map; unticking it keeps the screen. Help → About → "Welcome screen" reopens it.
+- English, German and Arabic (right to left), picked from the saved language or the browser's. The app now also starts in that language and remembers the language you choose (`gm.locale` in `localStorage`).
+- Dark and light, from a saved `gm.theme` or the system setting.
+- A modal dialog: Start is focused, Enter and Esc close it, Tab stays inside, and the app behind is `inert`.
+- If the app's scripts fail to load, the screen shows a translated message with a Reload button.
+- Build: inline scripts are allowed by their SHA-256 hash in the CSP (no `'unsafe-inline'` for scripts). The app stylesheet moves after the welcome markup so the screen paints first. A `strict-origin-when-cross-origin` referrer policy is set.
 
 ## v0.2.0 — plan
 

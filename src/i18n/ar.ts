@@ -12,6 +12,7 @@ export const AR: TranslationDict = {
   exportBtn: 'تصدير 2D و 3D',
   projectBtn: 'المشروع',
   helpAboutBtn: 'حول البرنامج والتراخيص',
+  openWelcomeBtn: 'شاشة الترحيب',
   languageLabel: 'اللغة',
 
   // Left panel sections

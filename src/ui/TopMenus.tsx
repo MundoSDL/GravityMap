@@ -1,0 +1,218 @@
+// src/ui/TopMenus.tsx
+// The top-bar menus of the three-column workspace (Phase 9): Project, Style, Sources, Help.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { currentLocale, t, type TranslationKey } from '../i18n/index';
+import { clearSiteContext } from '../data/site-loader';
+import { resetStyleToDefault } from '../style/state';
+import { legalUrl } from '../privacy/legal-links';
+import { openAboutModal, openProjectModal } from './ProjectAndHelpModals';
+import { startTour } from './tour/tour-state';
+import { openStudyTab } from './workspace-state';
+
+interface MenuItem {
+  label: TranslationKey;
+  testId: string;
+  /** Runs the item; or `href` opens a page in a new tab. */
+  run?: () => void;
+  href?: () => string;
+}
+
+interface MenuDef {
+  id: string;
+  testId: string;
+  label: TranslationKey;
+  items: MenuItem[];
+}
+
+const MENUS: MenuDef[] = [
+  {
+    id: 'project',
+    testId: 'menu-project',
+    label: 'menuProject',
+    items: [
+      { label: 'menuProjectFile', testId: 'open-project-modal-btn', run: openProjectModal },
+      {
+        label: 'menuResetAll',
+        testId: 'reset-site-and-style-btn',
+        run: () => {
+          clearSiteContext();
+          resetStyleToDefault();
+        },
+      },
+    ],
+  },
+  {
+    id: 'style',
+    testId: 'menu-style',
+    label: 'menuStyle',
+    items: [
+      {
+        label: 'menuDiagramStyle',
+        testId: 'menu-diagram-style',
+        run: () => openStudyTab('diagrams'),
+      },
+      { label: 'menuResetStyle', testId: 'menu-reset-style', run: resetStyleToDefault },
+    ],
+  },
+  {
+    id: 'sources',
+    testId: 'menu-sources',
+    label: 'menuSources',
+    items: [
+      { label: 'menuDataSources', testId: 'menu-data-sources', run: openAboutModal },
+      {
+        label: 'menuWhatWeStore',
+        testId: 'menu-what-we-store',
+        href: () => legalUrl('storage', currentLocale.value),
+      },
+    ],
+  },
+  {
+    id: 'help',
+    testId: 'menu-help',
+    label: 'menuHelp',
+    items: [
+      { label: 'startTourBtn', testId: 'menu-tour', run: startTour },
+      { label: 'menuWelcome', testId: 'menu-welcome', run: () => window.gmWelcome?.open() },
+      {
+        label: 'legalPrivacy',
+        testId: 'menu-privacy',
+        href: () => legalUrl('privacy', currentLocale.value),
+      },
+      { label: 'menuAbout', testId: 'open-about-modal-btn', run: openAboutModal },
+    ],
+  },
+];
+
+function Menu({
+  menu,
+  open,
+  setOpen,
+}: {
+  menu: MenuDef;
+  open: boolean;
+  setOpen: (o: boolean) => void;
+}) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open) listRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [open]);
+
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    if (refocus) buttonRef.current?.focus();
+  };
+
+  const onListKey = (e: KeyboardEvent) => {
+    const items = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+    );
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      close(true);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      items[(i + step + items.length) % items.length]?.focus();
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      items[e.key === 'Home' ? 0 : items.length - 1]?.focus();
+    } else if (e.key === 'Tab') {
+      close(false);
+    }
+  };
+
+  return (
+    <div class="menu">
+      <button
+        ref={buttonRef}
+        type="button"
+        class="menu-btn"
+        data-testid={menu.testId}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' && !open) {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        {t(menu.label)}
+      </button>
+      {open && (
+        <div
+          ref={listRef}
+          class="menu-list"
+          role="menu"
+          aria-label={t(menu.label)}
+          onKeyDown={onListKey}
+        >
+          {menu.items.map((item) =>
+            item.href ? (
+              <a
+                key={item.testId}
+                role="menuitem"
+                class="menu-item"
+                data-testid={item.testId}
+                href={item.href()}
+                target="_blank"
+                rel="noopener"
+                onClick={() => close(false)}
+              >
+                {t(item.label)}
+              </a>
+            ) : (
+              <button
+                key={item.testId}
+                type="button"
+                role="menuitem"
+                class="menu-item"
+                data-testid={item.testId}
+                onClick={() => {
+                  close(false);
+                  item.run?.();
+                }}
+              >
+                {t(item.label)}
+              </button>
+            ),
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function TopMenus() {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // Clicking anywhere outside the menu bar closes the open menu.
+  useEffect(() => {
+    if (!openId) return;
+    const onDown = (e: PointerEvent) => {
+      if (!barRef.current?.contains(e.target as Node)) setOpenId(null);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [openId]);
+
+  return (
+    <nav ref={barRef} class="menu-bar" aria-label="GravityMap" data-testid="menu-bar">
+      {MENUS.map((m) => (
+        <Menu
+          key={m.id}
+          menu={m}
+          open={openId === m.id}
+          setOpen={(o) => setOpenId(o ? m.id : null)}
+        />
+      ))}
+    </nav>
+  );
+}

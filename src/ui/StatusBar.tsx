@@ -60,6 +60,7 @@ export function StatusBar() {
           alignItems: 'center',
           gap: '10px',
           minWidth: 0,
+          overflow: 'hidden',
         }}
       >
         <span
@@ -88,6 +89,19 @@ export function StatusBar() {
         >
           {t('overtureReleaseLabel', { release: OVERTURE_LATEST_RELEASE })}
         </span>
+        {siteModel.value && (
+          <>
+            <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
+              ·
+            </span>
+            <span data-testid="status-counts">
+              {t('statusCounts', {
+                buildings: siteModel.value.layers.building.length,
+                roads: siteModel.value.layers.road.length,
+              })}
+            </span>
+          </>
+        )}
       </div>
 
       {/* Center-Left: Visual Scale Bar */}
@@ -95,6 +109,7 @@ export function StatusBar() {
         data-testid="status-scale-bar"
         aria-label={`Map scale ${scale.label}`}
         style={{
+          flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           gap: '8px',

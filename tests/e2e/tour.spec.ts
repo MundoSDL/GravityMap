@@ -25,8 +25,8 @@ test('first-run tour: offered after the welcome screen, steps through, not offer
   await expect(offer).toBeHidden();
 
   // Help → Take the tour; Esc ends it.
-  await page.getByTestId('open-about-modal-btn').click();
-  await page.getByTestId('start-tour-btn').click();
+  await page.getByTestId('menu-help').click();
+  await page.getByTestId('menu-tour').click();
   await expect(card).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();

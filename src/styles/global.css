@@ -59,7 +59,7 @@ body,
 .top-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   padding: 0 16px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
@@ -95,6 +95,7 @@ body,
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+  margin-inline-start: auto;
 }
 
 /* Top-bar controls never wrap onto multiple lines inside the 48px header (QA A3). */
@@ -104,11 +105,124 @@ body,
   flex-shrink: 0;
 }
 
-/* Keep the search input usable at 1280px: it flexes, but never collapses. */
-.top-bar .search-bar-container {
-  flex: 1 1 360px;
+/* Find a place sits at the top of the left panel. */
+.panel-left .search-bar-container {
+  width: 100%;
+}
+
+/* Top-bar menus: Project, Style, Sources, Help. */
+.menu-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu-btn {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.menu-btn:hover,
+.menu-btn[aria-expanded='true'] {
+  background: var(--bg-muted);
+}
+
+.menu-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+  z-index: 1200;
   min-width: 220px;
-  max-width: 360px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--bg-muted);
+  outline: none;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.segmented button {
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary,
+.btn-secondary {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 /* Chrome UI is not text-selectable, so drags on sliders/canvas don't start
@@ -142,7 +256,7 @@ code,
 
 .workspace-grid {
   display: grid;
-  grid-template-columns: 300px 1fr 320px;
+  grid-template-columns: 300px minmax(0, 1fr) 320px;
   height: 100%;
   overflow: hidden;
 }
@@ -159,6 +273,8 @@ code,
   border-left: 1px solid var(--border-subtle);
   padding: 16px;
   overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 0;
 }
 
 .canvas-viewport {
@@ -177,10 +293,109 @@ code,
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+  overflow: hidden;
   padding: 0 12px;
   font-size: 0.75rem;
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+/* Sections stacked in the side panels. */
+.panel-section + .panel-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Right panel: eight study tabs, two rows of four. */
+.study-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 14px;
+  border-radius: 7px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.study-tab {
+  padding: 5px 2px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.study-tab.planned {
+  color: var(--text-muted);
+}
+
+.study-tab[aria-selected='true'] {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.study-tab:focus-visible,
+.menu-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.planned-text {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.planned-note {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.study-panel .btn-primary {
+  margin-top: 6px;
+}
+
+.key-figures {
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kv-label {
+  color: var(--text-secondary);
+}
+
+.key-figures-note {
+  padding-top: 6px;
+  margin-top: 2px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.74rem;
   color: var(--text-secondary);
 }
 

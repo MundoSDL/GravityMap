@@ -17,8 +17,8 @@ test('welcome screen: first visit, Start, hidden on return, reopened from Help',
   await expect(page.locator('.brand')).toContainText('GravityMap');
   await expect(page.locator('#gmw')).toBeHidden();
 
-  await page.getByTestId('open-about-modal-btn').click();
-  await page.getByTestId('open-welcome-btn').click();
+  await page.getByTestId('menu-help').click();
+  await page.getByTestId('menu-welcome').click();
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

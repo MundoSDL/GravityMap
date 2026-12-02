@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.9 — Phase 9: three-column workspace
+
+- Top bar: Project, Style, Sources and Help menus, 2D/3D, language, Save (downloads the project file) and Export. The menus work with the keyboard (arrow keys, Esc).
+- Left panel, top to bottom: Find a place, Site, Layers. The search moved here from the top bar.
+- Right panel: eight study tabs in a fixed order: Diagrams · Analysis · Metrics · Section · Explode · Views · Fabricate · Report. Diagrams holds the map style, Analysis holds terrain, sun and wind, Metrics holds the key figures, and Report opens the export dialog. Section, Explode, Views and Fabricate say what is coming.
+- Status bar: building and road counts once site data is loaded, next to the Overture release.
+- The tour and Help paths follow the new layout. English, German and Arabic.
+- Still to come in Phase 9: the Date · Time control, the theme switch, exact size fields, the layer list, saved presets and the remaining translations.
+
 ## v0.2.8 — Phase 9: first-run tour
 
 - After the welcome screen on a first visit, GravityMap offers a one-minute tour. Six steps highlight search, drawing the site, loading context, the analysis panel, export and Help.

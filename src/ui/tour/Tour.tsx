@@ -32,7 +32,7 @@ const TARGETS = [
   '[data-testid="load-site-btn"]',
   '.panel-right',
   '[data-testid="open-export-dialog-btn"]',
-  '[data-testid="open-about-modal-btn"]',
+  '[data-testid="menu-help"]',
 ];
 
 export const TOUR_TEXT: Record<LocaleId, TourText> = {
@@ -58,7 +58,7 @@ export const TOUR_TEXT: Record<LocaleId, TourText> = {
       ],
       [
         'Study the site',
-        'Key figures, terrain and contours, sun and shadows, and wind are on the right.',
+        'The study tabs on the right: diagram style, analysis (terrain, sun, shadows, wind), key figures and the report.',
       ],
       [
         'Export',
@@ -66,7 +66,7 @@ export const TOUR_TEXT: Record<LocaleId, TourText> = {
       ],
       [
         'Help',
-        'About, licences and privacy. You can start this tour and the welcome screen again here.',
+        'The Help menu has this tour, the welcome screen, privacy, and About with the licences.',
       ],
     ],
   },
@@ -95,7 +95,7 @@ export const TOUR_TEXT: Record<LocaleId, TourText> = {
       ],
       [
         'Standort untersuchen',
-        'Kennzahlen, Gelände und Höhenlinien, Sonne und Schatten sowie Wind finden Sie rechts.',
+        'Die Untersuchungen rechts: Diagrammstil, Analyse (Gelände, Sonne, Schatten, Wind), Kennzahlen und der Bericht.',
       ],
       [
         'Exportieren',
@@ -103,7 +103,7 @@ export const TOUR_TEXT: Record<LocaleId, TourText> = {
       ],
       [
         'Hilfe',
-        'Info, Lizenzen und Datenschutz. Hier starten Sie diese Tour und den Willkommensbildschirm erneut.',
+        'Im Hilfe-Menü finden Sie diese Tour, den Willkommensbildschirm, den Datenschutz und „Über“ mit den Lizenzen.',
       ],
     ],
   },
@@ -126,7 +126,7 @@ export const TOUR_TEXT: Record<LocaleId, TourText> = {
       ['حمّل المحيط', 'حمّل المباني والطرق والتضاريس وقطع الأراضي حول الموقع من بيانات مفتوحة.'],
       [
         'ادرس الموقع',
-        'الأرقام الرئيسية والتضاريس وخطوط الكنتور والشمس والظلال والرياح في الجهة المقابلة.',
+        'تبويبات الدراسة في الجهة المقابلة: نمط المخطط، والتحليل (التضاريس والشمس والظلال والرياح)، والمؤشرات، والتقرير.',
       ],
       [
         'التصدير',
@@ -134,7 +134,7 @@ export const TOUR_TEXT: Record<LocaleId, TourText> = {
       ],
       [
         'المساعدة',
-        'حول البرنامج والتراخيص والخصوصية. ومن هنا تبدأ هذه الجولة وشاشة الترحيب من جديد.',
+        'في قائمة المساعدة تجد هذه الجولة وشاشة الترحيب والخصوصية، وصفحة «حول» مع التراخيص.',
       ],
     ],
   },

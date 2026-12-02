@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.10 — Phase 9: dark and light themes
+
+- A Dark / Light switch in the top bar. The choice is remembered (`gm.theme`, already listed on the "What we store" page); without one, GravityMap follows the system setting. The welcome screen follows the same choice.
+- Panels, menus and dialogs read well in both themes. The map and exported sheets keep their fixed map palette.
+
 ## v0.2.9 — Phase 9: three-column workspace
 
 - Top bar: Project, Style, Sources and Help menus, 2D/3D, language, Save (downloads the project file) and Export. The menus work with the keyboard (arrow keys, Esc).

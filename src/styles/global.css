@@ -11,6 +11,9 @@
   --accent: #1d4ed8;
   --accent-hover: #1e40af;
   --accent-subtle: #eff6ff;
+  --bg-panel: var(--bg-surface);
+  --ok-text: #065f46;
+  --warn-text: #92400e;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 }
@@ -27,6 +30,8 @@
   --accent: #3b82f6;
   --accent-hover: #60a5fa;
   --accent-subtle: #1e293b;
+  --ok-text: #6ee7b7;
+  --warn-text: #fcd34d;
 }
 
 *,

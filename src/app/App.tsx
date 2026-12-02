@@ -11,6 +11,7 @@ import { DrawToolbar } from '../ui/DrawToolbar';
 import { SiteLoadPanel } from '../ui/SiteLoadPanel';
 import { StudyTabs } from '../ui/StudyTabs';
 import { TopMenus } from '../ui/TopMenus';
+import { applyTheme, setTheme, theme } from '../ui/theme-state';
 import {
   closeExportDialog,
   installExportDialogShortcut,
@@ -34,6 +35,7 @@ export function App() {
   }, []);
 
   useEffect(() => installExportDialogShortcut(), []);
+  useEffect(() => applyTheme(theme.value), []);
 
   // The first-run tour is offered after the welcome screen and lazy-loaded when first needed.
   const tourActive = tourMode.value !== 'off';
@@ -133,6 +135,25 @@ export function App() {
         <TopMenus />
 
         <div class="top-bar-actions">
+          <div
+            role="group"
+            aria-label={t('themeLabel')}
+            class="segmented"
+            data-testid="theme-switch"
+          >
+            {(['dark', 'light'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                data-testid={`theme-${id}-btn`}
+                aria-pressed={theme.value === id}
+                onClick={() => setTheme(id)}
+              >
+                {t(id === 'dark' ? 'themeDark' : 'themeLight')}
+              </button>
+            ))}
+          </div>
+
           <div role="group" aria-label={t('viewModeLabel')} class="segmented">
             <button
               type="button"

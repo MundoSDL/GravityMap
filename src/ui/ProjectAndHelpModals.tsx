@@ -1032,7 +1032,7 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                                 background: src.commercialUse
                                   ? 'rgba(16, 185, 129, 0.14)'
                                   : 'rgba(245, 158, 11, 0.16)',
-                                color: src.commercialUse ? '#065f46' : '#92400e',
+                                color: src.commercialUse ? 'var(--ok-text)' : 'var(--warn-text)',
                               }}
                             >
                               {src.commercialUse ? 'Yes' : 'Non-Commercial'}

@@ -621,7 +621,7 @@ export function WindRosePanel() {
           padding: '8px 12px',
           borderRadius: '6px',
           border: '1px solid var(--border-subtle, #e2e8f0)',
-          background: isMapOverlayOn ? '#eff6ff' : 'var(--bg-muted, #f8fafc)',
+          background: isMapOverlayOn ? 'var(--accent-subtle)' : 'var(--bg-muted, #f8fafc)',
           color: isMapOverlayOn ? 'var(--accent, #3b82f6)' : 'var(--text-primary, #0f172a)',
           fontSize: '0.78rem',
           fontWeight: 600,

@@ -1859,7 +1859,7 @@ export function ExportDialog() {
                           padding: '6px 8px',
                           borderRadius: '4px',
                           border: '1px solid var(--border-subtle, #e0e0dc)',
-                          background: '#ffffff',
+                          background: 'var(--bg-surface)',
                           color: 'var(--text-primary, #161616)',
                           fontSize: '0.78rem',
                           fontFamily: 'var(--font-mono, monospace)',

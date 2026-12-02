@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.5 — MIT licence file
+
+- Added the `LICENSE` file (MIT, © 2026 GravityMap Contributors); `package.json` already declared `"license": "MIT"`.
+- README: new "License" section linking to `LICENSE` and `docs/LICENSES.md`.
+- Help → About now names the MIT License (EN, DE, AR).
+
 ## v0.2.4 — Phase 9: free and open source note
 
 - Welcome screen: "Free and open source." now opens the data sources line (EN, DE, AR).

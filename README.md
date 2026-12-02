@@ -63,3 +63,9 @@ GravityMap runs entirely on open data without requiring paid API keys:
 - **Satellite Imagery:** Sentinel-2 Cloudless by [EOX IT Services GmbH](https://s2maps.eu) (CC BY 4.0)
 
 See [`docs/LICENSES.md`](./docs/LICENSES.md) and [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for full attribution and technical documentation.
+
+---
+
+## License
+
+GravityMap is licensed under the [MIT License](./LICENSE). Map data and other third-party content keep their own licences; see [`docs/LICENSES.md`](./docs/LICENSES.md).

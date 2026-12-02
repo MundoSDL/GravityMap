@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.6 — licence holder
+
+- `LICENSE`: copyright holder is now Mundooo.
+
 ## v0.2.5 — MIT licence file
 
 - Added the `LICENSE` file (MIT, © 2026 GravityMap Contributors); `package.json` already declared `"license": "MIT"`.

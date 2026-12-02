@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.14 — Phase 9: diagram presets as tiles
+
+- The Diagrams tab opens with "Diagram presets": name the current map and save it as a preset. A preset keeps the style and the layer list (order, names, which layers show).
+- Saved presets show as tiles with a colour strip; one click applies the style and the layer list again. Each tile has a delete button with a confirmation.
+- Presets are saved in this browser only (`gravitymap:custom-style-presets`, already listed on the "What we store" page). Style JSON export and import stay in the Map style section and carry the style only.
+
 ## v0.2.13 — Phase 9: layer list
 
 - A Layers list in the left panel: drag a layer, or use the arrow keys on its grip, to reorder. The list order is the draw order on the map: the top layer is drawn on top. Shadows stay under the buildings; the site boundary stays on top.

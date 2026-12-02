@@ -154,7 +154,10 @@ export async function hydrateCustomPresets(): Promise<StylePreset[]> {
 /**
  * Saves the current `activeStylePreset` as a named custom preset in IndexedDB.
  */
-export async function saveCurrentAsCustomPreset(name: string): Promise<StylePreset> {
+export async function saveCurrentAsCustomPreset(
+  name: string,
+  layerList?: StylePreset['layerList'],
+): Promise<StylePreset> {
   const cleanName = name.trim() || 'Custom Style';
   const slug = cleanName
     .toLowerCase()
@@ -166,6 +169,7 @@ export async function saveCurrentAsCustomPreset(name: string): Promise<StylePres
     ...cloneStylePreset(activeStylePreset.value),
     id,
     name: cleanName,
+    ...(layerList ? { layerList } : {}),
   };
 
   const nextList = [...customPresets.value.filter((p) => p.id !== id), saved];

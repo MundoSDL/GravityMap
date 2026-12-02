@@ -9,6 +9,7 @@ import { siteModel, heightSourceStats } from '../data/site-loader';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import { BuildingInspectorCard } from './BuildingInspector';
 import { StylePanel } from './StylePanel';
+import { DiagramPresets } from './DiagramPresets';
 import { TerrainPanel } from './TerrainPanel';
 import { SunStudyPanel } from './SunStudyPanel';
 import { WindRosePanel } from './WindRosePanel';
@@ -171,7 +172,12 @@ export function StudyTabs() {
       </div>
 
       <TabPanel id="diagrams">
-        <StylePanel />
+        <Section title="sectionDiagramPresets">
+          <DiagramPresets />
+        </Section>
+        <Section title="sectionMapStyle">
+          <StylePanel />
+        </Section>
       </TabPanel>
 
       <TabPanel id="analysis">

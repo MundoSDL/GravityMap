@@ -74,6 +74,15 @@ export interface StylePreset {
   isDark?: boolean;
   background: string;
   layers: Record<StyledLayerId, LayerStyle>;
+  /** Saved diagram presets also keep the layer list: order, names and which layers show. */
+  layerList?: PresetLayerList;
+}
+
+/** The layer list part of a saved diagram preset (see `src/style/diagram-presets.ts`). */
+export interface PresetLayerList {
+  order: string[];
+  names: Record<string, string>;
+  visible: Record<string, boolean>;
 }
 
 export type PaletteCategory =

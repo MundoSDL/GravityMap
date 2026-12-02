@@ -5,11 +5,9 @@ import {
   Grid,
   Layers,
   Palette,
-  Plus,
   RotateCcw,
   Ruler,
   Sun,
-  Trash2,
   Upload,
 } from 'lucide-preact';
 import { solarPosition, sunAnalysisResult } from '../data/analysis-loader';
@@ -21,8 +19,6 @@ import {
   activePaletteId,
   activeStylePreset,
   applyColorPalette,
-  customPresets,
-  deleteCustomPreset,
   diagramMode,
   exportStylePresetJson,
   hydrateCustomPresets,
@@ -30,7 +26,6 @@ import {
   mmToScreenPx,
   previewScaleRatio,
   resetStyleToDefault,
-  saveCurrentAsCustomPreset,
   selectBuiltInPreset,
   setBuildingHatchPattern,
   setPreviewScaleRatio,
@@ -70,12 +65,10 @@ export function StylePanel() {
   const isDiagram = diagramMode.value;
   const solarEnabled = solarAtmosphereEnabled.value;
   const scaleRatio = previewScaleRatio.value;
-  const savedPresets = customPresets.value;
 
   const [paletteFilter, setPaletteFilter] = useState<PaletteCategory | 'all'>(
     'all',
   );
-  const [customNameInput, setCustomNameInput] = useState<string>('');
   const [importError, setImportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -99,13 +92,6 @@ export function StylePanel() {
     paletteFilter === 'all'
       ? BUILT_IN_PALETTES
       : BUILT_IN_PALETTES.filter((p) => p.category === paletteFilter);
-
-  const handleSaveCustomPreset = async () => {
-    const label =
-      customNameInput.trim() || `${preset.name} (${savedPresets.length + 1})`;
-    await saveCurrentAsCustomPreset(label);
-    setCustomNameInput('');
-  };
 
   const handleExportJson = () => {
     const json = exportStylePresetJson(preset);
@@ -673,102 +659,6 @@ export function StylePanel() {
         >
           {t('styleCustomPresetsHeading')}
         </div>
-
-        <div style={{ display: 'flex', gap: '6px' }}>
-          <input
-            type="text"
-            data-testid="custom-preset-name-input"
-            placeholder={t('styleCustomPresetPlaceholder')}
-            value={customNameInput}
-            onInput={(e) =>
-              setCustomNameInput((e.currentTarget as HTMLInputElement).value)
-            }
-            style={{
-              flex: 1,
-              minWidth: 0,
-              padding: '6px 8px',
-              borderRadius: '5px',
-              border: '1px solid var(--border-subtle)',
-              background: 'var(--bg-surface)',
-              color: 'var(--text-primary)',
-              fontSize: '0.75rem',
-            }}
-          />
-          <button
-            type="button"
-            data-testid="save-custom-preset-btn"
-            onClick={() => void handleSaveCustomPreset()}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '6px 9px',
-              borderRadius: '5px',
-              border: '1px solid var(--border-strong)',
-              background: 'var(--bg-surface)',
-              color: 'var(--text-primary)',
-              fontSize: '0.74rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            <Plus size={13} />
-            <span>{t('commonSave')}</span>
-          </button>
-        </div>
-
-        {savedPresets.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {savedPresets.map((cp) => (
-              <div
-                key={cp.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '5px 8px',
-                  borderRadius: '5px',
-                  border: '1px solid var(--border-subtle)',
-                  background:
-                    preset.id === cp.id
-                      ? 'var(--accent-subtle)'
-                      : 'var(--bg-surface)',
-                  fontSize: '0.74rem',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => selectBuiltInPreset(cp.id)}
-                  style={{
-                    border: 'none',
-                    background: 'none',
-                    color: 'var(--text-primary)',
-                    fontWeight: preset.id === cp.id ? 600 : 500,
-                    cursor: 'pointer',
-                    padding: 0,
-                    textAlign: 'left',
-                  }}
-                >
-                  {cp.name}
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('styleDeletePresetAria', { name: cp.name })}
-                  onClick={() => void deleteCustomPreset(cp.id)}
-                  style={{
-                    border: 'none',
-                    background: 'none',
-                    color: 'var(--text-muted)',
-                    cursor: 'pointer',
-                    padding: '2px',
-                  }}
-                >
-                  <Trash2 size={13} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
 
         <div style={{ display: 'flex', gap: '6px' }}>
           <button

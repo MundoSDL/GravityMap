@@ -72,7 +72,8 @@ const EN = {
   metricBoxWidth: 'Width (m)',
   metricBoxHeight: 'Height (m)',
   metricBoxPlace: 'Place at Center',
-  metricBoxPlaceTitle: 'Replace the site boundary with a {width} × {height} m rectangle centred on the current map view',
+  metricBoxPlaceTitle:
+    'Replace the site boundary with a {width} × {height} m rectangle centred on the current map view',
   metricBoxTooLarge: 'Max site area is 9 km²',
 
   // Common panel controls
@@ -317,8 +318,6 @@ export type TranslationKey = keyof typeof EN;
 
 /** Every non-English dictionary must define exactly the English key set. */
 export type TranslationDict = Record<TranslationKey, string>;
-
-
 
 /** English is always loaded; other dictionaries are fetched on first use. */
 const loadedDicts: Partial<Record<LocaleId, TranslationDict>> = { en: EN };

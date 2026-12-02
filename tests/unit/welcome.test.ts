@@ -34,7 +34,9 @@ describe('welcome screen (index.html)', () => {
 
   it('has German and Arabic text for every translated element, plus the progress line', () => {
     for (const lang of ['de', 'ar']) {
-      expect(Object.keys(i18n[lang] ?? {}).sort()).toEqual([...new Set([...markupKeys, 'l'])].sort());
+      expect(Object.keys(i18n[lang] ?? {}).sort()).toEqual(
+        [...new Set([...markupKeys, 'l'])].sort(),
+      );
       for (const text of Object.values(i18n[lang] ?? {})) expect(text.trim()).not.toBe('');
     }
     expect(i18n.en?.l).toContain('{n}');

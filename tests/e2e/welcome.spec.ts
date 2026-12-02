@@ -1,7 +1,9 @@
 // tests/e2e/welcome.spec.ts
 import { test, expect } from '@playwright/test';
 
-test('welcome screen: first visit, Start, hidden on return, reopened from Help', async ({ page }) => {
+test('welcome screen: first visit, Start, hidden on return, reopened from Help', async ({
+  page,
+}) => {
   await page.goto('/');
   const dialog = page.getByRole('dialog', { name: 'Site analysis in your browser' });
   await expect(dialog).toBeVisible();

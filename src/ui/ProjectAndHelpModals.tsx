@@ -20,13 +20,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { showAppNotice } from './app-notice';
 import { getUniqueDataSources } from '../data/sources';
-import {
-  currentLocale,
-  LOCALE_LABELS,
-  setLocale,
-  t,
-  type LocaleId,
-} from '../i18n/index';
+import { currentLocale, LOCALE_LABELS, setLocale, t, type LocaleId } from '../i18n/index';
 import { projectName } from '../state/project';
 import {
   buildDebugDiagnosticsReport,
@@ -130,9 +124,7 @@ export interface ProjectAndHelpModalsProps {
   onImportParcelsContent?: (content: string, filename: string) => void;
 }
 
-export function ProjectAndHelpModals({
-  onImportParcelsContent,
-}: ProjectAndHelpModalsProps) {
+export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpModalsProps) {
   const projectOpen = isProjectModalOpen.value;
   const aboutOpen = isAboutModalOpen.value;
 
@@ -195,13 +187,9 @@ export function ProjectAndHelpModals({
     try {
       const text = await file.text();
       const imported = validateAndApplyOpenSiteProjectJson(text);
-      setStatusNotice(
-        `Loaded project "${imported.projectName}" (${imported.style.presetId}).`,
-      );
+      setStatusNotice(`Loaded project "${imported.projectName}" (${imported.style.presetId}).`);
     } catch (err) {
-      setErrorNotice(
-        err instanceof Error ? err.message : 'Failed to import project file.',
-      );
+      setErrorNotice(err instanceof Error ? err.message : 'Failed to import project file.');
     } finally {
       input.value = '';
     }
@@ -223,9 +211,7 @@ export function ProjectAndHelpModals({
         setStatusNotice(`Read "${file.name}" (${text.length} bytes).`);
       }
     } catch (err) {
-      setErrorNotice(
-        err instanceof Error ? err.message : 'Failed to read parcels file.',
-      );
+      setErrorNotice(err instanceof Error ? err.message : 'Failed to read parcels file.');
     } finally {
       input.value = '';
     }
@@ -414,9 +400,9 @@ export function ProjectAndHelpModals({
                     lineHeight: 1.45,
                   }}
                 >
-                  Saves your site boundary polygon, building height overrides,
-                  style preset, color palette, and solar/wind settings without
-                  redistributing raw Overture/OSM data (§6.13).
+                  Saves your site boundary polygon, building height overrides, style preset, color
+                  palette, and solar/wind settings without redistributing raw Overture/OSM data
+                  (§6.13).
                 </p>
 
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -501,9 +487,7 @@ export function ProjectAndHelpModals({
                   }}
                 >
                   <MapPin size={15} style={{ color: 'var(--accent)' }} />
-                  <span>
-                    Cadastral Parcels Upload (Jordan DLS / GAM JTM & Global)
-                  </span>
+                  <span>Cadastral Parcels Upload (Jordan DLS / GAM JTM & Global)</span>
                 </div>
                 <p
                   style={{
@@ -513,10 +497,9 @@ export function ProjectAndHelpModals({
                     lineHeight: 1.45,
                   }}
                 >
-                  Upload official cadastral parcel polygons from GeoJSON or
-                  AutoCAD DXF. Automatically detects WGS84 (
-                  <code class="mono">EPSG:4326</code>) and Jordan Transverse
-                  Mercator (<code class="mono">EPSG:28193</code> JTM).
+                  Upload official cadastral parcel polygons from GeoJSON or AutoCAD DXF.
+                  Automatically detects WGS84 (<code class="mono">EPSG:4326</code>) and Jordan
+                  Transverse Mercator (<code class="mono">EPSG:28193</code> JTM).
                 </p>
                 <button
                   type="button"
@@ -1016,9 +999,7 @@ export function ProjectAndHelpModals({
                         fontSize: '0.73rem',
                       }}
                     >
-                      <span style={{ color: 'var(--text-secondary)' }}>
-                        {item.action}
-                      </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>{item.action}</span>
                       <kbd
                         class="mono"
                         style={{

@@ -21,6 +21,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { showAppNotice } from './app-notice';
 import { clearMyData } from '../privacy/clear-data';
 import { legalUrl } from '../privacy/legal-links';
+import { startTour } from './tour/tour-state';
 import { getUniqueDataSources } from '../data/sources';
 import { currentLocale, LOCALE_LABELS, setLocale, t, type LocaleId } from '../i18n/index';
 import { projectName } from '../state/project';
@@ -763,13 +764,33 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
               </div>
               <button
                 type="button"
+                data-testid="start-tour-btn"
+                onClick={() => {
+                  closeAboutModal();
+                  startTour();
+                }}
+                style={{
+                  marginInlineStart: 'auto',
+                  marginInlineEnd: '8px',
+                  padding: '4px 10px',
+                  borderRadius: '5px',
+                  border: '1px solid var(--border-strong)',
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  cursor: 'pointer',
+                  fontSize: '0.78rem',
+                }}
+              >
+                {t('startTourBtn')}
+              </button>
+              <button
+                type="button"
                 data-testid="open-welcome-btn"
                 onClick={() => {
                   closeAboutModal();
                   window.gmWelcome?.open();
                 }}
                 style={{
-                  marginInlineStart: 'auto',
                   marginInlineEnd: '8px',
                   padding: '4px 10px',
                   borderRadius: '5px',

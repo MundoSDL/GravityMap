@@ -57,6 +57,13 @@ export const STORAGE_ITEMS: readonly StorageItem[] = [
     retention: { kind: 'until-cleared' },
   },
   {
+    id: 'tour',
+    kind: 'localStorage',
+    key: 'gm.tour',
+    prefix: false,
+    retention: { kind: 'until-cleared' },
+  },
+  {
     id: 'project',
     kind: 'indexedDB',
     key: 'gravitymap:active-project',

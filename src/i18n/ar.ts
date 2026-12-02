@@ -13,6 +13,7 @@ export const AR: TranslationDict = {
   projectBtn: 'المشروع',
   helpAboutBtn: 'حول البرنامج والتراخيص',
   openWelcomeBtn: 'شاشة الترحيب',
+  startTourBtn: 'ابدأ الجولة',
   aboutFreeOpenSource: 'GravityMap مجاني ومفتوح المصدر بموجب رخصة MIT.',
   languageLabel: 'اللغة',
 

@@ -13,6 +13,7 @@ export const DE: TranslationDict = {
   projectBtn: 'Projekt',
   helpAboutBtn: 'Info & Lizenzen',
   openWelcomeBtn: 'Willkommensbildschirm',
+  startTourBtn: 'Tour starten',
   aboutFreeOpenSource: 'GravityMap ist kostenlos und Open Source unter der MIT-Lizenz.',
   languageLabel: 'Sprache',
 

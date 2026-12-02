@@ -41,13 +41,12 @@ import {
 import { StatusBar } from '../ui/StatusBar';
 import { AppNoticeBanner, showAppNotice } from '../ui/app-notice';
 import { MapView } from '../map/MapView';
+import { installTourOffer, tourMode } from '../ui/tour/tour-state';
 
 export function App() {
   const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
-  const [ThreeViewComponent, setThreeViewComponent] =
-    useState<ComponentType | null>(null);
-  const [ExportDialogComponent, setExportDialogComponent] =
-    useState<ComponentType | null>(null);
+  const [ThreeViewComponent, setThreeViewComponent] = useState<ComponentType | null>(null);
+  const [ExportDialogComponent, setExportDialogComponent] = useState<ComponentType | null>(null);
   const exportDialogOpen = isExportDialogOpen.value;
 
   useEffect(() => {
@@ -55,6 +54,21 @@ export function App() {
   }, []);
 
   useEffect(() => installExportDialogShortcut(), []);
+
+  // The first-run tour is offered after the welcome screen and lazy-loaded when first needed.
+  const tourActive = tourMode.value !== 'off';
+  const [TourComponent, setTourComponent] = useState<ComponentType | null>(null);
+  useEffect(() => installTourOffer(), []);
+  useEffect(() => {
+    if (tourActive && !TourComponent) {
+      import('../ui/tour/Tour')
+        .then((mod) => setTourComponent(() => mod.Tour))
+        .catch((err: unknown) => {
+          console.error('Failed to load the tour', err);
+          tourMode.value = 'off';
+        });
+    }
+  }, [tourActive, TourComponent]);
 
   // The export dialog (and the 2D/3D exporters it pulls in) is lazy-loaded on first open.
   useEffect(() => {
@@ -90,12 +104,7 @@ export function App() {
       const target = e.target as HTMLElement | null;
       if (target) {
         const tag = target.tagName;
-        if (
-          tag === 'INPUT' ||
-          tag === 'TEXTAREA' ||
-          tag === 'SELECT' ||
-          target.isContentEditable
-        ) {
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
           return;
         }
       }
@@ -289,7 +298,6 @@ export function App() {
           >
             ?
           </button>
-
         </div>
       </header>
 
@@ -476,6 +484,7 @@ export function App() {
       <StatusBar />
       <AppNoticeBanner />
       {ExportDialogComponent && <ExportDialogComponent />}
+      {tourActive && TourComponent && <TourComponent />}
       <ProjectAndHelpModals
         onImportParcelsContent={(content, filename) => {
           importUserParcelsIntoSite(content, filename);

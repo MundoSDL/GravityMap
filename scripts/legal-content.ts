@@ -117,6 +117,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       welcome: 'Remembers that you ticked “Don’t show again” on the welcome screen.',
       locale: 'The language you chose.',
       theme: 'The light or dark theme you chose.',
+      tour: 'Remembers that you finished or skipped the first-run tour, so it is not offered again.',
       project:
         'Your current project: site boundary, layers, style and settings, so it reopens where you left off.',
       projectLegacy: 'A project saved by an older version. Read once and replaced.',
@@ -246,6 +247,7 @@ export const CONTENT: Record<Lang, LangContent> = {
         'Merkt sich, dass Sie auf dem Willkommensbildschirm „Nicht mehr anzeigen“ gewählt haben.',
       locale: 'Die gewählte Sprache.',
       theme: 'Das gewählte helle oder dunkle Design.',
+      tour: 'Merkt sich, dass Sie die Einführungstour beendet oder übersprungen haben, damit sie nicht erneut angeboten wird.',
       project:
         'Ihr aktuelles Projekt: Standortgrenze, Ebenen, Stil und Einstellungen, damit es dort weitergeht, wo Sie aufgehört haben.',
       projectLegacy:
@@ -372,6 +374,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       welcome: 'يتذكر أنك اخترت «لا تعرض هذا مرة أخرى» في شاشة الترحيب.',
       locale: 'اللغة التي اخترتها.',
       theme: 'المظهر الفاتح أو الداكن الذي اخترته.',
+      tour: 'يتذكر أنك أنهيت جولة التعريف أو تخطيتها، كي لا تُعرض عليك مجددًا.',
       project: 'مشروعك الحالي: حدود الموقع والطبقات والنمط والإعدادات، ليُفتح من حيث توقفت.',
       projectLegacy: 'مشروع حفظه إصدار أقدم. يُقرأ مرة واحدة ثم يُستبدل.',
       presets: 'الأنماط التي حفظتها.',

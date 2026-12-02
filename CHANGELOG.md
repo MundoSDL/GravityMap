@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.2.16 — Phase 9: German and Arabic for the export dialog
+
+- About 120 hard-coded English strings in the export dialog now come from the dictionaries:
+  - layer names, format hints, paper and 3D options;
+  - the 3D summary panel, the footer and the buttons;
+  - error messages.
+- Paper orientation now shows in the chosen language in the header and footer.
+- The wording is plainer as well, for example "Export the site" instead of "Export Architectural Site".
+- Still in English: product and file-format names (Rhino, SketchUp, OBJ, glTF …) and style preset names.
+- The guard test covers the export dialog too.
+- With this, the Phase 9 work is done.
+
 ## v0.2.15 — Phase 9: German and Arabic for the workspace
 
 - About 110 strings that were written straight into the components now come from the English, German and Arabic dictionaries:

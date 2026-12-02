@@ -16,6 +16,12 @@ const FORMER_LITERALS: Record<string, string[]> = {
   'src/ui/CanvasOverlays.tsx': ['Reset view to North', 'Graphic architectural scale'],
   'src/map/MapView.tsx': ['2D Google Maps Navigation', 'Interactive Site Map'],
   'src/three/ThreeView.tsx': ['No 3D Site Model Loaded Yet', 'Reset Camera<', 'Site Buildings:'],
+  'src/ui/ExportDialog.tsx': [
+    'Export Architectural Site',
+    'Rendering live preview...',
+    'Fit to Paper',
+    '>Cancel<',
+  ],
   'src/app/App.tsx': ['Map and 3D Viewport', 'Loading 3D Architectural Viewport'],
   'src/ui/ProjectAndHelpModals.tsx': [
     '<span>Keyboard Shortcuts</span>',

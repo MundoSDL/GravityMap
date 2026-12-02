@@ -115,13 +115,14 @@ const EN = {
   debugCopiedMsg: 'Debug diagnostics JSON copied to clipboard.',
   copiedShort: 'Copied!',
   brandVersion: 'v1.0',
-  metricBoxTitle: 'Exact Metric Box',
+  metricBoxTitle: 'Exact size',
   metricBoxWidth: 'Width (m)',
-  metricBoxHeight: 'Height (m)',
-  metricBoxPlace: 'Place at Center',
+  metricBoxHeight: 'Depth (m)',
+  metricBoxPlace: 'Place at map centre',
   metricBoxPlaceTitle:
-    'Replace the site boundary with a {width} × {height} m rectangle centred on the current map view',
-  metricBoxTooLarge: 'Max site area is 9 km²',
+    'Replace the site boundary with this shape, {width} × {height} m, centred on the map view',
+  metricBoxArea: 'Area {area} · up to 900 ha',
+  metricBoxTooLarge: 'Max site area is 9 km² (900 ha)',
 
   // Common panel controls
   commonOn: 'On',

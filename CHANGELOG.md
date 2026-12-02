@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.12 — Phase 9: exact site sizes
+
+- "Exact size" in the Site section: choose Rectangle or Circle, type the width and depth in metres, and place the shape at the map centre. A circle with different width and depth becomes an ellipse.
+- A live area readout under the fields updates as you type and turns red above the 900 ha limit.
+- The circle's polygon is sized so its area equals the true circle area (within 0.2%, tested).
+
 ## v0.2.11 — Phase 9: one Date · Time control
 
 - A Date · Time section in the left panel, between Site and Layers: date, the solstice and equinox presets, a time slider, quick times, solar noon, and "Play the day", which steps through the day.

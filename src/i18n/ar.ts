@@ -108,13 +108,13 @@ export const AR: TranslationDict = {
   debugCopiedMsg: 'تم نسخ بيانات التشخيص إلى الحافظة.',
   copiedShort: 'تم النسخ!',
   brandVersion: 'v1.0',
-  metricBoxTitle: 'مستطيل بأبعاد مترية دقيقة',
+  metricBoxTitle: 'الأبعاد الدقيقة',
   metricBoxWidth: 'العرض (م)',
-  metricBoxHeight: 'الطول (م)',
+  metricBoxHeight: 'العمق (م)',
   metricBoxPlace: 'وضع في المركز',
-  metricBoxPlaceTitle:
-    'استبدال حدود الموقع بمستطيل {width} × {height} م في مركز عرض الخريطة الحالي',
-  metricBoxTooLarge: 'الحد الأقصى لمساحة الموقع 9 كم²',
+  metricBoxPlaceTitle: 'استبدال حدود الموقع بهذا الشكل، {width} × {height} م، في مركز عرض الخريطة',
+  metricBoxArea: 'المساحة {area} · حتى 900 هكتار',
+  metricBoxTooLarge: 'الحد الأقصى لمساحة الموقع 9 كم² (900 هكتار)',
 
   // Common panel controls
   commonOn: 'تشغيل',

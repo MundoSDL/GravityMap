@@ -110,13 +110,14 @@ export const DE: TranslationDict = {
   debugCopiedMsg: 'Diagnosedaten (JSON) in die Zwischenablage kopiert.',
   copiedShort: 'Kopiert!',
   brandVersion: 'v1.0',
-  metricBoxTitle: 'Exaktes Rechteck (Meter)',
+  metricBoxTitle: 'Exakte Größe',
   metricBoxWidth: 'Breite (m)',
-  metricBoxHeight: 'Höhe (m)',
+  metricBoxHeight: 'Tiefe (m)',
   metricBoxPlace: 'In Kartenmitte setzen',
   metricBoxPlaceTitle:
-    'Ersetzt die Standortgrenze durch ein {width} × {height} m Rechteck in der Mitte der aktuellen Kartenansicht',
-  metricBoxTooLarge: 'Maximale Standortfläche: 9 km²',
+    'Ersetzt die Standortgrenze durch diese Form, {width} × {height} m, in der Mitte der Kartenansicht',
+  metricBoxArea: 'Fläche {area} · höchstens 900 ha',
+  metricBoxTooLarge: 'Maximale Standortfläche: 9 km² (900 ha)',
 
   // Common panel controls
   commonOn: 'An',

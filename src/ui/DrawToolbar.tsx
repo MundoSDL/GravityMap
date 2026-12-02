@@ -11,7 +11,14 @@ import {
 } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { t, type TranslationKey } from '../i18n/index';
-import { createMetricRectanglePolygon, MAX_SITE_AREA_M2 } from '../geo/area';
+import {
+  createMetricEllipsePolygon,
+  createMetricRectanglePolygon,
+  exactShapeAreaM2,
+  formatArea,
+  MAX_SITE_AREA_M2,
+  type ExactShape,
+} from '../geo/area';
 import { BASEMAP_OPTIONS } from '../map/basemaps';
 import type { BasemapStyleId, DrawModeId } from '../storage/projects';
 import {
@@ -87,14 +94,12 @@ export function DrawToolbar() {
   const hasBoundary = siteBoundary.value !== null && siteAreaM2.value > 0;
   const areaInfo = siteAreaInfo.value;
 
+  const [boxShape, setBoxShape] = useState<ExactShape>('rectangle');
   const [boxWidthM, setBoxWidthM] = useState<number>(300);
   const [boxHeightM, setBoxHeightM] = useState<number>(300);
-  const boxValid =
-    Number.isFinite(boxWidthM) &&
-    Number.isFinite(boxHeightM) &&
-    boxWidthM > 0 &&
-    boxHeightM > 0 &&
-    boxWidthM * boxHeightM <= MAX_SITE_AREA_M2;
+  const boxAreaM2 = exactShapeAreaM2(boxShape, boxWidthM, boxHeightM);
+  const boxValid = boxAreaM2 > 0 && boxAreaM2 <= MAX_SITE_AREA_M2;
+  const boxArea = formatArea(boxAreaM2);
 
   const handlePlaceMetricBox = () => {
     if (!boxValid) return;
@@ -103,7 +108,11 @@ export function DrawToolbar() {
     // polygon instead of keeping the old one.
     clearBoundary();
     setDrawMode('static');
-    setBoundary(createMetricRectanglePolygon(lon, lat, boxWidthM, boxHeightM));
+    setBoundary(
+      boxShape === 'circle'
+        ? createMetricEllipsePolygon(lon, lat, boxWidthM, boxHeightM)
+        : createMetricRectanglePolygon(lon, lat, boxWidthM, boxHeightM),
+    );
   };
 
   const handleModeClick = (mode: DrawModeId) => {
@@ -226,17 +235,32 @@ export function DrawToolbar() {
           marginBottom: '16px',
         }}
       >
-        <span
-          style={{
-            fontSize: '0.72rem',
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-            color: 'var(--text-secondary)',
-          }}
-        >
-          {t('metricBoxTitle')}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span
+            style={{
+              fontSize: '0.72rem',
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '0.04em',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {t('metricBoxTitle')}
+          </span>
+          <div role="group" aria-label={t('metricBoxTitle')} class="segmented">
+            {(['rectangle', 'circle'] as const).map((shape) => (
+              <button
+                key={shape}
+                type="button"
+                data-testid={`metric-box-shape-${shape}`}
+                aria-pressed={boxShape === shape}
+                onClick={() => setBoxShape(shape)}
+              >
+                {t(shape === 'circle' ? 'drawToolCircle' : 'drawToolRectangle')}
+              </button>
+            ))}
+          </div>
+        </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px' }}>
           {(
             [
@@ -301,6 +325,21 @@ export function DrawToolbar() {
           >
             {t('metricBoxPlace')}
           </button>
+        </div>
+        <div
+          class="mono"
+          data-testid="metric-box-area"
+          aria-live="polite"
+          style={{
+            fontSize: '0.72rem',
+            color: boxArea.exceedsMaxLimit ? '#dc2626' : 'var(--text-secondary)',
+          }}
+        >
+          {boxArea.exceedsMaxLimit
+            ? t('metricBoxTooLarge')
+            : t('metricBoxArea', {
+                area: boxAreaM2 >= 10_000 ? boxArea.haFormatted : boxArea.m2Formatted,
+              })}
         </div>
       </div>
 

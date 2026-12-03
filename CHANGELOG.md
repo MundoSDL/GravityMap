@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3
+
+### Fixed
+- Section, Explode, Views, Fabricate and Report tabs now open with an uppercase section title and the same top spacing as the other tabs, as in the redesign, instead of text pressed against the tab bar.
+
 ## v0.6.2 — Even spacing in the boundary tools
 
 - The Circle · Rectangle · Polygon · Edit switch in the Site section had equal-width boxes, so short labels floated in wide boxes and "Rectangle" was squeezed against its edges. Each label now has the same space to its box edges, in English, German and Arabic, and uses the panel's 12 px text like the switch below it.

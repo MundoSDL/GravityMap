@@ -244,21 +244,25 @@ export function StudyTabs() {
 
       {PLANNED_TABS.map((id) => (
         <TabPanel key={id} id={id}>
-          <p class="planned-text">{t(PLANNED_TEXT[id] ?? 'plannedNote')}</p>
-          <p class="planned-note">{t('plannedNote')}</p>
+          <Section title={TAB_LABEL[id]}>
+            <p class="planned-text">{t(PLANNED_TEXT[id] ?? 'plannedNote')}</p>
+            <p class="planned-note">{t('plannedNote')}</p>
+          </Section>
         </TabPanel>
       ))}
 
       <TabPanel id="report">
-        <p class="planned-text">{t('reportTabBody')}</p>
-        <button
-          type="button"
-          class="btn-primary"
-          data-testid="report-open-export-btn"
-          onClick={openExportDialog}
-        >
-          {t('reportOpenBtn')}
-        </button>
+        <Section title={TAB_LABEL.report}>
+          <p class="planned-text">{t('reportTabBody')}</p>
+          <button
+            type="button"
+            class="btn-primary"
+            data-testid="report-open-export-btn"
+            onClick={openExportDialog}
+          >
+            {t('reportOpenBtn')}
+          </button>
+        </Section>
       </TabPanel>
     </>
   );

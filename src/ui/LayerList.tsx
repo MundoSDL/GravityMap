@@ -2,12 +2,14 @@
 // The layer list (Phase 9; analysis overlays since v0.8.0): drag to reorder (the list order is
 // the draw order on the map), rename, a colour chip per context layer, and show/hide. Keyboard: on a grip, the up and down arrow
 // keys move the layer.
-import { Eye, EyeOff, SlidersHorizontal } from 'lucide-preact';
+import { Eye, EyeOff, RotateCw, SlidersHorizontal } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import {
   overlayBusy,
+  overlayFailed,
   overlayNeedsTool,
   overlayVisible,
+  retryOverlay,
   toggleOverlay,
 } from '../data/overlay-loader';
 import { layerVisibility, siteModel, toggleLayerVisibility } from '../data/site-loader';
@@ -52,7 +54,7 @@ export const DEFAULT_NAME: Record<ListLayerId, TranslationKey> = {
 };
 
 /** What each layer shows, as a tooltip on its name. */
-const LAYER_ABOUT: Record<ListLayerId, TranslationKey> = {
+export const LAYER_ABOUT: Record<ListLayerId, TranslationKey> = {
   building: 'layerAboutBuildings',
   road: 'layerAboutRoads',
   rail: 'layerAboutRailways',
@@ -90,6 +92,17 @@ const OVERLAY_SWATCH: Record<OverlayLayerId, string> = {
   'sun-path': 'linear-gradient(90deg, #eab308, #f59e0b)',
 };
 
+/** What the colours of an overlay mean, shown under its row while it is on. */
+export const OVERLAY_LEGEND: Partial<Record<OverlayLayerId, TranslationKey>> = {
+  noise: 'layerLegendNoise',
+  'sky-view': 'layerLegendSkyView',
+  'facade-sun': 'layerLegendFacadeSun',
+  'sun-hours': 'layerLegendSunHours',
+  slope: 'layerLegendSlope',
+  walkshed: 'layerLegendWalkshed',
+  wind: 'layerLegendWind',
+};
+
 function featureCount(model: SiteModel, id: ContextLayerId): number {
   return id === 'water'
     ? model.layers.water.length + model.layers.waterway.length
@@ -123,6 +136,8 @@ export function LayerList() {
           const visible = context ? visibility[id] : overlayVisible(id);
           const needsTool = !context && overlayNeedsTool(id);
           const busy = !context && overlayBusy.value.has(id);
+          const failed = !context && overlayFailed.value.has(id);
+          const legend = !context && visible && !failed ? OVERLAY_LEGEND[id] : undefined;
           return (
             <li
               key={id}
@@ -214,6 +229,19 @@ export function LayerList() {
                   {t('layerWorking')}
                 </span>
               )}
+              {failed && !busy && (
+                <button
+                  type="button"
+                  class="layer-count layer-retry"
+                  data-testid={`layer-retry-${id}`}
+                  aria-label={t('layerRetryLabel', { name })}
+                  title={t('layerRetryLabel', { name })}
+                  onClick={() => retryOverlay(id)}
+                >
+                  <RotateCw size={11} aria-hidden="true" />
+                  <span data-testid={`layer-failed-${id}`}>{t('layerFailed')}</span>
+                </button>
+              )}
               {needsTool ? (
                 <button
                   type="button"
@@ -237,6 +265,20 @@ export function LayerList() {
                 >
                   {visible ? <Eye size={14} /> : <EyeOff size={14} />}
                 </button>
+              )}
+              {legend ? (
+                <span class="layer-note layer-legend" data-testid={`layer-legend-${id}`}>
+                  <span
+                    class="layer-legend-ramp"
+                    aria-hidden="true"
+                    style={{ background: OVERLAY_SWATCH[id as OverlayLayerId] }}
+                  />
+                  {t(legend)}
+                </span>
+              ) : (
+                <span class="layer-note" data-testid={`layer-note-${id}`}>
+                  {t(LAYER_ABOUT[id])}
+                </span>
               )}
             </li>
           );

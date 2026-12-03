@@ -3,12 +3,12 @@
 // apply it again with one click, or delete it. Saved in this browser only.
 import { useState } from 'preact/hooks';
 import { t } from '../i18n/index';
-import { layerColor, type ListLayerId } from '../state/layers';
+import { layerColor, type ContextLayerId } from '../state/layers';
 import { applyDiagramPreset, saveDiagramPreset } from '../style/diagram-presets';
 import { activeStylePreset, customPresets, deleteCustomPreset } from '../style/state';
 import type { StylePreset } from '../style/types';
 
-const STRIP: ListLayerId[] = ['building', 'road', 'green', 'water'];
+const STRIP: ContextLayerId[] = ['building', 'road', 'green', 'water'];
 
 function swatches(preset: StylePreset): string[] {
   return [preset.background, ...STRIP.map((id) => layerColor(preset, id))];

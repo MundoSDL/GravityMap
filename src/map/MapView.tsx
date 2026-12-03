@@ -15,6 +15,17 @@ import {
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { getBasemapStyleSpec, is3DBasemapStyle } from './basemaps';
 import { layerOrder } from '../state/layers';
+import {
+  compareShadowsMapVisible,
+  facadeSunData,
+  facadeSunVisible,
+  noiseMapData,
+  noiseMapVisible,
+  skyViewMapData,
+  skyViewMapVisible,
+  walkshedMapVisible,
+  windPetalData,
+} from '../data/overlay-loader';
 import { t } from '../i18n/index';
 import { isMapStyleReady } from '../style/solar-lighting';
 import {
@@ -51,9 +62,9 @@ import {
   walkshedLines,
   sunHoursBands,
   sunPathDiagram,
+  windMapOverlayVisible,
 } from '../data/analysis-loader';
 import { BuildingHoverTooltip } from '../ui/BuildingInspector';
-import { WindRoseMapOverlay } from '../ui/WindRosePanel';
 import { CanvasOverlays } from '../ui/CanvasOverlays';
 import type { BasemapStyleId } from '../storage/projects';
 import {
@@ -312,6 +323,18 @@ function applyStyleNavigationCamera(
   }
 }
 
+/** The v0.8.0 overlays as the map sync wants them: data when shown, null when hidden. */
+function overlayLayerOptions() {
+  return {
+    compareShadows: compareShadowsMapVisible.value ? compareShadows.value : null,
+    walkshed: walkshedMapVisible.value ? walkshedLines.value : null,
+    facadeSun: facadeSunVisible.value ? facadeSunData.value : null,
+    skyView: skyViewMapVisible.value ? skyViewMapData.value : null,
+    noise: noiseMapVisible.value ? noiseMapData.value : null,
+    wind: windMapOverlayVisible.value ? windPetalData.value : null,
+  };
+}
+
 export function MapView() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -469,8 +492,7 @@ export function MapView() {
         sunHoursBands: sunHoursBands.value,
         sunPathDiagram: sunPathDiagram.value,
         origin: siteModel.value?.origin ?? null,
-        compareShadows: compareShadows.value,
-        walkshed: walkshedLines.value,
+        ...overlayLayerOptions(),
       });
 
       const draw = new TerraDraw({
@@ -1065,8 +1087,7 @@ export function MapView() {
         sunHoursBands: sunHoursBands.value,
         sunPathDiagram: sunPathDiagram.value,
         origin: siteModel.value?.origin ?? null,
-        compareShadows: compareShadows.value,
-        walkshed: walkshedLines.value,
+        ...overlayLayerOptions(),
       });
     });
 
@@ -1241,7 +1262,6 @@ export function MapView() {
       />
 
       <BuildingHoverTooltip />
-      <WindRoseMapOverlay />
       <CanvasOverlays
         cameraBearing={cameraHud.bearing}
         onResetNorth={() => {

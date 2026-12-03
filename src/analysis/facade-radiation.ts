@@ -109,6 +109,9 @@ export interface Facade {
   /** Wall length and its midpoint, used to find walls shared with a neighbour. */
   lengthM: number;
   mid: [number, number];
+  /** The wall's ends on the outline, for drawing it on the map. */
+  start: [number, number];
+  end: [number, number];
 }
 
 /** Outer walls of a building: each outline edge with its outward direction and wall area. */
@@ -134,6 +137,8 @@ export function buildingFacades(polygons: LocalPolygon[], heightM: number): Faca
         areaM2: len * heightM,
         lengthM: len,
         mid: [(x0 + x1) / 2 + (nx / len) * PROBE_M, (y0 + y1) / 2 + (ny / len) * PROBE_M],
+        start: [x0, y0],
+        end: [x1, y1],
       });
     }
   }
@@ -151,7 +156,7 @@ export interface FacadeRose {
   totalKwh: number;
 }
 
-interface Neighbour {
+export interface Neighbour {
   polygons: LocalPolygon[];
   height_m: number;
   minX: number;
@@ -160,7 +165,7 @@ interface Neighbour {
   maxY: number;
 }
 
-function toNeighbours(buildings: LocalBuilding[]): Neighbour[] {
+export function toNeighbours(buildings: LocalBuilding[]): Neighbour[] {
   return buildings.map((b) => {
     const pts = b.polygons.flatMap((p) => p[0] ?? []);
     return {
@@ -175,7 +180,7 @@ function toNeighbours(buildings: LocalBuilding[]): Neighbour[] {
 }
 
 /** Height of the tallest neighbour touching a wall from outside, 0 if the wall is free. */
-function neighbourHeight(f: Facade, self: LocalBuilding, neighbours: Neighbour[]): number {
+export function neighbourHeight(f: Facade, self: LocalBuilding, neighbours: Neighbour[]): number {
   const [x, y] = f.mid;
   let h = 0;
   for (const n of neighbours) {

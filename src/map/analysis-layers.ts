@@ -36,6 +36,46 @@ export const WALKSHED_COLORS = ['#c9572e', '#e8a07a', '#9a7b6c'] as const;
 const WALKSHED_WIDTHS = [5, 3.5, 2.5] as const;
 const COMPARE_SHADOW_COLOR = '#c9572e'; // --mark-clay
 
+/** v0.8.0 overlays: facade sunlight, sky view, traffic noise and the wind rose. */
+export const FACADE_SUN_SOURCE_ID = 'gravitymap-source-facade-sun';
+export const FACADE_SUN_LAYER_ID = 'gravitymap-layer-facade-sun';
+export const SKY_VIEW_SOURCE_ID = 'gravitymap-source-sky-view';
+export const SKY_VIEW_LAYER_ID = 'gravitymap-layer-sky-view';
+export const NOISE_SOURCE_ID = 'gravitymap-source-noise';
+export const NOISE_LAYER_ID = 'gravitymap-layer-noise';
+export const WIND_SOURCE_ID = 'gravitymap-source-wind';
+export const WIND_FILL_LAYER_ID = 'gravitymap-layer-wind-fill';
+export const WIND_LINE_LAYER_ID = 'gravitymap-layer-wind-line';
+export const WIND_LABEL_LAYER_ID = 'gravitymap-layer-wind-label';
+
+/** Facade sunlight: cool for walls with little direct sun, clay for the sunniest (kWh/m² a day). */
+export const FACADE_SUN_STOPS: ReadonlyArray<[number, string]> = [
+  [0, '#5a6d8c'],
+  [1, '#9fb0c4'],
+  [2, '#e8a07a'],
+  [3.5, '#c9572e'],
+  [5, '#8f2d12'],
+];
+/** Sky view factor: dark where enclosed, light where open. */
+export const SKY_VIEW_STOPS: ReadonlyArray<[number, string]> = [
+  [0.2, '#2f3e66'],
+  [0.4, '#5878a8'],
+  [0.7, '#9ec1df'],
+  [0.95, '#dbeaf5'],
+];
+/** Traffic noise in dB(A): sage below 55 (quiet), apricot to 65, clay and brown above. */
+export const NOISE_STOPS: ReadonlyArray<[number, string]> = [
+  [45, '#d9dfcf'],
+  [55, '#f0c9a5'],
+  [65, '#c9572e'],
+  [75, '#7a2e17'],
+];
+const WIND_COLOR = '#7a8fa6';
+
+function ramp(prop: string, stops: ReadonlyArray<[number, string]>): unknown[] {
+  return ['interpolate', ['linear'], ['get', prop], ...stops.flat()];
+}
+
 export const SUNPATH_LINES_SOURCE_ID = 'gravitymap-source-sunpath-lines';
 export const SUNPATH_LINES_LAYER_ID = 'gravitymap-layer-sunpath-lines';
 
@@ -59,6 +99,11 @@ export interface SyncAnalysisLayersOptions {
   compareShadows?: SunAnalysis['shadows'] | null;
   /** Walkshed streets (Phase 10), or null when hidden. */
   walkshed?: GeoJSON.FeatureCollection<GeoJSON.LineString, { band: number }> | null;
+  /** v0.8.0 overlays, each null when hidden or not worked out yet. */
+  facadeSun?: GeoJSON.FeatureCollection | null;
+  skyView?: GeoJSON.FeatureCollection | null;
+  noise?: GeoJSON.FeatureCollection | null;
+  wind?: GeoJSON.FeatureCollection | null;
 }
 
 function getFirstExistingLayer(
@@ -356,6 +401,89 @@ export function syncAnalysisMapLayers(
     );
     setLayerVisibility(map, WALKSHED_LAYER_ID, walkVisible);
 
+    // 2d. v0.8.0 overlays. Their place in the stack comes from the layer list.
+    const cells = (
+      sourceId: string,
+      layerId: string,
+      data: GeoJSON.FeatureCollection | null | undefined,
+      stops: ReadonlyArray<[number, string]>,
+    ) => {
+      upsertGeoJSONSource(map, sourceId, data ? data.features : []);
+      ensureLayer(map, {
+        id: layerId,
+        type: 'fill',
+        source: sourceId,
+        layout: { visibility: data ? 'visible' : 'none' },
+        paint: {
+          'fill-color': ramp('value', stops) as unknown as string,
+          'fill-opacity': 0.62,
+          'fill-antialias': false,
+        },
+      });
+      setLayerVisibility(map, layerId, !!data);
+    };
+    cells(SKY_VIEW_SOURCE_ID, SKY_VIEW_LAYER_ID, options.skyView, SKY_VIEW_STOPS);
+    cells(NOISE_SOURCE_ID, NOISE_LAYER_ID, options.noise, NOISE_STOPS);
+
+    upsertGeoJSONSource(map, FACADE_SUN_SOURCE_ID, options.facadeSun?.features ?? []);
+    ensureLayer(map, {
+      id: FACADE_SUN_LAYER_ID,
+      type: 'line',
+      source: FACADE_SUN_SOURCE_ID,
+      layout: {
+        visibility: options.facadeSun ? 'visible' : 'none',
+        'line-cap': 'butt',
+        'line-join': 'miter',
+      },
+      paint: {
+        'line-color': ramp('kwh', FACADE_SUN_STOPS) as unknown as string,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 14, 1.5, 17, 4, 19, 7],
+      },
+    });
+    setLayerVisibility(map, FACADE_SUN_LAYER_ID, !!options.facadeSun);
+
+    const windOn = !!options.wind;
+    upsertGeoJSONSource(map, WIND_SOURCE_ID, options.wind?.features ?? []);
+    ensureLayer(map, {
+      id: WIND_FILL_LAYER_ID,
+      type: 'fill',
+      source: WIND_SOURCE_ID,
+      filter: ['==', ['geometry-type'], 'Polygon'],
+      layout: { visibility: windOn ? 'visible' : 'none' },
+      paint: {
+        'fill-color': ['case', ['get', 'prevailing'], COMPARE_SHADOW_COLOR, WIND_COLOR],
+        'fill-opacity': 0.28,
+      },
+    });
+    ensureLayer(map, {
+      id: WIND_LINE_LAYER_ID,
+      type: 'line',
+      source: WIND_SOURCE_ID,
+      filter: ['==', ['geometry-type'], 'Polygon'],
+      layout: { visibility: windOn ? 'visible' : 'none' },
+      paint: {
+        'line-color': ['case', ['get', 'prevailing'], COMPARE_SHADOW_COLOR, WIND_COLOR],
+        'line-width': 1.2,
+      },
+    });
+    ensureLayer(map, {
+      id: WIND_LABEL_LAYER_ID,
+      type: 'symbol',
+      source: WIND_SOURCE_ID,
+      filter: ['==', ['geometry-type'], 'Point'],
+      layout: {
+        visibility: windOn ? 'visible' : 'none',
+        'text-field': ['get', 'label'],
+        'text-size': 12,
+        'text-font': ['Noto Sans Regular'],
+        'text-allow-overlap': true,
+      },
+      paint: { 'text-color': WIND_COLOR, 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 },
+    });
+    for (const id of [WIND_FILL_LAYER_ID, WIND_LINE_LAYER_ID, WIND_LABEL_LAYER_ID]) {
+      setLayerVisibility(map, id, windOn);
+    }
+
     // -------------------------------------------------------------------------
     // 3. On-Map Stereographic Sun Path Overlay (lines + markers)
     // -------------------------------------------------------------------------
@@ -474,6 +602,12 @@ export function syncAnalysisMapLayers(
  */
 export function removeAnalysisMapLayers(map: maplibregl.Map): void {
   const layerIds = [
+    WIND_LABEL_LAYER_ID,
+    WIND_LINE_LAYER_ID,
+    WIND_FILL_LAYER_ID,
+    FACADE_SUN_LAYER_ID,
+    NOISE_LAYER_ID,
+    SKY_VIEW_LAYER_ID,
     SUNPATH_MARKERS_LAYER_ID,
     SUNPATH_LINES_LAYER_ID,
     WALKSHED_LAYER_ID,
@@ -490,6 +624,10 @@ export function removeAnalysisMapLayers(map: maplibregl.Map): void {
   }
 
   const sourceIds = [
+    WIND_SOURCE_ID,
+    FACADE_SUN_SOURCE_ID,
+    NOISE_SOURCE_ID,
+    SKY_VIEW_SOURCE_ID,
     SUNPATH_MARKERS_SOURCE_ID,
     SUNPATH_LINES_SOURCE_ID,
     WALKSHED_SOURCE_ID,

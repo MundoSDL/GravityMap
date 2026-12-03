@@ -29,3 +29,6 @@ export type ViewMode = '2d' | '3d';
 
 /** Whether the centre shows the 2D map or the 3D view. */
 export const viewMode = signal<ViewMode>('2d');
+
+/** Asks the Analysis tab to open one tool section and bring it into view (from the layer list). */
+export const openToolRequest = signal<{ id: string; n: number } | null>(null);

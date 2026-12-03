@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { layerVisibility, toggleLayerVisibility } from '../../src/data/site-loader';
 import {
+  DEFAULT_LAYER_ORDER,
   layerNames,
   layerOrder,
   moveLayerTo,
@@ -29,7 +30,7 @@ describe('diagram presets (style tiles)', () => {
     resetLayerList();
     resetStyleToDefault();
     toggleLayerVisibility('green');
-    expect(layerOrder.value[0]).toBe('building');
+    expect(layerOrder.value[0]).toBe(DEFAULT_LAYER_ORDER[0]);
 
     applyDiagramPreset(saved.id);
     expect(activeStylePreset.value.id).toBe(saved.id);

@@ -56,23 +56,46 @@ const OLD_Z_ORDER = [
 describe('layer list', () => {
   beforeEach(() => resetLayerList());
 
-  it('draws the default list in exactly the old map order', () => {
-    expect(mapZOrder(DEFAULT_LAYER_ORDER)).toEqual(OLD_Z_ORDER);
+  it('keeps the layers that existed before v0.8.0 in their old map order', () => {
+    const z = mapZOrder(DEFAULT_LAYER_ORDER);
+    const old = OLD_Z_ORDER.filter((id) => !id.includes('sunpath'));
+    const kept = z.filter((id) => old.includes(id));
+    expect(kept).toEqual(old);
+    // Every map layer is drawn once, the site outline stays on top of all of them.
+    expect(new Set(z).size).toBe(z.length);
+    expect(z.at(-3)).toBe('gravitymap-site-boundary-fill');
   });
 
-  it('draws the top of the list on top of the map', () => {
+  it('lists every analysis overlay and draws the top of the list on top of the map', () => {
+    for (const id of ['shadow', 'facade-sun', 'noise', 'sky-view', 'wind', 'walkshed', 'relief']) {
+      expect(DEFAULT_LAYER_ORDER).toContain(id);
+    }
     moveLayerTo('water', 0);
     expect(layerOrder.value[0]).toBe('water');
-    const z = mapZOrder(layerOrder.value);
+    let z = mapZOrder(layerOrder.value);
     expect(z.indexOf('gravitymap-layer-water-fill')).toBeGreaterThan(
       z.indexOf('gravitymap-layer-building-fill'),
     );
-    // Shadows stay just under the buildings, the boundary stays on top.
-    expect(z.indexOf('gravitymap-layer-shadows-fill')).toBe(
-      z.indexOf('gravitymap-layer-building-part-fill') - 2,
+    // Overlays move like any other layer: noise below the buildings now.
+    moveLayerTo('noise', layerOrder.value.indexOf('landuse'));
+    z = mapZOrder(layerOrder.value);
+    expect(z.indexOf('gravitymap-layer-noise')).toBeLessThan(
+      z.indexOf('gravitymap-layer-building-fill'),
     );
-    expect(z.at(-5)).toBe('gravitymap-site-boundary-fill');
-    expect(new Set(z).size).toBe(OLD_Z_ORDER.length);
+    expect(z.indexOf('gravitymap-layer-noise')).toBeGreaterThan(
+      z.indexOf('gravitymap-layer-hillshade'),
+    );
+  });
+
+  it('upgrades a saved order from before v0.8.0 without moving its layers', () => {
+    const saved = ['water', 'building', 'road', 'rail', 'parcel', 'green', 'landuse'];
+    const order = normalizeLayerOrder(saved);
+    expect(order.filter((id) => saved.includes(id))).toEqual(saved);
+    expect(order).toHaveLength(DEFAULT_LAYER_ORDER.length);
+    // Overlays come back next to the layer they follow by default.
+    expect(order.indexOf('shadow')).toBe(order.indexOf('building') + 2);
+    expect(order[0]).toBe('sun-path');
+    expect(order.at(-1)).toBe('relief');
   });
 
   it('renames layers and goes back to the default name when cleared', () => {
@@ -83,16 +106,11 @@ describe('layer list', () => {
   });
 
   it('cleans up orders and names read from a project file', () => {
-    expect(normalizeLayerOrder(['water', 'nope', 'water', 'building'])).toEqual([
-      'water',
-      'building',
-      'road',
-      'rail',
-      'parcel',
-      'green',
-      'landuse',
-    ]);
-    expect(normalizeLayerOrder(['landuse'])[0]).toBe('landuse');
+    const cleaned = normalizeLayerOrder(['water', 'nope', 'water', 'building']);
+    expect(cleaned.filter((id) => id === 'water')).toHaveLength(1);
+    expect(cleaned).not.toContain('nope');
+    expect(cleaned.indexOf('water')).toBeLessThan(cleaned.indexOf('building'));
+    expect(normalizeLayerOrder(['landuse'])).toEqual([...DEFAULT_LAYER_ORDER]);
     expect(normalizeLayerOrder(null)).toEqual([...DEFAULT_LAYER_ORDER]);
     expect(normalizeLayerNames({ road: ' Streets ', evil: 'x', water: 3 })).toEqual({
       road: 'Streets',

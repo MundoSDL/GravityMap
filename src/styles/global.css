@@ -747,6 +747,20 @@ code,
   color: var(--muted);
 }
 
+/* Overlay rows have no feature count: keep the eye in the last column. */
+.layer-row > .layer-eye {
+  grid-column: 5;
+}
+
+.layer-ramp {
+  display: block;
+  cursor: default;
+}
+
+.layer-setup {
+  color: var(--accent);
+}
+
 /* ---------------------------------------------------------------- diagram presets */
 .diagram-presets {
   display: flex;

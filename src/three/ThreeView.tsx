@@ -22,6 +22,13 @@ import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import { wgs84ToLocalMeters } from '../geo/projection';
 import type { BuildingProps, SiteModel } from '../model/types';
 import { projectName } from '../state/project';
+import {
+  activeViewPreset,
+  cameraReadable,
+  cameraReader,
+  cameraRequest,
+  requestPreset,
+} from '../state/views';
 import { computeSolarAtmosphere } from '../style/solar-lighting';
 import { activeStylePreset, solarAtmosphereEnabled } from '../style/state';
 import { BuildingHoverTooltip } from '../ui/BuildingInspector';
@@ -32,6 +39,7 @@ import {
   sampleTerrainElevationAtLocalXY,
   type ExtractedBuildingMeshData,
 } from './meshes';
+import { presetPose, type CameraPose, type SceneFrame } from './camera-presets';
 import {
   active3DFacadeMode,
   getOrCreateProceduralTextures,
@@ -123,7 +131,12 @@ export function ThreeView() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
-  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  /** The camera being rendered: the perspective one, or the orthographic one for axonometric. */
+  const cameraRef = useRef<THREE.PerspectiveCamera | THREE.OrthographicCamera | null>(null);
+  const perspCameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const orthoCameraRef = useRef<THREE.OrthographicCamera | null>(null);
+  const orthoHalfHeightRef = useRef(300);
+  const sceneFrameRef = useRef<SceneFrame | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const sunLightRef = useRef<THREE.DirectionalLight | null>(null);
   const ambientLightRef = useRef<THREE.HemisphereLight | null>(null);
@@ -153,6 +166,84 @@ export function ThreeView() {
       ? formatJtmCoords(model.origin.lon, model.origin.lat)
       : null;
 
+  /** Sets the aspect ratio on both cameras (the orthographic one keeps its visible height). */
+  function setCameraAspect(aspect: number): void {
+    const persp = perspCameraRef.current;
+    if (persp) {
+      persp.aspect = aspect;
+      persp.updateProjectionMatrix();
+    }
+    const ortho = orthoCameraRef.current;
+    if (ortho) {
+      const hh = orthoHalfHeightRef.current;
+      ortho.left = -hh * aspect;
+      ortho.right = hh * aspect;
+      ortho.top = hh;
+      ortho.bottom = -hh;
+      ortho.updateProjectionMatrix();
+    }
+  }
+
+  /** Moves the camera to a pose, switching between perspective and orthographic as needed. */
+  function applyCameraPose(pose: CameraPose): void {
+    const controls = controlsRef.current;
+    const container = containerRef.current;
+    const cam =
+      pose.projection === 'orthographic' ? orthoCameraRef.current : perspCameraRef.current;
+    if (!controls || !cam) return;
+    if (pose.projection === 'orthographic') {
+      orthoHalfHeightRef.current = Math.max(10, pose.halfHeight);
+      (cam as THREE.OrthographicCamera).zoom = pose.zoom;
+    } else {
+      (cam as THREE.PerspectiveCamera).fov = pose.fovDeg;
+    }
+    cameraRef.current = cam;
+    controls.object = cam;
+    cam.position.set(...pose.position);
+    controls.target.set(...pose.target);
+    const w = Math.max(320, container?.clientWidth || 800);
+    const h = Math.max(240, container?.clientHeight || 600);
+    setCameraAspect(w / h);
+    controls.update();
+  }
+
+  /** The camera as it is now, for saving a view. */
+  function readCameraPose(): CameraPose | null {
+    const cam = cameraRef.current;
+    const controls = controlsRef.current;
+    if (!cam || !controls) return null;
+    const round = (v: number) => Math.round(v * 100) / 100;
+    const ortho = cam instanceof THREE.OrthographicCamera;
+    return {
+      projection: ortho ? 'orthographic' : 'perspective',
+      position: [round(cam.position.x), round(cam.position.y), round(cam.position.z)],
+      target: [round(controls.target.x), round(controls.target.y), round(controls.target.z)],
+      fovDeg: ortho ? 42 : (cam as THREE.PerspectiveCamera).fov,
+      halfHeight: ortho ? round(orthoHalfHeightRef.current) : 0,
+      zoom: ortho ? round((cam as THREE.OrthographicCamera).zoom) : 1,
+    };
+  }
+
+  const appliedRequestRef = useRef(0);
+
+  /** Applies the latest preset or saved view asked for in the Views tab, once a site is framed. */
+  function applyPendingCameraRequest(): void {
+    const req = cameraRequest.peek();
+    const frame = sceneFrameRef.current;
+    if (!req || req.n === appliedRequestRef.current || !frame || !controlsRef.current) return;
+    appliedRequestRef.current = req.n;
+    applyCameraPose(req.kind === 'preset' ? presetPose(req.preset, frame) : req.view.pose);
+  }
+
+  useEffect(
+    () =>
+      effect(() => {
+        void cameraRequest.value;
+        applyPendingCameraRequest();
+      }),
+    [],
+  );
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -167,6 +258,9 @@ export function ThreeView() {
     const camera = new THREE.PerspectiveCamera(42, width / height, 1, 15000);
     camera.position.set(0, 340, 420);
     cameraRef.current = camera;
+    perspCameraRef.current = camera;
+    const orthoCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 20000);
+    orthoCameraRef.current = orthoCamera;
 
     let renderer: THREE.WebGLRenderer | null = null;
     try {
@@ -191,7 +285,8 @@ export function ThreeView() {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.maxPolarAngle = Math.PI * 0.485;
+    // Up to the horizon, so one- and two-point views can look level.
+    controls.maxPolarAngle = Math.PI / 2;
     controls.minDistance = 20;
     controls.maxDistance = 6000;
     controls.target.set(0, 0, 0);
@@ -239,7 +334,7 @@ export function ThreeView() {
       const rect = renderer.domElement.getBoundingClientRect();
       pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointerNdc, camera);
+      raycaster.setFromCamera(pointerNdc, cameraRef.current ?? camera);
     };
 
     const handlePointerMove = (e: MouseEvent) => {
@@ -308,8 +403,7 @@ export function ThreeView() {
       }
       const w = Math.max(320, containerRef.current.clientWidth || 800);
       const h = Math.max(240, containerRef.current.clientHeight || 600);
-      cameraRef.current.aspect = w / h;
-      cameraRef.current.updateProjectionMatrix();
+      setCameraAspect(w / h);
       rendererRef.current.setSize(w, h);
     };
 
@@ -326,11 +420,16 @@ export function ThreeView() {
     const animate = () => {
       animFrameId = window.requestAnimationFrame(animate);
       controls.update();
-      renderer.render(scene, camera);
+      renderer.render(scene, cameraRef.current ?? camera);
     };
     animate();
 
+    cameraReader.current = readCameraPose;
+    cameraReadable.value = true;
+
     return () => {
+      cameraReader.current = null;
+      cameraReadable.value = false;
       window.cancelAnimationFrame(animFrameId);
       window.removeEventListener('resize', handleResize);
       if (resizeObserver) {
@@ -623,10 +722,19 @@ export function ThreeView() {
         lastCenteredModelIdRef.current = currentModel.id;
         const { minX, minY, maxX, maxY } = terrainData.localBounds;
         const span = Math.max(180, Math.hypot(maxX - minX, maxY - minY));
-        const dist = Math.min(1800, Math.max(220, span * 0.68));
-        cameraRef.current.position.set(dist * 0.48, dist * 0.58, dist * 0.68);
-        controlsRef.current.target.set(0, terrainData.maxZ_m * 0.3, 0);
-        controlsRef.current.update();
+        sceneFrameRef.current = {
+          span,
+          groundY: Math.max(
+            0,
+            sampleTerrainElevationAtLocalXY(0, 0, currentModel.terrain, currentModel.origin) -
+              baseReferenceZ,
+          ),
+          topY: terrainData.maxZ_m,
+        };
+        // A new site opens in the preset chosen last (free orbit by default).
+        applyCameraPose(presetPose(activeViewPreset.peek(), sceneFrameRef.current));
+        // A saved view chosen while the 3D view was closed or loading.
+        applyPendingCameraRequest();
 
         if (sunLightRef.current) {
           const shadowHalf = Math.max(350, span * 0.65);
@@ -775,8 +883,7 @@ export function ThreeView() {
 
       renderer.setPixelRatio(scaleMultiplier);
       renderer.setSize(baseW, baseH, false);
-      camera.aspect = baseW / baseH;
-      camera.updateProjectionMatrix();
+      setCameraAspect(baseW / baseH);
       renderer.render(scene, camera);
 
       const dataUrl = renderer.domElement.toDataURL('image/png');
@@ -803,14 +910,7 @@ export function ThreeView() {
     }
   };
 
-  const handleResetCamera = () => {
-    const camera = cameraRef.current;
-    const controls = controlsRef.current;
-    if (!camera || !controls) return;
-    camera.position.set(220, 280, 340);
-    controls.target.set(0, 0, 0);
-    controls.update();
-  };
+  const handleResetCamera = () => requestPreset('free');
 
   const activeAlt =
     solPos?.altitude_deg ?? sunAnalysis?.altitude_deg ?? 52;

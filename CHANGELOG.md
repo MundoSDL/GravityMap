@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.7.0 — Phase 11: camera presets and saved views
+
+- The Views tab is built. Its four camera presets open the 3D view:
+  - **Free orbit:** the perspective from the south-east used so far; Reset camera returns to it.
+  - **Axonometric:** a true parallel projection from the south-east at the isometric angle (35.26°), so lengths along each axis compare. Orbit and zoom keep it parallel.
+  - **One-point:** a level view due north from the south edge at rooftop height. East–west lines stay horizontal; north–south lines meet in the middle.
+  - **Two-point:** a level view from the south-east corner. Verticals stay vertical and both street directions recede to the horizon.
+- Up to six saved views keep the camera as it is (position, target, lens, parallel zoom) under a name. One click brings a view back and opens the 3D view if needed. Saved views are stored with the project in this browser and in project files.
+- The 2× and 4× PNG exports render through the chosen camera, axonometric included.
+- The 3D camera can now tilt down to the horizon, so level views stay level when you orbit.
+
 ## 0.6.3
 
 ### Fixed

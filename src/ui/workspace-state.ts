@@ -17,10 +17,15 @@ export const STUDY_TABS = [
 export type StudyTabId = (typeof STUDY_TABS)[number];
 
 /** Tabs whose tools are not built yet; they show what is coming instead. */
-export const PLANNED_TABS: readonly StudyTabId[] = ['section', 'explode', 'views', 'fabricate'];
+export const PLANNED_TABS: readonly StudyTabId[] = ['section', 'explode', 'fabricate'];
 
 export const studyTab = signal<StudyTabId>('analysis');
 
 export function openStudyTab(tab: StudyTabId): void {
   studyTab.value = tab;
 }
+
+export type ViewMode = '2d' | '3d';
+
+/** Whether the centre shows the 2D map or the 3D view. */
+export const viewMode = signal<ViewMode>('2d');

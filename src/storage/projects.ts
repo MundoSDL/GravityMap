@@ -16,6 +16,8 @@ export interface StoredProject {
   };
   /** Layer list order and names (Phase 9); missing in projects saved before v0.2.13. */
   layers?: { order: string[]; names: Record<string, string> };
+  /** Saved 3D views (Phase 11); checked with normalizeSavedViews when read. */
+  views?: unknown[];
 }
 
 export const ACTIVE_PROJECT_KEY = 'gravitymap:active-project';

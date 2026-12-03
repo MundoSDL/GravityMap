@@ -1,6 +1,7 @@
 import { computed, effect, signal } from '@preact/signals';
 import { calculateAreaM2, formatArea, type FormattedArea } from '../geo/area';
 import { applyLayerList, layerNames, layerOrder, snapshotLayerList } from './layers';
+import { normalizeSavedViews, savedViews, snapshotSavedViews } from './views';
 import {
   loadActiveProject,
   saveActiveProject,
@@ -46,11 +47,12 @@ export const flyToTarget = signal<FlyToTarget | null>(null);
 export const siteAreaM2 = computed<number>(() => calculateAreaM2(siteBoundary.value));
 export const siteAreaInfo = computed<FormattedArea>(() => formatArea(siteAreaM2.value));
 
-// Save the layer list when it changes, but not before the stored project has been read.
+// Save the layer list and the saved 3D views when they change, but not before the stored project has been read.
 let layerListLoaded = false;
 effect(() => {
   void layerOrder.value;
   void layerNames.value;
+  void savedViews.value;
   if (layerListLoaded) void persistProjectState();
 });
 
@@ -73,6 +75,7 @@ export async function persistProjectState(): Promise<void> {
     basemapStyle: basemapStyle.value,
     viewport: { ...mapViewport.value },
     layers: snapshotLayerList(),
+    views: snapshotSavedViews(),
   };
 
   await saveActiveProject(snapshot);
@@ -162,6 +165,7 @@ export async function hydrateProjectFromStorage(): Promise<StoredProject | null>
   basemapStyle.value = stored.basemapStyle;
   mapViewport.value = { ...stored.viewport };
   applyLayerList(stored.layers);
+  savedViews.value = normalizeSavedViews(stored.views);
   layerListLoaded = true;
 
   return stored;

@@ -42,6 +42,12 @@ import {
 import type { BuiltInPresetId } from '../style/types';
 import { ACTIVE_PROJECT_KEY, saveActiveProject } from './projects';
 import { applyLayerList, snapshotLayerList, type SavedLayerList } from '../state/layers';
+import {
+  normalizeSavedViews,
+  savedViews,
+  snapshotSavedViews,
+  type SavedView,
+} from '../state/views';
 import { clearTileCache } from './tile-cache';
 
 export type StylePresetId = BuiltInPresetId | string;
@@ -75,6 +81,8 @@ export interface OpenSiteProjectFileV1 {
   };
   /** Layer list order, names and colours (Phase 9); optional in older files. */
   layerList?: SavedLayerList;
+  /** Up to six saved 3D views (Phase 11); optional in older files. */
+  views?: SavedView[];
   licenseNote: string;
 }
 
@@ -133,6 +141,7 @@ export function serializeCurrentProjectToOpenSiteJson(): OpenSiteProjectFileV1 {
       windSeason: windSeason.value,
     },
     layerList: snapshotLayerList(true),
+    views: snapshotSavedViews(),
     licenseNote: OPENSITE_LICENSE_NOTE,
   };
 }
@@ -326,6 +335,7 @@ export function validateAndApplyOpenSiteProjectJson(
   }
   toggleDiagramMode(nextDiagramMode);
   applyLayerList(record.layerList);
+  savedViews.value = normalizeSavedViews(record.views);
 
   contourInterval.value = nextContourInterval;
   sunDateIso.value = nextSunDateISO;
@@ -355,6 +365,7 @@ export function validateAndApplyOpenSiteProjectJson(
       windSeason: windSeason.value,
     },
     layerList: snapshotLayerList(true),
+    views: snapshotSavedViews(),
     licenseNote:
       typeof record.licenseNote === 'string' && record.licenseNote.trim()
         ? record.licenseNote
@@ -369,6 +380,7 @@ export function validateAndApplyOpenSiteProjectJson(
     basemapStyle: nextBasemap,
     viewport: nextViewport,
     layers: snapshotLayerList(),
+    views: snapshotSavedViews(),
   });
   void persistProjectState();
 

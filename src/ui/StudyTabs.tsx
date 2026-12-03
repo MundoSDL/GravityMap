@@ -2,7 +2,8 @@
 // The right panel of the three-column workspace (Phase 9): eight study tabs in a fixed order.
 // Built tools stay mounted when their tab is hidden, so their map overlays and state survive a
 // tab switch. Tabs whose tools are not built yet say what is coming.
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, ComponentType } from 'preact';
+import { useState } from 'preact/hooks';
 import { t, type TranslationKey } from '../i18n/index';
 import { siteBoundary, siteAreaInfo } from '../state/project';
 import { siteModel, heightSourceStats } from '../data/site-loader';
@@ -18,6 +19,34 @@ import { LazyPanel } from './LazyPanel';
 import { PLANNED_TABS, STUDY_TABS, studyTab, type StudyTabId } from './workspace-state';
 
 const loadMetricsPanel = () => import('./analysis/MetricsPanel').then((m) => m.MetricsPanel);
+const loadFacadePanel = () =>
+  import('./analysis/FacadeRadiationPanel').then((m) => m.FacadeRadiationPanel);
+const loadSkyViewPanel = () => import('./analysis/SkyViewPanel').then((m) => m.SkyViewPanel);
+
+/** A Phase 10 tool: closed at first; its code loads the first time it is opened. */
+function ToolSection({
+  id,
+  title,
+  load,
+}: {
+  id: string;
+  title: TranslationKey;
+  load: () => Promise<ComponentType>;
+}) {
+  const [opened, setOpened] = useState(false);
+  return (
+    <details
+      class="panel-section tool-section"
+      data-testid={`tool-${id}`}
+      onToggle={(e) => {
+        if ((e.currentTarget as HTMLDetailsElement).open) setOpened(true);
+      }}
+    >
+      <summary class="section-title">{t(title)}</summary>
+      <LazyPanel active={opened} load={load} testId={`tool-${id}-panel`} />
+    </details>
+  );
+}
 
 const TAB_LABEL: Record<StudyTabId, TranslationKey> = {
   diagrams: 'tabDiagrams',
@@ -193,6 +222,8 @@ export function StudyTabs() {
         <Section title="sectionWindRose">
           <WindRosePanel />
         </Section>
+        <ToolSection id="facade" title="sectionFacadeRadiation" load={loadFacadePanel} />
+        <ToolSection id="sky-view" title="sectionSkyView" load={loadSkyViewPanel} />
       </TabPanel>
 
       <TabPanel id="metrics">

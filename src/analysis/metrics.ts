@@ -12,9 +12,9 @@ type PolygonClippingModule = typeof polygonClippingNamespace & {
 const polygonClipping: typeof polygonClippingNamespace =
   (polygonClippingNamespace as PolygonClippingModule).default ?? polygonClippingNamespace;
 
-type Ring = Array<[number, number]>;
+export type Ring = Array<[number, number]>;
 /** A polygon as rings: the first is the outline, the rest are holes. */
-type LocalPolygon = Ring[];
+export type LocalPolygon = Ring[];
 
 /** Floor-to-floor height used when a building has a height but no floor count. */
 export const STOREY_HEIGHT_M = 3;
@@ -50,7 +50,7 @@ export interface SiteMetrics {
   roadLengthM: number;
 }
 
-function ringArea(ring: Ring): number {
+export function ringArea(ring: Ring): number {
   let a = 0;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [xi, yi] = ring[i]!;
@@ -81,7 +81,7 @@ function pointInRing(x: number, y: number, ring: Ring): boolean {
   return inside;
 }
 
-function pointInPolygon(x: number, y: number, poly: LocalPolygon): boolean {
+export function pointInPolygon(x: number, y: number, poly: LocalPolygon): boolean {
   if (!poly[0] || !pointInRing(x, y, poly[0])) return false;
   return !poly.slice(1).some((hole) => pointInRing(x, y, hole));
 }
@@ -164,10 +164,15 @@ function toLocalPolygon(rings: GeoJSON.Position[][], origin: SiteModel['origin']
   );
 }
 
-/** Metrics for a loaded site: buildings and building parts are clipped to the drawn boundary. */
-export function computeSiteMetrics(model: SiteModel): SiteMetrics {
+export interface LocalSite {
+  site: LocalPolygon;
+  buildings: LocalBuilding[];
+  roads: Array<LocalRoad & { class: RoadProps['class'] }>;
+}
+
+/** A loaded site in local metres. Building parts are left out: their building already counts. */
+export function siteToLocal(model: SiteModel): LocalSite {
   const site = toLocalPolygon(model.boundary.geometry.coordinates, model.origin);
-  // Building parts describe pieces of a building already counted, so only whole buildings count.
   const buildings: LocalBuilding[] = [];
   for (const f of model.layers.building as Array<
     GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, BuildingProps>
@@ -181,14 +186,25 @@ export function computeSiteMetrics(model: SiteModel): SiteMetrics {
       floors: f.properties.floors,
     });
   }
-  const roads: LocalRoad[] = [];
+  const roads: LocalSite['roads'] = [];
   for (const f of model.layers.road as Array<
     GeoJSON.Feature<GeoJSON.LineString | GeoJSON.MultiLineString, RoadProps>
   >) {
     const g = f.geometry;
     if (!g) continue;
     const lines = g.type === 'LineString' ? [g.coordinates] : g.coordinates;
-    for (const line of lines) roads.push({ line: toLocalPolygon([line], model.origin)[0] ?? [] });
+    for (const line of lines) {
+      roads.push({
+        line: toLocalPolygon([line], model.origin)[0] ?? [],
+        class: f.properties.class,
+      });
+    }
   }
+  return { site, buildings, roads };
+}
+
+/** Metrics for a loaded site: buildings are clipped to the drawn boundary. */
+export function computeSiteMetrics(model: SiteModel): SiteMetrics {
+  const { site, buildings, roads } = siteToLocal(model);
   return computeMetricsLocal(site, buildings, roads);
 }

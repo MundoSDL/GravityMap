@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.0 — Phase 10: facade sunlight and sky view
+
+- New in the Analysis tab, each closed until you open it (its code loads then):
+  - **Facade sunlight:** a rose of direct sun on walls by the direction they face, in kWh/m² for the day set in Date · Time. It also gives the sunniest direction, the mean over the site's walls, the wall area and the total. Walls built against a neighbour count only where they rise above it.
+  - **Sky view:** how much sky open ground on the site sees (0 to 1), computed in the background from the loaded buildings. It shows the mean, the range and the share of enclosed, partly open and open ground.
+- Both have a design note: which walls to shade and which suit even light; and what the openness means for daylight and shelter.
+- Clear sky and direct sun only: the facade rose does not count shade from buildings across the street, and the sky view does not count trees. The panels say so.
+- New text is in English, German and Arabic.
+
 ## v0.3.0 — Phase 10: Metrics tab and design notes
 
 First release under Semantic Versioning: a release with new features raises the middle number.

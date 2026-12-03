@@ -1141,3 +1141,39 @@ code,
 .metrics-panel > .field-hint {
   margin-top: 10px;
 }
+
+.tool-section > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+}
+
+.tool-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tool-section > summary::after {
+  content: '›';
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.tool-section[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+.tool-section[open] > summary {
+  margin-bottom: 8px;
+}
+
+.tool-chart {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  margin: 8px auto;
+}
+
+.key-figures + .field-hint {
+  margin-top: 10px;
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.0 — Phase 10: shade through the day
+
+- New tool in the Analysis tab, **Shade through the day** (its code loads when you open it):
+  - a bar chart of how much open ground on the site is in building shade at each hour the sun is up, on the day set in Date · Time; the current hour is highlighted;
+  - **Compare with another time:** pick a second time on the same day. Its shadows appear on the map as a dashed clay outline next to the usual shadows, and the panel splits open ground into shade at the first time only, the second only, both, and sun at both.
+- A design note names the sunniest and shadiest hours for open ground.
+- Flat ground is assumed; the counts are computed in the background.
+- New text is in English, German and Arabic.
+
 ## v0.4.0 — Phase 10: facade sunlight and sky view
 
 - New in the Analysis tab, each closed until you open it (its code loads then):

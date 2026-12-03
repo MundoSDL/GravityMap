@@ -22,6 +22,8 @@ const loadMetricsPanel = () => import('./analysis/MetricsPanel').then((m) => m.M
 const loadFacadePanel = () =>
   import('./analysis/FacadeRadiationPanel').then((m) => m.FacadeRadiationPanel);
 const loadSkyViewPanel = () => import('./analysis/SkyViewPanel').then((m) => m.SkyViewPanel);
+const loadShadePanel = () =>
+  import('./analysis/ShadeComparePanel').then((m) => m.ShadeComparePanel);
 
 /** A Phase 10 tool: closed at first; its code loads the first time it is opened. */
 function ToolSection({
@@ -222,6 +224,7 @@ export function StudyTabs() {
         <Section title="sectionWindRose">
           <WindRosePanel />
         </Section>
+        <ToolSection id="shade" title="sectionShadeCompare" load={loadShadePanel} />
         <ToolSection id="facade" title="sectionFacadeRadiation" load={loadFacadePanel} />
         <ToolSection id="sky-view" title="sectionSkyView" load={loadSkyViewPanel} />
       </TabPanel>

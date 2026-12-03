@@ -51,6 +51,9 @@ export const sunAnalysisResult = signal<SunAnalysis | null>(null);
 export const sunHoursResult = signal<ComputeSunHoursResult | null>(null);
 export const sunPathDiagram = signal<SunPathDiagramData | null>(null);
 export const windRoseResult = signal<WindRose | null>(null);
+/** Phase 10 shadow comparison: a second time on the same day (minutes), null when off. */
+export const compareTimeMinutes = signal<number | null>(null);
+export const compareShadows = signal<SunAnalysis['shadows'] | null>(null);
 
 export const isLoadingShadows = signal<boolean>(false);
 export const isLoadingSunHours = signal<boolean>(false);
@@ -266,6 +269,61 @@ export async function refreshShadowsForCurrentSite(): Promise<void> {
   }
 }
 
+let compareJobCounter = 0;
+let activeCompareJobId: string | null = null;
+
+/** Shadows at the comparison time, drawn on the map as an outline beside the current shadows. */
+export async function refreshCompareShadows(): Promise<void> {
+  const model = siteModel.value;
+  const minutes = compareTimeMinutes.value;
+  if (!model || !model.origin || !model.boundary || minutes === null) {
+    compareShadows.value = null;
+    return;
+  }
+  const jobId = `compare-job-${++compareJobCounter}`;
+  if (activeCompareJobId) {
+    directModule?.cancelAnalysisJob(activeCompareJobId);
+    if (workerRemote) void workerRemote.cancelAnalysisJob(activeCompareJobId);
+  }
+  activeCompareJobId = jobId;
+  const { year, month, day } = parseCurrentDate();
+  const params: ComputeShadowsParams = {
+    jobId,
+    buildings: effectiveBuildingFeatures.value,
+    boundary: model.boundary,
+    origin: model.origin,
+    contextBuffer_m: model.contextBuffer_m,
+    year,
+    month,
+    day,
+    minutesFromMidnight: minutes,
+  };
+  try {
+    const worker = getOrCreateWorker();
+    let result: ComputeShadowsResult;
+    try {
+      if (!worker) throw new Error('no worker');
+      result = await worker.computeShadowsInstant(params);
+    } catch {
+      result = (await loadDirectModule()).computeShadowsDirect(params);
+    }
+    if (activeCompareJobId !== jobId) return;
+    compareShadows.value = result.sunAnalysis.shadows;
+  } catch (err) {
+    if (activeCompareJobId === jobId) {
+      console.warn('Comparison shadows failed:', err);
+      compareShadows.value = null;
+    }
+  } finally {
+    if (activeCompareJobId === jobId) activeCompareJobId = null;
+  }
+}
+
+export function setCompareTimeMinutes(minutes: number | null): void {
+  compareTimeMinutes.value = minutes;
+  void refreshCompareShadows();
+}
+
 /**
  * Computes the 2m daily sun-hours heatmap grid and vector contour bands
  * across the site for the current date.
@@ -393,6 +451,7 @@ export function setSunDateIso(dateIso: string): void {
   sunDateIso.value = dateIso;
   updateSunPathDiagramInternal();
   void refreshShadowsForCurrentSite();
+  if (compareTimeMinutes.value !== null) void refreshCompareShadows();
   if (sunHoursVisible.value) {
     void computeSiteSunHours();
   }
@@ -487,6 +546,7 @@ effect(() => {
     sunPathDiagram.value = null;
     windRoseResult.value = null;
     solarPosition.value = null;
+    compareShadows.value = null;
     abortShadows();
     abortSunHours();
     return;
@@ -508,6 +568,7 @@ effect(() => {
 
     updateSunPathDiagramInternal();
     void refreshShadowsForCurrentSite();
+    if (compareTimeMinutes.value !== null) void refreshCompareShadows();
 
     if (siteChanged) {
       void refreshWindRoseForCurrentSite();

@@ -1177,3 +1177,100 @@ code,
 .key-figures + .field-hint {
   margin-top: 10px;
 }
+
+/* Phase 10 shadow comparison and hour-by-hour shade */
+.shade-compare-row {
+  display: flex;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.shade-time {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.shade-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.shade-legend .swatch {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  margin-inline-end: 4px;
+  vertical-align: middle;
+  border-radius: 1px;
+}
+
+.shade-legend .swatch-a {
+  background: var(--fg);
+  opacity: 0.45;
+}
+
+.shade-legend .swatch-b {
+  border: 1.5px dashed var(--mark-clay);
+}
+
+.tool-subtitle {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.shade-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 84px;
+  direction: ltr; /* hours run left to right in every language */
+}
+
+.shade-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0;
+  border: 0;
+  background: var(--field);
+  border-radius: 2px;
+  position: relative;
+}
+
+.shade-bar > span {
+  display: block;
+  background: var(--fg);
+  opacity: 0.5;
+  border-radius: 2px 2px 0 0;
+  margin-bottom: 14px;
+}
+
+.shade-bar > small {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  font-size: 9px;
+  line-height: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.shade-bar.is-current > span {
+  background: var(--mark-clay);
+  opacity: 1;
+}
+

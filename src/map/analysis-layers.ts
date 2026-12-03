@@ -24,6 +24,12 @@ export const SHADOWS_SOURCE_ID = 'gravitymap-source-shadows';
 export const SHADOWS_LAYER_ID = 'gravitymap-layer-shadows-fill';
 export const SHADOWS_LINE_LAYER_ID = 'gravitymap-layer-shadows-line';
 
+/** Phase 10: shadows at the comparison time, drawn as a dashed clay outline. */
+export const COMPARE_SHADOWS_SOURCE_ID = 'gravitymap-source-shadows-compare';
+export const COMPARE_SHADOWS_LAYER_ID = 'gravitymap-layer-shadows-compare';
+export const COMPARE_SHADOWS_FILL_LAYER_ID = 'gravitymap-layer-shadows-compare-fill';
+const COMPARE_SHADOW_COLOR = '#c9572e'; // --mark-clay
+
 export const SUNPATH_LINES_SOURCE_ID = 'gravitymap-source-sunpath-lines';
 export const SUNPATH_LINES_LAYER_ID = 'gravitymap-layer-sunpath-lines';
 
@@ -43,6 +49,8 @@ export interface SyncAnalysisLayersOptions {
   sunHoursBands: Array<GeoJSON.Feature<GeoJSON.MultiPolygon, SunHoursBandProps>>;
   sunPathDiagram: SunPathDiagramData | null;
   origin: SiteModel['origin'] | null;
+  /** Shadows at the comparison time (Phase 10), or null when the comparison is off. */
+  compareShadows?: SunAnalysis['shadows'] | null;
 }
 
 function getFirstExistingLayer(
@@ -263,6 +271,43 @@ export function syncAnalysisMapLayers(
     }
     setLayerVisibility(map, SHADOWS_LINE_LAYER_ID, options.shadowsVisible);
 
+    // 2b. Comparison shadows (a second time on the same day)
+    const compareVisible = options.shadowsVisible && !!options.compareShadows;
+    upsertGeoJSONSource(
+      map,
+      COMPARE_SHADOWS_SOURCE_ID,
+      compareVisible ? (options.compareShadows as unknown as GeoJSON.Feature[]) : [],
+    );
+    ensureLayer(
+      map,
+      {
+        id: COMPARE_SHADOWS_FILL_LAYER_ID,
+        type: 'fill',
+        source: COMPARE_SHADOWS_SOURCE_ID,
+        layout: { visibility: compareVisible ? 'visible' : 'none' },
+        paint: { 'fill-color': COMPARE_SHADOW_COLOR, 'fill-opacity': 0.16 },
+      },
+      shadowsBeforeId,
+    );
+    setLayerVisibility(map, COMPARE_SHADOWS_FILL_LAYER_ID, compareVisible);
+    ensureLayer(
+      map,
+      {
+        id: COMPARE_SHADOWS_LAYER_ID,
+        type: 'line',
+        source: COMPARE_SHADOWS_SOURCE_ID,
+        layout: { visibility: compareVisible ? 'visible' : 'none' },
+        paint: {
+          'line-color': COMPARE_SHADOW_COLOR,
+          'line-width': 2,
+          'line-opacity': 1,
+          'line-dasharray': [2, 1.5],
+        },
+      },
+      shadowsBeforeId,
+    );
+    setLayerVisibility(map, COMPARE_SHADOWS_LAYER_ID, compareVisible);
+
     // -------------------------------------------------------------------------
     // 3. On-Map Stereographic Sun Path Overlay (lines + markers)
     // -------------------------------------------------------------------------
@@ -383,6 +428,8 @@ export function removeAnalysisMapLayers(map: maplibregl.Map): void {
   const layerIds = [
     SUNPATH_MARKERS_LAYER_ID,
     SUNPATH_LINES_LAYER_ID,
+    COMPARE_SHADOWS_LAYER_ID,
+    COMPARE_SHADOWS_FILL_LAYER_ID,
     SHADOWS_LINE_LAYER_ID,
     SHADOWS_LAYER_ID,
     SUNHOURS_LAYER_ID,
@@ -396,6 +443,7 @@ export function removeAnalysisMapLayers(map: maplibregl.Map): void {
   const sourceIds = [
     SUNPATH_MARKERS_SOURCE_ID,
     SUNPATH_LINES_SOURCE_ID,
+    COMPARE_SHADOWS_SOURCE_ID,
     SHADOWS_SOURCE_ID,
     SUNHOURS_SOURCE_ID,
   ];

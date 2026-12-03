@@ -322,7 +322,7 @@ export function DrawToolbar() {
                   borderRadius: '4px',
                   background: 'var(--danger-bg)',
                   color: 'var(--danger)',
-                  fontSize: '0.75rem',
+                  fontSize: '12px',
                   lineHeight: 1.4,
                   marginBottom: '10px',
                   border: '1px solid var(--danger)',
@@ -351,7 +351,7 @@ export function DrawToolbar() {
           <div
             data-testid="no-boundary-message"
             style={{
-              fontSize: '0.8rem',
+              fontSize: '11px',
               color: 'var(--text-muted)',
               padding: '4px 0',
             }}

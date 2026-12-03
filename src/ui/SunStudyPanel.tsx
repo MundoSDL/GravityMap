@@ -340,7 +340,7 @@ export function SunStudyPanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Sun size={18} style={{ color: 'var(--accent, #f59e0b)' }} />
-          <span style={{ fontWeight: 500, fontSize: '0.88rem' }}>{t('sunHeading')}</span>
+          <span style={{ fontWeight: 500, fontSize: '13px' }}>{t('sunHeading')}</span>
         </div>
         {loading && (
           <div
@@ -349,7 +349,7 @@ export function SunStudyPanel() {
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              fontSize: '0.72rem',
+              fontSize: '11px',
               color: 'var(--accent, #f59e0b)',
             }}
           >
@@ -369,7 +369,7 @@ export function SunStudyPanel() {
             background: 'var(--danger-bg)',
             border: '1px solid var(--danger)',
             color: 'var(--danger)',
-            fontSize: '0.75rem',
+            fontSize: '12px',
             display: 'flex',
             alignItems: 'flex-start',
             gap: '6px',
@@ -400,12 +400,12 @@ export function SunStudyPanel() {
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
+          <span style={{ fontSize: '11px', color: 'var(--text-secondary, #64748b)' }}>
             {t('sunAltitude')}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <SunMedium size={14} style={{ color: isDaylight ? 'var(--warn-text)' : 'var(--muted)' }} />
-            <span style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
+            <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
               {isDaylight ? `${altitudeDeg.toFixed(1)}°` : `${altitudeDeg.toFixed(1)}°`}
             </span>
           </div>
@@ -422,12 +422,12 @@ export function SunStudyPanel() {
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
+          <span style={{ fontSize: '11px', color: 'var(--text-secondary, #64748b)' }}>
             {t('sunBearing')}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Compass size={14} style={{ color: 'var(--accent, #f59e0b)' }} />
-            <span style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
+            <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
               {bearingDeg.toFixed(1)}° {getCardinal(bearingDeg)}
             </span>
           </div>
@@ -444,12 +444,12 @@ export function SunStudyPanel() {
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
+          <span style={{ fontSize: '11px', color: 'var(--text-secondary, #64748b)' }}>
             {t('sunTimezone')}
           </span>
           <span
             style={{
-              fontSize: '0.78rem',
+              fontSize: '12px',
               fontWeight: 500,
               color: 'var(--text-primary, #0f172a)',
               whiteSpace: 'nowrap',
@@ -472,12 +472,12 @@ export function SunStudyPanel() {
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
+          <span style={{ fontSize: '11px', color: 'var(--text-secondary, #64748b)' }}>
             {t('sunShadow10m')}
           </span>
           <span
             style={{
-              fontSize: '0.85rem',
+              fontSize: '13px',
               fontWeight: 500,
               color: isDaylight ? 'var(--text-primary, #0f172a)' : 'var(--muted)',
             }}
@@ -504,7 +504,7 @@ export function SunStudyPanel() {
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            fontSize: '0.74rem',
+            fontSize: '11px',
             fontWeight: 500,
             color: 'var(--text-secondary, #64748b)',
             textTransform: 'uppercase',
@@ -528,7 +528,7 @@ export function SunStudyPanel() {
             border: '1px solid var(--border-subtle, #e2e8f0)',
             background: isShadowsOn ? 'var(--bg-muted)' : 'var(--bg-panel, #ffffff)',
             color: 'var(--text-primary, #0f172a)',
-            fontSize: '0.76rem',
+            fontSize: '12px',
             cursor: 'pointer',
           }}
         >
@@ -554,7 +554,7 @@ export function SunStudyPanel() {
               border: '1px solid var(--border-subtle, #e2e8f0)',
               background: isSunHoursOn ? 'var(--bg-muted)' : 'var(--bg-panel, #ffffff)',
               color: 'var(--text-primary, #0f172a)',
-              fontSize: '0.76rem',
+              fontSize: '12px',
               cursor: 'pointer',
             }}
           >
@@ -588,7 +588,7 @@ export function SunStudyPanel() {
                   />
                 ))}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', color: 'var(--muted)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--muted)' }}>
                 <span>0h</span>
                 <span>2h</span>
                 <span>4h</span>
@@ -606,7 +606,7 @@ export function SunStudyPanel() {
                   borderRadius: '4px',
                   border: '1px solid var(--border-subtle, #cbd5e1)',
                   background: 'var(--bg-muted, #f8fafc)',
-                  fontSize: '0.7rem',
+                  fontSize: '11px',
                   fontWeight: 500,
                   cursor: isLoadingSunHours.value ? 'not-allowed' : 'pointer',
                 }}
@@ -634,7 +634,7 @@ export function SunStudyPanel() {
             border: '1px solid var(--border-subtle, #e2e8f0)',
             background: isSunPathOn ? 'var(--bg-muted)' : 'var(--bg-panel, #ffffff)',
             color: 'var(--text-primary, #0f172a)',
-            fontSize: '0.76rem',
+            fontSize: '12px',
             cursor: 'pointer',
           }}
         >
@@ -670,7 +670,7 @@ export function SunStudyPanel() {
         >
           <span
             style={{
-              fontSize: '0.74rem',
+              fontSize: '11px',
               fontWeight: 500,
               color: 'var(--text-secondary, #64748b)',
               textTransform: 'uppercase',
@@ -691,7 +691,7 @@ export function SunStudyPanel() {
               borderRadius: '4px',
               border: '1px solid var(--border-subtle, #cbd5e1)',
               background: 'var(--bg-panel, #ffffff)',
-              fontSize: '0.68rem',
+              fontSize: '11px',
               fontWeight: 500,
               color: 'var(--text-primary, #0f172a)',
               cursor: 'pointer',
@@ -709,7 +709,7 @@ export function SunStudyPanel() {
             style={{
               padding: '30px 10px',
               color: 'var(--text-secondary, #64748b)',
-              fontSize: '0.78rem',
+              fontSize: '12px',
               textAlign: 'center',
             }}
           >
@@ -718,7 +718,7 @@ export function SunStudyPanel() {
         )}
 
         {/* Legend for tracks */}
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', fontSize: '0.66rem', color: 'var(--muted)' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', fontSize: '11px', color: 'var(--muted)' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <span style={{ width: '8px', height: '2px', background: 'var(--warn)' }} />
             <span>{t('sunDateJun21')}</span>
@@ -749,7 +749,7 @@ export function SunStudyPanel() {
           border: '1px solid var(--border-subtle, #e2e8f0)',
           background: 'var(--bg-panel, #ffffff)',
           color: 'var(--text-primary, #0f172a)',
-          fontSize: '0.75rem',
+          fontSize: '12px',
           fontWeight: 500,
           cursor: isLoadingShadows.value ? 'not-allowed' : 'pointer',
           textAlign: 'center',

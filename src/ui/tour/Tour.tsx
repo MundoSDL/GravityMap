@@ -154,7 +154,7 @@ const PAD = 6;
 
 const btn = {
   font: 'inherit',
-  fontSize: '0.8rem',
+  fontSize: '12px',
   fontWeight: 500,
   padding: '6px 12px',
   borderRadius: '6px',
@@ -179,7 +179,7 @@ const card = {
   color: 'var(--text-primary)',
   border: '1px solid var(--border-strong)',
   boxShadow: '0 10px 30px rgba(0,0,0,.3)',
-  fontSize: '0.84rem',
+  fontSize: '12px',
   lineHeight: 1.5,
 } as const;
 
@@ -215,7 +215,7 @@ function TourOffer({ text }: { text: TourText }) {
       }}
       style={{ ...card, insetInlineEnd: '16px', bottom: '44px' }}
     >
-      <h2 id="tour-offer-title" style={{ margin: '0 0 4px', fontSize: '0.95rem', fontWeight: 500 }}>
+      <h2 id="tour-offer-title" style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: 500 }}>
         {text.offerTitle}
       </h2>
       <p id="tour-offer-body" style={{ margin: '0 0 12px', color: 'var(--text-secondary)' }}>
@@ -361,14 +361,14 @@ function TourSteps({ text, steps }: { text: TourText; steps: Step[] }) {
         style={{ ...card, top: `${pos.top}px`, left: `${pos.left}px` }}
       >
         <p
-          style={{ margin: '0 0 2px', fontSize: '0.72rem', color: 'var(--text-secondary)' }}
+          style={{ margin: '0 0 2px', fontSize: '11px', color: 'var(--text-secondary)' }}
           aria-live="polite"
         >
           {text.progress.replace('{n}', String(index + 1)).replace('{total}', String(steps.length))}
         </p>
         <h2
           id="tour-step-title"
-          style={{ margin: '0 0 4px', fontSize: '0.95rem', fontWeight: 500 }}
+          style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: 500 }}
         >
           {step.title}
         </h2>

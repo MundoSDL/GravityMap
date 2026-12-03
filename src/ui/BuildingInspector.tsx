@@ -82,7 +82,7 @@ export function BuildingHoverTooltip() {
         color: '#f4f4f5',
         boxShadow: '0 4px 12px rgba(0, 0, 0, 0.22)',
         border: '1px solid rgba(255, 255, 255, 0.12)',
-        fontSize: '0.75rem',
+        fontSize: '12px',
         lineHeight: 1.4,
       }}
     >
@@ -122,7 +122,7 @@ export function BuildingHoverTooltip() {
           <span>{props.height_m.toFixed(1)} m</span>
           <span
             style={{
-              fontSize: '0.64rem',
+              fontSize: '11px',
               padding: '1px 5px',
               borderRadius: '3px',
               background: badge.bg,
@@ -168,7 +168,7 @@ export function BuildingHoverTooltip() {
           marginTop: '4px',
           paddingTop: '4px',
           borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-          fontSize: '0.68rem',
+          fontSize: '11px',
           color: '#a1a1aa',
         }}
       >
@@ -226,7 +226,7 @@ export function BuildingInspectorCard() {
         background: 'var(--bg-muted)',
         border: '1px solid var(--accent)',
         marginBottom: '16px',
-        fontSize: '0.8rem',
+        fontSize: '12px',
       }}
     >
       <div
@@ -244,7 +244,7 @@ export function BuildingInspectorCard() {
             gap: '6px',
             fontWeight: 500,
             color: 'var(--accent)',
-            fontSize: '0.76rem',
+            fontSize: '11px',
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
           }}
@@ -310,7 +310,7 @@ export function BuildingInspectorCard() {
             <span
               data-testid="inspector-height-source-badge"
               style={{
-                fontSize: '0.66rem',
+                fontSize: '11px',
                 padding: '1px 5px',
                 borderRadius: '3px',
                 background: badge.bg,
@@ -336,7 +336,7 @@ export function BuildingInspectorCard() {
             class="mono"
             title={props.id}
             style={{
-              fontSize: '0.7rem',
+              fontSize: '11px',
               color: 'var(--text-muted)',
               maxWidth: '170px',
               overflow: 'hidden',
@@ -361,7 +361,7 @@ export function BuildingInspectorCard() {
           htmlFor="building-height-override-input"
           style={{
             display: 'block',
-            fontSize: '0.72rem',
+            fontSize: '11px',
             fontWeight: 500,
             color: 'var(--text-secondary)',
             marginBottom: '6px',
@@ -390,7 +390,7 @@ export function BuildingInspectorCard() {
               border: '1px solid var(--border-strong)',
               background: 'var(--bg-surface)',
               color: 'var(--text-primary)',
-              fontSize: '0.8rem',
+              fontSize: '12px',
             }}
           />
           <button
@@ -405,7 +405,7 @@ export function BuildingInspectorCard() {
               border: 'none',
               background: 'var(--accent)',
               color: '#ffffff',
-              fontSize: '0.76rem',
+              fontSize: '12px',
               fontWeight: 500,
               cursor: 'pointer',
             }}
@@ -431,7 +431,7 @@ export function BuildingInspectorCard() {
               border: '1px solid var(--border-subtle)',
               background: 'var(--bg-surface)',
               color: 'var(--text-secondary)',
-              fontSize: '0.74rem',
+              fontSize: '11px',
               cursor: 'pointer',
             }}
           >

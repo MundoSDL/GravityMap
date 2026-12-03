@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.1 — Even text sizes in the panels
+
+- The tools in the right panel (terrain, sun study, wind rose, diagram styles) and the dialogs used text sizes meant for a 16 px base. Since the v0.2.17 restyle set the base to 12 px, these sizes rendered at 8–11 px in about twenty different sizes.
+- All of them now use the panel's three sizes, like the left panel: 12 px for text, 11 px for labels and hints, 13 px for names. Large figures are 14–18 px.
+- The export dialog, the project and help dialogs, the building inspector and the 3D overlays follow the same scale.
+
 ## v0.6.0 — Phase 10: traffic noise and walkshed
 
 - Two new tools in the Analysis tab, each loaded when you open it:

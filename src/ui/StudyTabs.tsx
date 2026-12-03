@@ -116,7 +116,7 @@ function KeyFigures() {
             </span>
           </Row>
           <Row label="metricOrigin">
-            <span class="mono" style={{ fontSize: '0.72rem', fontWeight: 500 }}>
+            <span class="mono" style={{ fontSize: '11px', fontWeight: 500 }}>
               {model.origin.utmEpsg} ({model.origin.easting}E, {model.origin.northing}N)
             </span>
           </Row>
@@ -125,7 +125,7 @@ function KeyFigures() {
               <span
                 class="mono"
                 data-testid="key-figures-jtm"
-                style={{ fontSize: '0.72rem', fontWeight: 500, color: 'var(--accent)' }}
+                style={{ fontSize: '11px', fontWeight: 500, color: 'var(--accent)' }}
               >
                 EPSG:28193 ({formatJtmCoords(model.origin.lon, model.origin.lat)})
               </span>

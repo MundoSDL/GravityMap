@@ -314,7 +314,7 @@ export function WindRoseMapOverlay() {
       >
         <span
           style={{
-            fontSize: '0.7rem',
+            fontSize: '11px',
             fontWeight: 500,
             color: 'var(--text-primary, #0f172a)',
             display: 'flex',
@@ -346,7 +346,7 @@ export function WindRoseMapOverlay() {
 
       <div
         style={{
-          fontSize: '0.66rem',
+          fontSize: '11px',
           color: 'var(--text-secondary, #475569)',
           textAlign: 'center',
           width: '100%',
@@ -387,7 +387,7 @@ export function WindRosePanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Wind size={18} style={{ color: 'var(--accent, #3b82f6)' }} />
-          <span style={{ fontWeight: 500, fontSize: '0.88rem' }}>{t('windHeading')}</span>
+          <span style={{ fontWeight: 500, fontSize: '13px' }}>{t('windHeading')}</span>
         </div>
         {loading && (
           <div
@@ -396,7 +396,7 @@ export function WindRosePanel() {
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              fontSize: '0.72rem',
+              fontSize: '11px',
               color: 'var(--accent, #3b82f6)',
             }}
           >
@@ -416,7 +416,7 @@ export function WindRosePanel() {
             background: 'var(--danger-bg)',
             border: '1px solid var(--danger)',
             color: 'var(--danger)',
-            fontSize: '0.75rem',
+            fontSize: '12px',
             display: 'flex',
             alignItems: 'flex-start',
             gap: '6px',
@@ -444,7 +444,7 @@ export function WindRosePanel() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            fontSize: '0.74rem',
+            fontSize: '11px',
             fontWeight: 500,
             color: 'var(--text-secondary, #64748b)',
             textTransform: 'uppercase',
@@ -477,7 +477,7 @@ export function WindRosePanel() {
                   background: isActive ? 'var(--accent, #3b82f6)' : 'var(--bg-panel, #ffffff)',
                   color: isActive ? 'var(--accent-contrast)' : 'var(--text-primary, #0f172a)',
                   fontWeight: isActive ? 500 : 500,
-                  fontSize: '0.72rem',
+                  fontSize: '11px',
                   cursor: 'pointer',
                   textAlign: 'center',
                   transition: 'all 0.15s ease',
@@ -510,12 +510,12 @@ export function WindRosePanel() {
               gap: '2px',
             }}
           >
-            <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
+            <span style={{ fontSize: '11px', color: 'var(--text-secondary, #64748b)' }}>
               {t('windPrevailing')}
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Compass size={14} style={{ color: 'var(--accent, #3b82f6)' }} />
-              <span style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
+              <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
                 {rose.prevailingDirection}
               </span>
             </div>
@@ -532,10 +532,10 @@ export function WindRosePanel() {
               gap: '2px',
             }}
           >
-            <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
+            <span style={{ fontSize: '11px', color: 'var(--text-secondary, #64748b)' }}>
               {t('windCalmHours')}
             </span>
-            <span style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
+            <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
               {rose.calmPercent.toFixed(1)}%
             </span>
           </div>
@@ -562,7 +562,7 @@ export function WindRosePanel() {
             style={{
               padding: '30px 10px',
               color: 'var(--text-secondary, #64748b)',
-              fontSize: '0.78rem',
+              fontSize: '12px',
               textAlign: 'center',
             }}
           >
@@ -574,7 +574,7 @@ export function WindRosePanel() {
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <div
             style={{
-              fontSize: '0.68rem',
+              fontSize: '11px',
               fontWeight: 500,
               color: 'var(--text-secondary, #64748b)',
               textTransform: 'uppercase',
@@ -591,7 +591,7 @@ export function WindRosePanel() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '5px',
-                  fontSize: '0.68rem',
+                  fontSize: '11px',
                   color: 'var(--text-secondary, #475569)',
                 }}
               >
@@ -625,7 +625,7 @@ export function WindRosePanel() {
           border: '1px solid var(--border-subtle, #e2e8f0)',
           background: isMapOverlayOn ? 'var(--accent-subtle)' : 'var(--bg-muted, #f8fafc)',
           color: isMapOverlayOn ? 'var(--accent, #3b82f6)' : 'var(--text-primary, #0f172a)',
-          fontSize: '0.78rem',
+          fontSize: '12px',
           fontWeight: 500,
           cursor: 'pointer',
           transition: 'all 0.15s ease',
@@ -649,7 +649,7 @@ export function WindRosePanel() {
           border: '1px solid var(--border-subtle, #e2e8f0)',
           background: 'var(--bg-panel, #ffffff)',
           color: 'var(--text-primary, #0f172a)',
-          fontSize: '0.75rem',
+          fontSize: '12px',
           fontWeight: 500,
           cursor: loading ? 'not-allowed' : 'pointer',
           textAlign: 'center',
@@ -664,7 +664,7 @@ export function WindRosePanel() {
       <div
         data-testid="wind-disclaimer"
         style={{
-          fontSize: '0.68rem',
+          fontSize: '11px',
           color: 'var(--text-secondary, #64748b)',
           lineHeight: '1.4',
           padding: '6px 8px',

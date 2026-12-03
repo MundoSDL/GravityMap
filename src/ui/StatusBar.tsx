@@ -121,7 +121,7 @@ export function StatusBar() {
         style={{
           minWidth: '155px',
           textAlign: 'right',
-          fontSize: '0.72rem',
+          fontSize: '11px',
         }}
       >
         {coordsText}
@@ -132,7 +132,7 @@ export function StatusBar() {
         target="_blank"
         rel="noopener"
         data-testid="status-privacy-link"
-        style={{ fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}
+        style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}
       >
         {t('legalPrivacy')}
       </a>
@@ -141,7 +141,7 @@ export function StatusBar() {
       <div
         data-testid="status-attribution"
         style={{
-          fontSize: '0.7rem',
+          fontSize: '11px',
           color: 'var(--text-muted)',
           whiteSpace: 'nowrap',
           overflow: 'hidden',

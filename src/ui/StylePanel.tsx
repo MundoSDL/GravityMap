@@ -139,7 +139,7 @@ export function StylePanel() {
           borderRadius: '6px',
           background: 'var(--bg-muted)',
           border: '1px solid var(--border-subtle)',
-          fontSize: '0.75rem',
+          fontSize: '12px',
         }}
       >
         <span>
@@ -159,7 +159,7 @@ export function StylePanel() {
             border: '1px solid var(--border-strong)',
             background: 'var(--bg-surface)',
             color: 'var(--text-primary)',
-            fontSize: '0.72rem',
+            fontSize: '11px',
             fontWeight: 500,
             cursor: 'pointer',
           }}
@@ -192,10 +192,10 @@ export function StylePanel() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Layers size={14} style={{ color: 'var(--text-secondary)' }} />
             <div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 500 }}>
+              <div style={{ fontSize: '12px', fontWeight: 500 }}>
                 {t('styleDiagramMode')}
               </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>
+              <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
                 {t('styleDiagramModeHint')}
               </div>
             </div>
@@ -211,7 +211,7 @@ export function StylePanel() {
               border: '1px solid var(--border-strong)',
               background: isDiagram ? 'var(--accent)' : 'var(--bg-surface)',
               color: isDiagram ? 'var(--accent-contrast)' : 'var(--text-primary)',
-              fontSize: '0.72rem',
+              fontSize: '11px',
               fontWeight: 500,
               cursor: 'pointer',
             }}
@@ -238,13 +238,13 @@ export function StylePanel() {
               }}
             />
             <div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 500 }}>
+              <div style={{ fontSize: '12px', fontWeight: 500 }}>
                 {t('styleSolarColorTemp')}
               </div>
               <div
                 class="mono"
                 data-testid="solar-kelvin-badge"
-                style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}
+                style={{ fontSize: '11px', color: 'var(--text-secondary)' }}
               >
                 {atm.kelvin}K · {atm.phaseLabel}
               </div>
@@ -264,7 +264,7 @@ export function StylePanel() {
               border: '1px solid var(--border-strong)',
               background: solarEnabled ? 'var(--accent)' : 'var(--bg-surface)',
               color: solarEnabled ? 'var(--accent-contrast)' : 'var(--text-primary)',
-              fontSize: '0.72rem',
+              fontSize: '11px',
               fontWeight: 500,
               cursor: 'pointer',
             }}
@@ -290,7 +290,7 @@ export function StylePanel() {
       <div>
         <div
           style={{
-            fontSize: '0.72rem',
+            fontSize: '11px',
             fontWeight: 500,
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
@@ -344,7 +344,7 @@ export function StylePanel() {
               >
                 <div
                   style={{
-                    fontSize: '0.76rem',
+                    fontSize: '12px',
                     fontWeight: isSelected ? 500 : 500,
                     display: 'flex',
                     alignItems: 'center',
@@ -390,7 +390,7 @@ export function StylePanel() {
               display: 'flex',
               alignItems: 'center',
               gap: '5px',
-              fontSize: '0.72rem',
+              fontSize: '11px',
               fontWeight: 500,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
@@ -427,7 +427,7 @@ export function StylePanel() {
                   border: '1px solid var(--border-subtle)',
                   background: active ? 'var(--text-primary)' : 'var(--bg-muted)',
                   color: active ? 'var(--bg-surface)' : 'var(--text-secondary)',
-                  fontSize: '0.67rem',
+                  fontSize: '11px',
                   fontWeight: active ? 500 : 500,
                   cursor: 'pointer',
                 }}
@@ -476,7 +476,7 @@ export function StylePanel() {
               >
                 <span
                   style={{
-                    fontSize: '0.69rem',
+                    fontSize: '11px',
                     fontWeight: isSelected ? 500 : 500,
                     color: 'var(--text-primary)',
                     whiteSpace: 'nowrap',
@@ -524,7 +524,7 @@ export function StylePanel() {
               display: 'flex',
               alignItems: 'center',
               gap: '5px',
-              fontSize: '0.71rem',
+              fontSize: '11px',
               fontWeight: 500,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
@@ -559,7 +559,7 @@ export function StylePanel() {
                       : '1px solid var(--border-subtle)',
                     background: active ? 'var(--accent)' : 'var(--bg-surface)',
                     color: active ? 'var(--accent-contrast)' : 'var(--text-primary)',
-                    fontSize: '0.71rem',
+                    fontSize: '11px',
                     fontWeight: active ? 500 : 500,
                     cursor: 'pointer',
                   }}
@@ -585,7 +585,7 @@ export function StylePanel() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '5px',
-                fontSize: '0.71rem',
+                fontSize: '11px',
                 fontWeight: 500,
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
@@ -597,7 +597,7 @@ export function StylePanel() {
             </span>
             <span
               class="mono"
-              style={{ fontSize: '0.67rem', color: 'var(--text-secondary)' }}
+              style={{ fontSize: '11px', color: 'var(--text-secondary)' }}
             >
               {buildingStrokeMm}mm → {buildingStrokePx}px
             </span>
@@ -627,7 +627,7 @@ export function StylePanel() {
                       : '1px solid var(--border-subtle)',
                     background: active ? 'var(--accent)' : 'var(--bg-surface)',
                     color: active ? 'var(--accent-contrast)' : 'var(--text-primary)',
-                    fontSize: '0.7rem',
+                    fontSize: '11px',
                     fontWeight: active ? 500 : 500,
                     cursor: 'pointer',
                   }}
@@ -650,7 +650,7 @@ export function StylePanel() {
       >
         <div
           style={{
-            fontSize: '0.71rem',
+            fontSize: '11px',
             fontWeight: 500,
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
@@ -676,7 +676,7 @@ export function StylePanel() {
               border: '1px solid var(--border-subtle)',
               background: 'var(--bg-surface)',
               color: 'var(--text-primary)',
-              fontSize: '0.73rem',
+              fontSize: '12px',
               fontWeight: 500,
               cursor: 'pointer',
             }}
@@ -700,7 +700,7 @@ export function StylePanel() {
               border: '1px solid var(--border-subtle)',
               background: 'var(--bg-surface)',
               color: 'var(--text-primary)',
-              fontSize: '0.73rem',
+              fontSize: '12px',
               fontWeight: 500,
               cursor: 'pointer',
             }}
@@ -720,7 +720,7 @@ export function StylePanel() {
         {importError && (
           <div
             role="alert"
-            style={{ fontSize: '0.71rem', color: 'var(--danger)' }}
+            style={{ fontSize: '11px', color: 'var(--danger)' }}
           >
             {importError}
           </div>

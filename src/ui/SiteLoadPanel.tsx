@@ -95,7 +95,7 @@ export function SiteLoadPanel() {
                 background: 'var(--field)',
                 color: 'var(--fg)',
                 border: '1px solid var(--line)',
-                fontSize: '0.8rem',
+                fontSize: '12px',
                 fontWeight: 500,
               }}
             >
@@ -137,7 +137,7 @@ export function SiteLoadPanel() {
               borderRadius: '5px',
               background: 'var(--bg-muted)',
               border: '1px solid var(--border-subtle)',
-              fontSize: '0.71rem',
+              fontSize: '11px',
             }}
           >
             <label
@@ -163,7 +163,7 @@ export function SiteLoadPanel() {
                 border: '1px solid var(--border-strong)',
                 background: 'var(--bg-surface)',
                 color: 'var(--text-primary)',
-                fontSize: '0.71rem',
+                fontSize: '11px',
                 fontWeight: 500,
               }}
             >
@@ -191,7 +191,7 @@ export function SiteLoadPanel() {
             background: 'var(--danger-bg)',
             border: '1px solid var(--danger)',
             color: 'var(--danger)',
-            fontSize: '0.76rem',
+            fontSize: '12px',
             lineHeight: 1.4,
             marginBottom: '14px',
           }}
@@ -215,7 +215,7 @@ export function SiteLoadPanel() {
         >
           <div
             style={{
-              fontSize: '0.7rem',
+              fontSize: '11px',
               fontWeight: 500,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
@@ -264,7 +264,7 @@ export function SiteLoadPanel() {
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: '8px',
-                    fontSize: '0.78rem',
+                    fontSize: '12px',
                   }}
                 >
                   <div style={{ marginTop: '2px' }}>{icon}</div>
@@ -281,7 +281,7 @@ export function SiteLoadPanel() {
                       <div
                         class="mono"
                         style={{
-                          fontSize: '0.7rem',
+                          fontSize: '11px',
                           color:
                             step.status === 'error'
                               ? 'var(--danger)'
@@ -350,7 +350,7 @@ export function SiteLoadPanel() {
                 border: '1px dashed var(--border-strong)',
                 background: 'var(--bg-surface)',
                 color: 'var(--text-secondary)',
-                fontSize: '0.73rem',
+                fontSize: '11px',
                 fontWeight: 500,
                 cursor: 'pointer',
               }}
@@ -363,7 +363,7 @@ export function SiteLoadPanel() {
                 class="mono"
                 style={{
                   marginTop: '4px',
-                  fontSize: '0.68rem',
+                  fontSize: '11px',
                   color: 'var(--accent)',
                 }}
               >
@@ -376,7 +376,7 @@ export function SiteLoadPanel() {
                 class="mono"
                 style={{
                   marginTop: '4px',
-                  fontSize: '0.68rem',
+                  fontSize: '11px',
                   color: 'var(--text-secondary)',
                 }}
               >
@@ -403,7 +403,7 @@ export function SiteLoadPanel() {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              fontSize: '0.72rem',
+              fontSize: '11px',
               fontWeight: 500,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
@@ -418,7 +418,7 @@ export function SiteLoadPanel() {
           <div
             data-testid="height-source-summary-text"
             style={{
-              fontSize: '0.76rem',
+              fontSize: '12px',
               fontWeight: 500,
               color: 'var(--text-primary)',
               marginBottom: '8px',
@@ -482,7 +482,7 @@ export function SiteLoadPanel() {
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              fontSize: '0.67rem',
+              fontSize: '11px',
               color: 'var(--text-secondary)',
             }}
           >

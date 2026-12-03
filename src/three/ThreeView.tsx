@@ -886,7 +886,7 @@ export function ThreeView() {
                 alignItems: 'center',
                 gap: '4px',
                 padding: '0 8px',
-                fontSize: '0.72rem',
+                fontSize: '11px',
                 fontWeight: 500,
                 color: 'var(--text-secondary)',
               }}
@@ -913,7 +913,7 @@ export function ThreeView() {
                       ? 'var(--accent, #1d4ed8)'
                       : 'transparent',
                     color: isActive ? '#ffffff' : 'var(--text-primary, #18181b)',
-                    fontSize: '0.72rem',
+                    fontSize: '11px',
                     fontWeight: isActive ? 500 : 500,
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
@@ -938,7 +938,7 @@ export function ThreeView() {
                 background: 'rgba(254, 243, 199, 0.95)',
                 border: '1px solid #f59e0b',
                 color: '#92400e',
-                fontSize: '0.72rem',
+                fontSize: '11px',
                 fontWeight: 500,
                 width: 'fit-content',
               }}
@@ -971,7 +971,7 @@ export function ThreeView() {
               background: 'rgba(255, 255, 255, 0.92)',
               backdropFilter: 'blur(8px)',
               border: '1px solid var(--border-subtle, #e0e0dc)',
-              fontSize: '0.71rem',
+              fontSize: '11px',
               fontWeight: 500,
               color: 'var(--text-secondary)',
             }}
@@ -994,7 +994,7 @@ export function ThreeView() {
               border: '1px solid var(--border-subtle, #e0e0dc)',
               background: 'rgba(255, 255, 255, 0.92)',
               color: 'var(--text-primary)',
-              fontSize: '0.73rem',
+              fontSize: '12px',
               fontWeight: 500,
               cursor: 'pointer',
             }}
@@ -1018,7 +1018,7 @@ export function ThreeView() {
               border: '1px solid var(--border-subtle, #e0e0dc)',
               background: 'rgba(255, 255, 255, 0.92)',
               color: 'var(--text-primary)',
-              fontSize: '0.73rem',
+              fontSize: '12px',
               fontWeight: 500,
               cursor: 'pointer',
             }}
@@ -1042,7 +1042,7 @@ export function ThreeView() {
               border: '1px solid var(--accent, #1d4ed8)',
               background: 'var(--accent, #1d4ed8)',
               color: '#ffffff',
-              fontSize: '0.73rem',
+              fontSize: '12px',
               fontWeight: 500,
               cursor: 'pointer',
             }}
@@ -1071,7 +1071,7 @@ export function ThreeView() {
           background: 'rgba(15, 23, 42, 0.92)',
           backdropFilter: 'blur(8px)',
           color: '#f4f4f5',
-          fontSize: '0.72rem',
+          fontSize: '11px',
           pointerEvents: 'none',
         }}
       >
@@ -1123,7 +1123,7 @@ export function ThreeView() {
             <div
               style={{
                 fontWeight: 500,
-                fontSize: '0.92rem',
+                fontSize: '13px',
                 marginBottom: '6px',
                 color: 'var(--text-primary)',
               }}
@@ -1132,7 +1132,7 @@ export function ThreeView() {
             </div>
             <div
               style={{
-                fontSize: '0.78rem',
+                fontSize: '11px',
                 color: 'var(--text-secondary)',
                 lineHeight: 1.5,
               }}

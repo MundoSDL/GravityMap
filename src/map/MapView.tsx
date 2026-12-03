@@ -1280,7 +1280,7 @@ export function MapView() {
               borderRadius: '6px',
               background: 'var(--map-card-fg)',
               color: 'var(--map-card)',
-              fontSize: '0.75rem',
+              fontSize: '12px',
               fontWeight: 500,
               boxShadow: '0 4px 12px rgba(0, 0, 0, 0.18)',
             }}

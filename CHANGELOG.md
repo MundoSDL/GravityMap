@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.2 — Even spacing in the boundary tools
+
+- The Circle · Rectangle · Polygon · Edit switch in the Site section had equal-width boxes, so short labels floated in wide boxes and "Rectangle" was squeezed against its edges. Each label now has the same space to its box edges, in English, German and Arabic, and uses the panel's 12 px text like the switch below it.
+
 ## v0.6.1 — Even text sizes in the panels
 
 - The tools in the right panel (terrain, sun study, wind rose, diagram styles) and the dialogs used text sizes meant for a 16 px base. Since the v0.2.17 restyle set the base to 12 px, these sizes rendered at 8–11 px in about twenty different sizes.

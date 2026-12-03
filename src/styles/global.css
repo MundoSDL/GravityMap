@@ -1012,18 +1012,20 @@ code,
   color: var(--muted);
 }
 
+/* Each tool keeps the same inner padding and the spare width is shared equally, so the gap
+   between a label and its box edges is the same for every tool, in every language. */
 .draw-tools {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
   width: 100%;
 }
 
 .draw-tools button {
   display: inline-flex;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 0 4px;
+  padding: 0 8px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1070,7 +1072,6 @@ code,
 
 .draw-tools button {
   white-space: nowrap;
-  font-size: 11px;
 }
 
 .draw-tools svg {

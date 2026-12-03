@@ -377,7 +377,7 @@ export const DE: TranslationDict = {
   copyDebugInfoBtn: 'Diagnosedaten kopieren',
   debugCopiedMsg: 'Diagnosedaten (JSON) in die Zwischenablage kopiert.',
   copiedShort: 'Kopiert!',
-  brandVersion: 'v1.0',
+  brandVersion: 'v{version}',
   metricBoxTitle: 'Exakte Größe',
   metricBoxWidth: 'Breite (m)',
   metricBoxHeight: 'Tiefe (m)',

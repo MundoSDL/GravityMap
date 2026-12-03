@@ -5,6 +5,7 @@ import type { GeocodingResult } from '../data/geocoder';
 import { projectName, flyToLocation, hydrateProjectFromStorage } from '../state/project';
 import { importUserParcelsIntoSite } from '../data/site-loader';
 import { t } from '../i18n/index';
+import { version as appVersion } from '../../package.json';
 import { downloadCurrentProjectFile } from '../storage/project-file';
 import { SearchBar } from '../ui/SearchBar';
 import { DrawToolbar } from '../ui/DrawToolbar';
@@ -120,7 +121,7 @@ export function App() {
           </svg>
           <span class="brand-name">GravityMap</span>
           <span class="brand-badge" title={t('brandSubtitle')}>
-            {t('brandVersion')}
+            {t('brandVersion', { version: appVersion })}
           </span>
           <span class="brand-place" data-testid="project-name" title={projectName.value}>
             {projectName.value}

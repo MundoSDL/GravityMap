@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.18 — Phase 9: real version in the top bar
+
+- The badge next to "GravityMap" shows the app's version from `package.json` (now "v0.2.18") instead of a fixed "v1.0". It updates on its own with each release.
+
 ## v0.2.17 — Phase 9: Gamut Panel UI look
 
 - The app now uses Gamut Panel UI, the base of the GravityMap UI design system:

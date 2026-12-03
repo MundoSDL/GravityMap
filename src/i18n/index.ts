@@ -377,7 +377,7 @@ const EN = {
   copyDebugInfoBtn: 'Copy Debug Info',
   debugCopiedMsg: 'Debug diagnostics JSON copied to clipboard.',
   copiedShort: 'Copied!',
-  brandVersion: 'v1.0',
+  brandVersion: 'v{version}',
   metricBoxTitle: 'Exact size',
   metricBoxWidth: 'Width (m)',
   metricBoxHeight: 'Depth (m)',

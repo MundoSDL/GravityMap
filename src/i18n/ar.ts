@@ -370,7 +370,7 @@ export const AR: TranslationDict = {
   copyDebugInfoBtn: 'نسخ معلومات التشخيص',
   debugCopiedMsg: 'تم نسخ بيانات التشخيص إلى الحافظة.',
   copiedShort: 'تم النسخ!',
-  brandVersion: 'v1.0',
+  brandVersion: 'v{version}',
   metricBoxTitle: 'الأبعاد الدقيقة',
   metricBoxWidth: 'العرض (م)',
   metricBoxHeight: 'العمق (م)',

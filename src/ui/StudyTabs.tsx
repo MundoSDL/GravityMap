@@ -16,6 +16,7 @@ import { SunStudyPanel } from './SunStudyPanel';
 import { WindRosePanel } from './WindRosePanel';
 import { openExportDialog } from './export-dialog-state';
 import { LazyPanel } from './LazyPanel';
+import { SavedViewsPanel, ViewsPanel } from './ViewsPanel';
 import { PLANNED_TABS, STUDY_TABS, studyTab, type StudyTabId } from './workspace-state';
 
 const loadMetricsPanel = () => import('./analysis/MetricsPanel').then((m) => m.MetricsPanel);
@@ -66,7 +67,6 @@ const TAB_LABEL: Record<StudyTabId, TranslationKey> = {
 const PLANNED_TEXT: Partial<Record<StudyTabId, TranslationKey>> = {
   section: 'plannedSection',
   explode: 'plannedExplode',
-  views: 'plannedViews',
   fabricate: 'plannedFabricate',
 };
 
@@ -239,6 +239,15 @@ export function StudyTabs() {
         </Section>
         <Section title="sectionKeyFigures">
           <KeyFigures />
+        </Section>
+      </TabPanel>
+
+      <TabPanel id="views">
+        <Section title="sectionCameraPresets">
+          <ViewsPanel />
+        </Section>
+        <Section title="sectionSavedViews">
+          <SavedViewsPanel />
         </Section>
       </TabPanel>
 

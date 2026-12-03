@@ -26,9 +26,11 @@ import { StatusBar } from '../ui/StatusBar';
 import { AppNoticeBanner, showAppNotice } from '../ui/app-notice';
 import { MapView } from '../map/MapView';
 import { installTourOffer, tourMode } from '../ui/tour/tour-state';
+import { viewMode as viewModeSignal, type ViewMode } from '../ui/workspace-state';
 
 export function App() {
-  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
+  const viewMode = viewModeSignal.value;
+  const setViewMode = (mode: ViewMode) => (viewModeSignal.value = mode);
   const [ThreeViewComponent, setThreeViewComponent] = useState<ComponentType | null>(null);
   const [ExportDialogComponent, setExportDialogComponent] = useState<ComponentType | null>(null);
   const exportDialogOpen = isExportDialogOpen.value;

@@ -118,7 +118,7 @@ function getFirstExistingLayer(
   return undefined;
 }
 
-function upsertGeoJSONSource(
+export function upsertGeoJSONSource(
   map: maplibregl.Map,
   sourceId: string,
   features: GeoJSON.Feature[],
@@ -131,7 +131,17 @@ function upsertGeoJSONSource(
   const existing = map.getSource(sourceId) as
     | maplibregl.GeoJSONSource
     | undefined;
+  let sent = lastSent.get(map);
+  if (!sent) {
+    sent = new Map();
+    lastSent.set(map, sent);
+  }
+  // Every sync sends every source, and a shadow update syncs often (the time slider). Re-sending
+  // unchanged data makes MapLibre re-tile it, and big overlays (noise and sky view grids) then
+  // hold up the new shadows, so skip a source whose features are the very same as last time.
+  const key = features.length > 0 ? features : EMPTY_FEATURE_COLLECTION;
   if (existing) {
+    if (sent.get(sourceId) === key) return;
     existing.setData(data);
   } else {
     map.addSource(sourceId, {
@@ -139,7 +149,11 @@ function upsertGeoJSONSource(
       data,
     });
   }
+  sent.set(sourceId, key);
 }
+
+/** What each map's GeoJSON sources were last given, by source id. */
+const lastSent = new WeakMap<maplibregl.Map, Map<string, unknown>>();
 
 function setLayerVisibility(
   map: maplibregl.Map,

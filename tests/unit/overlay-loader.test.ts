@@ -100,3 +100,25 @@ describe('overlay loader', () => {
     expect(sent.layers.building[0]!.properties.height_m).toBe(24);
   });
 });
+
+describe('overlay loader and shadow updates', () => {
+  it('does not work overlays out again when only analysis results change', async () => {
+    const { windPetalData } = await import('../../src/data/overlay-loader');
+    noiseMap.mockReset().mockResolvedValue(EMPTY);
+    noiseMapVisible.value = true;
+    await settle();
+    await settle();
+    const calls = noiseMap.mock.calls.length;
+    const petals = windPetalData.value;
+
+    // What a shadow result does: a new siteModel with the same site and buildings.
+    for (let i = 0; i < 5; i++) {
+      siteModel.value = { ...siteModel.value!, analysis: { ...siteModel.value!.analysis } };
+    }
+    await settle();
+    await settle();
+    expect(noiseMap).toHaveBeenCalledTimes(calls);
+    expect(noiseMapData.value).toEqual(EMPTY);
+    expect(windPetalData.value).toBe(petals);
+  });
+});

@@ -85,7 +85,8 @@ function tools() {
 }
 
 function siteInput() {
-  const m = siteModel.value;
+  // peek: the effects follow siteKey, not every siteModel write (a shadow update writes one).
+  const m = siteModel.peek();
   if (!m) return null;
   return {
     boundary: m.boundary,
@@ -145,18 +146,24 @@ function keepFresh<T>(
  * depend on them, so a height override (or a project file that brings overrides) works them out
  * again. Keyed on what is sent, so it can never run ahead of the model.
  */
-const siteKey = () => {
-  const m = siteModel.value;
-  if (!m) return null;
+const siteId = computed(() => siteModel.value?.id ?? null);
+const siteBuildings = computed(() => siteModel.value?.layers.building ?? null);
+const siteKeyValue = computed(() => {
+  const id = siteId.value;
+  const buildings = siteBuildings.value;
+  if (id === null || !buildings) return null;
   // FNV-1a over every building's id and height: a short key that changes with any height.
   let h = 0x811c9dc5;
-  for (const f of m.layers.building) {
+  for (const f of buildings) {
     const p = f.properties as { id?: string; height_m?: number } | null;
     const part = `${p?.id ?? ''}:${p?.height_m ?? ''},`;
     for (let i = 0; i < part.length; i++) h = Math.imul(h ^ part.charCodeAt(i), 0x01000193);
   }
-  return `${m.id}|${m.layers.building.length}|${(h >>> 0).toString(36)}`;
-};
+  return `${id}|${buildings.length}|${(h >>> 0).toString(36)}`;
+});
+// Computed, so it is worked out once per change of site or buildings, not on every siteModel
+// write (shadow results land in siteModel.analysis), and the effects below don't re-run for those.
+const siteKey = () => siteKeyValue.value;
 
 keepFresh('noise', noiseMapVisible, noiseMapData, siteKey, async (input) =>
   (await tools()).noiseMap(input),
@@ -175,12 +182,18 @@ keepFresh(
   async (input) => (await tools()).facadeSunMap(input, sunDateIso.value),
 );
 
+// The site's shape alone, so the petals aren't rebuilt when only analysis results change.
+const siteBoundary = computed(() => siteModel.value?.boundary ?? null);
+const siteOrigin = computed(() => siteModel.value?.origin ?? null);
+
 /** Wind rose petals round the site, drawn at about the size of the site. */
 export const windPetalData = computed<GeoJSON.FeatureCollection | null>(() => {
   const rose = windRoseResult.value;
-  const m = siteModel.value;
-  if (!rose || !m) return null;
-  const ring = m.boundary.geometry.coordinates[0] ?? [];
+  const boundary = siteBoundary.value;
+  const origin = siteOrigin.value;
+  if (!rose || !boundary || !origin) return null;
+  const m = { origin };
+  const ring = boundary.geometry.coordinates[0] ?? [];
   if (ring.length === 0) return null;
   const pts = ring.map(([lon, lat]) => wgs84ToLocalMeters(lon ?? 0, lat ?? 0, m.origin));
   const xs = pts.map((p) => p[0]);

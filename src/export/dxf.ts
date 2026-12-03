@@ -3,6 +3,7 @@ import { wgs84ToLocalMeters } from '../geo/projection';
 import type { SiteModel } from '../model/types';
 import type { StylePreset, StyledLayerId } from '../style/types';
 import { computeSiteLocalBounds } from './svg';
+import { hexToAci } from './overlays';
 import {
   getCombinedAttribution,
   getPaperDimensionsMm,
@@ -62,6 +63,8 @@ function sanitizeDxfAscii(text: string): string {
     .replace(/·/g, '|')
     .replace(/—/g, '-')
     .replace(/–/g, '-')
+    .replace(/[→←]/g, 'to')
+    .replace(/²/g, '2')
     .replace(/[^\x20-\x7E]/g, '');
 }
 
@@ -252,8 +255,17 @@ export function serializeSiteToDxfString(
   // LAYER Table
   pushGroup(lines, 0, 'TABLE');
   pushGroup(lines, 2, 'LAYER');
-  pushGroup(lines, 70, DXF_CAD_LAYERS.length);
-  for (const layerSpec of DXF_CAD_LAYERS) {
+  const overlays = (extras?.overlays ?? []).filter((o) => o.features.length > 0);
+  const layerTable: Array<{ name: string; colorIndex: number; lineType: string }> = [
+    ...DXF_CAD_LAYERS,
+    ...overlays.map((o) => ({
+      name: o.dxfLayer,
+      colorIndex: hexToAci(o.features[0]!.properties.color),
+      lineType: 'CONTINUOUS',
+    })),
+  ];
+  pushGroup(lines, 70, layerTable.length);
+  for (const layerSpec of layerTable) {
     pushGroup(lines, 0, 'LAYER');
     pushGroup(lines, 2, layerSpec.name);
     pushGroup(lines, 70, 0);
@@ -368,6 +380,30 @@ export function serializeSiteToDxfString(
     }
   }
 
+  // Analysis overlays that are on: each its own layer, each entity coloured as on the map.
+  for (const overlay of overlays) {
+    for (const feature of overlay.features) {
+      const color = hexToAci(feature.properties.color);
+      const geom = feature.geometry;
+      const polys =
+        geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
+      for (const poly of polys) {
+        for (const ring of poly) {
+          emitPolylineEntity(lines, overlay.dxfLayer, toLocalVertices(ring, 0), true, 0, color);
+        }
+      }
+      const paths =
+        geom.type === 'LineString'
+          ? [geom.coordinates]
+          : geom.type === 'MultiLineString'
+            ? geom.coordinates
+            : [];
+      for (const path of paths) {
+        emitPolylineEntity(lines, overlay.dxfLayer, toLocalVertices(path, 0), false, 0, color);
+      }
+    }
+  }
+
   // Site Boundary polyline on SITE_BOUNDARY layer
   const boundaryRings = model.boundary.geometry.coordinates ?? [];
   for (const ring of boundaryRings) {
@@ -411,6 +447,17 @@ export function serializeSiteToDxfString(
     2.0,
     `Attribution: ${attributionRaw}`,
   );
+  overlays.forEach((overlay, i) => {
+    emitTextEntity(
+      lines,
+      '_INFO',
+      infoX,
+      infoBaseY - 12 - i * 3.5,
+      0,
+      2.0,
+      `${overlay.dxfLayer}: ${overlay.label} - ${overlay.legend}`,
+    );
+  });
 
   pushGroup(lines, 0, 'ENDSEC');
   pushGroup(lines, 0, 'EOF');

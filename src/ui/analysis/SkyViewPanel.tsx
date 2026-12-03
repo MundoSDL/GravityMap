@@ -2,27 +2,18 @@
 // Sky view factor (Phase 10), computed in a worker from the loaded buildings. Loaded when its
 // section is first opened; runs when the user asks.
 import { signal } from '@preact/signals';
-import * as Comlink from 'comlink';
 import type { SkyViewResult } from '../../analysis/sky-view';
 import { skyViewNote } from '../../analysis/tool-notes';
 import { siteModel } from '../../data/site-loader';
 import { currentLocale, t, type TranslationKey } from '../../i18n/index';
-import type { SkyViewWorkerApi } from '../../workers/sky-view.worker';
 import { DesignNote } from '../DesignNote';
 import { siteLocal } from './site-local';
+import { toolsWorker as worker } from './tools-worker';
 
 const result = signal<SkyViewResult | null>(null);
 const resultFor = signal<string | null>(null);
 const running = signal(false);
 const failed = signal(false);
-
-let remote: Comlink.Remote<SkyViewWorkerApi> | null = null;
-function worker(): Comlink.Remote<SkyViewWorkerApi> {
-  remote ??= Comlink.wrap<SkyViewWorkerApi>(
-    new Worker(new URL('../../workers/sky-view.worker.ts', import.meta.url), { type: 'module' }),
-  );
-  return remote;
-}
 
 async function run(): Promise<void> {
   const s = siteLocal.value;

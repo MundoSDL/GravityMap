@@ -28,6 +28,12 @@ export const SHADOWS_LINE_LAYER_ID = 'gravitymap-layer-shadows-line';
 export const COMPARE_SHADOWS_SOURCE_ID = 'gravitymap-source-shadows-compare';
 export const COMPARE_SHADOWS_LAYER_ID = 'gravitymap-layer-shadows-compare';
 export const COMPARE_SHADOWS_FILL_LAYER_ID = 'gravitymap-layer-shadows-compare-fill';
+/** Phase 10: walkshed streets, coloured by walking time (5 / 10 / 15 minutes). */
+export const WALKSHED_SOURCE_ID = 'gravitymap-source-walkshed';
+export const WALKSHED_LAYER_ID = 'gravitymap-layer-walkshed';
+/** Clay, apricot and a muted brown: each reads on both the light and the dark basemaps. */
+export const WALKSHED_COLORS = ['#c9572e', '#e8a07a', '#9a7b6c'] as const;
+const WALKSHED_WIDTHS = [5, 3.5, 2.5] as const;
 const COMPARE_SHADOW_COLOR = '#c9572e'; // --mark-clay
 
 export const SUNPATH_LINES_SOURCE_ID = 'gravitymap-source-sunpath-lines';
@@ -51,6 +57,8 @@ export interface SyncAnalysisLayersOptions {
   origin: SiteModel['origin'] | null;
   /** Shadows at the comparison time (Phase 10), or null when the comparison is off. */
   compareShadows?: SunAnalysis['shadows'] | null;
+  /** Walkshed streets (Phase 10), or null when hidden. */
+  walkshed?: GeoJSON.FeatureCollection<GeoJSON.LineString, { band: number }> | null;
 }
 
 function getFirstExistingLayer(
@@ -308,6 +316,46 @@ export function syncAnalysisMapLayers(
     );
     setLayerVisibility(map, COMPARE_SHADOWS_LAYER_ID, compareVisible);
 
+    // 2c. Walkshed streets
+    const walkVisible = !!options.walkshed;
+    upsertGeoJSONSource(
+      map,
+      WALKSHED_SOURCE_ID,
+      walkVisible ? (options.walkshed!.features as GeoJSON.Feature[]) : [],
+    );
+    ensureLayer(
+      map,
+      {
+        id: WALKSHED_LAYER_ID,
+        type: 'line',
+        source: WALKSHED_SOURCE_ID,
+        layout: { visibility: walkVisible ? 'visible' : 'none', 'line-cap': 'round' },
+        paint: {
+          'line-color': [
+            'match',
+            ['get', 'band'],
+            0,
+            WALKSHED_COLORS[0],
+            1,
+            WALKSHED_COLORS[1],
+            WALKSHED_COLORS[2],
+          ],
+          'line-width': [
+            'match',
+            ['get', 'band'],
+            0,
+            WALKSHED_WIDTHS[0],
+            1,
+            WALKSHED_WIDTHS[1],
+            WALKSHED_WIDTHS[2],
+          ],
+          'line-opacity': 0.9,
+        },
+      },
+      shadowsBeforeId,
+    );
+    setLayerVisibility(map, WALKSHED_LAYER_ID, walkVisible);
+
     // -------------------------------------------------------------------------
     // 3. On-Map Stereographic Sun Path Overlay (lines + markers)
     // -------------------------------------------------------------------------
@@ -428,6 +476,7 @@ export function removeAnalysisMapLayers(map: maplibregl.Map): void {
   const layerIds = [
     SUNPATH_MARKERS_LAYER_ID,
     SUNPATH_LINES_LAYER_ID,
+    WALKSHED_LAYER_ID,
     COMPARE_SHADOWS_LAYER_ID,
     COMPARE_SHADOWS_FILL_LAYER_ID,
     SHADOWS_LINE_LAYER_ID,
@@ -443,6 +492,7 @@ export function removeAnalysisMapLayers(map: maplibregl.Map): void {
   const sourceIds = [
     SUNPATH_MARKERS_SOURCE_ID,
     SUNPATH_LINES_SOURCE_ID,
+    WALKSHED_SOURCE_ID,
     COMPARE_SHADOWS_SOURCE_ID,
     SHADOWS_SOURCE_ID,
     SUNHOURS_SOURCE_ID,

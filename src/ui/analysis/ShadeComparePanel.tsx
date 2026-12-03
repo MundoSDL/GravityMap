@@ -4,7 +4,6 @@
 // at the two times. Loaded when its section is first opened.
 import { signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import * as Comlink from 'comlink';
 import type { ShadeComparison, ShadeProfile, SunAt } from '../../analysis/shade-profile';
 import { computeSolarPosition, localTimeToUtcDate } from '../../analysis/sun';
 import { clock, shadeNote } from '../../analysis/tool-notes';
@@ -16,23 +15,15 @@ import {
 } from '../../data/analysis-loader';
 import { siteModel } from '../../data/site-loader';
 import { t, type TranslationKey } from '../../i18n/index';
-import type { SkyViewWorkerApi } from '../../workers/sky-view.worker';
 import { DesignNote } from '../DesignNote';
 import { siteLocal } from './site-local';
+import { toolsWorker as worker } from './tools-worker';
 
 const profile = signal<ShadeProfile | null>(null);
 const profileKey = signal<string | null>(null);
 const comparison = signal<ShadeComparison | null>(null);
 const comparisonKey = signal<string | null>(null);
 const failed = signal(false);
-
-let remote: Comlink.Remote<SkyViewWorkerApi> | null = null;
-function worker(): Comlink.Remote<SkyViewWorkerApi> {
-  remote ??= Comlink.wrap<SkyViewWorkerApi>(
-    new Worker(new URL('../../workers/sky-view.worker.ts', import.meta.url), { type: 'module' }),
-  );
-  return remote;
-}
 
 function sunAt(dateIso: string, minutes: number, lat: number, lon: number): SunAt {
   const [y, m, d] = dateIso.split('-').map(Number);

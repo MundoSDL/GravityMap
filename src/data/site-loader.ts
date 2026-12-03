@@ -126,6 +126,17 @@ function getOrCreateWorker(): Comlink.Remote<DataWorkerApi> | null {
   }
 }
 
+/** Overture streets within `radius_m` of a point (Phase 10 walkshed), via the data worker. */
+export async function loadStreetsAround(
+  lon: number,
+  lat: number,
+  radius_m: number,
+): ReturnType<DataWorkerModule['loadStreetsAround']> {
+  const remote = getOrCreateWorker();
+  if (remote) return remote.loadStreetsAround(lon, lat, radius_m);
+  return (await loadDirectModule()).loadStreetsAround(lon, lat, radius_m);
+}
+
 /**
  * Aborts any in-flight site loading job and resets loading state.
  */

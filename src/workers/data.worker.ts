@@ -456,8 +456,29 @@ export async function loadSiteData(
 
 export const loadSiteDataDirect = loadSiteData;
 
+/**
+ * Phase 10 walkshed: Overture streets and paths in a box around a point, beyond the site's
+ * context buffer. Uses the same cached transportation tiles as a site load.
+ */
+export async function loadStreetsAround(
+  lon: number,
+  lat: number,
+  radius_m: number,
+): Promise<Array<GeoJSON.Feature<GeoJSON.LineString | GeoJSON.MultiLineString, RoadProps>>> {
+  const dLat = radius_m / 111_320;
+  const dLon = radius_m / (111_320 * Math.cos((lat * Math.PI) / 180));
+  const bbox: [number, number, number, number] = [lon - dLon, lat - dLat, lon + dLon, lat + dLat];
+  const raw = await fetchArchiveTiles('transportation', bbox, 14, ['segment'], () => false);
+  const segments = deduplicateFeaturesById(stitchLineFragments(raw['segment'] ?? []));
+  return normalizeOvertureTransportation(segments).filter(
+    (f: GeoJSON.Feature<GeoJSON.LineString | GeoJSON.MultiLineString, RoadProps>) =>
+      f.properties.layer === 'road',
+  );
+}
+
 export const workerApi = {
   loadSiteData,
+  loadStreetsAround,
   cancelJob,
 };
 

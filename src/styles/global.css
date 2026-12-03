@@ -1274,3 +1274,12 @@ code,
   opacity: 1;
 }
 
+
+.walk-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+}

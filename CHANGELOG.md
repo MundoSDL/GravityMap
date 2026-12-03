@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.0 — Phase 10: traffic noise and walkshed
+
+- Two new tools in the Analysis tab, each loaded when you open it:
+  - **Traffic noise:** a first estimate of road noise on open ground from the class of each loaded road: the mean, the range, the loudest kind of road, and how much ground is quiet (below 55 dB(A)), moderate or loud (65 dB(A) and above). No traffic counts, and buildings, walls and rail are not counted; the panel says so.
+  - **Walkshed:** the streets and paths you can walk along from the middle of the site in 5, 10 and 15 minutes, drawn on the map in three colours, with the length of street in each. It fetches the streets within 1.4 km and works the routes out in the browser; no routing server. If those streets cannot be fetched, it uses the site's own streets and marks cut-short figures with ≥.
+- Design notes: where to put quiet rooms and gardens, and how much street lies within a short walk (or that the middle of the site needs a path).
+- New text is in English, German and Arabic.
+
 ## v0.5.0 — Phase 10: shade through the day
 
 - New tool in the Analysis tab, **Shade through the day** (its code loads when you open it):

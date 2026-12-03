@@ -3,7 +3,10 @@
 // the wind panel, which is part of the first download, does not pull in the tools' code.
 import type { DesignNote } from './design-notes';
 import { FACADE_LABELS, type FacadeRose } from './facade-radiation';
+import type { TranslationKey } from '../i18n/index';
+import { NOISE_QUIET, type NoiseResult } from './noise';
 import type { ShadeProfile } from './shade-profile';
+import type { WalkshedResult } from './walkshed';
 import { SVF_ENCLOSED, SVF_OPEN, type SkyViewResult } from './sky-view';
 
 /** Facade rose note: the sunniest and the dimmest wall directions on the chosen day. */
@@ -59,4 +62,47 @@ export function shadeNote(p: ShadeProfile): DesignNote | null {
 export function clock(minutes: number): string {
   const m = ((Math.round(minutes) % 1440) + 1440) % 1440;
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/** Above this share of open ground in a band, the note speaks about that band. */
+export const NOISE_SHARE_NOTABLE = 0.25;
+
+/** Translation key for the name of a road class that makes traffic noise. */
+export function roadClassKey(cls: string): TranslationKey {
+  const known = ['motorway', 'primary', 'secondary', 'tertiary', 'residential', 'service', 'tram'];
+  const name = known.includes(cls) ? cls : 'other';
+  return `roadClass_${name}` as TranslationKey;
+}
+
+/** Noise note by how much open ground is loud (65 dB(A) and above) or moderate (55–65). */
+export function noiseNote(r: NoiseResult): DesignNote | null {
+  if (r.points === 0) return null;
+  if (r.bands.loud >= NOISE_SHARE_NOTABLE) {
+    return { key: 'noteNoiseLoud', params: { loud: Math.round(r.bands.loud * 100) } };
+  }
+  if (r.bands.loud + r.bands.moderate >= NOISE_SHARE_NOTABLE) {
+    return {
+      key: 'noteNoiseModerate',
+      params: { share: Math.round((r.bands.loud + r.bands.moderate) * 100), quiet: NOISE_QUIET },
+    };
+  }
+  return { key: 'noteNoiseQuiet' };
+}
+
+/** Beyond this straight-line distance the site centre lacks a nearby street or path, metres. */
+export const WALK_ACCESS_FAR_M = 50;
+
+/** Walkshed note: a missing link to the street, else the streets within 5 and 10 minutes. */
+export function walkNote(r: WalkshedResult): DesignNote {
+  if (r.accessM > WALK_ACCESS_FAR_M) {
+    return { key: 'noteWalkAccess', params: { m: Math.round(r.accessM) } };
+  }
+  if (r.cutBand === 0) return { key: 'noteWalkCut' };
+  return {
+    key: 'noteWalk',
+    params: {
+      km5: ((r.lengthM[0] ?? 0) / 1000).toFixed(1),
+      km10: ((r.lengthM[1] ?? 0) / 1000).toFixed(1),
+    },
+  };
 }

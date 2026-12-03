@@ -22,6 +22,8 @@ const loadMetricsPanel = () => import('./analysis/MetricsPanel').then((m) => m.M
 const loadFacadePanel = () =>
   import('./analysis/FacadeRadiationPanel').then((m) => m.FacadeRadiationPanel);
 const loadSkyViewPanel = () => import('./analysis/SkyViewPanel').then((m) => m.SkyViewPanel);
+const loadNoisePanel = () => import('./analysis/NoisePanel').then((m) => m.NoisePanel);
+const loadWalkshedPanel = () => import('./analysis/WalkshedPanel').then((m) => m.WalkshedPanel);
 const loadShadePanel = () =>
   import('./analysis/ShadeComparePanel').then((m) => m.ShadeComparePanel);
 
@@ -227,6 +229,8 @@ export function StudyTabs() {
         <ToolSection id="shade" title="sectionShadeCompare" load={loadShadePanel} />
         <ToolSection id="facade" title="sectionFacadeRadiation" load={loadFacadePanel} />
         <ToolSection id="sky-view" title="sectionSkyView" load={loadSkyViewPanel} />
+        <ToolSection id="noise" title="sectionNoise" load={loadNoisePanel} />
+        <ToolSection id="walkshed" title="sectionWalkshed" load={loadWalkshedPanel} />
       </TabPanel>
 
       <TabPanel id="metrics">

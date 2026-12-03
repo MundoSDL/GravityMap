@@ -54,6 +54,8 @@ export const windRoseResult = signal<WindRose | null>(null);
 /** Phase 10 shadow comparison: a second time on the same day (minutes), null when off. */
 export const compareTimeMinutes = signal<number | null>(null);
 export const compareShadows = signal<SunAnalysis['shadows'] | null>(null);
+/** Phase 10 walkshed streets (WGS84 lines with a `band` 0/1/2 for 5/10/15 min), null when hidden. */
+export const walkshedLines = signal<GeoJSON.FeatureCollection<GeoJSON.LineString, { band: number }> | null>(null);
 
 export const isLoadingShadows = signal<boolean>(false);
 export const isLoadingSunHours = signal<boolean>(false);
@@ -547,6 +549,7 @@ effect(() => {
     windRoseResult.value = null;
     solarPosition.value = null;
     compareShadows.value = null;
+    walkshedLines.value = null;
     abortShadows();
     abortSunHours();
     return;
@@ -571,6 +574,7 @@ effect(() => {
     if (compareTimeMinutes.value !== null) void refreshCompareShadows();
 
     if (siteChanged) {
+      walkshedLines.value = null;
       void refreshWindRoseForCurrentSite();
       if (sunHoursVisible.value) {
         void computeSiteSunHours();

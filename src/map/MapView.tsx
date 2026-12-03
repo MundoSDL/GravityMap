@@ -48,6 +48,7 @@ import {
   sunPathOverlayVisible,
   sunAnalysisResult,
   compareShadows,
+  walkshedLines,
   sunHoursBands,
   sunPathDiagram,
 } from '../data/analysis-loader';
@@ -469,6 +470,7 @@ export function MapView() {
         sunPathDiagram: sunPathDiagram.value,
         origin: siteModel.value?.origin ?? null,
         compareShadows: compareShadows.value,
+        walkshed: walkshedLines.value,
       });
 
       const draw = new TerraDraw({
@@ -1064,6 +1066,7 @@ export function MapView() {
         sunPathDiagram: sunPathDiagram.value,
         origin: siteModel.value?.origin ?? null,
         compareShadows: compareShadows.value,
+        walkshed: walkshedLines.value,
       });
     });
 

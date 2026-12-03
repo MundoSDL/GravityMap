@@ -4,13 +4,15 @@
 // in the site-tools worker the first time their layer is switched on, then kept per site (and
 // per date for facade sunlight). Overlays that need a choice first (a second time for the shadow
 // comparison, a walk for the walkshed) open their tool instead.
-import { computed, effect, signal } from '@preact/signals';
+import { computed, effect, signal, type Signal } from '@preact/signals';
 import { windPetals } from '../analysis/map-overlays';
 import { localMetersToWgs84, wgs84ToLocalMeters } from '../geo/projection';
 import type { OverlayLayerId } from '../state/layers';
 import { openToolRequest, openStudyTab } from '../ui/workspace-state';
 import {
   compareShadows,
+  isLoadingWind,
+  refreshWindRoseForCurrentSite,
   shadowsVisible,
   sunDateIso,
   sunHoursVisible,
@@ -53,12 +55,28 @@ export const facadeSunData = signal<WallCollection | null>(null);
 /** Overlays being worked out now. */
 export const overlayBusy = signal<ReadonlySet<OverlayLayerId>>(new Set());
 
-function setBusy(id: OverlayLayerId, busy: boolean): void {
-  const next = new Set(overlayBusy.value);
-  if (busy) next.add(id);
+/** Overlays whose last calculation failed; their row offers a retry. */
+export const overlayFailed = signal<ReadonlySet<OverlayLayerId>>(new Set());
+
+function setIn(
+  set: Signal<ReadonlySet<OverlayLayerId>>,
+  id: OverlayLayerId,
+  on: boolean,
+): void {
+  // peek: this runs inside effects, which must not subscribe to the sets they write.
+  if (set.peek().has(id) === on) return;
+  const next = new Set(set.peek());
+  if (on) next.add(id);
   else next.delete(id);
-  overlayBusy.value = next;
+  set.value = next;
 }
+
+function setBusy(id: OverlayLayerId, busy: boolean): void {
+  setIn(overlayBusy, id, busy);
+}
+
+/** Bumped by a retry so the overlay's calculation runs again. */
+const retryTick = signal(0);
 
 let workerPromise: Promise<typeof import('../ui/analysis/tools-worker')> | null = null;
 function tools() {
@@ -86,10 +104,19 @@ function keepFresh<T>(
 ): void {
   let doneFor: string | null = null;
   let running: string | null = null;
+  let failedFor: string | null = null;
+  let seenTick = retryTick.peek();
   effect(() => {
     const key = keyOf();
+    const tick = retryTick.value;
+    if (tick !== seenTick) {
+      seenTick = tick;
+      failedFor = null;
+      setIn(overlayFailed, id, false);
+    }
+    if (key !== failedFor) setIn(overlayFailed, id, false);
     if (key !== doneFor && data.value !== null && key !== running) data.value = null;
-    if (!visible.value || !key || key === doneFor || key === running) return;
+    if (!visible.value || !key || key === doneFor || key === running || key === failedFor) return;
     const input = siteInput();
     if (!input) return;
     running = key;
@@ -100,7 +127,12 @@ function keepFresh<T>(
         doneFor = key;
         data.value = result;
       })
-      .catch((err: unknown) => console.error(`Map overlay ${id} failed`, err))
+      .catch((err: unknown) => {
+        console.error(`Map overlay ${id} failed`, err);
+        if (running !== key) return;
+        failedFor = key;
+        setIn(overlayFailed, id, true);
+      })
       .finally(() => {
         if (running === key) running = null;
         setBusy(id, false);
@@ -108,7 +140,23 @@ function keepFresh<T>(
   });
 }
 
-const siteKey = () => siteModel.value?.id ?? null;
+/**
+ * The site and the building heights the worker receives: noise, sky view and facade sunlight all
+ * depend on them, so a height override (or a project file that brings overrides) works them out
+ * again. Keyed on what is sent, so it can never run ahead of the model.
+ */
+const siteKey = () => {
+  const m = siteModel.value;
+  if (!m) return null;
+  // FNV-1a over every building's id and height: a short key that changes with any height.
+  let h = 0x811c9dc5;
+  for (const f of m.layers.building) {
+    const p = f.properties as { id?: string; height_m?: number } | null;
+    const part = `${p?.id ?? ''}:${p?.height_m ?? ''},`;
+    for (let i = 0; i < part.length; i++) h = Math.imul(h ^ part.charCodeAt(i), 0x01000193);
+  }
+  return `${m.id}|${m.layers.building.length}|${(h >>> 0).toString(36)}`;
+};
 
 keepFresh('noise', noiseMapVisible, noiseMapData, siteKey, async (input) =>
   (await tools()).noiseMap(input),
@@ -120,7 +168,10 @@ keepFresh(
   'facade-sun',
   facadeSunVisible,
   facadeSunData,
-  () => (siteModel.value ? `${siteModel.value.id}|${sunDateIso.value}` : null),
+  () => {
+    const key = siteKey();
+    return key ? `${key}|${sunDateIso.value}` : null;
+  },
   async (input) => (await tools()).facadeSunMap(input, sunDateIso.value),
 );
 
@@ -163,6 +214,31 @@ export const windPetalData = computed<GeoJSON.FeatureCollection | null>(() => {
   }
   return { type: 'FeatureCollection', features };
 });
+
+/** The wind rose comes from Open-Meteo with the site; its row shows that load. */
+// A wind load that ended without a rose failed; a later load that brings one clears it.
+let windWasLoading = false;
+let windLoadFailed = false;
+effect(() => {
+  const loading = isLoadingWind.value;
+  const rose = windRoseResult.value;
+  if (windWasLoading && !loading) windLoadFailed = rose === null;
+  if (rose !== null || siteModel.value === null) windLoadFailed = false;
+  windWasLoading = loading;
+  const on = windMapOverlayVisible.value && siteModel.value !== null;
+  setBusy('wind', on && loading);
+  setIn(overlayFailed, 'wind', on && !loading && windLoadFailed);
+});
+
+/** Works out a failed overlay again. */
+export function retryOverlay(id: OverlayLayerId): void {
+  setIn(overlayFailed, id, false);
+  if (id === 'wind') {
+    void refreshWindRoseForCurrentSite();
+    return;
+  }
+  retryTick.value += 1;
+}
 
 /** Analysis tool sections that set up an overlay which needs a choice first. */
 const TOOL_OF: Partial<Record<OverlayLayerId, string>> = {

@@ -9,10 +9,23 @@ import {
   setBuildingHeightOverride,
 } from '../data/site-loader';
 import type { BuildingUse, HeightSource } from '../model/types';
+import { t, type TranslationKey } from '../i18n/index';
+
+const USE_LABEL: Record<BuildingUse, TranslationKey> = {
+  residential: 'useResidential',
+  commercial: 'useCommercial',
+  industrial: 'useIndustrial',
+  public: 'usePublic',
+  religious: 'useReligious',
+  education: 'useEducation',
+  transport: 'useTransport',
+  agricultural: 'useAgricultural',
+  other: 'useOther',
+  unknown: 'useUnknown',
+};
 
 function formatUseLabel(use?: BuildingUse): string {
-  if (!use || use === 'unknown') return 'Unspecified Use';
-  return use.charAt(0).toUpperCase() + use.slice(1);
+  return t(USE_LABEL[use ?? 'unknown'] ?? 'useUnknown');
 }
 
 function getHeightSourceBadge(source: HeightSource, isOverridden: boolean): {
@@ -22,21 +35,21 @@ function getHeightSourceBadge(source: HeightSource, isOverridden: boolean): {
 } {
   if (isOverridden) {
     return {
-      label: 'user override',
+      label: t('hsUserOverride'),
       bg: '#dbeafe',
       color: '#1e40af',
     };
   }
   switch (source) {
     case 'measured':
-      return { label: 'measured', bg: '#dcfce7', color: '#166534' };
+      return { label: t('hsMeasured'), bg: '#dcfce7', color: '#166534' };
     case 'floors':
-      return { label: 'from floors', bg: '#e0f2fe', color: '#075985' };
+      return { label: t('hsFloors'), bg: '#e0f2fe', color: '#075985' };
     case 'class_default':
-      return { label: 'class default', bg: '#fef3c7', color: '#92400e' };
+      return { label: t('hsClassDefault'), bg: '#fef3c7', color: '#92400e' };
     case 'global_default':
     default:
-      return { label: '9m default', bg: '#f3f4f6', color: '#4b5563' };
+      return { label: t('hsGlobalDefault'), bg: '#f3f4f6', color: '#4b5563' };
   }
 }
 
@@ -69,13 +82,13 @@ export function BuildingHoverTooltip() {
         color: '#f4f4f5',
         boxShadow: '0 4px 12px rgba(0, 0, 0, 0.22)',
         border: '1px solid rgba(255, 255, 255, 0.12)',
-        fontSize: '0.75rem',
+        fontSize: '12px',
         lineHeight: 1.4,
       }}
     >
       <div
         style={{
-          fontWeight: 600,
+          fontWeight: 500,
           color: '#ffffff',
           marginBottom: '4px',
           whiteSpace: 'nowrap',
@@ -95,26 +108,26 @@ export function BuildingHoverTooltip() {
           marginBottom: '3px',
         }}
       >
-        <span style={{ color: '#a1a1aa' }}>Height</span>
+        <span style={{ color: '#a1a1aa' }}>{t('inspHeight')}</span>
         <span
           class="mono"
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: '5px',
-            fontWeight: 600,
+            fontWeight: 500,
             color: '#ffffff',
           }}
         >
           <span>{props.height_m.toFixed(1)} m</span>
           <span
             style={{
-              fontSize: '0.64rem',
+              fontSize: '11px',
               padding: '1px 5px',
               borderRadius: '3px',
               background: badge.bg,
               color: badge.color,
-              fontWeight: 600,
+              fontWeight: 500,
             }}
           >
             {badge.label}
@@ -130,7 +143,7 @@ export function BuildingHoverTooltip() {
             marginBottom: '2px',
           }}
         >
-          <span style={{ color: '#a1a1aa' }}>Floors</span>
+          <span style={{ color: '#a1a1aa' }}>{t('inspFloors')}</span>
           <span class="mono">{props.floors}</span>
         </div>
       )}
@@ -143,7 +156,7 @@ export function BuildingHoverTooltip() {
             marginBottom: '2px',
           }}
         >
-          <span style={{ color: '#a1a1aa' }}>Use</span>
+          <span style={{ color: '#a1a1aa' }}>{t('inspUse')}</span>
           <span>{formatUseLabel(props.use)}</span>
         </div>
       )}
@@ -155,11 +168,11 @@ export function BuildingHoverTooltip() {
           marginTop: '4px',
           paddingTop: '4px',
           borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-          fontSize: '0.68rem',
+          fontSize: '11px',
           color: '#a1a1aa',
         }}
       >
-        <span>Source</span>
+        <span>{t('inspSource')}</span>
         <span class="mono">Overture / OSM</span>
       </div>
     </div>
@@ -213,7 +226,7 @@ export function BuildingInspectorCard() {
         background: 'var(--bg-muted)',
         border: '1px solid var(--accent)',
         marginBottom: '16px',
-        fontSize: '0.8rem',
+        fontSize: '12px',
       }}
     >
       <div
@@ -229,20 +242,20 @@ export function BuildingInspectorCard() {
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            fontWeight: 600,
+            fontWeight: 500,
             color: 'var(--accent)',
-            fontSize: '0.76rem',
+            fontSize: '11px',
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
           }}
         >
           <Building2 size={14} />
-          <span>Selected Building</span>
+          <span>{t('inspSelected')}</span>
         </span>
         <button
           type="button"
           data-testid="close-building-inspector-btn"
-          aria-label="Deselect building"
+          aria-label={t('inspDeselect')}
           onClick={() => {
             selectedBuildingId.value = null;
           }}
@@ -271,18 +284,18 @@ export function BuildingInspectorCard() {
       >
         {props.name && (
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: 'var(--text-secondary)' }}>Name</span>
-            <span style={{ fontWeight: 600 }}>{props.name}</span>
+            <span style={{ color: 'var(--text-secondary)' }}>{t('inspName')}</span>
+            <span style={{ fontWeight: 500 }}>{props.name}</span>
           </div>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ color: 'var(--text-secondary)' }}>Use</span>
+          <span style={{ color: 'var(--text-secondary)' }}>{t('inspUse')}</span>
           <span style={{ fontWeight: 500 }}>{formatUseLabel(props.use)}</span>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ color: 'var(--text-secondary)' }}>Height</span>
+          <span style={{ color: 'var(--text-secondary)' }}>{t('inspHeight')}</span>
           <span
             class="mono"
             data-testid="inspector-building-height"
@@ -290,19 +303,19 @@ export function BuildingInspectorCard() {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              fontWeight: 600,
+              fontWeight: 500,
             }}
           >
             <span>{props.height_m.toFixed(1)} m</span>
             <span
               data-testid="inspector-height-source-badge"
               style={{
-                fontSize: '0.66rem',
+                fontSize: '11px',
                 padding: '1px 5px',
                 borderRadius: '3px',
                 background: badge.bg,
                 color: badge.color,
-                fontWeight: 600,
+                fontWeight: 500,
               }}
             >
               {badge.label}
@@ -312,7 +325,7 @@ export function BuildingInspectorCard() {
 
         {props.floors !== undefined && (
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: 'var(--text-secondary)' }}>Floors</span>
+            <span style={{ color: 'var(--text-secondary)' }}>{t('inspFloors')}</span>
             <span class="mono">{props.floors}</span>
           </div>
         )}
@@ -323,7 +336,7 @@ export function BuildingInspectorCard() {
             class="mono"
             title={props.id}
             style={{
-              fontSize: '0.7rem',
+              fontSize: '11px',
               color: 'var(--text-muted)',
               maxWidth: '170px',
               overflow: 'hidden',
@@ -348,13 +361,13 @@ export function BuildingInspectorCard() {
           htmlFor="building-height-override-input"
           style={{
             display: 'block',
-            fontSize: '0.72rem',
-            fontWeight: 600,
+            fontSize: '11px',
+            fontWeight: 500,
             color: 'var(--text-secondary)',
             marginBottom: '6px',
           }}
         >
-          Override Building Height (m)
+          {t('inspOverrideLabel')}
         </label>
         <div style={{ display: 'flex', gap: '6px', marginBottom: '6px' }}>
           <input
@@ -377,7 +390,7 @@ export function BuildingInspectorCard() {
               border: '1px solid var(--border-strong)',
               background: 'var(--bg-surface)',
               color: 'var(--text-primary)',
-              fontSize: '0.8rem',
+              fontSize: '12px',
             }}
           />
           <button
@@ -392,13 +405,13 @@ export function BuildingInspectorCard() {
               border: 'none',
               background: 'var(--accent)',
               color: '#ffffff',
-              fontSize: '0.76rem',
-              fontWeight: 600,
+              fontSize: '12px',
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
             <Check size={13} />
-            <span>Apply Override</span>
+            <span>{t('inspApply')}</span>
           </button>
         </div>
 
@@ -418,12 +431,12 @@ export function BuildingInspectorCard() {
               border: '1px solid var(--border-subtle)',
               background: 'var(--bg-surface)',
               color: 'var(--text-secondary)',
-              fontSize: '0.74rem',
+              fontSize: '11px',
               cursor: 'pointer',
             }}
           >
             <RotateCcw size={12} />
-            <span>Reset to Default</span>
+            <span>{t('inspResetDefault')}</span>
           </button>
         )}
       </form>

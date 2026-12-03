@@ -1,7 +1,6 @@
 // src/ui/SunStudyPanel.tsx
 import {
   AlertCircle,
-  Clock,
   Compass,
   Download,
   Eye,
@@ -11,17 +10,13 @@ import {
   Sun,
   SunMedium,
 } from 'lucide-preact';
-import type { SolarPresetId, SunPathDiagramData, SunPathTrack } from '../analysis/sun';
+import type { SunPathDiagramData, SunPathTrack } from '../analysis/sun';
 import {
   analysisError,
-  applySolarPreset,
   computeSiteSunHours,
   isLoadingShadows,
   isLoadingSunHours,
   refreshShadowsForCurrentSite,
-  setSunDateIso,
-  setSunTimeMinutes,
-  setSunTimeToSolarNoon,
   shadowsVisible,
   solarPosition,
   sunDateIso,
@@ -29,33 +24,20 @@ import {
   sunHoursVisible,
   sunPathDiagram,
   sunPathOverlayVisible,
-  sunTimeMinutes,
   toggleShadows,
   toggleSunHours,
   toggleSunPathOverlay,
 } from '../data/analysis-loader';
-import { t, type TranslationKey } from '../i18n/index';
-
-const PRESET_BUTTONS: Array<{
-  id: SolarPresetId;
-  labelKey: TranslationKey;
-  monthDay: string;
-  titleKey: TranslationKey;
-}> = [
-  { id: 'spring_equinox', labelKey: 'sunDateMar20', monthDay: '03-20', titleKey: 'sunSpringEquinox' },
-  { id: 'summer_solstice', labelKey: 'sunDateJun21', monthDay: '06-21', titleKey: 'sunSummerSolstice' },
-  { id: 'autumn_equinox', labelKey: 'sunDateSep22', monthDay: '09-22', titleKey: 'sunAutumnEquinox' },
-  { id: 'winter_solstice', labelKey: 'sunDateDec21', monthDay: '12-21', titleKey: 'sunWinterSolstice' },
-];
+import { t } from '../i18n/index';
 
 const SUN_HOURS_COLOR_RAMP = [
-  { hours: '0h', color: '#312e81' },
-  { hours: '0.5h', color: '#1d4ed8' },
-  { hours: '2h', color: '#0284c7' },
-  { hours: '4h', color: '#14b8a6' },
+  { hours: '0h', color: 'var(--fg)' },
+  { hours: '0.5h', color: 'var(--mark-text)' },
+  { hours: '2h', color: 'var(--mark-text)' },
+  { hours: '4h', color: 'var(--ok-text)' },
   { hours: '6h', color: '#facc15' },
-  { hours: '8h', color: '#f59e0b' },
-  { hours: '10h+', color: '#ea580c' },
+  { hours: '8h', color: 'var(--warn-text)' },
+  { hours: '10h+', color: 'var(--warn-text)' },
 ];
 
 const CARDINAL_DIRECTIONS = [
@@ -69,12 +51,6 @@ function getCardinal(deg: number): string {
   const norm = (((deg % 360) + 360) % 360);
   const idx = Math.round(norm / 22.5) % 16;
   return CARDINAL_DIRECTIONS[idx] ?? 'N';
-}
-
-function formatMinutes(mins: number): string {
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
 }
 
 /**
@@ -157,7 +133,7 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
         cy={cy}
         r={R}
         fill="#fafafa"
-        stroke="#94a3b8"
+        stroke="var(--border-strong)"
         stroke-width="1.2"
       />
 
@@ -172,7 +148,7 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
               cy={cy}
               r={rRing}
               fill="none"
-              stroke="#e2e8f0"
+              stroke="var(--line)"
               stroke-dasharray="2,3"
               stroke-width="0.8"
             />
@@ -180,7 +156,7 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
               x={cx + 3}
               y={cy - rRing + 8}
               font-size="7"
-              fill="#94a3b8"
+              fill="var(--muted)"
               font-family="system-ui, sans-serif"
             >
               {altDeg}°
@@ -190,8 +166,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
       })}
 
       {/* 3. Radial Cardinal Axis Lines */}
-      <line x1={cx} y1={cy - R} x2={cx} y2={cy + R} stroke="#f1f5f9" stroke-width="0.75" />
-      <line x1={cx - R} y1={cy} x2={cx + R} y2={cy} stroke="#f1f5f9" stroke-width="0.75" />
+      <line x1={cx} y1={cy - R} x2={cx} y2={cy + R} stroke="var(--line)" stroke-width="0.75" />
+      <line x1={cx - R} y1={cy} x2={cx + R} y2={cy} stroke="var(--line)" stroke-width="0.75" />
 
       {/* 4. Solstice & Equinox Reference Solar Tracks */}
       {/* Summer Solstice (Jun 21) - warm gold */}
@@ -214,7 +190,7 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
       <path
         d={buildPathD(diagram.tracks.winterSolstice)}
         fill="none"
-        stroke="#64748b"
+        stroke="var(--border-strong)"
         stroke-width="1.2"
         stroke-dasharray="3,2"
       />
@@ -275,8 +251,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
           y={cy + 4}
           text-anchor="middle"
           font-size="8"
-          font-weight="600"
-          fill="#94a3b8"
+          font-weight="500"
+          fill="var(--muted)"
           font-family="system-ui, sans-serif"
         >
           {t('sunBelowHorizonDiagram')}
@@ -289,8 +265,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
         y={12}
         text-anchor="middle"
         font-size="9"
-        font-weight="700"
-        fill="#0f172a"
+        font-weight="500"
+        fill="var(--fg)"
         font-family="system-ui, sans-serif"
       >
         N
@@ -300,8 +276,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
         y={size - 3}
         text-anchor="middle"
         font-size="9"
-        font-weight="600"
-        fill="#64748b"
+        font-weight="500"
+        fill="var(--muted)"
         font-family="system-ui, sans-serif"
       >
         S
@@ -311,8 +287,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
         y={cy + 3}
         text-anchor="end"
         font-size="9"
-        font-weight="600"
-        fill="#64748b"
+        font-weight="500"
+        fill="var(--muted)"
         font-family="system-ui, sans-serif"
       >
         E
@@ -322,8 +298,8 @@ function SunPathSvgDiagram({ diagram }: { diagram: SunPathDiagramData }) {
         y={cy + 3}
         text-anchor="start"
         font-size="9"
-        font-weight="600"
-        fill="#64748b"
+        font-weight="500"
+        fill="var(--muted)"
         font-family="system-ui, sans-serif"
       >
         W
@@ -337,7 +313,6 @@ export function SunStudyPanel() {
   const isSunHoursOn = sunHoursVisible.value;
   const isSunPathOn = sunPathOverlayVisible.value;
   const currentDateIso = sunDateIso.value;
-  const currentMinutes = sunTimeMinutes.value;
   const solPos = solarPosition.value;
   const diagram = sunPathDiagram.value;
   const loading = isLoadingShadows.value || isLoadingSunHours.value;
@@ -365,7 +340,7 @@ export function SunStudyPanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Sun size={18} style={{ color: 'var(--accent, #f59e0b)' }} />
-          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{t('sunHeading')}</span>
+          <span style={{ fontWeight: 500, fontSize: '13px' }}>{t('sunHeading')}</span>
         </div>
         {loading && (
           <div
@@ -374,7 +349,7 @@ export function SunStudyPanel() {
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              fontSize: '0.72rem',
+              fontSize: '11px',
               color: 'var(--accent, #f59e0b)',
             }}
           >
@@ -391,10 +366,10 @@ export function SunStudyPanel() {
           style={{
             padding: '8px 10px',
             borderRadius: '6px',
-            background: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#991b1b',
-            fontSize: '0.75rem',
+            background: 'var(--danger-bg)',
+            border: '1px solid var(--danger)',
+            color: 'var(--danger)',
+            fontSize: '12px',
             display: 'flex',
             alignItems: 'flex-start',
             gap: '6px',
@@ -404,201 +379,6 @@ export function SunStudyPanel() {
           <span>{errorMsg}</span>
         </div>
       )}
-
-      {/* 2. Date Picker & Solstice/Equinox Presets Card */}
-      <div
-        style={{
-          background: 'var(--bg-muted, #f8fafc)',
-          border: '1px solid var(--border-subtle, #e2e8f0)',
-          borderRadius: '6px',
-          padding: '10px 12px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            fontSize: '0.74rem',
-            fontWeight: 600,
-            color: 'var(--text-secondary, #64748b)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-          }}
-        >
-          <span>{t('sunDateSeason')}</span>
-          <span style={{ fontSize: '0.72rem', fontWeight: 500, color: 'var(--text-secondary, #64748b)' }}>
-            {timezone}
-          </span>
-        </div>
-
-        <input
-          type="date"
-          value={currentDateIso}
-          onChange={(e) => setSunDateIso(e.currentTarget.value)}
-          style={{
-            padding: '6px 8px',
-            borderRadius: '4px',
-            border: '1px solid var(--border-subtle, #cbd5e1)',
-            background: 'var(--bg-panel, #ffffff)',
-            fontSize: '0.8rem',
-            color: 'var(--text-primary, #0f172a)',
-            fontFamily: 'inherit',
-          }}
-        />
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
-          {PRESET_BUTTONS.map((p) => {
-            const isActive = currentDateIso.endsWith(p.monthDay);
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => applySolarPreset(p.id)}
-                title={t(p.titleKey)}
-                style={{
-                  padding: '5px 2px',
-                  borderRadius: '4px',
-                  border: isActive
-                    ? '1px solid var(--accent, #f59e0b)'
-                    : '1px solid var(--border-subtle, #e2e8f0)',
-                  background: isActive ? '#fef3c7' : 'var(--bg-panel, #ffffff)',
-                  color: isActive ? '#b45309' : 'var(--text-primary, #0f172a)',
-                  fontWeight: isActive ? 600 : 500,
-                  fontSize: '0.72rem',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                }}
-              >
-                {t(p.labelKey)}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 3. Live Time Slider (05:00 to 21:00) */}
-      <div
-        style={{
-          background: 'var(--bg-muted, #f8fafc)',
-          border: '1px solid var(--border-subtle, #e2e8f0)',
-          borderRadius: '6px',
-          padding: '10px 12px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.74rem',
-              fontWeight: 600,
-              color: 'var(--text-secondary, #64748b)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-            }}
-          >
-            <Clock size={13} />
-            <span>{t('sunTimeOfDay')}</span>
-          </div>
-          <span
-            data-testid="sun-time-badge"
-            style={{
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              padding: '2px 8px',
-              borderRadius: '4px',
-              background: '#fef3c7',
-              color: '#b45309',
-              fontFamily: 'monospace',
-            }}
-          >
-            {formatMinutes(currentMinutes)}
-          </span>
-        </div>
-
-        <input
-          type="range"
-          min={300}
-          max={1260}
-          step={5}
-          value={currentMinutes}
-          onInput={(e) => setSunTimeMinutes(Number(e.currentTarget.value))}
-          style={{ width: '100%', cursor: 'pointer', accentColor: 'var(--accent, #f59e0b)' }}
-        />
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
-          <button
-            type="button"
-            onClick={() => setSunTimeMinutes(9 * 60)}
-            style={{
-              padding: '4px 2px',
-              fontSize: '0.7rem',
-              border: '1px solid var(--border-subtle, #e2e8f0)',
-              borderRadius: '4px',
-              background: currentMinutes === 9 * 60 ? '#fef3c7' : 'var(--bg-panel, #ffffff)',
-              color: currentMinutes === 9 * 60 ? '#b45309' : 'inherit',
-              cursor: 'pointer',
-            }}
-          >
-            09:00
-          </button>
-          <button
-            type="button"
-            onClick={() => setSunTimeMinutes(12 * 60)}
-            style={{
-              padding: '4px 2px',
-              fontSize: '0.7rem',
-              border: '1px solid var(--border-subtle, #e2e8f0)',
-              borderRadius: '4px',
-              background: currentMinutes === 12 * 60 ? '#fef3c7' : 'var(--bg-panel, #ffffff)',
-              color: currentMinutes === 12 * 60 ? '#b45309' : 'inherit',
-              cursor: 'pointer',
-            }}
-          >
-            12:00
-          </button>
-          <button
-            type="button"
-            onClick={() => setSunTimeMinutes(15 * 60)}
-            style={{
-              padding: '4px 2px',
-              fontSize: '0.7rem',
-              border: '1px solid var(--border-subtle, #e2e8f0)',
-              borderRadius: '4px',
-              background: currentMinutes === 15 * 60 ? '#fef3c7' : 'var(--bg-panel, #ffffff)',
-              color: currentMinutes === 15 * 60 ? '#b45309' : 'inherit',
-              cursor: 'pointer',
-            }}
-          >
-            15:00
-          </button>
-          <button
-            type="button"
-            onClick={setSunTimeToSolarNoon}
-            title={t('sunSolarNoonTitle')}
-            style={{
-              padding: '4px 2px',
-              fontSize: '0.7rem',
-              fontWeight: 600,
-              border: '1px solid var(--border-subtle, #e2e8f0)',
-              borderRadius: '4px',
-              background: 'var(--bg-panel, #ffffff)',
-              color: '#d97706',
-              cursor: 'pointer',
-            }}
-          >
-            {t('sunSolarNoon')}
-          </button>
-        </div>
-      </div>
 
       {/* 4. Solar Telemetry Card (Altitude, Bearing, Timezone, 10m Shadow) */}
       <div
@@ -620,12 +400,12 @@ export function SunStudyPanel() {
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
+          <span style={{ fontSize: '11px', color: 'var(--text-secondary, #64748b)' }}>
             {t('sunAltitude')}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <SunMedium size={14} style={{ color: isDaylight ? '#f59e0b' : '#94a3b8' }} />
-            <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
+            <SunMedium size={14} style={{ color: isDaylight ? 'var(--warn-text)' : 'var(--muted)' }} />
+            <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
               {isDaylight ? `${altitudeDeg.toFixed(1)}°` : `${altitudeDeg.toFixed(1)}°`}
             </span>
           </div>
@@ -642,12 +422,12 @@ export function SunStudyPanel() {
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
+          <span style={{ fontSize: '11px', color: 'var(--text-secondary, #64748b)' }}>
             {t('sunBearing')}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Compass size={14} style={{ color: 'var(--accent, #f59e0b)' }} />
-            <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary, #0f172a)' }}>
+            <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary, #0f172a)' }}>
               {bearingDeg.toFixed(1)}° {getCardinal(bearingDeg)}
             </span>
           </div>
@@ -664,13 +444,13 @@ export function SunStudyPanel() {
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
+          <span style={{ fontSize: '11px', color: 'var(--text-secondary, #64748b)' }}>
             {t('sunTimezone')}
           </span>
           <span
             style={{
-              fontSize: '0.78rem',
-              fontWeight: 600,
+              fontSize: '12px',
+              fontWeight: 500,
               color: 'var(--text-primary, #0f172a)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
@@ -692,14 +472,14 @@ export function SunStudyPanel() {
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary, #64748b)' }}>
+          <span style={{ fontSize: '11px', color: 'var(--text-secondary, #64748b)' }}>
             {t('sunShadow10m')}
           </span>
           <span
             style={{
-              fontSize: '0.85rem',
-              fontWeight: 700,
-              color: isDaylight ? 'var(--text-primary, #0f172a)' : '#94a3b8',
+              fontSize: '13px',
+              fontWeight: 500,
+              color: isDaylight ? 'var(--text-primary, #0f172a)' : 'var(--muted)',
             }}
           >
             {isDaylight ? `${shadowLen10m.toFixed(1)} m` : t('sunBelowHorizon')}
@@ -724,8 +504,8 @@ export function SunStudyPanel() {
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            fontSize: '0.74rem',
-            fontWeight: 600,
+            fontSize: '11px',
+            fontWeight: 500,
             color: 'var(--text-secondary, #64748b)',
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
@@ -746,9 +526,9 @@ export function SunStudyPanel() {
             padding: '6px 8px',
             borderRadius: '4px',
             border: '1px solid var(--border-subtle, #e2e8f0)',
-            background: isShadowsOn ? '#f8fafc' : 'var(--bg-panel, #ffffff)',
+            background: isShadowsOn ? 'var(--bg-muted)' : 'var(--bg-panel, #ffffff)',
             color: 'var(--text-primary, #0f172a)',
-            fontSize: '0.76rem',
+            fontSize: '12px',
             cursor: 'pointer',
           }}
         >
@@ -756,7 +536,7 @@ export function SunStudyPanel() {
           {isShadowsOn ? (
             <Eye size={15} style={{ color: 'var(--accent, #f59e0b)' }} />
           ) : (
-            <EyeOff size={15} style={{ color: '#94a3b8' }} />
+            <EyeOff size={15} style={{ color: 'var(--muted)' }} />
           )}
         </button>
 
@@ -772,9 +552,9 @@ export function SunStudyPanel() {
               padding: '6px 8px',
               borderRadius: '4px',
               border: '1px solid var(--border-subtle, #e2e8f0)',
-              background: isSunHoursOn ? '#f8fafc' : 'var(--bg-panel, #ffffff)',
+              background: isSunHoursOn ? 'var(--bg-muted)' : 'var(--bg-panel, #ffffff)',
               color: 'var(--text-primary, #0f172a)',
-              fontSize: '0.76rem',
+              fontSize: '12px',
               cursor: 'pointer',
             }}
           >
@@ -782,7 +562,7 @@ export function SunStudyPanel() {
             {isSunHoursOn ? (
               <Eye size={15} style={{ color: 'var(--accent, #f59e0b)' }} />
             ) : (
-              <EyeOff size={15} style={{ color: '#94a3b8' }} />
+              <EyeOff size={15} style={{ color: 'var(--muted)' }} />
             )}
           </button>
 
@@ -793,7 +573,7 @@ export function SunStudyPanel() {
                 flexDirection: 'column',
                 gap: '6px',
                 padding: '6px 8px',
-                background: '#ffffff',
+                background: 'var(--bg-surface)',
                 border: '1px solid var(--border-subtle, #e2e8f0)',
                 borderRadius: '4px',
               }}
@@ -808,7 +588,7 @@ export function SunStudyPanel() {
                   />
                 ))}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', color: '#64748b' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--muted)' }}>
                 <span>0h</span>
                 <span>2h</span>
                 <span>4h</span>
@@ -826,8 +606,8 @@ export function SunStudyPanel() {
                   borderRadius: '4px',
                   border: '1px solid var(--border-subtle, #cbd5e1)',
                   background: 'var(--bg-muted, #f8fafc)',
-                  fontSize: '0.7rem',
-                  fontWeight: 600,
+                  fontSize: '11px',
+                  fontWeight: 500,
                   cursor: isLoadingSunHours.value ? 'not-allowed' : 'pointer',
                 }}
               >
@@ -852,9 +632,9 @@ export function SunStudyPanel() {
             padding: '6px 8px',
             borderRadius: '4px',
             border: '1px solid var(--border-subtle, #e2e8f0)',
-            background: isSunPathOn ? '#f8fafc' : 'var(--bg-panel, #ffffff)',
+            background: isSunPathOn ? 'var(--bg-muted)' : 'var(--bg-panel, #ffffff)',
             color: 'var(--text-primary, #0f172a)',
-            fontSize: '0.76rem',
+            fontSize: '12px',
             cursor: 'pointer',
           }}
         >
@@ -862,7 +642,7 @@ export function SunStudyPanel() {
           {isSunPathOn ? (
             <Eye size={15} style={{ color: 'var(--accent, #f59e0b)' }} />
           ) : (
-            <EyeOff size={15} style={{ color: '#94a3b8' }} />
+            <EyeOff size={15} style={{ color: 'var(--muted)' }} />
           )}
         </button>
       </div>
@@ -890,8 +670,8 @@ export function SunStudyPanel() {
         >
           <span
             style={{
-              fontSize: '0.74rem',
-              fontWeight: 600,
+              fontSize: '11px',
+              fontWeight: 500,
               color: 'var(--text-secondary, #64748b)',
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
@@ -911,8 +691,8 @@ export function SunStudyPanel() {
               borderRadius: '4px',
               border: '1px solid var(--border-subtle, #cbd5e1)',
               background: 'var(--bg-panel, #ffffff)',
-              fontSize: '0.68rem',
-              fontWeight: 600,
+              fontSize: '11px',
+              fontWeight: 500,
               color: 'var(--text-primary, #0f172a)',
               cursor: 'pointer',
             }}
@@ -929,7 +709,7 @@ export function SunStudyPanel() {
             style={{
               padding: '30px 10px',
               color: 'var(--text-secondary, #64748b)',
-              fontSize: '0.78rem',
+              fontSize: '12px',
               textAlign: 'center',
             }}
           >
@@ -938,21 +718,21 @@ export function SunStudyPanel() {
         )}
 
         {/* Legend for tracks */}
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', fontSize: '0.66rem', color: '#64748b' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', fontSize: '11px', color: 'var(--muted)' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ width: '8px', height: '2px', background: '#f59e0b' }} />
+            <span style={{ width: '8px', height: '2px', background: 'var(--warn)' }} />
             <span>{t('sunDateJun21')}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ width: '8px', height: '2px', background: '#10b981' }} />
+            <span style={{ width: '8px', height: '2px', background: 'var(--ok)' }} />
             <span>{t('sunLegendEquinox')}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ width: '8px', height: '2px', background: '#64748b' }} />
+            <span style={{ width: '8px', height: '2px', background: 'var(--muted)' }} />
             <span>{t('sunDateDec21')}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ width: '8px', height: '2px', background: '#ea580c' }} />
+            <span style={{ width: '8px', height: '2px', background: 'var(--warn)' }} />
             <span>{t('sunLegendActiveDate')}</span>
           </span>
         </div>
@@ -969,7 +749,7 @@ export function SunStudyPanel() {
           border: '1px solid var(--border-subtle, #e2e8f0)',
           background: 'var(--bg-panel, #ffffff)',
           color: 'var(--text-primary, #0f172a)',
-          fontSize: '0.75rem',
+          fontSize: '12px',
           fontWeight: 500,
           cursor: isLoadingShadows.value ? 'not-allowed' : 'pointer',
           textAlign: 'center',

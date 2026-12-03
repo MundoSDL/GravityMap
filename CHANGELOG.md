@@ -1,0 +1,206 @@
+# Changelog
+
+## 0.6.3
+
+### Fixed
+- Section, Explode, Views, Fabricate and Report tabs now open with an uppercase section title and the same top spacing as the other tabs, as in the redesign, instead of text pressed against the tab bar.
+
+## v0.6.2 — Even spacing in the boundary tools
+
+- The Circle · Rectangle · Polygon · Edit switch in the Site section had equal-width boxes, so short labels floated in wide boxes and "Rectangle" was squeezed against its edges. Each label now has the same space to its box edges, in English, German and Arabic, and uses the panel's 12 px text like the switch below it.
+
+## v0.6.1 — Even text sizes in the panels
+
+- The tools in the right panel (terrain, sun study, wind rose, diagram styles) and the dialogs used text sizes meant for a 16 px base. Since the v0.2.17 restyle set the base to 12 px, these sizes rendered at 8–11 px in about twenty different sizes.
+- All of them now use the panel's three sizes, like the left panel: 12 px for text, 11 px for labels and hints, 13 px for names. Large figures are 14–18 px.
+- The export dialog, the project and help dialogs, the building inspector and the 3D overlays follow the same scale.
+
+## v0.6.0 — Phase 10: traffic noise and walkshed
+
+- Two new tools in the Analysis tab, each loaded when you open it:
+  - **Traffic noise:** a first estimate of road noise on open ground from the class of each loaded road: the mean, the range, the loudest kind of road, and how much ground is quiet (below 55 dB(A)), moderate or loud (65 dB(A) and above). No traffic counts, and buildings, walls and rail are not counted; the panel says so.
+  - **Walkshed:** the streets and paths you can walk along from the middle of the site in 5, 10 and 15 minutes, drawn on the map in three colours, with the length of street in each. It fetches the streets within 1.4 km and works the routes out in the browser; no routing server. If those streets cannot be fetched, it uses the site's own streets and marks cut-short figures with ≥.
+- Design notes: where to put quiet rooms and gardens, and how much street lies within a short walk (or that the middle of the site needs a path).
+- New text is in English, German and Arabic.
+
+## v0.5.0 — Phase 10: shade through the day
+
+- New tool in the Analysis tab, **Shade through the day** (its code loads when you open it):
+  - a bar chart of how much open ground on the site is in building shade at each hour the sun is up, on the day set in Date · Time; the current hour is highlighted;
+  - **Compare with another time:** pick a second time on the same day. Its shadows appear on the map as a dashed clay outline next to the usual shadows, and the panel splits open ground into shade at the first time only, the second only, both, and sun at both.
+- A design note names the sunniest and shadiest hours for open ground.
+- Flat ground is assumed; the counts are computed in the background.
+- New text is in English, German and Arabic.
+
+## v0.4.0 — Phase 10: facade sunlight and sky view
+
+- New in the Analysis tab, each closed until you open it (its code loads then):
+  - **Facade sunlight:** a rose of direct sun on walls by the direction they face, in kWh/m² for the day set in Date · Time. It also gives the sunniest direction, the mean over the site's walls, the wall area and the total. Walls built against a neighbour count only where they rise above it.
+  - **Sky view:** how much sky open ground on the site sees (0 to 1), computed in the background from the loaded buildings. It shows the mean, the range and the share of enclosed, partly open and open ground.
+- Both have a design note: which walls to shade and which suit even light; and what the openness means for daylight and shelter.
+- Clear sky and direct sun only: the facade rose does not count shade from buildings across the street, and the sky view does not count trees. The panels say so.
+- New text is in English, German and Arabic.
+
+## v0.3.0 — Phase 10: Metrics tab and design notes
+
+First release under Semantic Versioning: a release with new features raises the middle number.
+
+- The Metrics tab has a Density section for the drawn site:
+  - buildings on the site, footprint, estimated floor area and floor area ratio;
+  - mean and tallest height, length of roads and paths;
+  - site coverage and open ground as bars.
+- Only the parts of buildings inside the site count. Floor area uses the floor count, or the height divided by 3 m.
+- Design notes: a plain sentence of advice under a result. Density gets one by how built-up the site is, and the wind rose gets one naming the prevailing wind and the sheltered side (or still air when calm hours pass 20 %).
+- The Metrics code loads only when the tab is first opened, so the first download stays at about 490 KB.
+- New text is in English, German and Arabic.
+
+## v0.2.18 — Phase 9: real version in the top bar
+
+- The badge next to "GravityMap" shows the app's version from `package.json` (now "v0.2.18") instead of a fixed "v1.0". It updates on its own with each release.
+
+## v0.2.17 — Phase 9: Gamut Panel UI look
+
+- The app now uses Gamut Panel UI, the base of the GravityMap UI design system:
+  - Montserrat at 400 and 500;
+  - the Gamut dark (#2b2b2b) and light (#f0f0f0) grounds;
+  - hairline segmented controls and flat sections with small uppercase headings;
+  - the primary button in the text colour.
+- About 180 hard-coded slate and blue colours in the panels and dialogs now use the design tokens, and bold text is capped at 500.
+- The top bar has the logo mark, the name and the place.
+- The map controls follow the "GravityMap App Redesign" canvas:
+  - zoom buttons top left;
+  - a sun card top right, with the north arrow (click to turn back to north), "Sun 214° · 52° high" and the study date and time;
+  - the scale bar bottom left;
+  - Plan · Satellite buttons bottom right. The satellite source picker stays in the Site section.
+- The site outline is clay instead of blue.
+- The Site section has a Circle · Rectangle · Polygon · Edit switch, plain fields and "Load site context" as the primary button.
+- The status bar shows the building height mix ("heights: 61% measured · 28% floors · 11% default") instead of a second scale bar.
+- New strings are in English, German and Arabic.
+
+## v0.2.16 — Phase 9: German and Arabic for the export dialog
+
+- About 120 hard-coded English strings in the export dialog now come from the dictionaries:
+  - layer names, format hints, paper and 3D options;
+  - the 3D summary panel, the footer and the buttons;
+  - error messages.
+- Paper orientation now shows in the chosen language in the header and footer.
+- The wording is plainer as well, for example "Export the site" instead of "Export Architectural Site".
+- Still in English: product and file-format names (Rhino, SketchUp, OBJ, glTF …) and style preset names.
+- The guard test covers the export dialog too.
+- With this, the Phase 9 work is done.
+
+## v0.2.15 — Phase 9: German and Arabic for the workspace
+
+- About 110 strings that were written straight into the components now come from the English, German and Arabic dictionaries:
+  - building inspector;
+  - status bar;
+  - search box;
+  - map overlays and navigation hints;
+  - 3D view toolbar, info strip and empty state;
+  - project dialog, keyboard shortcuts and data-sources table.
+- Building uses ("Residential", "Commercial" …) and sunlight phases ("Golden hour" …) are translated for display only. The values the app stores and compares stay the same.
+- A unit test checks that the former English strings do not come back.
+- Still in English on purpose: dataset names, licence names and attribution credits, which must be shown as the provider gives them. The export dialog follows in v0.2.16.
+
+## v0.2.14 — Phase 9: diagram presets as tiles
+
+- The Diagrams tab opens with "Diagram presets": name the current map and save it as a preset. A preset keeps the style and the layer list (order, names, which layers show).
+- Saved presets show as tiles with a colour strip; one click applies the style and the layer list again. Each tile has a delete button with a confirmation.
+- Presets are saved in this browser only (`gravitymap:custom-style-presets`, already listed on the "What we store" page). Style JSON export and import stay in the Map style section and carry the style only.
+
+## v0.2.13 — Phase 9: layer list
+
+- A Layers list in the left panel: drag a layer, or use the arrow keys on its grip, to reorder. The list order is the draw order on the map: the top layer is drawn on top. Shadows stay under the buildings; the site boundary stays on top.
+- Type in a layer's name to rename it. A colour chip per layer changes its main colour in the current style.
+- Show or hide each layer, with its feature count once site data is loaded.
+- Order and names are kept in the browser project; order, names and colours are saved in `.opensite.json` files (`layerList`). Project → Reset site and style resets the list too.
+- "Load site data" moved into the Site section.
+
+## v0.2.12 — Phase 9: exact site sizes
+
+- "Exact size" in the Site section: choose Rectangle or Circle, type the width and depth in metres, and place the shape at the map centre. A circle with different width and depth becomes an ellipse.
+- A live area readout under the fields updates as you type and turns red above the 900 ha limit.
+- The circle's polygon is sized so its area equals the true circle area (within 0.2%, tested).
+
+## v0.2.11 — Phase 9: one Date · Time control
+
+- A Date · Time section in the left panel, between Site and Layers: date, the solstice and equinox presets, a time slider, quick times, solar noon, and "Play the day", which steps through the day.
+- It drives every sun tool: shadows, sun path, sun hours and the 3D view's sunlight. The Sun panel no longer has its own date and time controls.
+- A test fails if any other tool adds its own date or time control.
+
+## v0.2.10 — Phase 9: dark and light themes
+
+- A Dark / Light switch in the top bar. The choice is remembered (`gm.theme`, already listed on the "What we store" page); without one, GravityMap follows the system setting. The welcome screen follows the same choice.
+- Panels, menus and dialogs read well in both themes. The map and exported sheets keep their fixed map palette.
+
+## v0.2.9 — Phase 9: three-column workspace
+
+- Top bar: Project, Style, Sources and Help menus, 2D/3D, language, Save (downloads the project file) and Export. The menus work with the keyboard (arrow keys, Esc).
+- Left panel, top to bottom: Find a place, Site, Layers. The search moved here from the top bar.
+- Right panel: eight study tabs in a fixed order: Diagrams · Analysis · Metrics · Section · Explode · Views · Fabricate · Report. Diagrams holds the map style, Analysis holds terrain, sun and wind, Metrics holds the key figures, and Report opens the export dialog. Section, Explode, Views and Fabricate say what is coming.
+- Status bar: building and road counts once site data is loaded, next to the Overture release.
+- The tour and Help paths follow the new layout. English, German and Arabic.
+- Still to come in Phase 9: the Date · Time control, the theme switch, exact size fields, the layer list, saved presets and the remaining translations.
+
+## v0.2.8 — Phase 9: first-run tour
+
+- After the welcome screen on a first visit, GravityMap offers a one-minute tour. Six steps highlight search, drawing the site, loading context, the analysis panel, export and Help.
+- Help → About has a "Take the tour" button. The tour is not offered again once finished, skipped or declined (`gm.tour`, listed on the "What we store" page).
+- English, German and Arabic; keyboard accessible. Loaded only when needed, so the first download is unchanged.
+
+## v0.2.7 — Phase 9: privacy and legal pages
+
+- Privacy policy, "What we store" and terms of use pages in English, German and Arabic (right to left), as static pages in `public/legal/` generated by `npm run legal`. Nothing is added to the first download.
+- The privacy policy names Mundooo as controller, lists every outside service with its servers, purpose, location and privacy policy, and explains legal bases, transfers, retention and rights. The terms are governed by Jordanian law.
+- "Clear my data" in Project settings and on the "What we store" page: deletes GravityMap's own browser storage after a confirmation.
+- Welcome screen: a storage notice ("Saved only in this browser. No cookies, no tracking.") with a Privacy link. Help → About and the status bar link to the pages too.
+- Tests: every storage key and every allowed outside origin must be listed on the pages; "Clear my data" leaves other sites' data alone.
+- The contact email is not yet filled in.
+
+## v0.2.6 — licence holder
+
+- `LICENSE`: copyright holder is now Mundooo.
+
+## v0.2.5 — MIT licence file
+
+- Added the `LICENSE` file (MIT, © 2026 GravityMap Contributors); `package.json` already declared `"license": "MIT"`.
+- README: new "License" section linking to `LICENSE` and `docs/LICENSES.md`.
+- Help → About now names the MIT License (EN, DE, AR).
+
+## v0.2.4 — Phase 9: free and open source note
+
+- Welcome screen: "Free and open source." now opens the data sources line (EN, DE, AR).
+- Help → About: a first line "GravityMap is free and open source." (EN, DE, AR).
+
+## v0.2.3 — Phase 9: welcome screen wording
+
+- First use case now reads "Site analysis diagrams for early design and concept" (EN, DE, AR), from edits on the design canvas.
+- Removed the "Free and open source." line from the welcome screen in all three languages.
+
+## v0.2.2 — Phase 9: welcome screen content
+
+- The three steps (search, draw, load) are replaced by a short summary of what GravityMap offers and a "Use it for" list for architects: site analysis diagrams for competitions and early design; sun, shadow and wind studies; context models for Rhino, SketchUp and 3D printing; drawings and a site report as SVG, DXF and PDF. In English, German and Arabic.
+- "Free, no account needed." is now "Free and open source."
+- From review comments on the "Welcome screen" design board.
+
+## v0.2.1 — Phase 9: welcome and loading screen
+
+- A welcome screen built into `index.html` (plain HTML and CSS, Montserrat, GravityMap UI colours) shows before any JavaScript runs. It has the logo, one line on what the app does, three steps, Start, "Free, no account needed", the data sources and "Don't show again".
+- The app keeps downloading behind it. Start closes it once the app is ready; before that, it shows real progress (start-up files finished, from Resource Timing) and closes when loading ends.
+- It shows on the first visit. "Don't show again" is ticked by default, so returning users go straight to the map; unticking it keeps the screen. Help → About → "Welcome screen" reopens it.
+- English, German and Arabic (right to left), picked from the saved language or the browser's. The app now also starts in that language and remembers the language you choose (`gm.locale` in `localStorage`).
+- Dark and light, from a saved `gm.theme` or the system setting.
+- A modal dialog: Start is focused, Enter and Esc close it, Tab stays inside, and the app behind is `inert`.
+- If the app's scripts fail to load, the screen shows a translated message with a Reload button.
+- Build: inline scripts are allowed by their SHA-256 hash in the CSP (no `'unsafe-inline'` for scripts). The app stylesheet moves after the welcome markup so the screen paints first. A `strict-origin-when-cross-origin` referrer policy is set.
+
+## v0.2.0 — plan
+
+Covers all work on Phases 9–12 of `OPENSITE_BUILD_PLAN.md`. Each delivered change raises the last number (0.2.1, 0.2.2, …) and gets its own entry here.
+
+- Planned Phases 9–12: workspace redesign, analysis, compose and 3D, output.
+- Planned privacy and legal pages (GDPR), a storage notice and "Clear my data" (Phase 9).
+
+## v0.1.0
+
+Phases 0–8: map, search and site drawing; Overture data loading; terrain and contours; sun, shadows and wind; styling and 2D exports (SVG, PNG, PDF, DXF); 3D view and 3D exports (OBJ, STL, GLB, 3DM, SKP); parcels, the 7-page site report, EN/DE/AR; hardening, security pass, maplibre v6.

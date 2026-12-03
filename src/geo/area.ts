@@ -81,17 +81,11 @@ export function getPolygonBBox(
 }
 
 /**
- * Creates a metric WGS84 rectangle Polygon feature centered at `(centerLon, centerLat)`
- * with dimensions `widthM × heightM` meters using WGS84 ellipsoidal radii of curvature
- * ($R_M$ and $R_N$) normalized to Turf's authalic spherical radius so geodesic area
- * calculations match exact metric dimensions within ±0.1%.
+ * Degrees per metre north–south and east–west at a latitude, using WGS84 ellipsoidal radii of
+ * curvature ($R_M$ and $R_N$) normalized to Turf's authalic spherical radius, so geodesic areas
+ * of shapes built with it match their metric dimensions within ±0.1%.
  */
-export function createMetricRectanglePolygon(
-  centerLon: number,
-  centerLat: number,
-  widthM: number,
-  heightM: number,
-): GeoJSON.Feature<GeoJSON.Polygon> {
+function degreesPerMetre(centerLat: number): { lat: number; lon: number } {
   const a = 6378137.0;
   const f = 1 / 298.257223563;
   const e2 = 2 * f - f * f;
@@ -107,11 +101,23 @@ export function createMetricRectanglePolygon(
 
   // Align local Gaussian curvature radius with Turf's spherical earthRadius while preserving WGS84 aspect ratio
   const authalicScale = earthRadius / Math.sqrt(rM * rN);
-  const effectiveRM = rM * authalicScale;
-  const effectiveRN = rN * authalicScale;
+  const toDeg = 180 / Math.PI;
+  return { lat: toDeg / (rM * authalicScale), lon: toDeg / (rN * authalicScale * cosPhi) };
+}
 
-  const halfHeightDeg = ((heightM / 2) / effectiveRM) * (180 / Math.PI);
-  const halfWidthDeg = ((widthM / 2) / (effectiveRN * cosPhi)) * (180 / Math.PI);
+/**
+ * Creates an axis-aligned rectangle polygon centred on `(centerLon, centerLat)`
+ * with dimensions `widthM × heightM` meters (see `degreesPerMetre`).
+ */
+export function createMetricRectanglePolygon(
+  centerLon: number,
+  centerLat: number,
+  widthM: number,
+  heightM: number,
+): GeoJSON.Feature<GeoJSON.Polygon> {
+  const deg = degreesPerMetre(centerLat);
+  const halfHeightDeg = (heightM / 2) * deg.lat;
+  const halfWidthDeg = (widthM / 2) * deg.lon;
 
   const minLon = centerLon - halfWidthDeg;
   const maxLon = centerLon + halfWidthDeg;
@@ -127,4 +133,37 @@ export function createMetricRectanglePolygon(
       [minLon, minLat],
     ],
   ]);
+}
+
+/**
+ * Creates a circle (width = depth) or ellipse polygon centred on `(centerLon, centerLat)`,
+ * `widthM` east–west by `depthM` north–south. The polygon's radii are enlarged slightly so its
+ * area equals the true ellipse area, π/4 · width · depth.
+ */
+export function createMetricEllipsePolygon(
+  centerLon: number,
+  centerLat: number,
+  widthM: number,
+  depthM: number,
+  segments = 64,
+): GeoJSON.Feature<GeoJSON.Polygon> {
+  const deg = degreesPerMetre(centerLat);
+  const step = (2 * Math.PI) / segments;
+  const areaFix = Math.sqrt(step / Math.sin(step));
+  const rx = (widthM / 2) * areaFix * deg.lon;
+  const ry = (depthM / 2) * areaFix * deg.lat;
+  const ring: [number, number][] = [];
+  for (let i = 0; i < segments; i++) {
+    ring.push([centerLon + rx * Math.cos(i * step), centerLat + ry * Math.sin(i * step)]);
+  }
+  ring.push(ring[0] as [number, number]);
+  return polygon([ring]);
+}
+
+export type ExactShape = 'rectangle' | 'circle';
+
+/** Area in m² of an exact site shape: width × depth, or π/4 · width · depth for a circle. */
+export function exactShapeAreaM2(shape: ExactShape, widthM: number, depthM: number): number {
+  if (!(widthM > 0) || !(depthM > 0)) return 0;
+  return shape === 'circle' ? (Math.PI / 4) * widthM * depthM : widthM * depthM;
 }

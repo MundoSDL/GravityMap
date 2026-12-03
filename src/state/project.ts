@@ -1,5 +1,6 @@
-import { computed, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { calculateAreaM2, formatArea, type FormattedArea } from '../geo/area';
+import { applyLayerList, layerNames, layerOrder, snapshotLayerList } from './layers';
 import {
   loadActiveProject,
   saveActiveProject,
@@ -45,6 +46,14 @@ export const flyToTarget = signal<FlyToTarget | null>(null);
 export const siteAreaM2 = computed<number>(() => calculateAreaM2(siteBoundary.value));
 export const siteAreaInfo = computed<FormattedArea>(() => formatArea(siteAreaM2.value));
 
+// Save the layer list when it changes, but not before the stored project has been read.
+let layerListLoaded = false;
+effect(() => {
+  void layerOrder.value;
+  void layerNames.value;
+  if (layerListLoaded) void persistProjectState();
+});
+
 let viewportPersistTimer: ReturnType<typeof setTimeout> | null = null;
 
 /**
@@ -63,6 +72,7 @@ export async function persistProjectState(): Promise<void> {
     boundary: siteBoundary.value,
     basemapStyle: basemapStyle.value,
     viewport: { ...mapViewport.value },
+    layers: snapshotLayerList(),
   };
 
   await saveActiveProject(snapshot);
@@ -142,6 +152,7 @@ export function flyToLocation(
 export async function hydrateProjectFromStorage(): Promise<StoredProject | null> {
   const stored = await loadActiveProject();
   if (!stored) {
+    layerListLoaded = true;
     return null;
   }
 
@@ -150,6 +161,8 @@ export async function hydrateProjectFromStorage(): Promise<StoredProject | null>
   siteBoundary.value = stored.boundary;
   basemapStyle.value = stored.basemapStyle;
   mapViewport.value = { ...stored.viewport };
+  applyLayerList(stored.layers);
+  layerListLoaded = true;
 
   return stored;
 }

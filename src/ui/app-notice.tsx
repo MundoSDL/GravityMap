@@ -39,7 +39,7 @@ export function AppNoticeBanner() {
         background: 'var(--bg-surface)',
         color: 'var(--text-primary)',
         boxShadow: '0 6px 20px rgba(0, 0, 0, 0.18)',
-        fontSize: '0.8rem',
+        fontSize: '12px',
       }}
     >
       <span style={{ flex: 1 }}>{t(key)}</span>
@@ -52,9 +52,9 @@ export function AppNoticeBanner() {
           borderRadius: '5px',
           border: 'none',
           background: 'var(--accent)',
-          color: '#fff',
+          color: 'var(--accent-contrast)',
           cursor: 'pointer',
-          fontSize: '0.78rem',
+          fontSize: '12px',
         }}
       >
         {t('reloadPageBtn')}
@@ -70,7 +70,7 @@ export function AppNoticeBanner() {
           background: 'transparent',
           color: 'var(--text-secondary)',
           cursor: 'pointer',
-          fontSize: '0.78rem',
+          fontSize: '11px',
         }}
       >
         {t('dismissNotice')}

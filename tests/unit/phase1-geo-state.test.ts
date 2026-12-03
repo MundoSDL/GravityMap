@@ -147,3 +147,27 @@ describe('Phase 1 — Project State & Storage Persistence (src/state/project.ts 
     expect(saved?.boundary).toBeNull();
   });
 });
+
+describe('exact site shapes (Phase 9)', () => {
+  it('builds a circle and an ellipse whose geodesic area matches pi/4 · width · depth', async () => {
+    const { calculateAreaM2, createMetricEllipsePolygon, exactShapeAreaM2 } = await import(
+      '../../src/geo/area'
+    );
+    for (const [w, d] of [
+      [200, 200],
+      [400, 150],
+    ] as const) {
+      const shape = createMetricEllipsePolygon(6.6413, 49.7567, w, d);
+      const expected = exactShapeAreaM2('circle', w, d);
+      expect(Math.abs(calculateAreaM2(shape) - expected) / expected).toBeLessThan(0.002);
+    }
+  });
+
+  it('gives the area of the entered shape, and zero for empty fields', async () => {
+    const { exactShapeAreaM2 } = await import('../../src/geo/area');
+    expect(exactShapeAreaM2('rectangle', 300, 200)).toBe(60_000);
+    expect(exactShapeAreaM2('circle', 100, 100)).toBeCloseTo(7853.98, 1);
+    expect(exactShapeAreaM2('rectangle', 0, 200)).toBe(0);
+    expect(exactShapeAreaM2('circle', Number.NaN, 200)).toBe(0);
+  });
+});

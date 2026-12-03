@@ -12,3 +12,7 @@ test-results
 blob-report
 playwright/.cache
 *.tsbuildinfo
+
+# Private agent log (kept local only)
+PROGRESS.md
+docs/research/

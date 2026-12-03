@@ -1,30 +1,20 @@
 // src/ui/StatusBar.tsx
 import { getAttributionsForSources } from '../data/sources';
 import { OVERTURE_LATEST_RELEASE } from '../data/overture';
-import { t } from '../i18n';
-import { siteModel } from '../data/site-loader';
-import {
-  SATELLITE_PROVIDERS,
-  satelliteProvider,
-  satelliteVisible,
-} from '../map/satellite-layers';
+import { currentLocale, t, type TranslationKey } from '../i18n';
+import { legalUrl } from '../privacy/legal-links';
+import { heightSourceStats, siteModel } from '../data/site-loader';
+import { SATELLITE_PROVIDERS, satelliteProvider, satelliteVisible } from '../map/satellite-layers';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import type { DrawModeId } from '../storage/projects';
-import {
-  drawMode,
-  siteBoundary,
-  siteAreaM2,
-  cursorCoords,
-  scaleBarInfo,
-  basemapStyle,
-} from '../state/project';
+import { drawMode, siteBoundary, siteAreaM2, cursorCoords, basemapStyle } from '../state/project';
 
-const MODE_LABELS: Record<DrawModeId, string> = {
-  static: 'Navigate',
-  select: 'Select / Edit',
-  polygon: 'Polygon',
-  rectangle: 'Rectangle',
-  circle: 'Circle',
+const MODE_LABELS: Record<DrawModeId, TranslationKey> = {
+  static: 'modeNavigate',
+  select: 'drawToolSelect',
+  polygon: 'drawToolPolygon',
+  rectangle: 'drawToolRectangle',
+  circle: 'drawToolCircle',
 };
 
 function formatCoordinates(coords: { lon: number; lat: number } | null): string {
@@ -39,19 +29,15 @@ function formatCoordinates(coords: { lon: number; lat: number } | null): string 
 }
 
 export function StatusBar() {
-  const modeLabel = MODE_LABELS[drawMode.value] ?? 'Navigate';
+  const modeLabel = t(MODE_LABELS[drawMode.value] ?? 'modeNavigate');
   const hasSite = siteBoundary.value !== null && siteAreaM2.value > 0;
-  const scale = scaleBarInfo.value;
+  const heights = heightSourceStats.value;
   const coordsText = formatCoordinates(cursorCoords.value);
 
   const baseSources =
-    basemapStyle.value === 'none'
-      ? ['photon-osm']
-      : ['openfreemap', 'photon-osm'];
+    basemapStyle.value === 'none' ? ['photon-osm'] : ['openfreemap', 'photon-osm'];
   if (satelliteVisible.value) {
-    baseSources.push(
-      SATELLITE_PROVIDERS[satelliteProvider.value]?.sourceId ?? 'esri-world',
-    );
+    baseSources.push(SATELLITE_PROVIDERS[satelliteProvider.value]?.sourceId ?? 'esri-world');
   }
   const activeSources = siteModel.value
     ? [...baseSources, ...siteModel.value.sourcesUsed]
@@ -67,25 +53,23 @@ export function StatusBar() {
           alignItems: 'center',
           gap: '10px',
           minWidth: 0,
+          overflow: 'hidden',
         }}
       >
         <span
           data-testid="status-draw-mode"
           style={{
-            fontWeight: 600,
-            color:
-              drawMode.value !== 'static'
-                ? 'var(--accent)'
-                : 'var(--text-primary)',
+            fontWeight: 500,
+            color: drawMode.value !== 'static' ? 'var(--accent)' : 'var(--text-primary)',
           }}
         >
-          Mode: {modeLabel}
+          {t('statusMode', { mode: modeLabel })}
         </span>
         <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
           ·
         </span>
         <span data-testid="status-site-state">
-          {hasSite ? 'Site defined' : 'Draw a site boundary'}
+          {hasSite ? t('statusSiteDefined') : t('statusDrawSite')}
         </span>
         <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
           ·
@@ -98,52 +82,66 @@ export function StatusBar() {
         >
           {t('overtureReleaseLabel', { release: OVERTURE_LATEST_RELEASE })}
         </span>
+        {siteModel.value && (
+          <>
+            <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
+              ·
+            </span>
+            <span data-testid="status-counts">
+              {t('statusCounts', {
+                buildings: siteModel.value.layers.building.length,
+                roads: siteModel.value.layers.road.length,
+              })}
+            </span>
+          </>
+        )}
       </div>
 
-      {/* Center-Left: Visual Scale Bar */}
-      <div
-        data-testid="status-scale-bar"
-        aria-label={`Map scale ${scale.label}`}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}
-      >
+      {/* Height sources of the loaded buildings (the map has its own scale bar). */}
+      {heights.total > 0 && (
         <div
-          style={{
-            width: `${scale.widthPx}px`,
-            height: '6px',
-            borderLeft: '1.5px solid var(--text-primary)',
-            borderRight: '1.5px solid var(--text-primary)',
-            borderBottom: '1.5px solid var(--text-primary)',
-            transition: 'width 0.1s ease-out',
-          }}
-        />
-        <span class="mono" style={{ fontSize: '0.72rem' }}>
-          {scale.label}
-        </span>
-      </div>
+          data-testid="status-height-mix"
+          title={t('siteLoadHeightMix')}
+          style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
+        >
+          {t('statusHeightsLabel')}{' '}
+          {[
+            t('siteLoadMeasuredLegend', { pct: heights.measuredPct }),
+            t('siteLoadFloorsLegend', { pct: heights.floorsPct }),
+            t('siteLoadDefaultLegend', { pct: heights.estimatedPct }),
+          ].join(' · ')}
+        </div>
+      )}
 
       {/* Center-Right: Live cursor coordinates */}
       <div
         class="mono"
         data-testid="status-cursor-coords"
-        aria-label="Cursor coordinates"
+        aria-label={t('statusCoordsLabel')}
         style={{
           minWidth: '155px',
           textAlign: 'right',
-          fontSize: '0.72rem',
+          fontSize: '11px',
         }}
       >
         {coordsText}
       </div>
 
+      <a
+        href={legalUrl('privacy', currentLocale.value)}
+        target="_blank"
+        rel="noopener"
+        data-testid="status-privacy-link"
+        style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}
+      >
+        {t('legalPrivacy')}
+      </a>
+
       {/* Right: Dynamic Attribution */}
       <div
         data-testid="status-attribution"
         style={{
-          fontSize: '0.7rem',
+          fontSize: '11px',
           color: 'var(--text-muted)',
           whiteSpace: 'nowrap',
           overflow: 'hidden',

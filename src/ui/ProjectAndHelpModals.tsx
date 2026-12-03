@@ -19,6 +19,9 @@ import {
 } from 'lucide-preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { showAppNotice } from './app-notice';
+import { clearMyData } from '../privacy/clear-data';
+import { legalUrl } from '../privacy/legal-links';
+import { startTour } from './tour/tour-state';
 import { getUniqueDataSources } from '../data/sources';
 import {
   currentLocale,
@@ -26,6 +29,7 @@ import {
   setLocale,
   t,
   type LocaleId,
+  type TranslationKey,
 } from '../i18n/index';
 import { projectName } from '../state/project';
 import {
@@ -70,14 +74,7 @@ export function LanguageSwitcher() {
       data-testid="language-switcher"
       role="group"
       aria-label={t('languageLabel')}
-      style={{
-        display: 'inline-flex',
-        padding: '2px',
-        borderRadius: '7px',
-        background: 'var(--bg-muted)',
-        border: '1px solid var(--border-subtle)',
-        gap: '2px',
-      }}
+      class="segmented"
     >
       {LOCALE_ORDER.map((loc) => {
         const isSelected = active === loc;
@@ -93,17 +90,6 @@ export function LanguageSwitcher() {
               });
             }}
             title={`${t('languageLabel')}: ${LOCALE_LABELS[loc]}`}
-            style={{
-              padding: '3px 8px',
-              borderRadius: '5px',
-              border: 'none',
-              background: isSelected ? 'var(--accent)' : 'transparent',
-              color: isSelected ? '#ffffff' : 'var(--text-secondary)',
-              fontSize: '0.73rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              lineHeight: 1.3,
-            }}
           >
             {LOCALE_LABELS[loc]}
           </button>
@@ -113,26 +99,24 @@ export function LanguageSwitcher() {
   );
 }
 
-const KEYBOARD_SHORTCUTS: ReadonlyArray<{ key: string; action: string }> = [
-  { key: 'R', action: 'Draw Metric Rectangle Boundary' },
-  { key: 'C', action: 'Draw Circle Boundary' },
-  { key: 'P', action: 'Draw Custom Polygon Boundary' },
-  { key: 'S', action: 'Select & Edit Boundary Vertices' },
-  { key: '2', action: 'Switch to 2D Map & Diagram Viewport' },
-  { key: '3', action: 'Switch to 3D Architectural Massing Viewport' },
-  { key: 'N', action: 'Reset Map Compass North / Pitch' },
-  { key: 'Ctrl/Cmd + E', action: 'Open 2D & 3D CAD / BIM Export Dialog' },
-  { key: 'Esc', action: 'Cancel Drawing / Close Active Dialog' },
-  { key: 'Delete', action: 'Clear Active Site Boundary' },
+const KEYBOARD_SHORTCUTS: ReadonlyArray<{ key: string; action: TranslationKey }> = [
+  { key: 'R', action: 'kbRectangle' },
+  { key: 'C', action: 'kbCircle' },
+  { key: 'P', action: 'kbPolygon' },
+  { key: 'S', action: 'kbSelect' },
+  { key: '2', action: 'kb2D' },
+  { key: '3', action: 'kb3D' },
+  { key: 'N', action: 'kbNorth' },
+  { key: 'Ctrl/Cmd + E', action: 'kbExport' },
+  { key: 'Esc', action: 'kbEscape' },
+  { key: 'Delete', action: 'kbDelete' },
 ];
 
 export interface ProjectAndHelpModalsProps {
   onImportParcelsContent?: (content: string, filename: string) => void;
 }
 
-export function ProjectAndHelpModals({
-  onImportParcelsContent,
-}: ProjectAndHelpModalsProps) {
+export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpModalsProps) {
   const projectOpen = isProjectModalOpen.value;
   const aboutOpen = isAboutModalOpen.value;
 
@@ -196,12 +180,10 @@ export function ProjectAndHelpModals({
       const text = await file.text();
       const imported = validateAndApplyOpenSiteProjectJson(text);
       setStatusNotice(
-        `Loaded project "${imported.projectName}" (${imported.style.presetId}).`,
+        t('noticeProjectLoaded', { name: imported.projectName, style: imported.style.presetId }),
       );
     } catch (err) {
-      setErrorNotice(
-        err instanceof Error ? err.message : 'Failed to import project file.',
-      );
+      setErrorNotice(err instanceof Error ? err.message : t('noticeProjectFailed'));
     } finally {
       input.value = '';
     }
@@ -218,14 +200,12 @@ export function ProjectAndHelpModals({
       const text = await file.text();
       if (onImportParcelsContent) {
         onImportParcelsContent(text, file.name);
-        setStatusNotice(`Imported cadastral parcels from "${file.name}".`);
+        setStatusNotice(t('noticeParcelsImported', { file: file.name }));
       } else {
-        setStatusNotice(`Read "${file.name}" (${text.length} bytes).`);
+        setStatusNotice(t('noticeFileRead', { file: file.name, bytes: text.length }));
       }
     } catch (err) {
-      setErrorNotice(
-        err instanceof Error ? err.message : 'Failed to read parcels file.',
-      );
+      setErrorNotice(err instanceof Error ? err.message : t('noticeParcelsFailed'));
     } finally {
       input.value = '';
     }
@@ -234,7 +214,13 @@ export function ProjectAndHelpModals({
   const handleClearCache = async () => {
     const cleared = await clearAllCachedTilesAndClimate();
     await refreshCacheStats();
-    setStatusNotice(`Cleared ${cleared} cached tile/climate entries.`);
+    setStatusNotice(t('noticeCacheCleared', { n: cleared }));
+  };
+
+  const handleClearMyData = async () => {
+    if (!window.confirm(t('clearMyDataConfirm'))) return;
+    await clearMyData();
+    window.location.reload();
   };
 
   const handleCopyDebugInfo = async () => {
@@ -270,7 +256,7 @@ export function ProjectAndHelpModals({
             position: 'fixed',
             inset: 0,
             zIndex: 1100,
-            background: 'rgba(15, 23, 42, 0.55)',
+            background: 'var(--bg-canvas)',
             backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'center',
@@ -309,8 +295,8 @@ export function ProjectAndHelpModals({
                   id="project-modal-title"
                   style={{
                     margin: 0,
-                    fontSize: '0.95rem',
-                    fontWeight: 700,
+                    fontSize: '14px',
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                   }}
                 >
@@ -320,7 +306,7 @@ export function ProjectAndHelpModals({
               <button
                 type="button"
                 data-testid="close-project-modal-btn"
-                aria-label="Close Project Dialog"
+                aria-label={t('closeProjectDialog')}
                 onClick={closeProjectModal}
                 style={{
                   background: 'transparent',
@@ -352,13 +338,13 @@ export function ProjectAndHelpModals({
                   htmlFor="project-name-input"
                   style={{
                     display: 'block',
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
+                    fontSize: '11px',
+                    fontWeight: 500,
                     color: 'var(--text-secondary)',
                     marginBottom: '6px',
                   }}
                 >
-                  Active Project Title
+                  {t('projectTitleLabel')}
                 </label>
                 <input
                   id="project-name-input"
@@ -375,8 +361,8 @@ export function ProjectAndHelpModals({
                     border: '1px solid var(--border-strong)',
                     background: 'var(--bg-surface)',
                     color: 'var(--text-primary)',
-                    fontSize: '0.84rem',
-                    fontWeight: 600,
+                    fontSize: '12px',
+                    fontWeight: 500,
                   }}
                 />
               </div>
@@ -395,8 +381,8 @@ export function ProjectAndHelpModals({
               >
                 <div
                   style={{
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontSize: '12px',
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                     display: 'flex',
                     alignItems: 'center',
@@ -404,19 +390,17 @@ export function ProjectAndHelpModals({
                   }}
                 >
                   <FileJson size={15} style={{ color: 'var(--accent)' }} />
-                  <span>OpenSite Project File (.opensite.json)</span>
+                  <span>{t('projectFileHeading')}</span>
                 </div>
                 <p
                   style={{
                     margin: 0,
-                    fontSize: '0.74rem',
+                    fontSize: '11px',
                     color: 'var(--text-secondary)',
                     lineHeight: 1.45,
                   }}
                 >
-                  Saves your site boundary polygon, building height overrides,
-                  style preset, color palette, and solar/wind settings without
-                  redistributing raw Overture/OSM data (§6.13).
+                  {t('projectFileText')}
                 </p>
 
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -430,9 +414,9 @@ export function ProjectAndHelpModals({
                       borderRadius: '6px',
                       border: '1px solid var(--accent)',
                       background: 'var(--accent)',
-                      color: '#ffffff',
-                      fontSize: '0.78rem',
-                      fontWeight: 600,
+                      color: 'var(--accent-contrast)',
+                      fontSize: '12px',
+                      fontWeight: 500,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -455,8 +439,8 @@ export function ProjectAndHelpModals({
                       border: '1px solid var(--border-strong)',
                       background: 'var(--bg-surface)',
                       color: 'var(--text-primary)',
-                      fontSize: '0.78rem',
-                      fontWeight: 600,
+                      fontSize: '12px',
+                      fontWeight: 500,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -492,8 +476,8 @@ export function ProjectAndHelpModals({
               >
                 <div
                   style={{
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontSize: '12px',
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                     display: 'flex',
                     alignItems: 'center',
@@ -501,22 +485,17 @@ export function ProjectAndHelpModals({
                   }}
                 >
                   <MapPin size={15} style={{ color: 'var(--accent)' }} />
-                  <span>
-                    Cadastral Parcels Upload (Jordan DLS / GAM JTM & Global)
-                  </span>
+                  <span>{t('parcelsHeading')}</span>
                 </div>
                 <p
                   style={{
                     margin: 0,
-                    fontSize: '0.74rem',
+                    fontSize: '11px',
                     color: 'var(--text-secondary)',
                     lineHeight: 1.45,
                   }}
                 >
-                  Upload official cadastral parcel polygons from GeoJSON or
-                  AutoCAD DXF. Automatically detects WGS84 (
-                  <code class="mono">EPSG:4326</code>) and Jordan Transverse
-                  Mercator (<code class="mono">EPSG:28193</code> JTM).
+                  {t('parcelsText')}
                 </p>
                 <button
                   type="button"
@@ -528,8 +507,8 @@ export function ProjectAndHelpModals({
                     border: '1px solid var(--border-strong)',
                     background: 'var(--bg-surface)',
                     color: 'var(--text-primary)',
-                    fontSize: '0.78rem',
-                    fontWeight: 600,
+                    fontSize: '12px',
+                    fontWeight: 500,
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -571,8 +550,8 @@ export function ProjectAndHelpModals({
                 >
                   <div
                     style={{
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
+                      fontSize: '12px',
+                      fontWeight: 500,
                       color: 'var(--text-primary)',
                       display: 'flex',
                       alignItems: 'center',
@@ -586,12 +565,12 @@ export function ProjectAndHelpModals({
                     class="mono"
                     data-testid="cache-stats-badge"
                     style={{
-                      fontSize: '0.72rem',
+                      fontSize: '11px',
                       color: 'var(--text-secondary)',
-                      fontWeight: 600,
+                      fontWeight: 500,
                     }}
                   >
-                    {cacheStats.entryCount} items ({cacheStats.formattedSize})
+                    {t('cacheItems', { n: cacheStats.entryCount, size: cacheStats.formattedSize })}
                   </span>
                 </div>
 
@@ -607,8 +586,8 @@ export function ProjectAndHelpModals({
                       border: '1px solid var(--border-strong)',
                       background: 'var(--bg-surface)',
                       color: 'var(--text-primary)',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
+                      fontSize: '12px',
+                      fontWeight: 500,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -622,6 +601,30 @@ export function ProjectAndHelpModals({
 
                   <button
                     type="button"
+                    data-testid="clear-my-data-btn"
+                    onClick={handleClearMyData}
+                    style={{
+                      flex: 1,
+                      padding: '7px 10px',
+                      borderRadius: '6px',
+                      border: '1px solid var(--border-strong)',
+                      background: 'var(--bg-surface)',
+                      color: 'var(--text-primary)',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    <Trash2 size={13} />
+                    <span>{t('clearMyDataBtn')}</span>
+                  </button>
+
+                  <button
+                    type="button"
                     data-testid="copy-debug-info-btn"
                     onClick={handleCopyDebugInfo}
                     style={{
@@ -631,8 +634,8 @@ export function ProjectAndHelpModals({
                       border: '1px solid var(--border-strong)',
                       background: 'var(--bg-surface)',
                       color: 'var(--text-primary)',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
+                      fontSize: '12px',
+                      fontWeight: 500,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -652,11 +655,11 @@ export function ProjectAndHelpModals({
                   style={{
                     padding: '9px 12px',
                     borderRadius: '6px',
-                    background: 'rgba(16, 185, 129, 0.12)',
+                    background: 'var(--ok-bg)',
                     border: '1px solid rgba(16, 185, 129, 0.35)',
-                    color: '#065f46',
-                    fontSize: '0.76rem',
-                    fontWeight: 600,
+                    color: 'var(--ok-text)',
+                    fontSize: '12px',
+                    fontWeight: 500,
                   }}
                 >
                   {statusNotice}
@@ -669,11 +672,11 @@ export function ProjectAndHelpModals({
                   style={{
                     padding: '9px 12px',
                     borderRadius: '6px',
-                    background: 'rgba(239, 68, 68, 0.12)',
+                    background: 'var(--danger-bg)',
                     border: '1px solid rgba(239, 68, 68, 0.35)',
-                    color: '#991b1b',
-                    fontSize: '0.76rem',
-                    fontWeight: 600,
+                    color: 'var(--danger)',
+                    fontSize: '12px',
+                    fontWeight: 500,
                   }}
                 >
                   {errorNotice}
@@ -698,7 +701,7 @@ export function ProjectAndHelpModals({
             position: 'fixed',
             inset: 0,
             zIndex: 1100,
-            background: 'rgba(15, 23, 42, 0.58)',
+            background: 'var(--bg-canvas)',
             backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'center',
@@ -738,8 +741,8 @@ export function ProjectAndHelpModals({
                   id="about-modal-title"
                   style={{
                     margin: 0,
-                    fontSize: '0.96rem',
-                    fontWeight: 700,
+                    fontSize: '14px',
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                   }}
                 >
@@ -748,8 +751,49 @@ export function ProjectAndHelpModals({
               </div>
               <button
                 type="button"
+                data-testid="start-tour-btn"
+                onClick={() => {
+                  closeAboutModal();
+                  startTour();
+                }}
+                style={{
+                  marginInlineStart: 'auto',
+                  marginInlineEnd: '8px',
+                  padding: '4px 10px',
+                  borderRadius: '5px',
+                  border: '1px solid var(--border-strong)',
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  cursor: 'pointer',
+                  fontSize: '12px',
+                }}
+              >
+                {t('startTourBtn')}
+              </button>
+              <button
+                type="button"
+                data-testid="open-welcome-btn"
+                onClick={() => {
+                  closeAboutModal();
+                  window.gmWelcome?.open();
+                }}
+                style={{
+                  marginInlineEnd: '8px',
+                  padding: '4px 10px',
+                  borderRadius: '5px',
+                  border: '1px solid var(--border-strong)',
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  cursor: 'pointer',
+                  fontSize: '12px',
+                }}
+              >
+                {t('openWelcomeBtn')}
+              </button>
+              <button
+                type="button"
                 data-testid="close-about-modal-btn"
-                aria-label="Close About Dialog"
+                aria-label={t('closeAboutDialog')}
                 onClick={closeAboutModal}
                 style={{
                   background: 'transparent',
@@ -774,13 +818,51 @@ export function ProjectAndHelpModals({
                 gap: '20px',
               }}
             >
+              <p
+                data-testid="about-free-open-source"
+                style={{
+                  margin: 0,
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {t('aboutFreeOpenSource')}
+              </p>
+
+              <div
+                data-testid="about-legal"
+                style={{ fontSize: '11px', color: 'var(--text-secondary)' }}
+              >
+                <p style={{ margin: '0 0 4px' }}>{t('legalSectionBody')}</p>
+                <nav
+                  aria-label={t('legalSectionTitle')}
+                  style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}
+                >
+                  <a
+                    href={legalUrl('privacy', currentLocale.value)}
+                    target="_blank"
+                    rel="noopener"
+                    data-testid="about-privacy-link"
+                  >
+                    {t('legalPrivacy')}
+                  </a>
+                  <a href={legalUrl('storage', currentLocale.value)} target="_blank" rel="noopener">
+                    {t('legalStorage')}
+                  </a>
+                  <a href={legalUrl('terms', currentLocale.value)} target="_blank" rel="noopener">
+                    {t('legalTerms')}
+                  </a>
+                </nav>
+              </div>
+
               {/* 3-Step Visual Explainer (§7.2 / §7.5) */}
               <div>
                 <h3
                   style={{
                     margin: '0 0 10px 0',
-                    fontSize: '0.84rem',
-                    fontWeight: 700,
+                    fontSize: '12px',
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                     display: 'flex',
                     alignItems: 'center',
@@ -822,8 +904,8 @@ export function ProjectAndHelpModals({
                     >
                       <div
                         style={{
-                          fontSize: '0.78rem',
-                          fontWeight: 700,
+                          fontSize: '12px',
+                          fontWeight: 500,
                           color: 'var(--text-primary)',
                           marginBottom: '5px',
                         }}
@@ -832,7 +914,7 @@ export function ProjectAndHelpModals({
                       </div>
                       <div
                         style={{
-                          fontSize: '0.73rem',
+                          fontSize: '11px',
                           color: 'var(--text-secondary)',
                           lineHeight: 1.45,
                         }}
@@ -849,8 +931,8 @@ export function ProjectAndHelpModals({
                 <h3
                   style={{
                     margin: '0 0 10px 0',
-                    fontSize: '0.84rem',
-                    fontWeight: 700,
+                    fontSize: '12px',
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                     display: 'flex',
                     alignItems: 'center',
@@ -872,7 +954,7 @@ export function ProjectAndHelpModals({
                     style={{
                       width: '100%',
                       borderCollapse: 'collapse',
-                      fontSize: '0.73rem',
+                      fontSize: '12px',
                     }}
                   >
                     <thead>
@@ -883,10 +965,10 @@ export function ProjectAndHelpModals({
                           borderBottom: '1px solid var(--border-subtle)',
                         }}
                       >
-                        <th style={{ padding: '8px 10px' }}>Dataset</th>
-                        <th style={{ padding: '8px 10px' }}>License</th>
-                        <th style={{ padding: '8px 10px' }}>Commercial</th>
-                        <th style={{ padding: '8px 10px' }}>Required Attribution</th>
+                        <th style={{ padding: '8px 10px' }}>{t('thDataset')}</th>
+                        <th style={{ padding: '8px 10px' }}>{t('thLicense')}</th>
+                        <th style={{ padding: '8px 10px' }}>{t('thCommercial')}</th>
+                        <th style={{ padding: '8px 10px' }}>{t('thAttribution')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -897,7 +979,7 @@ export function ProjectAndHelpModals({
                             borderBottom: '1px solid var(--border-subtle)',
                           }}
                         >
-                          <td style={{ padding: '8px 10px', fontWeight: 600 }}>
+                          <td style={{ padding: '8px 10px', fontWeight: 500 }}>
                             <a
                               href={src.url}
                               target="_blank"
@@ -932,15 +1014,15 @@ export function ProjectAndHelpModals({
                               style={{
                                 padding: '2px 6px',
                                 borderRadius: '4px',
-                                fontWeight: 600,
-                                fontSize: '0.68rem',
+                                fontWeight: 500,
+                                fontSize: '11px',
                                 background: src.commercialUse
                                   ? 'rgba(16, 185, 129, 0.14)'
                                   : 'rgba(245, 158, 11, 0.16)',
-                                color: src.commercialUse ? '#065f46' : '#92400e',
+                                color: src.commercialUse ? 'var(--ok-text)' : 'var(--warn-text)',
                               }}
                             >
-                              {src.commercialUse ? 'Yes' : 'Non-Commercial'}
+                              {src.commercialUse ? t('commercialYes') : t('commercialNo')}
                             </span>
                           </td>
                           <td
@@ -963,8 +1045,8 @@ export function ProjectAndHelpModals({
                 <h3
                   style={{
                     margin: '0 0 10px 0',
-                    fontSize: '0.84rem',
-                    fontWeight: 700,
+                    fontSize: '12px',
+                    fontWeight: 500,
                     color: 'var(--text-primary)',
                     display: 'flex',
                     alignItems: 'center',
@@ -972,7 +1054,7 @@ export function ProjectAndHelpModals({
                   }}
                 >
                   <Keyboard size={15} style={{ color: 'var(--accent)' }} />
-                  <span>Keyboard Shortcuts</span>
+                  <span>{t('keyboardShortcuts')}</span>
                 </h3>
                 <div
                   style={{
@@ -992,12 +1074,10 @@ export function ProjectAndHelpModals({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        fontSize: '0.73rem',
+                        fontSize: '12px',
                       }}
                     >
-                      <span style={{ color: 'var(--text-secondary)' }}>
-                        {item.action}
-                      </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>{t(item.action)}</span>
                       <kbd
                         class="mono"
                         style={{
@@ -1005,8 +1085,8 @@ export function ProjectAndHelpModals({
                           borderRadius: '4px',
                           background: 'var(--bg-surface)',
                           border: '1px solid var(--border-strong)',
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
+                          fontSize: '11px',
+                          fontWeight: 500,
                         }}
                       >
                         {item.key}

@@ -158,15 +158,15 @@ describe('Phase 7 — i18n (EN / DE / AR) & .opensite.json Project Storage', () 
 
     it('reactively updates t(key) when switching between EN, DE, and AR', async () => {
       await setLocale('en');
-      expect(t('section1SiteBoundary')).toBe('1. Site Boundary');
+      expect(t('sectionSite')).toBe('Site');
       expect(t('view2D')).toBe('2D Map');
 
       await setLocale('de');
-      expect(t('section1SiteBoundary')).toContain('Baugrundstück');
+      expect(t('sectionSite')).toBe('Standort');
       expect(t('view2D')).toBe('2D-Karte');
 
       await setLocale('ar');
-      expect(t('section1SiteBoundary')).toContain('حدود الموقع');
+      expect(t('sectionSite')).toBe('الموقع');
       expect(t('jordanCadastral')).toContain('JTM');
     });
 
@@ -234,6 +234,12 @@ describe('Phase 7 — i18n (EN / DE / AR) & .opensite.json Project Storage', () 
       // Verify license compliance (§6.13): raw Overture building features are NOT embedded
       expect(rawParsed.schema).toBe('opensite-project-v1');
       expect(rawParsed.layers).toBeUndefined();
+      // The layer list holds only settings: order, names and colours, no features.
+      expect(Object.keys(rawParsed.layerList as object).sort()).toEqual([
+        'colors',
+        'names',
+        'order',
+      ]);
       expect(jsonText).not.toContain('"height_source":"class_default"');
       expect(rawParsed.licenseNote).toContain('not redistributed');
 

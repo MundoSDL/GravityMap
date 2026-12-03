@@ -14,10 +14,13 @@ import {
 } from 'terra-draw';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { getBasemapStyleSpec, is3DBasemapStyle } from './basemaps';
+import { layerOrder } from '../state/layers';
+import { t } from '../i18n/index';
 import { isMapStyleReady } from '../style/solar-lighting';
 import {
   attachBuildingInteractions,
   syncSiteModelLayers,
+  enforceGravityMapLayerOrder,
 } from './site-layers';
 import { syncTerrainMapLayers } from './terrain-layers';
 import { ensureMapLibreWorkerUrl } from './maplibre-worker';
@@ -44,6 +47,8 @@ import {
   sunHoursVisible,
   sunPathOverlayVisible,
   sunAnalysisResult,
+  compareShadows,
+  walkshedLines,
   sunHoursBands,
   sunPathDiagram,
 } from '../data/analysis-loader';
@@ -250,7 +255,7 @@ function syncFallbackBoundaryLayer(
       type: 'fill',
       source: BOUNDARY_FALLBACK_SOURCE,
       paint: {
-        'fill-color': '#1d4ed8',
+        'fill-color': '#c9572e',
         'fill-opacity': targetFillOpacity,
       },
     });
@@ -260,7 +265,7 @@ function syncFallbackBoundaryLayer(
       type: 'line',
       source: BOUNDARY_FALLBACK_SOURCE,
       paint: {
-        'line-color': '#1d4ed8',
+        'line-color': '#c9572e',
         'line-width': 2.0,
         'line-opacity': targetLineOpacity,
       },
@@ -355,12 +360,12 @@ export function MapView() {
     mapRef.current = map;
 
     map.addControl(
+      // Zoom only: the north arrow in the sun card (CanvasOverlays) resets the bearing.
       new maplibregl.NavigationControl({
-        showCompass: true,
+        showCompass: false,
         showZoom: true,
-        visualizePitch: true,
       }),
-      'top-right',
+      'top-left',
     );
     map.addControl(
       new maplibregl.AttributionControl({ compact: true }),
@@ -464,6 +469,8 @@ export function MapView() {
         sunHoursBands: sunHoursBands.value,
         sunPathDiagram: sunPathDiagram.value,
         origin: siteModel.value?.origin ?? null,
+        compareShadows: compareShadows.value,
+        walkshed: walkshedLines.value,
       });
 
       const draw = new TerraDraw({
@@ -475,29 +482,29 @@ export function MapView() {
           new TerraDrawPolygonMode({
             editable: true,
             styles: {
-              fillColor: '#1d4ed8',
+              fillColor: '#c9572e',
               fillOpacity: 0.15,
-              outlineColor: '#1d4ed8',
+              outlineColor: '#c9572e',
               outlineWidth: 2,
               closingPointColor: '#ffffff',
-              closingPointOutlineColor: '#1d4ed8',
+              closingPointOutlineColor: '#c9572e',
               closingPointWidth: 5,
               closingPointOutlineWidth: 2,
             },
           }),
           new TerraDrawRectangleMode({
             styles: {
-              fillColor: '#1d4ed8',
+              fillColor: '#c9572e',
               fillOpacity: 0.15,
-              outlineColor: '#1d4ed8',
+              outlineColor: '#c9572e',
               outlineWidth: 2,
             },
           }),
           new TerraDrawCircleMode({
             styles: {
-              fillColor: '#1d4ed8',
+              fillColor: '#c9572e',
               fillOpacity: 0.15,
-              outlineColor: '#1d4ed8',
+              outlineColor: '#c9572e',
               outlineWidth: 2,
             },
           }),
@@ -538,9 +545,9 @@ export function MapView() {
           new TerraDrawRenderMode({
             modeName: 'static',
             styles: {
-              polygonFillColor: '#1d4ed8',
+              polygonFillColor: '#c9572e',
               polygonFillOpacity: 0,
-              polygonOutlineColor: '#1d4ed8',
+              polygonOutlineColor: '#c9572e',
               polygonOutlineWidth: 0,
             },
           }),
@@ -690,7 +697,7 @@ export function MapView() {
         (isSpaceHeld && e.button === 0) ||
         (e.button === 1 && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey)
       ) {
-        return { action: 'pan', label: 'Pan (Space / Middle Drag)' };
+        return { action: 'pan', label: t('gesturePan') };
       }
 
       // 3D-only CAD camera shortcuts (disabled when in 2D Google Maps styles)
@@ -704,7 +711,7 @@ export function MapView() {
         ((e.ctrlKey || e.metaKey) && e.altKey && e.button === 0) ||
         (e.shiftKey && e.button === 2)
       ) {
-        return { action: 'zoom', label: '3D Zoom (Hold Z / Ctrl+Alt + Drag)' };
+        return { action: 'zoom', label: t('gestureZoom') };
       }
 
       // Pure Tilt (Pitch): T + Drag OR Shift + Alt + Drag OR Shift + Middle Drag
@@ -713,22 +720,22 @@ export function MapView() {
         (e.shiftKey && e.altKey && e.button === 0) ||
         (e.shiftKey && e.button === 1)
       ) {
-        return { action: 'tilt', label: '3D Tilt / Pitch (Hold T / Shift+Alt + Drag)' };
+        return { action: 'tilt', label: t('gestureTilt') };
       }
 
       // Pure Rotate (Bearing): Ctrl/Cmd + Left Drag
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.button === 0) {
-        return { action: 'rotate', label: '3D Rotate Bearing (Ctrl + Drag)' };
+        return { action: 'rotate', label: t('gestureRotate') };
       }
 
       // 3D Orbit (Rotate + Tilt together): Alt/Option + Left Drag OR Right Drag (button === 2)
       if ((e.altKey && !e.shiftKey && !e.ctrlKey && e.button === 0) || e.button === 2) {
-        return { action: 'orbit', label: '3D Orbit (Alt + Drag / Right Drag)' };
+        return { action: 'orbit', label: t('gestureOrbit') };
       }
 
       // Shift + Left Drag in 3D static/navigate mode: Orbit (Tilt + Rotate) like SketchUp/Rhino
       if (e.shiftKey && !e.altKey && !e.ctrlKey && e.button === 0 && drawMode.value === 'static') {
-        return { action: 'orbit', label: '3D Orbit (Shift + Drag)' };
+        return { action: 'orbit', label: t('gestureOrbitShift') };
       }
 
       return { action: 'none', label: null };
@@ -1034,6 +1041,12 @@ export function MapView() {
       );
     });
 
+    // The layer list's order is the draw order: re-sort the map whenever it changes.
+    const disposeLayerOrderEffect = effect(() => {
+      void layerOrder.value;
+      enforceGravityMapLayerOrder(map);
+    });
+
     const disposeTerrainLayersEffect = effect(() => {
       syncTerrainMapLayers(map, {
         hillshadeVisible: hillshadeVisible.value,
@@ -1052,6 +1065,8 @@ export function MapView() {
         sunHoursBands: sunHoursBands.value,
         sunPathDiagram: sunPathDiagram.value,
         origin: siteModel.value?.origin ?? null,
+        compareShadows: compareShadows.value,
+        walkshed: walkshedLines.value,
       });
     });
 
@@ -1174,6 +1189,7 @@ export function MapView() {
       detachBuildingInteractions();
       disposeSatelliteLayerEffect();
       disposeSiteLayersEffect();
+      disposeLayerOrderEffect();
       disposeTerrainLayersEffect();
       disposeAnalysisLayersEffect();
       disposeDrawModeEffect();
@@ -1220,7 +1236,7 @@ export function MapView() {
         ref={containerRef}
         class="map-canvas"
         data-testid="map-canvas"
-        aria-label="Interactive Site Map"
+        aria-label={t('mapRegionLabel')}
         style={{ width: '100%', height: '100%', position: 'relative' }}
       />
 
@@ -1247,13 +1263,13 @@ export function MapView() {
           left: '12px',
           // Sits on the row above MapLibre's attribution (which spans most of
           // the bottom edge at 1280px) and left of the canvas scale bar (QA A4).
-          bottom: '40px',
+          bottom: '52px',
           zIndex: 10,
           display: 'flex',
           flexDirection: 'column',
           gap: '6px',
           pointerEvents: 'none',
-          maxWidth: 'min(520px, calc(100% - 140px))',
+          maxWidth: 'min(520px, calc(100% - 300px))',
         }}
       >
         {activeGestureLabel && (
@@ -1262,10 +1278,10 @@ export function MapView() {
               alignSelf: 'flex-start',
               padding: '5px 10px',
               borderRadius: '6px',
-              background: 'var(--accent)',
-              color: '#ffffff',
-              fontSize: '0.75rem',
-              fontWeight: 600,
+              background: 'var(--map-card-fg)',
+              color: 'var(--map-card)',
+              fontSize: '12px',
+              fontWeight: 500,
               boxShadow: '0 4px 12px rgba(0, 0, 0, 0.18)',
             }}
           >
@@ -1285,56 +1301,55 @@ export function MapView() {
             gap: '8px',
             padding: '4px 8px',
             borderRadius: '6px',
-            background: 'rgba(255, 255, 255, 0.92)',
-            border: '1px solid var(--border-subtle)',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-            fontSize: '0.68rem',
-            color: '#18181b',
+            background: 'var(--map-card)',
+            boxShadow: 'var(--shadow-page)',
+            fontSize: '11px',
+            color: 'var(--map-card-fg)',
             backdropFilter: 'blur(6px)',
           }}
         >
           <span
             style={{
-              fontWeight: 700,
-              color: is3DMode ? 'var(--accent)' : '#3f3f46',
+              fontWeight: 500,
+              color: 'var(--map-card-fg)',
             }}
           >
-            {is3DMode ? '3D CAD Navigation' : '2D Google Maps Navigation'}
+            {is3DMode ? t('nav3DTitle') : t('nav2DTitle')}
           </span>
 
-          <span style={{ color: '#a1a1aa' }}>|</span>
+          <span style={{ color: 'var(--map-card-muted)' }}>|</span>
 
           {is3DMode ? (
             <>
               <span>
-                <kbd class="mono">Alt+Drag</kbd> / <kbd class="mono">Right-Drag</kbd> Orbit
+                <kbd class="mono">Alt+Drag</kbd> / <kbd class="mono">Right-Drag</kbd> {t('navOrbit')}
               </span>
               <span>
-                <kbd class="mono">T+Drag</kbd> Tilt ({cameraHud.pitch}°)
+                <kbd class="mono">T+Drag</kbd> {t('navTilt')} ({cameraHud.pitch}°)
               </span>
               <span>
-                <kbd class="mono">Ctrl+Drag</kbd> Rotate ({cameraHud.bearing}°)
+                <kbd class="mono">Ctrl+Drag</kbd> {t('navRotate')} ({cameraHud.bearing}°)
               </span>
               <span>
-                <kbd class="mono">Z+Drag</kbd> Zoom
+                <kbd class="mono">Z+Drag</kbd> {t('navZoom')}
               </span>
               <span>
-                <kbd class="mono">Space+Drag</kbd> Pan
+                <kbd class="mono">Space+Drag</kbd> {t('navPan')}
               </span>
               <span>
-                <kbd class="mono">N</kbd> Reset North
+                <kbd class="mono">N</kbd> {t('resetNorth')}
               </span>
             </>
           ) : (
             <>
               <span>
-                <kbd class="mono">Left-Drag</kbd> / <kbd class="mono">Space+Drag</kbd> Pan
+                <kbd class="mono">Left-Drag</kbd> / <kbd class="mono">Space+Drag</kbd> {t('navPan')}
               </span>
               <span>
-                <kbd class="mono">Scroll</kbd> / <kbd class="mono">Dbl-Click</kbd> Zoom
+                <kbd class="mono">{t('kbdScroll')}</kbd> / <kbd class="mono">{t('kbdDoubleClick')}</kbd> {t('navZoom')}
               </span>
-              <span style={{ color: '#71717a' }}>
-                (Switch to <strong>Liberty 3D</strong> for Tilt/Orbit/Rotate)
+              <span style={{ color: 'var(--map-card-muted)' }}>
+                {t('nav3DHint')}
               </span>
             </>
           )}

@@ -5,13 +5,19 @@ import {
   Pentagon,
   MousePointer,
   Trash2,
-  Map as MapIcon,
   AlertTriangle,
   type LucideIcon,
 } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { t, type TranslationKey } from '../i18n/index';
-import { createMetricRectanglePolygon, MAX_SITE_AREA_M2 } from '../geo/area';
+import {
+  createMetricEllipsePolygon,
+  createMetricRectanglePolygon,
+  exactShapeAreaM2,
+  formatArea,
+  MAX_SITE_AREA_M2,
+  type ExactShape,
+} from '../geo/area';
 import { BASEMAP_OPTIONS } from '../map/basemaps';
 import type { BasemapStyleId, DrawModeId } from '../storage/projects';
 import {
@@ -59,7 +65,7 @@ const DRAW_TOOLS: DrawToolItem[] = [
   },
   {
     id: 'select',
-    labelKey: 'drawToolSelect',
+    labelKey: 'drawToolSelectShort',
     shortcut: 'S',
     icon: MousePointer,
     descriptionKey: 'drawToolSelectDesc',
@@ -87,14 +93,12 @@ export function DrawToolbar() {
   const hasBoundary = siteBoundary.value !== null && siteAreaM2.value > 0;
   const areaInfo = siteAreaInfo.value;
 
+  const [boxShape, setBoxShape] = useState<ExactShape>('rectangle');
   const [boxWidthM, setBoxWidthM] = useState<number>(300);
   const [boxHeightM, setBoxHeightM] = useState<number>(300);
-  const boxValid =
-    Number.isFinite(boxWidthM) &&
-    Number.isFinite(boxHeightM) &&
-    boxWidthM > 0 &&
-    boxHeightM > 0 &&
-    boxWidthM * boxHeightM <= MAX_SITE_AREA_M2;
+  const boxAreaM2 = exactShapeAreaM2(boxShape, boxWidthM, boxHeightM);
+  const boxValid = boxAreaM2 > 0 && boxAreaM2 <= MAX_SITE_AREA_M2;
+  const boxArea = formatArea(boxAreaM2);
 
   const handlePlaceMetricBox = () => {
     if (!boxValid) return;
@@ -103,7 +107,11 @@ export function DrawToolbar() {
     // polygon instead of keeping the old one.
     clearBoundary();
     setDrawMode('static');
-    setBoundary(createMetricRectanglePolygon(lon, lat, boxWidthM, boxHeightM));
+    setBoundary(
+      boxShape === 'circle'
+        ? createMetricEllipsePolygon(lon, lat, boxWidthM, boxHeightM)
+        : createMetricRectanglePolygon(lon, lat, boxWidthM, boxHeightM),
+    );
   };
 
   const handleModeClick = (mode: DrawModeId) => {
@@ -126,20 +134,11 @@ export function DrawToolbar() {
             marginBottom: '8px',
           }}
         >
-          <span
-            style={{
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              color: 'var(--text-secondary)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-            }}
-          >
+          <span class="field-label-text">
             {t('drawBoundaryTools')}
           </span>
           <span
-            class="mono"
-            style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}
+            class="field-aside"
           >
             {hasBoundary
               ? currentMode === 'select'
@@ -152,11 +151,7 @@ export function DrawToolbar() {
         <div
           role="group"
           aria-label={t('drawToolsAriaLabel')}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: '6px',
-          }}
+          class="segmented draw-tools"
         >
           {DRAW_TOOLS.map((tool) => {
             const Icon = tool.icon;
@@ -165,51 +160,14 @@ export function DrawToolbar() {
               <button
                 key={tool.id}
                 type="button"
-                class={`draw-tool-btn ${isActive ? 'active' : ''}`}
+                class="draw-tool-btn"
                 data-testid={`draw-tool-${tool.id}`}
                 aria-pressed={isActive}
-                title={t(tool.descriptionKey)}
+                title={`${t(tool.descriptionKey)} (${tool.shortcut})`}
                 onClick={() => handleModeClick(tool.id)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '8px 10px',
-                  borderRadius: '6px',
-                  border: isActive
-                    ? '1px solid var(--accent)'
-                    : '1px solid var(--border-subtle)',
-                  background: isActive
-                    ? 'var(--accent-subtle)'
-                    : 'var(--bg-surface)',
-                  color: isActive ? 'var(--accent)' : 'var(--text-primary)',
-                  fontSize: '0.8rem',
-                  fontWeight: isActive ? 600 : 500,
-                  cursor: 'pointer',
-                  transition: 'all 0.12s ease',
-                }}
               >
-                <span
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <Icon size={15} strokeWidth={2} />
-                  <span>{t(tool.labelKey)}</span>
-                </span>
-                <kbd
-                  class="mono"
-                  style={{
-                    fontSize: '0.68rem',
-                    padding: '1px 4px',
-                    borderRadius: '3px',
-                    background: isActive
-                      ? 'var(--bg-surface)'
-                      : 'var(--bg-muted)',
-                    color: isActive ? 'var(--accent)' : 'var(--text-muted)',
-                    border: '1px solid var(--border-subtle)',
-                  }}
-                >
-                  {tool.shortcut}
-                </kbd>
+                <Icon size={13} strokeWidth={2} />
+                <span>{t(tool.labelKey)}</span>
               </button>
             );
           })}
@@ -226,17 +184,24 @@ export function DrawToolbar() {
           marginBottom: '16px',
         }}
       >
-        <span
-          style={{
-            fontSize: '0.72rem',
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-            color: 'var(--text-secondary)',
-          }}
-        >
-          {t('metricBoxTitle')}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span class="field-label-text">
+            {t('metricBoxTitle')}
+          </span>
+          <div role="group" aria-label={t('metricBoxTitle')} class="segmented">
+            {(['rectangle', 'circle'] as const).map((shape) => (
+              <button
+                key={shape}
+                type="button"
+                data-testid={`metric-box-shape-${shape}`}
+                aria-pressed={boxShape === shape}
+                onClick={() => setBoxShape(shape)}
+              >
+                {t(shape === 'circle' ? 'drawToolCircle' : 'drawToolRectangle')}
+              </button>
+            ))}
+          </div>
+        </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px' }}>
           {(
             [
@@ -246,15 +211,7 @@ export function DrawToolbar() {
           ).map(([id, labelKey, value, setValue]) => (
             <label
               key={id}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '2px',
-                flex: 1,
-                minWidth: 0,
-                fontSize: '0.68rem',
-                color: 'var(--text-muted)',
-              }}
+              class="metric-box-field"
             >
               <span>{t(labelKey)}</span>
               <input
@@ -263,17 +220,8 @@ export function DrawToolbar() {
                 step={10}
                 value={value}
                 data-testid={`metric-box-${id}-input`}
-                class="mono"
+                class="field-input"
                 onInput={(e) => setValue(Number((e.target as HTMLInputElement).value))}
-                style={{
-                  width: '100%',
-                  padding: '5px 6px',
-                  borderRadius: '5px',
-                  border: '1px solid var(--border-subtle)',
-                  background: 'var(--bg-surface)',
-                  color: 'var(--text-primary)',
-                  fontSize: '0.78rem',
-                }}
               />
             </label>
           ))}
@@ -287,20 +235,25 @@ export function DrawToolbar() {
                 ? t('metricBoxPlaceTitle', { width: boxWidthM, height: boxHeightM })
                 : t('metricBoxTooLarge')
             }
-            style={{
-              padding: '6px 8px',
-              borderRadius: '6px',
-              border: '1px solid var(--accent)',
-              background: boxValid ? 'var(--accent)' : 'var(--bg-muted)',
-              color: boxValid ? '#ffffff' : 'var(--text-muted)',
-              fontSize: '0.74rem',
-              fontWeight: 600,
-              cursor: boxValid ? 'pointer' : 'not-allowed',
-              whiteSpace: 'nowrap',
-            }}
+            class="btn-secondary"
           >
             {t('metricBoxPlace')}
           </button>
+        </div>
+        <div
+          class="mono"
+          data-testid="metric-box-area"
+          aria-live="polite"
+          style={{
+            fontSize: '11px',
+            color: boxArea.exceedsMaxLimit ? 'var(--danger)' : 'var(--muted)',
+          }}
+        >
+          {boxArea.exceedsMaxLimit
+            ? t('metricBoxTooLarge')
+            : t('metricBoxArea', {
+                area: boxAreaM2 >= 10_000 ? boxArea.haFormatted : boxArea.m2Formatted,
+              })}
         </div>
       </div>
 
@@ -309,13 +262,11 @@ export function DrawToolbar() {
         class="area-readout-card"
         data-testid="area-readout-card"
         style={{
-          padding: '12px',
-          borderRadius: '6px',
-          background: 'var(--bg-muted)',
-          border: areaInfo.exceedsMaxLimit
-            ? '1px solid #dc2626'
-            : '1px solid var(--border-subtle)',
-          marginBottom: '16px',
+          padding: '8px 10px',
+          borderRadius: 'var(--radius-sm)',
+          background: 'var(--field)',
+          border: areaInfo.exceedsMaxLimit ? '1px solid var(--danger)' : '1px solid var(--line)',
+          marginBottom: '12px',
         }}
       >
         <div
@@ -326,15 +277,7 @@ export function DrawToolbar() {
             marginBottom: '4px',
           }}
         >
-          <span
-            style={{
-              fontSize: '0.72rem',
-              fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-              color: 'var(--text-secondary)',
-            }}
-          >
+          <span class="field-label-text">
             {t('siteArea')}
           </span>
           {hasBoundary && (
@@ -342,9 +285,9 @@ export function DrawToolbar() {
               class="mono"
               data-testid="site-area-ha"
               style={{
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                color: 'var(--accent)',
+                fontSize: '12px',
+                fontWeight: 500,
+                color: 'var(--mark-text)',
               }}
             >
               {areaInfo.haFormatted}
@@ -358,8 +301,8 @@ export function DrawToolbar() {
               class="mono"
               data-testid="site-area-m2"
               style={{
-                fontSize: '1.05rem',
-                fontWeight: 600,
+                fontSize: '15px',
+                fontWeight: 500,
                 color: 'var(--text-primary)',
                 marginBottom: areaInfo.exceedsMaxLimit ? '8px' : '10px',
               }}
@@ -377,12 +320,12 @@ export function DrawToolbar() {
                   gap: '6px',
                   padding: '8px',
                   borderRadius: '4px',
-                  background: '#fef2f2',
-                  color: '#b91c1c',
-                  fontSize: '0.75rem',
+                  background: 'var(--danger-bg)',
+                  color: 'var(--danger)',
+                  fontSize: '12px',
                   lineHeight: 1.4,
                   marginBottom: '10px',
-                  border: '1px solid #fecaca',
+                  border: '1px solid var(--danger)',
                 }}
               >
                 <AlertTriangle
@@ -397,21 +340,8 @@ export function DrawToolbar() {
               type="button"
               data-testid="clear-boundary-btn"
               onClick={() => clearBoundary()}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                padding: '6px 10px',
-                borderRadius: '4px',
-                border: '1px solid var(--border-subtle)',
-                background: 'var(--bg-surface)',
-                color: 'var(--text-secondary)',
-                fontSize: '0.76rem',
-                fontWeight: 500,
-                cursor: 'pointer',
-              }}
+              class="btn-secondary site-load-btn"
+              style={{ width: '100%' }}
             >
               <Trash2 size={13} />
               <span>{t('drawClearBoundary')}</span>
@@ -421,7 +351,7 @@ export function DrawToolbar() {
           <div
             data-testid="no-boundary-message"
             style={{
-              fontSize: '0.8rem',
+              fontSize: '11px',
               color: 'var(--text-muted)',
               padding: '4px 0',
             }}
@@ -441,16 +371,7 @@ export function DrawToolbar() {
             marginBottom: '8px',
           }}
         >
-          <MapIcon size={14} style={{ color: 'var(--text-secondary)' }} />
-          <span
-            style={{
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              color: 'var(--text-secondary)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-            }}
-          >
+          <span class="field-label-text">
             {t('drawBasemapStyle')}
           </span>
         </div>
@@ -458,11 +379,7 @@ export function DrawToolbar() {
         <div
           role="radiogroup"
           aria-label={t('drawBasemapStyle')}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, 1fr)',
-            gap: '6px',
-          }}
+          class="segmented basemap-grid"
         >
           {BASEMAP_OPTIONS.map((option) => {
             const isSelected = currentBasemap === option.id;
@@ -476,23 +393,7 @@ export function DrawToolbar() {
                 data-testid={`basemap-${option.id}`}
                 title={i18n ? t(i18n.descKey) : option.description}
                 onClick={() => setBasemapStyle(option.id)}
-                style={{
-                  gridColumn: option.id === 'none' ? '1 / -1' : undefined,
-                  padding: '6px 8px',
-                  borderRadius: '5px',
-                  border: isSelected
-                    ? '1px solid var(--accent)'
-                    : '1px solid var(--border-subtle)',
-                  background: isSelected
-                    ? 'var(--accent-subtle)'
-                    : 'var(--bg-surface)',
-                  color: isSelected ? 'var(--accent)' : 'var(--text-primary)',
-                  fontSize: '0.76rem',
-                  fontWeight: isSelected ? 600 : 500,
-                  textAlign: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 0.12s ease',
-                }}
+                style={option.id === 'none' ? { gridColumn: '1 / -1' } : undefined}
               >
                 {i18n?.labelKey ? t(i18n.labelKey) : option.label}
               </button>

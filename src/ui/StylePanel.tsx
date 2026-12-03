@@ -5,11 +5,9 @@ import {
   Grid,
   Layers,
   Palette,
-  Plus,
   RotateCcw,
   Ruler,
   Sun,
-  Trash2,
   Upload,
 } from 'lucide-preact';
 import { solarPosition, sunAnalysisResult } from '../data/analysis-loader';
@@ -21,8 +19,6 @@ import {
   activePaletteId,
   activeStylePreset,
   applyColorPalette,
-  customPresets,
-  deleteCustomPreset,
   diagramMode,
   exportStylePresetJson,
   hydrateCustomPresets,
@@ -30,7 +26,6 @@ import {
   mmToScreenPx,
   previewScaleRatio,
   resetStyleToDefault,
-  saveCurrentAsCustomPreset,
   selectBuiltInPreset,
   setBuildingHatchPattern,
   setPreviewScaleRatio,
@@ -70,12 +65,10 @@ export function StylePanel() {
   const isDiagram = diagramMode.value;
   const solarEnabled = solarAtmosphereEnabled.value;
   const scaleRatio = previewScaleRatio.value;
-  const savedPresets = customPresets.value;
 
   const [paletteFilter, setPaletteFilter] = useState<PaletteCategory | 'all'>(
     'all',
   );
-  const [customNameInput, setCustomNameInput] = useState<string>('');
   const [importError, setImportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -99,13 +92,6 @@ export function StylePanel() {
     paletteFilter === 'all'
       ? BUILT_IN_PALETTES
       : BUILT_IN_PALETTES.filter((p) => p.category === paletteFilter);
-
-  const handleSaveCustomPreset = async () => {
-    const label =
-      customNameInput.trim() || `${preset.name} (${savedPresets.length + 1})`;
-    await saveCurrentAsCustomPreset(label);
-    setCustomNameInput('');
-  };
 
   const handleExportJson = () => {
     const json = exportStylePresetJson(preset);
@@ -153,7 +139,7 @@ export function StylePanel() {
           borderRadius: '6px',
           background: 'var(--bg-muted)',
           border: '1px solid var(--border-subtle)',
-          fontSize: '0.75rem',
+          fontSize: '12px',
         }}
       >
         <span>
@@ -173,8 +159,8 @@ export function StylePanel() {
             border: '1px solid var(--border-strong)',
             background: 'var(--bg-surface)',
             color: 'var(--text-primary)',
-            fontSize: '0.72rem',
-            fontWeight: 600,
+            fontSize: '11px',
+            fontWeight: 500,
             cursor: 'pointer',
           }}
         >
@@ -206,10 +192,10 @@ export function StylePanel() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Layers size={14} style={{ color: 'var(--text-secondary)' }} />
             <div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+              <div style={{ fontSize: '12px', fontWeight: 500 }}>
                 {t('styleDiagramMode')}
               </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>
+              <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
                 {t('styleDiagramModeHint')}
               </div>
             </div>
@@ -224,9 +210,9 @@ export function StylePanel() {
               borderRadius: '999px',
               border: '1px solid var(--border-strong)',
               background: isDiagram ? 'var(--accent)' : 'var(--bg-surface)',
-              color: isDiagram ? '#ffffff' : 'var(--text-primary)',
-              fontSize: '0.72rem',
-              fontWeight: 600,
+              color: isDiagram ? 'var(--accent-contrast)' : 'var(--text-primary)',
+              fontSize: '11px',
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
@@ -248,17 +234,17 @@ export function StylePanel() {
             <Sun
               size={14}
               style={{
-                color: solarEnabled ? '#d97706' : 'var(--text-secondary)',
+                color: solarEnabled ? 'var(--warn-text)' : 'var(--text-secondary)',
               }}
             />
             <div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+              <div style={{ fontSize: '12px', fontWeight: 500 }}>
                 {t('styleSolarColorTemp')}
               </div>
               <div
                 class="mono"
                 data-testid="solar-kelvin-badge"
-                style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}
+                style={{ fontSize: '11px', color: 'var(--text-secondary)' }}
               >
                 {atm.kelvin}K · {atm.phaseLabel}
               </div>
@@ -277,9 +263,9 @@ export function StylePanel() {
               borderRadius: '999px',
               border: '1px solid var(--border-strong)',
               background: solarEnabled ? 'var(--accent)' : 'var(--bg-surface)',
-              color: solarEnabled ? '#ffffff' : 'var(--text-primary)',
-              fontSize: '0.72rem',
-              fontWeight: 600,
+              color: solarEnabled ? 'var(--accent-contrast)' : 'var(--text-primary)',
+              fontSize: '11px',
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
@@ -304,8 +290,8 @@ export function StylePanel() {
       <div>
         <div
           style={{
-            fontSize: '0.72rem',
-            fontWeight: 600,
+            fontSize: '11px',
+            fontWeight: 500,
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
             color: 'var(--text-secondary)',
@@ -358,8 +344,8 @@ export function StylePanel() {
               >
                 <div
                   style={{
-                    fontSize: '0.76rem',
-                    fontWeight: isSelected ? 700 : 600,
+                    fontSize: '12px',
+                    fontWeight: isSelected ? 500 : 500,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -404,8 +390,8 @@ export function StylePanel() {
               display: 'flex',
               alignItems: 'center',
               gap: '5px',
-              fontSize: '0.72rem',
-              fontWeight: 600,
+              fontSize: '11px',
+              fontWeight: 500,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
               color: 'var(--text-secondary)',
@@ -441,8 +427,8 @@ export function StylePanel() {
                   border: '1px solid var(--border-subtle)',
                   background: active ? 'var(--text-primary)' : 'var(--bg-muted)',
                   color: active ? 'var(--bg-surface)' : 'var(--text-secondary)',
-                  fontSize: '0.67rem',
-                  fontWeight: active ? 600 : 500,
+                  fontSize: '11px',
+                  fontWeight: active ? 500 : 500,
                   cursor: 'pointer',
                 }}
               >
@@ -490,8 +476,8 @@ export function StylePanel() {
               >
                 <span
                   style={{
-                    fontSize: '0.69rem',
-                    fontWeight: isSelected ? 600 : 500,
+                    fontSize: '11px',
+                    fontWeight: isSelected ? 500 : 500,
                     color: 'var(--text-primary)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -538,8 +524,8 @@ export function StylePanel() {
               display: 'flex',
               alignItems: 'center',
               gap: '5px',
-              fontSize: '0.71rem',
-              fontWeight: 600,
+              fontSize: '11px',
+              fontWeight: 500,
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
               color: 'var(--text-secondary)',
@@ -572,9 +558,9 @@ export function StylePanel() {
                       ? '1px solid var(--accent)'
                       : '1px solid var(--border-subtle)',
                     background: active ? 'var(--accent)' : 'var(--bg-surface)',
-                    color: active ? '#ffffff' : 'var(--text-primary)',
-                    fontSize: '0.71rem',
-                    fontWeight: active ? 600 : 500,
+                    color: active ? 'var(--accent-contrast)' : 'var(--text-primary)',
+                    fontSize: '11px',
+                    fontWeight: active ? 500 : 500,
                     cursor: 'pointer',
                   }}
                 >
@@ -599,8 +585,8 @@ export function StylePanel() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '5px',
-                fontSize: '0.71rem',
-                fontWeight: 600,
+                fontSize: '11px',
+                fontWeight: 500,
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
                 color: 'var(--text-secondary)',
@@ -611,7 +597,7 @@ export function StylePanel() {
             </span>
             <span
               class="mono"
-              style={{ fontSize: '0.67rem', color: 'var(--text-secondary)' }}
+              style={{ fontSize: '11px', color: 'var(--text-secondary)' }}
             >
               {buildingStrokeMm}mm → {buildingStrokePx}px
             </span>
@@ -640,9 +626,9 @@ export function StylePanel() {
                       ? '1px solid var(--accent)'
                       : '1px solid var(--border-subtle)',
                     background: active ? 'var(--accent)' : 'var(--bg-surface)',
-                    color: active ? '#ffffff' : 'var(--text-primary)',
-                    fontSize: '0.7rem',
-                    fontWeight: active ? 600 : 500,
+                    color: active ? 'var(--accent-contrast)' : 'var(--text-primary)',
+                    fontSize: '11px',
+                    fontWeight: active ? 500 : 500,
                     cursor: 'pointer',
                   }}
                 >
@@ -664,8 +650,8 @@ export function StylePanel() {
       >
         <div
           style={{
-            fontSize: '0.71rem',
-            fontWeight: 600,
+            fontSize: '11px',
+            fontWeight: 500,
             textTransform: 'uppercase',
             letterSpacing: '0.04em',
             color: 'var(--text-secondary)',
@@ -673,102 +659,6 @@ export function StylePanel() {
         >
           {t('styleCustomPresetsHeading')}
         </div>
-
-        <div style={{ display: 'flex', gap: '6px' }}>
-          <input
-            type="text"
-            data-testid="custom-preset-name-input"
-            placeholder={t('styleCustomPresetPlaceholder')}
-            value={customNameInput}
-            onInput={(e) =>
-              setCustomNameInput((e.currentTarget as HTMLInputElement).value)
-            }
-            style={{
-              flex: 1,
-              minWidth: 0,
-              padding: '6px 8px',
-              borderRadius: '5px',
-              border: '1px solid var(--border-subtle)',
-              background: 'var(--bg-surface)',
-              color: 'var(--text-primary)',
-              fontSize: '0.75rem',
-            }}
-          />
-          <button
-            type="button"
-            data-testid="save-custom-preset-btn"
-            onClick={() => void handleSaveCustomPreset()}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '6px 9px',
-              borderRadius: '5px',
-              border: '1px solid var(--border-strong)',
-              background: 'var(--bg-surface)',
-              color: 'var(--text-primary)',
-              fontSize: '0.74rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            <Plus size={13} />
-            <span>{t('commonSave')}</span>
-          </button>
-        </div>
-
-        {savedPresets.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {savedPresets.map((cp) => (
-              <div
-                key={cp.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '5px 8px',
-                  borderRadius: '5px',
-                  border: '1px solid var(--border-subtle)',
-                  background:
-                    preset.id === cp.id
-                      ? 'var(--accent-subtle)'
-                      : 'var(--bg-surface)',
-                  fontSize: '0.74rem',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => selectBuiltInPreset(cp.id)}
-                  style={{
-                    border: 'none',
-                    background: 'none',
-                    color: 'var(--text-primary)',
-                    fontWeight: preset.id === cp.id ? 600 : 500,
-                    cursor: 'pointer',
-                    padding: 0,
-                    textAlign: 'left',
-                  }}
-                >
-                  {cp.name}
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('styleDeletePresetAria', { name: cp.name })}
-                  onClick={() => void deleteCustomPreset(cp.id)}
-                  style={{
-                    border: 'none',
-                    background: 'none',
-                    color: 'var(--text-muted)',
-                    cursor: 'pointer',
-                    padding: '2px',
-                  }}
-                >
-                  <Trash2 size={13} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
 
         <div style={{ display: 'flex', gap: '6px' }}>
           <button
@@ -786,7 +676,7 @@ export function StylePanel() {
               border: '1px solid var(--border-subtle)',
               background: 'var(--bg-surface)',
               color: 'var(--text-primary)',
-              fontSize: '0.73rem',
+              fontSize: '12px',
               fontWeight: 500,
               cursor: 'pointer',
             }}
@@ -810,7 +700,7 @@ export function StylePanel() {
               border: '1px solid var(--border-subtle)',
               background: 'var(--bg-surface)',
               color: 'var(--text-primary)',
-              fontSize: '0.73rem',
+              fontSize: '12px',
               fontWeight: 500,
               cursor: 'pointer',
             }}
@@ -830,7 +720,7 @@ export function StylePanel() {
         {importError && (
           <div
             role="alert"
-            style={{ fontSize: '0.71rem', color: '#dc2626' }}
+            style={{ fontSize: '11px', color: 'var(--danger)' }}
           >
             {importError}
           </div>

@@ -14,6 +14,8 @@ export interface StoredProject {
     lat: number;
     zoom: number;
   };
+  /** Layer list order and names (Phase 9); missing in projects saved before v0.2.13. */
+  layers?: { order: string[]; names: Record<string, string> };
 }
 
 export const ACTIVE_PROJECT_KEY = 'gravitymap:active-project';

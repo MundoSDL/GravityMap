@@ -18,6 +18,7 @@ import {
   windRoseResult,
 } from '../data/analysis-loader';
 import { siteModel } from '../data/site-loader';
+import { t, type TranslationKey } from '../i18n/index';
 import { terrainResult } from '../data/terrain-loader';
 import { loadWindRoseForLocation } from '../analysis/wind';
 import { exportSiteToDxfBlob } from '../export/dxf';
@@ -61,35 +62,35 @@ export type ExportCategoryMode = '2d' | '3d';
 
 const LAYER_CHECKBOXES: ReadonlyArray<{
   id: StyledLayerId;
-  label: string;
+  label: TranslationKey;
   category: 'core' | 'analysis' | 'auxiliary';
 }> = [
-  { id: 'building', label: 'Buildings (Footprints)', category: 'core' },
-  { id: 'road', label: 'Roads & Streets', category: 'core' },
-  { id: 'rail', label: 'Railways', category: 'core' },
-  { id: 'water', label: 'Water Bodies', category: 'core' },
-  { id: 'green', label: 'Green Spaces & Parks', category: 'core' },
-  { id: 'landuse', label: 'Land Use', category: 'core' },
-  { id: 'contour', label: 'Elevation Contours', category: 'analysis' },
-  { id: 'slope', label: 'Slope Classes', category: 'analysis' },
-  { id: 'shadow', label: 'Cast Shadows', category: 'analysis' },
-  { id: 'sunhours', label: 'Sun-Hours Heatmap', category: 'analysis' },
-  { id: 'building_part', label: 'Building Parts / Overhangs', category: 'auxiliary' },
-  { id: 'waterway', label: 'Waterways & Streams', category: 'auxiliary' },
-  { id: 'parcel', label: 'Cadastral Parcels', category: 'auxiliary' },
-  { id: 'tree', label: 'Trees', category: 'auxiliary' },
+  { id: 'building', label: 'exLayerBuildings', category: 'core' },
+  { id: 'road', label: 'exLayerRoads', category: 'core' },
+  { id: 'rail', label: 'exLayerRail', category: 'core' },
+  { id: 'water', label: 'exLayerWater', category: 'core' },
+  { id: 'green', label: 'exLayerGreen', category: 'core' },
+  { id: 'landuse', label: 'exLayerLanduse', category: 'core' },
+  { id: 'contour', label: 'exLayerContours', category: 'analysis' },
+  { id: 'slope', label: 'exLayerSlope', category: 'analysis' },
+  { id: 'shadow', label: 'exLayerShadows', category: 'analysis' },
+  { id: 'sunhours', label: 'exLayerSunHours', category: 'analysis' },
+  { id: 'building_part', label: 'exLayerParts', category: 'auxiliary' },
+  { id: 'waterway', label: 'exLayerWaterways', category: 'auxiliary' },
+  { id: 'parcel', label: 'exLayerParcels', category: 'auxiliary' },
+  { id: 'tree', label: 'exLayerTrees', category: 'auxiliary' },
 ];
 
 const FORMAT_2D_TABS: ReadonlyArray<{
   id: ExportFormat2D;
   label: string;
   badge: string;
-  hint: string;
+  hint: TranslationKey;
 }> = [
-  { id: 'svg', label: 'SVG', badge: '.svg', hint: 'Illustrator / Inkscape' },
-  { id: 'pdf', label: 'PDF', badge: '.pdf', hint: 'Vector Sheet (Print)' },
-  { id: 'png', label: 'PNG', badge: '.png', hint: 'Raster (150/300 DPI)' },
-  { id: 'dxf', label: 'DXF', badge: '.dxf', hint: 'AutoCAD R12 (m)' },
+  { id: 'svg', label: 'SVG', badge: '.svg', hint: 'exHintSvg' },
+  { id: 'pdf', label: 'PDF', badge: '.pdf', hint: 'exHintPdf' },
+  { id: 'png', label: 'PNG', badge: '.png', hint: 'exHintPng' },
+  { id: 'dxf', label: 'DXF', badge: '.dxf', hint: 'exHintDxf' },
 ];
 
 const FORMAT_3D_TABS: ReadonlyArray<{
@@ -453,7 +454,7 @@ export function ExportDialog() {
     } catch (err) {
       console.error('Export failed:', err);
       setExportError(
-        err instanceof Error ? err.message : 'Export generation failed',
+        err instanceof Error ? err.message : t('exFailed'),
       );
     } finally {
       setIsExporting(false);
@@ -509,7 +510,7 @@ export function ExportDialog() {
     } catch (err) {
       console.error('Site report PDF generation failed:', err);
       setExportError(
-        err instanceof Error ? err.message : 'Site report generation failed',
+        err instanceof Error ? err.message : t('exReportFailed'),
       );
     } finally {
       setIsExportingReport(false);
@@ -593,22 +594,22 @@ export function ExportDialog() {
               <h2
                 id="export-dialog-title"
                 style={{
-                  fontSize: '1.15rem',
-                  fontWeight: 600,
+                  fontSize: '18px',
+                  fontWeight: 500,
                   letterSpacing: '-0.01em',
                   lineHeight: 1.2,
                 }}
               >
-                Export Architectural Site
+                {t('exTitle')}
               </h2>
               <p
                 style={{
-                  fontSize: '0.78rem',
+                  fontSize: '12px',
                   color: 'var(--text-secondary, #525252)',
                   marginTop: '2px',
                 }}
               >
-                2D CAD linework &amp; vector sheets (SVG, PDF, PNG, DXF) · 3D BIM &amp; printing models (3DM, SKP, OBJ, STL, GLB)
+                {t('exSubtitle')}
               </p>
             </div>
           </div>
@@ -617,7 +618,7 @@ export function ExportDialog() {
             <span
               style={{
                 fontFamily: 'var(--font-mono, monospace)',
-                fontSize: '0.75rem',
+                fontSize: '12px',
                 background: 'var(--bg-muted, #f6f6f4)',
                 border: '1px solid var(--border-subtle, #e0e0dc)',
                 padding: '3px 8px',
@@ -626,13 +627,13 @@ export function ExportDialog() {
               }}
             >
               {is3D
-                ? `${format3d.toUpperCase()} · ${clipMode === 'buffer' ? '+100m Context' : 'Boundary'} · ${model?.origin.utmEpsg ?? 'UTM'}`
-                : `${paperDims.scaleLabel} (${orientation})`}
+                ? `${format3d.toUpperCase()} · ${clipMode === 'buffer' ? t('exClipContextShort') : t('exClipBoundaryShort')} · ${model?.origin.utmEpsg ?? 'UTM'}`
+                : `${paperDims.scaleLabel} (${t(orientation === 'landscape' ? 'exLandscape' : 'exPortrait')})`}
             </span>
             <button
               type="button"
               data-testid="export-dialog-close"
-              aria-label="Close export dialog"
+              aria-label={t('exClose')}
               onClick={closeExportDialog}
               style={{
                 background: 'none',
@@ -695,17 +696,17 @@ export function ExportDialog() {
                   padding: '8px 12px',
                   borderRadius: '6px',
                   border: 'none',
-                  background: !is3D ? '#ffffff' : 'transparent',
+                  background: !is3D ? 'var(--bg-surface)' : 'transparent',
                   color: !is3D ? 'var(--accent, #1d4ed8)' : 'var(--text-secondary, #525252)',
-                  fontWeight: !is3D ? 700 : 500,
-                  fontSize: '0.82rem',
+                  fontWeight: !is3D ? 500 : 500,
+                  fontSize: '12px',
                   cursor: 'pointer',
                   boxShadow: !is3D ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none',
                   transition: 'all 0.12s ease',
                 }}
               >
                 <FileCode size={15} />
-                <span>2D Vector &amp; CAD Sheets</span>
+                <span>{t('ex2DTab')}</span>
               </button>
               <button
                 type="button"
@@ -719,17 +720,17 @@ export function ExportDialog() {
                   padding: '8px 12px',
                   borderRadius: '6px',
                   border: 'none',
-                  background: is3D ? '#ffffff' : 'transparent',
+                  background: is3D ? 'var(--bg-surface)' : 'transparent',
                   color: is3D ? 'var(--accent, #1d4ed8)' : 'var(--text-secondary, #525252)',
-                  fontWeight: is3D ? 700 : 500,
-                  fontSize: '0.82rem',
+                  fontWeight: is3D ? 500 : 500,
+                  fontSize: '12px',
                   cursor: 'pointer',
                   boxShadow: is3D ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none',
                   transition: 'all 0.12s ease',
                 }}
               >
                 <Boxes size={15} />
-                <span>3D Model, BIM &amp; Print</span>
+                <span>{t('ex3DTab')}</span>
               </button>
             </div>
 
@@ -737,8 +738,8 @@ export function ExportDialog() {
             <section>
               <label
                 style={{
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
+                  fontSize: '11px',
+                  fontWeight: 500,
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
                   color: 'var(--text-secondary, #525252)',
@@ -746,15 +747,15 @@ export function ExportDialog() {
                   marginBottom: '8px',
                 }}
               >
-                1. Export Format
+                {t('exStepFormat')}
               </label>
 
               {/* 2D Vector Formats Row */}
               <div style={{ marginBottom: '10px' }}>
                 <div
                   style={{
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
+                    fontSize: '11px',
+                    fontWeight: 500,
                     color: !is3D ? 'var(--accent, #1d4ed8)' : 'var(--text-muted, #767676)',
                     marginBottom: '4px',
                     display: 'flex',
@@ -763,7 +764,7 @@ export function ExportDialog() {
                   }}
                 >
                   <FileCode size={12} />
-                  <span>2D Vector &amp; CAD Formats:</span>
+                  <span>{t('ex2DFormats')}</span>
                 </div>
                 <div
                   style={{
@@ -802,12 +803,12 @@ export function ExportDialog() {
                           transition: 'all 0.12s ease',
                         }}
                       >
-                        <span style={{ fontWeight: 700, fontSize: '0.86rem' }}>
+                        <span style={{ fontWeight: 500, fontSize: '13px' }}>
                           {tab.label}
                         </span>
                         <span
                           style={{
-                            fontSize: '0.64rem',
+                            fontSize: '11px',
                             color: isSelected
                               ? 'var(--accent, #1d4ed8)'
                               : 'var(--text-muted, #767676)',
@@ -817,7 +818,7 @@ export function ExportDialog() {
                             width: '100%',
                           }}
                         >
-                          {tab.hint}
+                          {t(tab.hint)}
                         </span>
                       </button>
                     );
@@ -829,8 +830,8 @@ export function ExportDialog() {
               <div>
                 <div
                   style={{
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
+                    fontSize: '11px',
+                    fontWeight: 500,
                     color: is3D ? 'var(--accent, #1d4ed8)' : 'var(--text-muted, #767676)',
                     marginBottom: '4px',
                     display: 'flex',
@@ -839,7 +840,7 @@ export function ExportDialog() {
                   }}
                 >
                   <Boxes size={12} />
-                  <span>3D Mesh, CAD, BIM &amp; Print Formats:</span>
+                  <span>{t('ex3DFormats')}</span>
                 </div>
                 <div
                   style={{
@@ -877,12 +878,12 @@ export function ExportDialog() {
                           transition: 'all 0.12s ease',
                         }}
                       >
-                        <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>
+                        <span style={{ fontWeight: 500, fontSize: '13px' }}>
                           {tab.label}
                         </span>
                         <span
                           style={{
-                            fontSize: '0.62rem',
+                            fontSize: '11px',
                             color: isSelected
                               ? 'var(--accent, #1d4ed8)'
                               : 'var(--text-muted, #767676)',
@@ -892,7 +893,7 @@ export function ExportDialog() {
                             width: '100%',
                           }}
                         >
-                          {tab.badge}
+                          {tab.id === 'stl' ? t('ex3DPrintBadge') : tab.badge}
                         </span>
                       </button>
                     );
@@ -907,10 +908,10 @@ export function ExportDialog() {
                     marginTop: '8px',
                     padding: '8px 10px',
                     borderRadius: '6px',
-                    background: '#fef3c7',
-                    border: '1px solid #fde68a',
-                    fontSize: '0.74rem',
-                    color: '#92400e',
+                    background: 'var(--warn-bg)',
+                    border: '1px solid var(--warn)',
+                    fontSize: '12px',
+                    color: 'var(--warn-text)',
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: '8px',
@@ -918,9 +919,7 @@ export function ExportDialog() {
                   }}
                 >
                   <Info size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
-                  <span>
-                    Writes legacy SketchUp 2017 format (.skp), which opens directly in SketchUp 2017–2026 and Rhino.
-                  </span>
+                  <span>{t('exSkpNote')}</span>
                 </div>
               )}
 
@@ -932,7 +931,7 @@ export function ExportDialog() {
                   borderRadius: '6px',
                   background: 'var(--bg-muted, #f6f6f4)',
                   border: '1px solid var(--border-subtle, #e0e0dc)',
-                  fontSize: '0.74rem',
+                  fontSize: '12px',
                   color: 'var(--text-secondary, #525252)',
                   display: 'flex',
                   alignItems: 'flex-start',
@@ -949,7 +948,7 @@ export function ExportDialog() {
                   }}
                 />
                 <span>
-                  <strong>Autodesk Revit note:</strong> import DXF for 2D linework, or link/import 3DM or SKP into a Mass/Site family.
+                  <strong>{t('exRevitLabel')}</strong> {t('exRevitText')}
                 </span>
               </div>
             </section>
@@ -961,8 +960,8 @@ export function ExportDialog() {
                 <section>
                   <label
                     style={{
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
+                      fontSize: '11px',
+                      fontWeight: 500,
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       color: 'var(--text-secondary, #525252)',
@@ -970,7 +969,7 @@ export function ExportDialog() {
                       marginBottom: '8px',
                     }}
                   >
-                    2. Paper &amp; Sheet Scale
+                    {t('exStepPaper')}
                   </label>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -978,12 +977,12 @@ export function ExportDialog() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span
                         style={{
-                          fontSize: '0.78rem',
+                          fontSize: '12px',
                           color: 'var(--text-secondary, #525252)',
                           width: '80px',
                         }}
                       >
-                        Size:
+                        {t('exSize')}
                       </span>
                       <div
                         style={{
@@ -1014,8 +1013,8 @@ export function ExportDialog() {
                                 paperSize === sz
                                   ? 'var(--accent, #1d4ed8)'
                                   : 'var(--text-primary, #161616)',
-                              fontWeight: paperSize === sz ? 700 : 500,
-                              fontSize: '0.78rem',
+                              fontWeight: paperSize === sz ? 500 : 500,
+                              fontSize: '12px',
                               cursor: 'pointer',
                             }}
                           >
@@ -1029,12 +1028,12 @@ export function ExportDialog() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span
                         style={{
-                          fontSize: '0.78rem',
+                          fontSize: '12px',
                           color: 'var(--text-secondary, #525252)',
                           width: '80px',
                         }}
                       >
-                        Orientation:
+                        {t('exOrientation')}
                       </span>
                       <div
                         style={{
@@ -1046,8 +1045,8 @@ export function ExportDialog() {
                       >
                         {(
                           [
-                            { id: 'landscape', label: 'Landscape' },
-                            { id: 'portrait', label: 'Portrait' },
+                            { id: 'landscape', label: t('exLandscape') },
+                            { id: 'portrait', label: t('exPortrait') },
                           ] as const
                         ).map((ort) => (
                           <button
@@ -1070,8 +1069,8 @@ export function ExportDialog() {
                                 orientation === ort.id
                                   ? 'var(--accent, #1d4ed8)'
                                   : 'var(--text-primary, #161616)',
-                              fontWeight: orientation === ort.id ? 700 : 500,
-                              fontSize: '0.78rem',
+                              fontWeight: orientation === ort.id ? 500 : 500,
+                              fontSize: '12px',
                               cursor: 'pointer',
                             }}
                           >
@@ -1085,12 +1084,12 @@ export function ExportDialog() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span
                         style={{
-                          fontSize: '0.78rem',
+                          fontSize: '12px',
                           color: 'var(--text-secondary, #525252)',
                           width: '80px',
                         }}
                       >
-                        Scale:
+                        {t('exScale')}
                       </span>
                       <select
                         data-testid="export-scale-select"
@@ -1105,11 +1104,11 @@ export function ExportDialog() {
                           border: '1px solid var(--border-subtle, #e0e0dc)',
                           background: 'var(--bg-surface, #ffffff)',
                           color: 'var(--text-primary, #161616)',
-                          fontSize: '0.8rem',
+                          fontSize: '12px',
                           fontFamily: 'var(--font-mono, monospace)',
                         }}
                       >
-                        <option value={0}>Fit to Paper ({paperDims.scaleLabel})</option>
+                        <option value={0}>{t('exFitPaper', { scale: paperDims.scaleLabel })}</option>
                         <option value={500}>1:500</option>
                         <option value={1000}>1:1000</option>
                         <option value={2000}>1:2000</option>
@@ -1120,7 +1119,7 @@ export function ExportDialog() {
                     {/* Computed Effective Scale Readout */}
                     <div
                       style={{
-                        fontSize: '0.74rem',
+                        fontSize: '12px',
                         fontFamily: 'var(--font-mono, monospace)',
                         color: 'var(--accent, #1d4ed8)',
                         background: 'var(--accent-subtle, #eff6ff)',
@@ -1130,19 +1129,19 @@ export function ExportDialog() {
                         borderOpacity: 0.3,
                       }}
                     >
-                      Effective Sheet Scale: <strong>{paperDims.scaleLabel}</strong> ({paperDims.width_mm} × {paperDims.height_mm} mm)
+                      {t('exEffectiveScale')} <strong>{paperDims.scaleLabel}</strong> ({paperDims.width_mm} × {paperDims.height_mm} mm)
                     </div>
 
                     {/* Clip Mode (Boundary vs +100m Context Buffer) */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span
                         style={{
-                          fontSize: '0.78rem',
+                          fontSize: '12px',
                           color: 'var(--text-secondary, #525252)',
                           width: '80px',
                         }}
                       >
-                        Clip:
+                        {t('exClip')}
                       </span>
                       <div
                         style={{
@@ -1154,8 +1153,8 @@ export function ExportDialog() {
                       >
                         {(
                           [
-                            { id: 'buffer', label: '+100m Context Buffer' },
-                            { id: 'boundary', label: 'Drawn Site Boundary' },
+                            { id: 'buffer', label: t('exClipContext') },
+                            { id: 'boundary', label: t('exClipBoundary') },
                           ] as const
                         ).map((m) => (
                           <button
@@ -1178,8 +1177,8 @@ export function ExportDialog() {
                                 clipMode === m.id
                                   ? 'var(--accent, #1d4ed8)'
                                   : 'var(--text-primary, #161616)',
-                              fontWeight: clipMode === m.id ? 700 : 500,
-                              fontSize: '0.72rem',
+                              fontWeight: clipMode === m.id ? 500 : 500,
+                              fontSize: '11px',
                               cursor: 'pointer',
                             }}
                           >
@@ -1194,12 +1193,12 @@ export function ExportDialog() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span
                           style={{
-                            fontSize: '0.78rem',
+                            fontSize: '12px',
                             color: 'var(--text-secondary, #525252)',
                             width: '80px',
                           }}
                         >
-                          DPI:
+                          {t('exDpi')}
                         </span>
                         <div
                           style={{
@@ -1211,8 +1210,8 @@ export function ExportDialog() {
                         >
                           {(
                             [
-                              { id: 150, label: '150 DPI (Fast)' },
-                              { id: 300, label: '300 DPI (Print)' },
+                              { id: 150, label: t('exDpi150') },
+                              { id: 300, label: t('exDpi300') },
                             ] as const
                           ).map((d) => (
                             <button
@@ -1235,8 +1234,8 @@ export function ExportDialog() {
                                   dpi === d.id
                                     ? 'var(--accent, #1d4ed8)'
                                     : 'var(--text-primary, #161616)',
-                                fontWeight: dpi === d.id ? 700 : 500,
-                                fontSize: '0.72rem',
+                                fontWeight: dpi === d.id ? 500 : 500,
+                                fontSize: '11px',
                                 cursor: 'pointer',
                               }}
                             >
@@ -1251,12 +1250,12 @@ export function ExportDialog() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span
                         style={{
-                          fontSize: '0.78rem',
+                          fontSize: '12px',
                           color: 'var(--text-secondary, #525252)',
                           width: '80px',
                         }}
                       >
-                        Attribution:
+                        {t('exAttribution')}
                       </span>
                       <select
                         data-testid="export-attribution-corner-select"
@@ -1273,13 +1272,13 @@ export function ExportDialog() {
                           border: '1px solid var(--border-subtle, #e0e0dc)',
                           background: 'var(--bg-surface, #ffffff)',
                           color: 'var(--text-primary, #161616)',
-                          fontSize: '0.78rem',
+                          fontSize: '12px',
                         }}
                       >
-                        <option value="bottom-right">Bottom-Right (Standard)</option>
-                        <option value="bottom-left">Bottom-Left</option>
-                        <option value="top-right">Top-Right</option>
-                        <option value="top-left">Top-Left</option>
+                        <option value="bottom-right">{t('exCornerBR')}</option>
+                        <option value="bottom-left">{t('exCornerBL')}</option>
+                        <option value="top-right">{t('exCornerTR')}</option>
+                        <option value="top-left">{t('exCornerTL')}</option>
                       </select>
                     </div>
                   </div>
@@ -1289,8 +1288,8 @@ export function ExportDialog() {
                 <section>
                   <label
                     style={{
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
+                      fontSize: '11px',
+                      fontWeight: 500,
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       color: 'var(--text-secondary, #525252)',
@@ -1298,7 +1297,7 @@ export function ExportDialog() {
                       marginBottom: '8px',
                     }}
                   >
-                    3. Sheet Elements
+                    {t('exStepElements')}
                   </label>
 
                   <div
@@ -1311,19 +1310,19 @@ export function ExportDialog() {
                     {[
                       {
                         id: 'frame',
-                        label: 'Frame & Title',
+                        label: t('exFrame'),
                         val: includeFrameAndTitleBlock,
                         set: setIncludeFrameAndTitleBlock,
                       },
                       {
                         id: 'scalebar',
-                        label: 'Scale Bar',
+                        label: t('exScaleBar'),
                         val: includeScaleBar,
                         set: setIncludeScaleBar,
                       },
                       {
                         id: 'north',
-                        label: 'North Arrow',
+                        label: t('exNorthArrow'),
                         val: includeNorthArrow,
                         set: setIncludeNorthArrow,
                       },
@@ -1340,7 +1339,7 @@ export function ExportDialog() {
                           background: elem.val
                             ? 'var(--accent-subtle, #eff6ff)'
                             : 'var(--bg-surface, #ffffff)',
-                          fontSize: '0.72rem',
+                          fontSize: '11px',
                           fontWeight: 500,
                           cursor: 'pointer',
                         }}
@@ -1372,14 +1371,14 @@ export function ExportDialog() {
                   >
                     <label
                       style={{
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
+                        fontSize: '11px',
+                        fontWeight: 500,
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em',
                         color: 'var(--text-secondary, #525252)',
                       }}
                     >
-                      4. Layer Inclusion
+                      {t('exStepLayers')}
                     </label>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button
@@ -1388,13 +1387,13 @@ export function ExportDialog() {
                         style={{
                           background: 'none',
                           border: 'none',
-                          fontSize: '0.7rem',
+                          fontSize: '11px',
                           color: 'var(--accent, #1d4ed8)',
                           cursor: 'pointer',
                           padding: 0,
                         }}
                       >
-                        All
+                        {t('exAll')}
                       </button>
                       <span style={{ color: 'var(--border-strong, #c6c6c0)' }}>·</span>
                       <button
@@ -1403,13 +1402,13 @@ export function ExportDialog() {
                         style={{
                           background: 'none',
                           border: 'none',
-                          fontSize: '0.7rem',
+                          fontSize: '11px',
                           color: 'var(--text-muted, #767676)',
                           cursor: 'pointer',
                           padding: 0,
                         }}
                       >
-                        None
+                        {t('exNone')}
                       </button>
                     </div>
                   </div>
@@ -1439,7 +1438,7 @@ export function ExportDialog() {
                             background: isChecked
                               ? 'var(--bg-muted, #f6f6f4)'
                               : 'var(--bg-surface, #ffffff)',
-                            fontSize: '0.73rem',
+                            fontSize: '12px',
                             cursor: 'pointer',
                             userSelect: 'none',
                           }}
@@ -1460,7 +1459,7 @@ export function ExportDialog() {
                                 : 'var(--text-muted, #767676)',
                             }}
                           >
-                            {layer.label}
+                            {t(layer.label)}
                           </span>
                         </label>
                       );
@@ -1474,8 +1473,8 @@ export function ExportDialog() {
                 <section>
                   <label
                     style={{
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
+                      fontSize: '11px',
+                      fontWeight: 500,
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
                       color: 'var(--text-secondary, #525252)',
@@ -1483,7 +1482,7 @@ export function ExportDialog() {
                       marginBottom: '8px',
                     }}
                   >
-                    2. 3D Model Options
+                    {t('exStep3D')}
                   </label>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -1491,13 +1490,13 @@ export function ExportDialog() {
                     <div>
                       <div
                         style={{
-                          fontSize: '0.76rem',
+                          fontSize: '12px',
                           color: 'var(--text-secondary, #525252)',
                           marginBottom: '4px',
                           fontWeight: 500,
                         }}
                       >
-                        Clip Extent:
+                        {t('exClipExtent')}
                       </div>
                       <div
                         style={{
@@ -1525,12 +1524,12 @@ export function ExportDialog() {
                               clipMode === 'buffer'
                                 ? 'var(--accent, #1d4ed8)'
                                 : 'var(--text-primary, #161616)',
-                            fontWeight: clipMode === 'buffer' ? 700 : 500,
-                            fontSize: '0.76rem',
+                            fontWeight: clipMode === 'buffer' ? 500 : 500,
+                            fontSize: '12px',
                             cursor: 'pointer',
                           }}
                         >
-                          +100m Context Buffer
+                          {t('exClipContext')}
                         </button>
                         <button
                           type="button"
@@ -1551,12 +1550,12 @@ export function ExportDialog() {
                               clipMode === 'boundary'
                                 ? 'var(--accent, #1d4ed8)'
                                 : 'var(--text-primary, #161616)',
-                            fontWeight: clipMode === 'boundary' ? 700 : 500,
-                            fontSize: '0.76rem',
+                            fontWeight: clipMode === 'boundary' ? 500 : 500,
+                            fontSize: '12px',
                             cursor: 'pointer',
                           }}
                         >
-                          Drawn Site Boundary
+                          {t('exClipBoundary')}
                         </button>
                       </div>
                     </div>
@@ -1565,13 +1564,13 @@ export function ExportDialog() {
                     <div>
                       <div
                         style={{
-                          fontSize: '0.76rem',
+                          fontSize: '12px',
                           color: 'var(--text-secondary, #525252)',
                           marginBottom: '4px',
                           fontWeight: 500,
                         }}
                       >
-                        Elevation &amp; Topography:
+                        {t('exElevation')}
                       </div>
                       <div
                         style={{
@@ -1596,12 +1595,12 @@ export function ExportDialog() {
                             color: !flattenTerrain
                               ? 'var(--accent, #1d4ed8)'
                               : 'var(--text-primary, #161616)',
-                            fontWeight: !flattenTerrain ? 700 : 500,
-                            fontSize: '0.76rem',
+                            fontWeight: !flattenTerrain ? 500 : 500,
+                            fontSize: '12px',
                             cursor: 'pointer',
                           }}
                         >
-                          3D Topography (Sit on Terrain)
+                          {t('exOnTerrain')}
                         </button>
                         <button
                           type="button"
@@ -1619,12 +1618,12 @@ export function ExportDialog() {
                             color: flattenTerrain
                               ? 'var(--accent, #1d4ed8)'
                               : 'var(--text-primary, #161616)',
-                            fontWeight: flattenTerrain ? 700 : 500,
-                            fontSize: '0.76rem',
+                            fontWeight: flattenTerrain ? 500 : 500,
+                            fontSize: '12px',
                             cursor: 'pointer',
                           }}
                         >
-                          Flat Ground (Z = 0)
+                          {t('exFlat')}
                         </button>
                       </div>
                     </div>
@@ -1633,13 +1632,13 @@ export function ExportDialog() {
                     <div>
                       <div
                         style={{
-                          fontSize: '0.76rem',
+                          fontSize: '12px',
                           color: 'var(--text-secondary, #525252)',
                           marginBottom: '6px',
                           fontWeight: 500,
                         }}
                       >
-                        Included 3D Geometry:
+                        {t('exIncluded')}
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                         <label
@@ -1654,7 +1653,7 @@ export function ExportDialog() {
                             background: includeBuildings
                               ? 'var(--accent-subtle, #eff6ff)'
                               : 'var(--bg-surface, #ffffff)',
-                            fontSize: '0.76rem',
+                            fontSize: '12px',
                             cursor: 'pointer',
                           }}
                         >
@@ -1667,7 +1666,7 @@ export function ExportDialog() {
                             style={{ cursor: 'pointer' }}
                           />
                           <span>
-                            <strong>Buildings &amp; Parts:</strong> Extruded 3D solid volumes
+                            <strong>{t('exGeoBuildings')}</strong> {t('exGeoBuildingsText')}
                           </span>
                         </label>
 
@@ -1683,7 +1682,7 @@ export function ExportDialog() {
                             background: includeTerrain
                               ? 'var(--accent-subtle, #eff6ff)'
                               : 'var(--bg-surface, #ffffff)',
-                            fontSize: '0.76rem',
+                            fontSize: '12px',
                             cursor: 'pointer',
                           }}
                         >
@@ -1696,7 +1695,7 @@ export function ExportDialog() {
                             style={{ cursor: 'pointer' }}
                           />
                           <span>
-                            <strong>Terrain Mesh:</strong> 3D elevation triangulated surface
+                            <strong>{t('exGeoTerrain')}</strong> {t('exGeoTerrainText')}
                           </span>
                         </label>
 
@@ -1712,7 +1711,7 @@ export function ExportDialog() {
                             background: includeRoadsAndContours
                               ? 'var(--accent-subtle, #eff6ff)'
                               : 'var(--bg-surface, #ffffff)',
-                            fontSize: '0.76rem',
+                            fontSize: '12px',
                             cursor: 'pointer',
                           }}
                         >
@@ -1727,7 +1726,7 @@ export function ExportDialog() {
                             style={{ cursor: 'pointer' }}
                           />
                           <span>
-                            <strong>Roads &amp; Contours:</strong> 3D polylines &amp; draped road ribbons
+                            <strong>{t('exGeoRoads')}</strong> {t('exGeoRoadsText')}
                           </span>
                         </label>
                       </div>
@@ -1752,14 +1751,14 @@ export function ExportDialog() {
                       <Printer size={16} style={{ color: 'var(--accent, #1d4ed8)' }} />
                       <span
                         style={{
-                          fontSize: '0.78rem',
-                          fontWeight: 700,
+                          fontSize: '11px',
+                          fontWeight: 500,
                           color: 'var(--accent, #1d4ed8)',
                           textTransform: 'uppercase',
                           letterSpacing: '0.04em',
                         }}
                       >
-                        3D Printing Solid Options (STL)
+                        {t('exStlOptions')}
                       </span>
                     </div>
 
@@ -1771,7 +1770,7 @@ export function ExportDialog() {
                         alignItems: 'flex-start',
                         gap: '8px',
                         cursor: 'pointer',
-                        fontSize: '0.76rem',
+                        fontSize: '12px',
                         lineHeight: 1.4,
                       }}
                     >
@@ -1784,7 +1783,7 @@ export function ExportDialog() {
                         style={{ marginTop: '2px', cursor: 'pointer' }}
                       />
                       <div>
-                        <strong>Watertight Solid Base-Plate:</strong> Closes the bottom and side walls into a manifold 2-solid plinth ready for slicers (PrusaSlicer, Cura, Bambu Studio).
+                        <strong>{t('exBasePlate')}</strong> {t('exBasePlateText')}
                       </div>
                     </label>
 
@@ -1793,12 +1792,12 @@ export function ExportDialog() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span
                           style={{
-                            fontSize: '0.74rem',
+                            fontSize: '12px',
                             color: 'var(--text-secondary, #525252)',
                             width: '130px',
                           }}
                         >
-                          Plinth Thickness:
+                          {t('exPlinth')}
                         </span>
                         <div style={{ display: 'flex', gap: '4px', flex: 1 }}>
                           {([2, 4, 8] as const).map((th) => (
@@ -1817,14 +1816,14 @@ export function ExportDialog() {
                                     : '1px solid var(--border-subtle, #e0e0dc)',
                                 background:
                                   basePlateThickness_m === th
-                                    ? '#ffffff'
-                                    : 'rgba(255, 255, 255, 0.6)',
+                                    ? 'var(--bg-surface)'
+                                    : 'var(--bg-muted)',
                                 color:
                                   basePlateThickness_m === th
                                     ? 'var(--accent, #1d4ed8)'
                                     : 'var(--text-primary, #161616)',
-                                fontWeight: basePlateThickness_m === th ? 700 : 500,
-                                fontSize: '0.74rem',
+                                fontWeight: basePlateThickness_m === th ? 500 : 500,
+                                fontSize: '12px',
                                 cursor: 'pointer',
                               }}
                             >
@@ -1839,12 +1838,12 @@ export function ExportDialog() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span
                         style={{
-                          fontSize: '0.74rem',
+                          fontSize: '12px',
                           color: 'var(--text-secondary, #525252)',
                           width: '130px',
                         }}
                       >
-                        3D Print Scale:
+                        {t('exPrintScale')}
                       </span>
                       <select
                         data-testid="export-stl-scale-select"
@@ -1859,17 +1858,17 @@ export function ExportDialog() {
                           padding: '6px 8px',
                           borderRadius: '4px',
                           border: '1px solid var(--border-subtle, #e0e0dc)',
-                          background: '#ffffff',
+                          background: 'var(--bg-surface)',
                           color: 'var(--text-primary, #161616)',
-                          fontSize: '0.78rem',
+                          fontSize: '12px',
                           fontFamily: 'var(--font-mono, monospace)',
                         }}
                       >
-                        <option value={1}>1:1 (Meters, CAD unscaled)</option>
-                        <option value={200}>1:200 (mm, Physical Scale)</option>
-                        <option value={500}>1:500 (mm, Model Print)</option>
-                        <option value={1000}>1:1000 (mm, Tabletop Site)</option>
-                        <option value={2000}>1:2000 (mm, Urban Model)</option>
+                        <option value={1}>{t('exPrint1')}</option>
+                        <option value={200}>{t('exPrintN', { n: 200 })}</option>
+                        <option value={500}>{t('exPrintN', { n: 500 })}</option>
+                        <option value={1000}>{t('exPrintN', { n: 1000 })}</option>
+                        <option value={2000}>{t('exPrintN', { n: 2000 })}</option>
                       </select>
                     </div>
                   </section>
@@ -1883,7 +1882,7 @@ export function ExportDialog() {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              background: '#0f172a',
+              background: 'var(--bg-canvas)',
               overflow: 'hidden',
             }}
           >
@@ -1894,32 +1893,32 @@ export function ExportDialog() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '10px 16px',
-                background: '#1e293b',
-                borderBottom: '1px solid #334155',
-                color: '#f8fafc',
-                fontSize: '0.78rem',
+                background: 'var(--bg-muted)',
+                borderBottom: '1px solid var(--line)',
+                color: 'var(--fg)',
+                fontSize: '12px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontWeight: 600 }}>
-                  {!is3D ? 'Live Vector Preview:' : '3D CAD & BIM Export Specification:'}
+                <span style={{ fontWeight: 500 }}>
+                  {!is3D ? t('exPreview') : t('exSpec3D')}
                 </span>
-                <span style={{ color: '#94a3b8' }}>
+                <span style={{ color: 'var(--muted)' }}>
                   {!is3D
-                    ? `${stylePreset.name} Preset · ${paperDims.scaleLabel}`
-                    : `${format3d.toUpperCase()} · ${clipMode === 'buffer' ? '+100m Context' : 'Boundary'}`}
+                    ? `${stylePreset.name} · ${paperDims.scaleLabel}`
+                    : `${format3d.toUpperCase()} · ${clipMode === 'buffer' ? t('exClipContextShort') : t('exClipBoundaryShort')}`}
                 </span>
               </div>
               <span
                 style={{
                   fontFamily: 'var(--font-mono, monospace)',
-                  fontSize: '0.72rem',
-                  color: '#64748b',
+                  fontSize: '11px',
+                  color: 'var(--muted)',
                 }}
               >
                 {!is3D
                   ? `${paperDims.width_mm} × ${paperDims.height_mm} mm`
-                  : `${model?.origin.utmEpsg ?? 'WGS84 UTM'} (Meters)`}
+                  : `${model?.origin.utmEpsg ?? 'WGS84 UTM'} (${t('exMetres')})`}
               </span>
             </div>
 
@@ -1950,16 +1949,16 @@ export function ExportDialog() {
               {!model ? (
                 <div
                   style={{
-                    color: '#94a3b8',
+                    color: 'var(--muted)',
                     textAlign: 'center',
                     maxWidth: '360px',
-                    fontSize: '0.85rem',
+                    fontSize: '13px',
                     lineHeight: 1.5,
                   }}
                 >
                   <Box size={32} style={{ margin: '0 auto 12px auto', opacity: 0.5 }} />
                   <p>
-                    No site model loaded yet. Draw a site boundary polygon on the map and click <strong>Load Site Data</strong> to export.
+                    {t('exNoModel')}
                   </p>
                 </div>
               ) : !is3D ? (
@@ -1987,8 +1986,8 @@ export function ExportDialog() {
                     />
                   </div>
                 ) : (
-                  <div style={{ color: '#94a3b8', fontSize: '0.82rem' }}>
-                    Rendering live preview...
+                  <div style={{ color: 'var(--muted)', fontSize: '11px' }}>
+                    {t('exRenderingPreview')}
                   </div>
                 )
               ) : (
@@ -1998,11 +1997,11 @@ export function ExportDialog() {
                   style={{
                     width: '100%',
                     maxWidth: '680px',
-                    background: '#1e293b',
-                    border: '1px solid #334155',
+                    background: 'var(--bg-muted)',
+                    border: '1px solid var(--line)',
                     borderRadius: '10px',
                     padding: '24px',
-                    color: '#f8fafc',
+                    color: 'var(--fg)',
                     boxShadow: '0 16px 48px rgba(0, 0, 0, 0.4)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -2015,59 +2014,59 @@ export function ExportDialog() {
                       display: 'flex',
                       alignItems: 'flex-start',
                       justifyContent: 'space-between',
-                      borderBottom: '1px solid #334155',
+                      borderBottom: '1px solid var(--line)',
                       paddingBottom: '14px',
                     }}
                   >
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Boxes size={20} style={{ color: '#60a5fa' }} />
+                        <Boxes size={20} style={{ color: 'var(--mark-text)' }} />
                         <h3
                           style={{
-                            fontSize: '1.05rem',
-                            fontWeight: 700,
+                            fontSize: '16px',
+                            fontWeight: 500,
                             letterSpacing: '-0.01em',
                             margin: 0,
                           }}
                         >
-                          {format3d === '3dm' && 'Rhino 3D (.3dm) Native Document'}
-                          {format3d === 'skp' && 'Trimble SketchUp (.skp) Archive'}
-                          {format3d === 'obj' && 'Wavefront OBJ + MTL (.zip)'}
-                          {format3d === 'stl' && 'Stereolithography 3D Printing (.stl)'}
+                          {format3d === '3dm' && t('exTitle3dm')}
+                          {format3d === 'skp' && t('exTitleSkp')}
+                          {format3d === 'obj' && t('exTitleObj')}
+                          {format3d === 'stl' && t('exTitleStl')}
                           {format3d === 'glb' && 'glTF 2.0 Binary Model (.glb)'}
                         </h3>
                       </div>
                       <p
                         style={{
-                          fontSize: '0.78rem',
-                          color: '#94a3b8',
+                          fontSize: '11px',
+                          color: 'var(--muted)',
                           marginTop: '4px',
                           marginBottom: 0,
                           lineHeight: 1.4,
                         }}
                       >
                         {format3d === '3dm' &&
-                          'Rhino 7/8 native file in local meters. Preserves layer hierarchy, solid building meshes, and 3D elevation contours.'}
+                          t('exDesc3dm')}
                         {format3d === 'skp' &&
-                          'Writes legacy SketchUp 2017 format (.skp), which opens directly in SketchUp 2017–2026 and Rhino.'}
+                          t('exSkpNote')}
                         {format3d === 'obj' &&
-                          'Grouped Wavefront OBJ with materials (.mtl) and architectural daytime colors, packaged as a single .zip.'}
+                          t('exDescObj')}
                         {format3d === 'stl' &&
-                          'Watertight solid binary STL for 3D slicing software (PrusaSlicer, Bambu Studio, Cura) with base plinth.'}
+                          t('exDescStl')}
                         {format3d === 'glb' &&
-                          'Compact binary transmission format for Blender, Unreal Engine 5, Unity, Twinmotion, and D5 Render.'}
+                          t('exDescGlb')}
                       </p>
                     </div>
 
                     <span
                       style={{
                         fontFamily: 'var(--font-mono, monospace)',
-                        fontSize: '0.74rem',
-                        fontWeight: 700,
+                        fontSize: '12px',
+                        fontWeight: 500,
                         padding: '4px 8px',
                         borderRadius: '4px',
-                        background: '#334155',
-                        color: '#60a5fa',
+                        background: 'var(--bg-muted)',
+                        color: 'var(--mark-text)',
                       }}
                     >
                       {format3d.toUpperCase()}
@@ -2085,149 +2084,149 @@ export function ExportDialog() {
                     {/* Buildings Metric */}
                     <div
                       style={{
-                        background: '#0f172a',
+                        background: 'var(--bg-canvas)',
                         padding: '12px',
                         borderRadius: '6px',
-                        border: '1px solid #334155',
+                        border: '1px solid var(--line)',
                       }}
                     >
                       <div
                         style={{
-                          fontSize: '0.7rem',
-                          color: '#94a3b8',
+                          fontSize: '11px',
+                          color: 'var(--muted)',
                           textTransform: 'uppercase',
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       >
-                        Buildings &amp; Extrusions
+                        {t('exSpecBuildings')}
                       </div>
                       <div
                         style={{
-                          fontSize: '1.2rem',
-                          fontWeight: 700,
-                          color: '#f8fafc',
+                          fontSize: '18px',
+                          fontWeight: 500,
+                          color: 'var(--fg)',
                           marginTop: '2px',
                         }}
                       >
                         {includeBuildings ? buildingCount + buildingPartCount : 0}{' '}
-                        <span style={{ fontSize: '0.75rem', fontWeight: 400, color: '#94a3b8' }}>
-                          volumes
+                        <span style={{ fontSize: '11px', fontWeight: 400, color: 'var(--muted)' }}>
+                          {t('exVolumes')}
                         </span>
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>
-                        {buildingCount} footprints · {buildingPartCount} parts · {flattenTerrain ? 'Z=0 Flat' : 'Sit on terrain'}
+                      <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '4px' }}>
+                        {t('exSpecBuildingsSub', { b: buildingCount, p: buildingPartCount })} · {flattenTerrain ? t('exFlatShort') : t('exOnTerrainShort')}
                       </div>
                     </div>
 
                     {/* Topography Metric */}
                     <div
                       style={{
-                        background: '#0f172a',
+                        background: 'var(--bg-canvas)',
                         padding: '12px',
                         borderRadius: '6px',
-                        border: '1px solid #334155',
+                        border: '1px solid var(--line)',
                       }}
                     >
                       <div
                         style={{
-                          fontSize: '0.7rem',
-                          color: '#94a3b8',
+                          fontSize: '11px',
+                          color: 'var(--muted)',
                           textTransform: 'uppercase',
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       >
-                        Terrain &amp; Elevation
+                        {t('exSpecTerrain')}
                       </div>
                       <div
                         style={{
-                          fontSize: '1.2rem',
-                          fontWeight: 700,
-                          color: '#f8fafc',
+                          fontSize: '18px',
+                          fontWeight: 500,
+                          color: 'var(--fg)',
                           marginTop: '2px',
                         }}
                       >
                         {model.terrain
                           ? `${Math.round(model.terrain.minElevation_m)}m .. ${Math.round(model.terrain.maxElevation_m)}m`
-                          : 'Flat Ground'}
+                          : t('exFlatGround')}
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '4px' }}>
                         {model.terrain
-                          ? `${model.terrain.cellSize_m}m cell grid (${model.terrain.width} × ${model.terrain.height})`
-                          : 'No DEM Loaded'}
+                          ? t('exGrid', { cell: model.terrain.cellSize_m, w: model.terrain.width, h: model.terrain.height })
+                          : t('exNoDem')}
                       </div>
                     </div>
 
                     {/* Infrastructure Metric */}
                     <div
                       style={{
-                        background: '#0f172a',
+                        background: 'var(--bg-canvas)',
                         padding: '12px',
                         borderRadius: '6px',
-                        border: '1px solid #334155',
+                        border: '1px solid var(--line)',
                       }}
                     >
                       <div
                         style={{
-                          fontSize: '0.7rem',
-                          color: '#94a3b8',
+                          fontSize: '11px',
+                          color: 'var(--muted)',
                           textTransform: 'uppercase',
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       >
-                        Roads &amp; Contours
+                        {t('exSpecRoads')}
                       </div>
                       <div
                         style={{
-                          fontSize: '1.2rem',
-                          fontWeight: 700,
-                          color: '#f8fafc',
+                          fontSize: '18px',
+                          fontWeight: 500,
+                          color: 'var(--fg)',
                           marginTop: '2px',
                         }}
                       >
                         {includeRoadsAndContours ? roadCount + contourCount : 0}{' '}
-                        <span style={{ fontSize: '0.75rem', fontWeight: 400, color: '#94a3b8' }}>
-                          linework curves
+                        <span style={{ fontSize: '11px', fontWeight: 400, color: 'var(--muted)' }}>
+                          {t('exLines')}
                         </span>
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>
-                        {roadCount} road segments · {contourCount} contours · {waterCount} water · {greenCount} green
+                      <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '4px' }}>
+                        {t('exSpecRoadsSub', { r: roadCount, c: contourCount, w: waterCount, g: greenCount })}
                       </div>
                     </div>
 
                     {/* Coordinate Reference System Metric */}
                     <div
                       style={{
-                        background: '#0f172a',
+                        background: 'var(--bg-canvas)',
                         padding: '12px',
                         borderRadius: '6px',
-                        border: '1px solid #334155',
+                        border: '1px solid var(--line)',
                       }}
                     >
                       <div
                         style={{
-                          fontSize: '0.7rem',
-                          color: '#94a3b8',
+                          fontSize: '11px',
+                          color: 'var(--muted)',
                           textTransform: 'uppercase',
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       >
-                        Spatial Reference System
+                        {t('exCrs')}
                       </div>
                       <div
                         style={{
-                          fontSize: '1.05rem',
-                          fontWeight: 700,
-                          color: '#60a5fa',
+                          fontSize: '16px',
+                          fontWeight: 500,
+                          color: 'var(--mark-text)',
                           marginTop: '2px',
                           fontFamily: 'var(--font-mono, monospace)',
                         }}
                       >
                         {model.origin.utmEpsg}
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '4px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '4px' }}>
                         {inJordan ? (
-                          <span style={{ color: '#38bdf8' }}>
-                            Jordan National Grid: <strong>EPSG:28193 (JTM)</strong> ({jtmFormatted})
+                          <span style={{ color: 'var(--mark-text)' }}>
+                            {t('exJordanGrid')} <strong>EPSG:28193 (JTM)</strong> ({jtmFormatted})
                           </span>
                         ) : (
                           `UTM ${Math.round(model.origin.easting).toLocaleString()}E, ${Math.round(model.origin.northing).toLocaleString()}N`
@@ -2239,21 +2238,21 @@ export function ExportDialog() {
                   {/* Autodesk Revit Note per §6.11 */}
                   <div
                     style={{
-                      background: 'rgba(59, 130, 246, 0.1)',
-                      border: '1px solid rgba(59, 130, 246, 0.3)',
+                      background: 'var(--bg-muted)',
+                      border: '1px solid var(--line)',
                       borderRadius: '6px',
                       padding: '10px 14px',
-                      fontSize: '0.78rem',
+                      fontSize: '12px',
                       lineHeight: 1.45,
-                      color: '#bfdbfe',
+                      color: 'var(--mark-text)',
                       display: 'flex',
                       alignItems: 'flex-start',
                       gap: '10px',
                     }}
                   >
-                    <Info size={16} style={{ color: '#60a5fa', flexShrink: 0, marginTop: '2px' }} />
+                    <Info size={16} style={{ color: 'var(--mark-text)', flexShrink: 0, marginTop: '2px' }} />
                     <div>
-                      <strong>For Autodesk Revit:</strong> import DXF for 2D linework, or link/import 3DM or SKP into a Mass/Site family.
+                      <strong>{t('exRevitLabel')}</strong> {t('exRevitText')}
                     </div>
                   </div>
 
@@ -2261,21 +2260,23 @@ export function ExportDialog() {
                   {format3d === 'stl' && (
                     <div
                       style={{
-                        background: 'rgba(34, 197, 94, 0.1)',
-                        border: '1px solid rgba(34, 197, 94, 0.3)',
+                        background: 'var(--ok-bg)',
+                        border: '1px solid var(--ok)',
                         borderRadius: '6px',
                         padding: '10px 14px',
-                        fontSize: '0.78rem',
+                        fontSize: '12px',
                         lineHeight: 1.45,
-                        color: '#bbf7d0',
+                        color: 'var(--ok-text)',
                         display: 'flex',
                         alignItems: 'flex-start',
                         gap: '10px',
                       }}
                     >
-                      <Printer size={16} style={{ color: '#4ade80', flexShrink: 0, marginTop: '2px' }} />
+                      <Printer size={16} style={{ color: 'var(--ok-text)', flexShrink: 0, marginTop: '2px' }} />
                       <div>
-                        <strong>3D Print Ready:</strong> Output units set to {stlScaleRatio === 1 ? '1:1 Meters (CAD)' : `1:${stlScaleRatio} millimeters`}. Plinth is {watertightBasePlate ? `closed 2-manifold (${basePlateThickness_m}m thick)` : 'open top-surface'}.
+                        <strong>{t('exPrintReady')}</strong>{' '}
+                        {t('exPrintUnits', { units: stlScaleRatio === 1 ? t('exPrint1') : t('exPrintN', { n: stlScaleRatio }) })}{' '}
+                        {watertightBasePlate ? t('exPlinthClosed', { m: basePlateThickness_m }) : t('exPlinthOpen')}
                       </div>
                     </div>
                   )}
@@ -2283,14 +2284,14 @@ export function ExportDialog() {
                   {/* Sources Attribution */}
                   <div
                     style={{
-                      fontSize: '0.7rem',
-                      color: '#64748b',
+                      fontSize: '11px',
+                      color: 'var(--muted)',
                       lineHeight: 1.4,
-                      borderTop: '1px solid #334155',
+                      borderTop: '1px solid var(--line)',
                       paddingTop: '10px',
                     }}
                   >
-                    <strong>Data Sources:</strong> {model.sourcesUsed.join(', ')} · Projected via proj4 WGS84 to local UTM meters.
+                    <strong>{t('exDataSources')}</strong> {model.sourcesUsed.join(', ')} · {t('exProjected')}
                   </div>
                 </div>
               )}
@@ -2301,12 +2302,12 @@ export function ExportDialog() {
               <div
                 style={{
                   padding: '8px 16px',
-                  background: '#ef4444',
-                  color: '#ffffff',
-                  fontSize: '0.78rem',
+                  background: 'var(--danger)',
+                  color: 'var(--accent-contrast)',
+                  fontSize: '12px',
                 }}
               >
-                Error: {exportError}
+                {t('exError', { msg: exportError })}
               </div>
             )}
 
@@ -2314,42 +2315,42 @@ export function ExportDialog() {
             <footer
               style={{
                 padding: '16px 20px',
-                background: '#1e293b',
-                borderTop: '1px solid #334155',
+                background: 'var(--bg-muted)',
+                borderTop: '1px solid var(--line)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
               }}
             >
-              <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>
+              <div style={{ color: 'var(--muted)', fontSize: '11px' }}>
                 {!is3D ? (
                   <>
-                    Format:{' '}
-                    <strong style={{ color: '#f8fafc', textTransform: 'uppercase' }}>
+                    {t('exFooterFormat')}{' '}
+                    <strong style={{ color: 'var(--fg)', textTransform: 'uppercase' }}>
                       {format2d}
                     </strong>{' '}
-                    · Paper:{' '}
-                    <strong style={{ color: '#f8fafc' }}>
-                      {paperSize} ({orientation})
+                    · {t('exFooterPaper')}{' '}
+                    <strong style={{ color: 'var(--fg)' }}>
+                      {paperSize} ({t(orientation === 'landscape' ? 'exLandscape' : 'exPortrait')})
                     </strong>{' '}
-                    · Scale: <strong style={{ color: '#f8fafc' }}>{paperDims.scaleLabel}</strong>
+                    · {t('exFooterScale')} <strong style={{ color: 'var(--fg)' }}>{paperDims.scaleLabel}</strong>
                   </>
                 ) : (
                   <>
-                    Format:{' '}
-                    <strong style={{ color: '#f8fafc', textTransform: 'uppercase' }}>
+                    {t('exFooterFormat')}{' '}
+                    <strong style={{ color: 'var(--fg)', textTransform: 'uppercase' }}>
                       {format3d === 'obj' ? 'OBJ (.ZIP)' : format3d}
                     </strong>{' '}
-                    · Clip:{' '}
-                    <strong style={{ color: '#f8fafc' }}>
-                      {clipMode === 'buffer' ? '+100m Context' : 'Boundary'}
+                    · {t('exFooterClip')}{' '}
+                    <strong style={{ color: 'var(--fg)' }}>
+                      {clipMode === 'buffer' ? t('exClipContextShort') : t('exClipBoundaryShort')}
                     </strong>{' '}
-                    · CRS: <strong style={{ color: '#f8fafc' }}>{model?.origin.utmEpsg ?? 'UTM'}</strong>
+                    · CRS: <strong style={{ color: 'var(--fg)' }}>{model?.origin.utmEpsg ?? 'UTM'}</strong>
                     {inJordan && (
                       <>
                         {' '}
                         · JTM:{' '}
-                        <strong style={{ color: '#38bdf8' }}>EPSG:28193</strong>
+                        <strong style={{ color: 'var(--mark-text)' }}>EPSG:28193</strong>
                       </>
                     )}
                   </>
@@ -2363,15 +2364,15 @@ export function ExportDialog() {
                   style={{
                     padding: '8px 16px',
                     borderRadius: '6px',
-                    border: '1px solid #475569',
+                    border: '1px solid var(--line)',
                     background: 'transparent',
-                    color: '#e2e8f0',
-                    fontSize: '0.82rem',
+                    color: 'var(--fg)',
+                    fontSize: '12px',
                     fontWeight: 500,
                     cursor: 'pointer',
                   }}
                 >
-                  Cancel
+                  {t('exCancel')}
                 </button>
 
                 <button
@@ -2379,7 +2380,7 @@ export function ExportDialog() {
                   data-testid="export-report-pdf-button"
                   disabled={!model || isExportingReport || isExporting}
                   onClick={handleDownloadReportPdf}
-                  title="Generate 7-page A4 Landscape Architectural Site Analysis Report PDF (§6.12)"
+                  title={t('exReportTitle')}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -2388,11 +2389,11 @@ export function ExportDialog() {
                     borderRadius: '6px',
                     whiteSpace: 'nowrap',
                     flexShrink: 0,
-                    border: '1px solid #38bdf8',
-                    background: 'rgba(56, 189, 248, 0.14)',
-                    color: '#e0f2fe',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
+                    border: '1px solid var(--line)',
+                    background: 'var(--bg-muted)',
+                    color: 'var(--mark-text)',
+                    fontSize: '12px',
+                    fontWeight: 500,
                     cursor:
                       !model || isExportingReport || isExporting
                         ? 'not-allowed'
@@ -2402,12 +2403,12 @@ export function ExportDialog() {
                   {isExportingReport ? (
                     <>
                       <Loader2 size={15} className="animate-spin" />
-                      <span>Building 7-Page Report...</span>
+                      <span>{t('exReportBusy')}</span>
                     </>
                   ) : (
                     <>
                       <Printer size={15} />
-                      <span>7-Page Site Report (PDF)</span>
+                      <span>{t('exReportBtn')}</span>
                     </>
                   )}
                 </button>
@@ -2428,9 +2429,9 @@ export function ExportDialog() {
                     border: 'none',
                     background:
                       !model || isExporting ? '#475569' : 'var(--accent, #1d4ed8)',
-                    color: '#ffffff',
-                    fontSize: '0.84rem',
-                    fontWeight: 600,
+                    color: 'var(--accent-contrast)',
+                    fontSize: '12px',
+                    fontWeight: 500,
                     cursor: !model || isExporting ? 'not-allowed' : 'pointer',
                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
                     transition: 'background 0.12s ease',
@@ -2440,7 +2441,7 @@ export function ExportDialog() {
                     <>
                       <Loader2 size={16} className="animate-spin" />
                       <span>
-                        Generating {(!is3D ? format2d : format3d).toUpperCase()}...
+                        {t('exGenerating', { f: (!is3D ? format2d : format3d).toUpperCase() })}
                       </span>
                     </>
                   ) : (
@@ -2448,8 +2449,8 @@ export function ExportDialog() {
                       <Download size={16} />
                       <span>
                         {!is3D
-                          ? `Download ${format2d.toUpperCase()} (${paperSize})`
-                          : `Download ${format3d.toUpperCase()}${format3d === 'obj' ? ' (.zip)' : ` (.${format3d})`}`}
+                          ? t('exDownload', { what: `${format2d.toUpperCase()} (${paperSize})` })
+                          : t('exDownload', { what: `${format3d.toUpperCase()}${format3d === 'obj' ? ' (.zip)' : ` (.${format3d})`}` })}
                       </span>
                     </>
                   )}

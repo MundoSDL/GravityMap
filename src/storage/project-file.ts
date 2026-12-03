@@ -41,6 +41,7 @@ import {
 } from '../style/state';
 import type { BuiltInPresetId } from '../style/types';
 import { ACTIVE_PROJECT_KEY, saveActiveProject } from './projects';
+import { applyLayerList, snapshotLayerList, type SavedLayerList } from '../state/layers';
 import { clearTileCache } from './tile-cache';
 
 export type StylePresetId = BuiltInPresetId | string;
@@ -72,6 +73,8 @@ export interface OpenSiteProjectFileV1 {
     sunTimeMinutes: number;
     windSeason: WindSeason;
   };
+  /** Layer list order, names and colours (Phase 9); optional in older files. */
+  layerList?: SavedLayerList;
   licenseNote: string;
 }
 
@@ -129,6 +132,7 @@ export function serializeCurrentProjectToOpenSiteJson(): OpenSiteProjectFileV1 {
       sunTimeMinutes: sunTimeMinutes.value,
       windSeason: windSeason.value,
     },
+    layerList: snapshotLayerList(true),
     licenseNote: OPENSITE_LICENSE_NOTE,
   };
 }
@@ -321,6 +325,7 @@ export function validateAndApplyOpenSiteProjectJson(
     activePaletteId.value = null;
   }
   toggleDiagramMode(nextDiagramMode);
+  applyLayerList(record.layerList);
 
   contourInterval.value = nextContourInterval;
   sunDateIso.value = nextSunDateISO;
@@ -349,6 +354,7 @@ export function validateAndApplyOpenSiteProjectJson(
       sunTimeMinutes: sunTimeMinutes.value,
       windSeason: windSeason.value,
     },
+    layerList: snapshotLayerList(true),
     licenseNote:
       typeof record.licenseNote === 'string' && record.licenseNote.trim()
         ? record.licenseNote
@@ -362,6 +368,7 @@ export function validateAndApplyOpenSiteProjectJson(
     boundary: nextBoundary,
     basemapStyle: nextBasemap,
     viewport: nextViewport,
+    layers: snapshotLayerList(),
   });
   void persistProjectState();
 

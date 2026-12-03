@@ -14,7 +14,10 @@ import { TerrainPanel } from './TerrainPanel';
 import { SunStudyPanel } from './SunStudyPanel';
 import { WindRosePanel } from './WindRosePanel';
 import { openExportDialog } from './export-dialog-state';
+import { LazyPanel } from './LazyPanel';
 import { PLANNED_TABS, STUDY_TABS, studyTab, type StudyTabId } from './workspace-state';
+
+const loadMetricsPanel = () => import('./analysis/MetricsPanel').then((m) => m.MetricsPanel);
 
 const TAB_LABEL: Record<StudyTabId, TranslationKey> = {
   diagrams: 'tabDiagrams',
@@ -193,6 +196,9 @@ export function StudyTabs() {
       </TabPanel>
 
       <TabPanel id="metrics">
+        <Section title="sectionDensity">
+          <LazyPanel active={active === 'metrics'} load={loadMetricsPanel} testId="metrics-panel" />
+        </Section>
         <Section title="sectionKeyFigures">
           <KeyFigures />
         </Section>

@@ -1098,3 +1098,46 @@ code,
 .draw-tools svg {
   display: none;
 }
+
+/* ---------------------------------------------------------------- Phase 10: analysis tools */
+.design-note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--field);
+  color: var(--fg);
+  line-height: 1.45;
+}
+
+.stat-value {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ratio-row {
+  margin-top: 10px;
+}
+
+.ratio-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+
+.ratio-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--field);
+  overflow: hidden;
+}
+
+.ratio-track span {
+  display: block;
+  height: 100%;
+  background: var(--mark-apricot);
+}
+
+.metrics-panel > .field-hint {
+  margin-top: 10px;
+}

@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.3.0 — Phase 10: Metrics tab and design notes
+
+First release under Semantic Versioning: a release with new features raises the middle number.
+
+- The Metrics tab has a Density section for the drawn site:
+  - buildings on the site, footprint, estimated floor area and floor area ratio;
+  - mean and tallest height, length of roads and paths;
+  - site coverage and open ground as bars.
+- Only the parts of buildings inside the site count. Floor area uses the floor count, or the height divided by 3 m.
+- Design notes: a plain sentence of advice under a result. Density gets one by how built-up the site is, and the wind rose gets one naming the prevailing wind and the sheltered side (or still air when calm hours pass 20 %).
+- The Metrics code loads only when the tab is first opened, so the first download stays at about 490 KB.
+- New text is in English, German and Arabic.
+
 ## v0.2.18 — Phase 9: real version in the top bar
 
 - The badge next to "GravityMap" shows the app's version from `package.json` (now "v0.2.18") instead of a fixed "v1.0". It updates on its own with each release.

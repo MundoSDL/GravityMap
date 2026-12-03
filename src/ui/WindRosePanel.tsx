@@ -16,6 +16,8 @@ import {
 } from '../data/analysis-loader';
 import { t, type TranslationKey } from '../i18n/index';
 import type { WindRose, WindRoseSector } from '../model/types';
+import { windNote } from '../analysis/design-notes';
+import { DesignNote } from './DesignNote';
 
 /** Season codes (DJF/MAM/JJA/SON) stay untranslated; only "Annual" is localized. */
 const SEASONS: Array<{
@@ -655,6 +657,8 @@ export function WindRosePanel() {
       >
         {loading ? t('windRefreshing') : t('windRefresh')}
       </button>
+
+      <DesignNote note={rose ? windNote(rose) : null} testId="wind-design-note" />
 
       {/* 7. Mandatory Disclaimer */}
       <div

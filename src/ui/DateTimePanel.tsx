@@ -8,11 +8,13 @@ import {
   setSunDateIso,
   setSunTimeMinutes,
   setSunTimeToSolarNoon,
+  shadowDayProgress,
   solarPosition,
   sunDateIso,
   sunTimeMinutes,
 } from '../data/analysis-loader';
 import { siteModel } from '../data/site-loader';
+import { TIME_MAX, TIME_MIN, TIME_STEP } from '../data/shadow-cache';
 import { t, type TranslationKey } from '../i18n/index';
 
 const PRESETS: Array<{
@@ -29,9 +31,8 @@ const PRESETS: Array<{
 
 const QUICK_TIMES = [9 * 60, 12 * 60, 15 * 60];
 
-/** The time slider's range, 05:00 to 21:00. */
-export const TIME_MIN = 5 * 60;
-export const TIME_MAX = 21 * 60;
+/** The time slider's range, 05:00 to 21:00 (shared with the shadows worked out ahead). */
+export { TIME_MAX, TIME_MIN } from '../data/shadow-cache';
 const PLAY_STEP_MIN = 10;
 const PLAY_TICK_MS = 160;
 
@@ -50,6 +51,7 @@ export function nextPlayTime(minutes: number): number | null {
 export function DateTimePanel() {
   const dateIso = sunDateIso.value;
   const minutes = sunTimeMinutes.value;
+  const progress = shadowDayProgress.value;
   const timezone = solarPosition.value?.ianaTimezone ?? 'UTC';
   const [playing, setPlaying] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -116,11 +118,16 @@ export function DateTimePanel() {
         data-testid="time-slider"
         min={TIME_MIN}
         max={TIME_MAX}
-        step={5}
+        step={TIME_STEP}
         value={minutes}
         aria-valuetext={formatClock(minutes)}
         onInput={(e) => setSunTimeMinutes(Number(e.currentTarget.value))}
       />
+      {progress && (
+        <p class="field-hint" data-testid="shadow-day-progress" role="status">
+          {t('sunShadowsAhead', { percent: Math.floor((progress.done / progress.total) * 100) })}
+        </p>
+      )}
       <div class="chip-row chip-row-time">
         {QUICK_TIMES.map((m) => (
           <button

@@ -692,6 +692,7 @@ const EN = {
   sunAutumnEquinox: 'Autumn Equinox',
   sunWinterSolstice: 'Winter Solstice',
   sunTimeOfDay: 'Time of Day',
+  sunShadowsAhead: "Working out the day's shadows ahead: {percent}% ready. Times that are ready show at once.",
   sunSolarNoon: 'Solar Noon',
   sunSolarNoonTitle: 'Jump to local solar noon',
   sunAltitude: 'Solar Altitude',

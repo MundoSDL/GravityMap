@@ -683,6 +683,7 @@ export const AR: TranslationDict = {
   sunAutumnEquinox: 'الاعتدال الخريفي',
   sunWinterSolstice: 'الانقلاب الشتوي',
   sunTimeOfDay: 'وقت اليوم',
+  sunShadowsAhead: 'يجري حساب ظلال اليوم مسبقًا: {percent}٪ جاهزة. الأوقات الجاهزة تظهر فورًا.',
   sunSolarNoon: 'الظهيرة الشمسية',
   sunSolarNoonTitle: 'الانتقال إلى الظهيرة الشمسية المحلية',
   sunAltitude: 'ارتفاع الشمس',

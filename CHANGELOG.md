@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.1 — Shadows for the whole day, ready ahead of the slider
+
+- Once a site is loaded, a second background worker works out the cast shadows for every step of the time slider (05:00 to 21:00, every 5 minutes) for the study date. It starts at the time shown and spreads outward, every 15 minutes first and then the 5-minute steps between, following the slider if you jump. Moving the slider or playing the day to a time that is ready shows its shadows at once instead of waiting for them to be computed; on a 1,600-building test site a move went from about 0.6 s to no wait, and the whole day was ready in under 30 s.
+- A line under the time slider says how much of the day is ready while it is being worked out.
+- Shadows at a second time also come straight from the worked-out day when that time is ready.
+- The day starts over when the site, a building height or the date changes, and nothing is worked out while shadows are hidden. The buildings are sent to that worker once per site, not with every time.
+
 ## v0.8.0 — Every overlay is a layer; facade sunlight on the map
 
 - The layer list now holds everything the map can draw, not just the site context: cast shadows, shadows at a second time, sunlight hours, sun path, prevailing wind, walking catchment, contours, slope and relief shading. Drag any row to change what draws on top; rename it; show or hide it. Saved layer orders from earlier versions keep their order and get the new rows next to their default neighbours.

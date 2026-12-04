@@ -50,8 +50,21 @@ export interface ComputeSunHoursResult {
   bandPolygons: Array<GeoJSON.Feature<GeoJSON.MultiPolygon, SunHoursBandProps>>;
 }
 
+/** A site's buildings as the shadow worker keeps them, so they are sent once, not per time. */
+export type ShadowScene = Omit<ComputeShadowsParams, 'jobId' | 'year' | 'month' | 'day' | 'minutesFromMidnight'> & {
+  sceneId: string;
+};
+
 export interface AnalysisWorkerApi {
   computeShadowsInstant(params: ComputeShadowsParams): Promise<ComputeShadowsResult>;
+  setShadowScene(scene: ShadowScene): void;
+  computeSceneShadows(
+    sceneId: string,
+    year: number,
+    month: number,
+    day: number,
+    minutesFromMidnight: number,
+  ): Promise<ComputeShadowsResult | null>;
   computeSunHours(params: ComputeSunHoursParams): Promise<ComputeSunHoursResult>;
   cancelAnalysisJob(jobId: string): void;
 }
@@ -156,6 +169,36 @@ export async function computeShadowsInstant(
   return computeShadowsDirect(params);
 }
 
+let shadowScene: ShadowScene | null = null;
+
+/** Keeps a site's buildings in this worker for computeSceneShadows. */
+export function setShadowScene(scene: ShadowScene): void {
+  shadowScene = scene;
+}
+
+/**
+ * Shadows at one time for the scene last set; null if the scene has changed since (the caller
+ * then drops the result). Used to work out a whole day ahead of the time slider.
+ */
+export async function computeSceneShadows(
+  sceneId: string,
+  year: number,
+  month: number,
+  day: number,
+  minutesFromMidnight: number,
+): Promise<ComputeShadowsResult | null> {
+  const scene = shadowScene;
+  if (!scene || scene.sceneId !== sceneId) return null;
+  return computeShadowsDirect({
+    ...scene,
+    jobId: `${sceneId}@${minutesFromMidnight}`,
+    year,
+    month,
+    day,
+    minutesFromMidnight,
+  });
+}
+
 export async function computeSunHours(
   params: ComputeSunHoursParams,
 ): Promise<ComputeSunHoursResult> {
@@ -177,6 +220,8 @@ export async function computeSunHours(
 
 export const analysisWorkerApi: AnalysisWorkerApi = {
   computeShadowsInstant,
+  setShadowScene,
+  computeSceneShadows,
   computeSunHours,
   cancelAnalysisJob,
 };

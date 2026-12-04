@@ -690,6 +690,7 @@ export const DE: TranslationDict = {
   sunAutumnEquinox: 'Herbst-Tagundnachtgleiche',
   sunWinterSolstice: 'Wintersonnenwende',
   sunTimeOfDay: 'Tageszeit',
+  sunShadowsAhead: 'Schatten des Tages werden vorausberechnet: {percent} % fertig. Fertige Uhrzeiten erscheinen sofort.',
   sunSolarNoon: 'Sonnenmittag',
   sunSolarNoonTitle: 'Zum lokalen Sonnenmittag springen',
   sunAltitude: 'Sonnenhöhe',

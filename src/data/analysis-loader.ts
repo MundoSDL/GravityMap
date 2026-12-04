@@ -15,6 +15,7 @@ import {
 } from '../analysis/wind';
 import type { BuildingProps, SunAnalysis, WindRose } from '../model/types';
 import { buildingHeightOverrides, siteModel } from './site-loader';
+import { identityToken, precomputeOrder, ShadowDayCache } from './shadow-cache';
 import type {
   AnalysisWorkerApi,
   ComputeShadowsParams,
@@ -182,6 +183,144 @@ function updateSunPathDiagramInternal(): void {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Shadows for the whole day, worked out ahead of the time slider (v0.8.1)
+// ---------------------------------------------------------------------------
+
+/** How far the day's shadows are worked out; null when nothing is being worked out. */
+export const shadowDayProgress = signal<{ done: number; total: number } | null>(null);
+
+const shadowDay = new ShadowDayCache<ComputeShadowsResult>();
+
+/** Site, buildings (a height override replaces the list) and date the day's shadows are for. */
+const shadowDayKey = computed<string | null>(() => {
+  const model = siteModel.value;
+  if (!model || !model.origin || !model.boundary) return null;
+  return [
+    model.id,
+    identityToken(model.layers.building),
+    identityToken(model.layers.building_part),
+    sunDateIso.value,
+  ].join('|');
+});
+
+/** Shadows already worked out for a time of the current day, if any. */
+export function cachedShadowsAt(minutes: number): ComputeShadowsResult | undefined {
+  return shadowDay.get(shadowDayKey.peek(), minutes);
+}
+
+let precomputeWorker: Comlink.Remote<AnalysisWorkerApi> | null = null;
+let precomputeWorkerFailed = false;
+
+/** A second analysis worker, so working out the day never delays the shadows asked for now. */
+function getPrecomputeWorker(): Comlink.Remote<AnalysisWorkerApi> | null {
+  if (precomputeWorker || precomputeWorkerFailed) return precomputeWorker;
+  if (typeof Worker === 'undefined') {
+    precomputeWorkerFailed = true;
+    return null;
+  }
+  try {
+    precomputeWorker = Comlink.wrap<AnalysisWorkerApi>(
+      new Worker(new URL('../workers/analysis.worker.ts', import.meta.url), { type: 'module' }),
+    );
+  } catch {
+    precomputeWorkerFailed = true;
+  }
+  return precomputeWorker;
+}
+
+let precomputeRun = 0;
+
+/** Works out every slider step of the day in the background, nearest the shown time first. */
+function startShadowDayPrecompute(key: string | null): void {
+  const run = ++precomputeRun;
+  const model = siteModel.peek();
+  const buildings = effectiveBuildingFeatures.peek();
+  if (!key || !model || buildings.length === 0 || !shadowsVisible.peek()) {
+    shadowDayProgress.value = null;
+    return;
+  }
+  shadowDay.use(key);
+  const worker = getPrecomputeWorker();
+  if (!worker) {
+    shadowDayProgress.value = null;
+    return;
+  }
+  const { year, month, day } = parseCurrentDate();
+  const order = precomputeOrder(sunTimeMinutes.peek());
+  const todo = order.filter((m) => !shadowDay.has(key, m));
+  const total = order.length;
+  shadowDayProgress.value = todo.length > 0 ? { done: total - todo.length, total } : null;
+  if (todo.length === 0) return;
+
+  void (async () => {
+    try {
+      await worker.setShadowScene({
+        sceneId: key,
+        buildings,
+        boundary: model.boundary,
+        origin: model.origin,
+        contextBuffer_m: model.contextBuffer_m,
+      });
+      const left = new Set(todo);
+      while (left.size > 0) {
+        if (run !== precomputeRun) return;
+        // Re-ordered each step, so a jump of the slider is followed by the times around it.
+        const minutes = precomputeOrder(sunTimeMinutes.peek()).find((m) => left.has(m))!;
+        left.delete(minutes);
+        const result = await worker.computeSceneShadows(key, year, month, day, minutes);
+        if (run !== precomputeRun || !result) return;
+        shadowDay.set(key, minutes, result);
+        const done = total - left.size;
+        shadowDayProgress.value = done < total ? { done, total } : null;
+      }
+    } catch (err) {
+      // The slider still works without it, one time at a time.
+      if (run === precomputeRun) {
+        console.warn('Working out the day\'s shadows ahead failed:', err);
+        shadowDayProgress.value = null;
+      }
+    }
+  })();
+}
+
+effect(() => {
+  const key = shadowDayKey.value;
+  const on = shadowsVisible.value;
+  // peek inside: only a new site, new buildings, a new date or showing shadows restarts it.
+  startShadowDayPrecompute(on ? key : null);
+});
+
+/** Shows a worked-out result: the shadows, the sun position, and the site model's sun record. */
+function applyShadowResult(
+  model: NonNullable<typeof siteModel.value>,
+  result: ComputeShadowsResult,
+): void {
+  solarPosition.value = result.solarPosition;
+
+  const sunAnalysis: SunAnalysis = {
+    dateIso: result.sunAnalysis.dateIso,
+    altitude_deg: result.sunAnalysis.altitude_deg,
+    bearing_deg: result.sunAnalysis.bearing_deg,
+    shadows: result.sunAnalysis.shadows,
+    sunHoursGrid: sunAnalysisResult.value?.sunHoursGrid,
+  };
+
+  sunAnalysisResult.value = sunAnalysis;
+
+  // Update siteModel.value.analysis.sun
+  const currentModel = siteModel.value;
+  if (currentModel && currentModel.id === model.id) {
+    siteModel.value = {
+      ...currentModel,
+      analysis: {
+        ...currentModel.analysis,
+        sun: sunAnalysis,
+      },
+    };
+  }
+}
+
 /**
  * Recomputes building cast shadows for the current site model and date/time.
  * Keeps existing shadows displayed on the map until the new worker result arrives.
@@ -191,6 +330,15 @@ export async function refreshShadowsForCurrentSite(): Promise<void> {
   if (!model || !model.origin || !model.boundary) return;
 
   abortShadows();
+
+  // Already worked out for the day: show it now, no worker round trip.
+  const ready = cachedShadowsAt(sunTimeMinutes.value);
+  if (ready) {
+    analysisError.value = null;
+    applyShadowResult(model, ready);
+    return;
+  }
+
   const jobId = `shadow-job-${++shadowJobCounter}`;
   activeShadowJobId = jobId;
   isLoadingShadows.value = true;
@@ -230,29 +378,7 @@ export async function refreshShadowsForCurrentSite(): Promise<void> {
       return;
     }
 
-    solarPosition.value = result.solarPosition;
-
-    const sunAnalysis: SunAnalysis = {
-      dateIso: result.sunAnalysis.dateIso,
-      altitude_deg: result.sunAnalysis.altitude_deg,
-      bearing_deg: result.sunAnalysis.bearing_deg,
-      shadows: result.sunAnalysis.shadows,
-      sunHoursGrid: sunAnalysisResult.value?.sunHoursGrid,
-    };
-
-    sunAnalysisResult.value = sunAnalysis;
-
-    // Update siteModel.value.analysis.sun
-    const currentModel = siteModel.value;
-    if (currentModel && currentModel.id === model.id) {
-      siteModel.value = {
-        ...currentModel,
-        analysis: {
-          ...currentModel.analysis,
-          sun: sunAnalysis,
-        },
-      };
-    }
+    applyShadowResult(model, result);
   } catch (err: unknown) {
     if (activeShadowJobId !== jobId) return;
     const isAbort =
@@ -280,6 +406,11 @@ export async function refreshCompareShadows(): Promise<void> {
   const minutes = compareTimeMinutes.value;
   if (!model || !model.origin || !model.boundary || minutes === null) {
     compareShadows.value = null;
+    return;
+  }
+  const ready = cachedShadowsAt(minutes);
+  if (ready) {
+    compareShadows.value = ready.sunAnalysis.shadows;
     return;
   }
   const jobId = `compare-job-${++compareJobCounter}`;
@@ -482,6 +613,12 @@ export function setSunTimeMinutes(minutes: number): void {
 
   if (shadowDebounceTimer !== null) {
     clearTimeout(shadowDebounceTimer);
+    shadowDebounceTimer = null;
+  }
+  // A time worked out ahead shows at once; others wait a moment so a fast drag doesn't queue work.
+  if (cachedShadowsAt(minutes)) {
+    void refreshShadowsForCurrentSite();
+    return;
   }
   shadowDebounceTimer = setTimeout(() => {
     shadowDebounceTimer = null;

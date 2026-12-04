@@ -1,14 +1,106 @@
 // src/workers/site-tools.worker.ts
 // Runs the Phase 10 site tools off the main thread (rule 8): sky view factor, hour-by-hour
-// shade, traffic noise and the walkshed. One worker, started the first time a tool needs it.
+// shade, traffic noise and the walkshed, and their map overlays (v0.8.0). One worker, started the first time a tool needs it.
 import * as Comlink from 'comlink';
 import { computeSiteNoise } from '../analysis/noise';
 import { compareShade, computeShadeProfile } from '../analysis/shade-profile';
 import { computeSiteSkyView } from '../analysis/sky-view';
 import { computeWalkshed, type WalkRoad } from '../analysis/walkshed';
-import type { LocalPolygon } from '../analysis/metrics';
-import { wgs84ToLocalMeters } from '../geo/projection';
+import { siteToLocal, type LocalPolygon } from '../analysis/metrics';
+import { sunSamplesForDay } from '../analysis/facade-radiation';
+import {
+  buildingsInside,
+  facadeWalls,
+  noiseGrid,
+  skyViewGrid,
+  type ValueGrid,
+} from '../analysis/map-overlays';
+import { localMetersToWgs84, wgs84ToLocalMeters } from '../geo/projection';
 import type { RoadProps, SiteModel } from '../model/types';
+
+/** What the map overlays need from a loaded site; the rest of the model stays on the main thread. */
+export type OverlaySiteInput = Pick<SiteModel, 'boundary' | 'origin'> & {
+  layers: Pick<SiteModel['layers'], 'building' | 'road'>;
+};
+
+function local(input: OverlaySiteInput) {
+  return siteToLocal(input as SiteModel);
+}
+
+function toLonLat(x: number, y: number, origin: SiteModel['origin']): [number, number] {
+  const [lon, lat] = localMetersToWgs84(x, y, origin);
+  return [Math.round(lon * 1e7) / 1e7, Math.round(lat * 1e7) / 1e7];
+}
+
+/** Grid cells as square polygons in WGS84, each with its value. */
+function gridToCells(
+  grid: ValueGrid,
+  origin: SiteModel['origin'],
+): GeoJSON.FeatureCollection<GeoJSON.Polygon, { value: number }> {
+  const h = grid.step / 2;
+  return {
+    type: 'FeatureCollection',
+    features: grid.cells.map((c) => ({
+      type: 'Feature',
+      properties: { value: Math.round(c.value * 100) / 100 },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            toLonLat(c.x - h, c.y - h, origin),
+            toLonLat(c.x + h, c.y - h, origin),
+            toLonLat(c.x + h, c.y + h, origin),
+            toLonLat(c.x - h, c.y + h, origin),
+            toLonLat(c.x - h, c.y - h, origin),
+          ],
+        ],
+      },
+    })),
+  };
+}
+
+/** Traffic noise over the site's open ground, dB(A) per cell. */
+function noiseMap(input: OverlaySiteInput) {
+  const s = local(input);
+  return gridToCells(
+    noiseGrid(
+      s.site,
+      s.buildings,
+      s.roads.map((r) => ({ line: r.line, class: r.class })),
+    ),
+    input.origin,
+  );
+}
+
+/** Sky view factor over the site's open ground, 0–1 per cell. */
+function skyViewMap(input: OverlaySiteInput) {
+  const s = local(input);
+  return gridToCells(skyViewGrid(s.site, s.buildings), input.origin);
+}
+
+/** Outer walls of the site's buildings with their daily direct sun for the date. */
+function facadeSunMap(
+  input: OverlaySiteInput,
+  dateIso: string,
+): GeoJSON.FeatureCollection<GeoJSON.LineString, { kwh: number; exposed: number }> {
+  const s = local(input);
+  const samples = sunSamplesForDay(dateIso, input.origin.lat, input.origin.lon);
+  const walls = facadeWalls(buildingsInside(s.site, s.buildings), samples, 10, s.buildings);
+  return {
+    type: 'FeatureCollection',
+    features: walls.map((w) => ({
+      type: 'Feature',
+      properties: {
+        kwh: Math.round(w.kwhPerM2 * 100) / 100,
+        exposed: Math.round(w.exposed * 100) / 100,
+      },
+      geometry: {
+        type: 'LineString',
+        coordinates: [toLonLat(...w.start, input.origin), toLonLat(...w.end, input.origin)],
+      },
+    })),
+  };
+}
 
 /** Walkshed over WGS84 street features (fetched around the site), projected here. */
 function computeWalkshedFromFeatures(
@@ -38,6 +130,9 @@ const api = {
   computeSiteNoise,
   computeWalkshed,
   computeWalkshedFromFeatures,
+  noiseMap,
+  skyViewMap,
+  facadeSunMap,
 };
 export type SiteToolsWorkerApi = typeof api;
 Comlink.expose(api);

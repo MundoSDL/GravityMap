@@ -6,15 +6,15 @@ import { layerVisibility } from '../data/site-loader';
 import type { LayerId } from '../model/types';
 import {
   applyLayerList,
-  DEFAULT_LAYER_ORDER,
+  CONTEXT_LAYERS,
   snapshotLayerList,
-  type ListLayerId,
+  type ContextLayerId,
 } from '../state/layers';
 import { customPresets, saveCurrentAsCustomPreset, selectBuiltInPreset } from './state';
 import type { PresetLayerList, StylePreset } from './types';
 
 /** Layers shown and hidden together with a list layer. */
-const LINKED: Partial<Record<ListLayerId, LayerId>> = {
+const LINKED: Partial<Record<ContextLayerId, LayerId>> = {
   building: 'building_part',
   water: 'waterway',
 };
@@ -23,14 +23,14 @@ export function captureLayerList(): PresetLayerList {
   const { order, names } = snapshotLayerList();
   const vis = layerVisibility.value;
   const visible: Record<string, boolean> = {};
-  for (const id of DEFAULT_LAYER_ORDER) visible[id] = vis[id];
+  for (const id of CONTEXT_LAYERS) visible[id] = vis[id];
   return { order, names: { ...names }, visible };
 }
 
 export function applyPresetLayerList(list: PresetLayerList): void {
   applyLayerList({ order: list.order, names: list.names });
   const next = { ...layerVisibility.value };
-  for (const id of DEFAULT_LAYER_ORDER) {
+  for (const id of CONTEXT_LAYERS) {
     const v = list.visible?.[id];
     if (typeof v !== 'boolean') continue;
     next[id] = v;

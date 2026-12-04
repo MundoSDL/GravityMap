@@ -1,18 +1,36 @@
 // src/state/layers.ts
-// The layer list in the left panel (Phase 9): the order of the context layers is their draw
-// order on the map (top of the list = drawn on top), and each layer can be renamed.
+// The layer list in the left panel (Phase 9, v0.8.0): every layer the map can draw, context and
+// analysis alike. The list order is the draw order on the map (top of the list = drawn on top),
+// and each layer can be renamed. Names follow the site-analysis diagrams architects draw.
 import { signal } from '@preact/signals';
 import type { LayerId } from '../model/types';
 import { activeStylePreset } from '../style/state';
 import type { LayerStyle, StylePreset } from '../style/types';
 
-/** The context layers in the list, top first. Water also covers waterways. */
-export type ListLayerId = Extract<
+/** The context layers from the loaded site. Water also covers waterways. */
+export type ContextLayerId = Extract<
   LayerId,
   'building' | 'road' | 'rail' | 'parcel' | 'water' | 'green' | 'landuse'
 >;
 
-export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
+/** Analysis overlays drawn on the map (terrain, climate, noise, access). */
+export type OverlayLayerId =
+  | 'sun-path'
+  | 'wind'
+  | 'walkshed'
+  | 'noise'
+  | 'sky-view'
+  | 'facade-sun'
+  | 'shadow-compare'
+  | 'shadow'
+  | 'contours'
+  | 'sun-hours'
+  | 'slope'
+  | 'relief';
+
+export type ListLayerId = ContextLayerId | OverlayLayerId;
+
+export const CONTEXT_LAYERS: readonly ContextLayerId[] = [
   'building',
   'road',
   'rail',
@@ -20,6 +38,37 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
   'water',
   'green',
   'landuse',
+];
+
+export function isContextLayer(id: ListLayerId): id is ContextLayerId {
+  return (CONTEXT_LAYERS as readonly string[]).includes(id);
+}
+
+/**
+ * The list, top first. For the layers that existed before v0.8.0 this is the draw order they
+ * always had; the analysis overlays sit where they read best: points and lines above the
+ * buildings, shadows just under them, sunlight hours and contours over the ground.
+ */
+export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
+  'sun-path',
+  'wind',
+  'walkshed',
+  'noise',
+  'sky-view',
+  'facade-sun',
+  'building',
+  'shadow-compare',
+  'shadow',
+  'road',
+  'rail',
+  'parcel',
+  'contours',
+  'sun-hours',
+  'water',
+  'green',
+  'slope',
+  'landuse',
+  'relief',
 ];
 
 export const layerOrder = signal<ListLayerId[]>([...DEFAULT_LAYER_ORDER]);
@@ -50,7 +99,11 @@ export function resetLayerList(): void {
   layerNames.value = {};
 }
 
-/** Keeps only known layers, once each, and adds any missing ones at the bottom. */
+/**
+ * Keeps only known layers, once each. A layer missing from the saved order (for example an
+ * analysis overlay in a project saved before v0.8.0) goes back next to the layer it follows in
+ * the default order, so older projects keep their order and gain the overlays where they read.
+ */
 export function normalizeLayerOrder(value: unknown): ListLayerId[] {
   const known = new Set<string>(DEFAULT_LAYER_ORDER);
   const seen = new Set<string>();
@@ -63,7 +116,20 @@ export function normalizeLayerOrder(value: unknown): ListLayerId[] {
       }
     }
   }
-  for (const id of DEFAULT_LAYER_ORDER) if (!seen.has(id)) out.push(id);
+  DEFAULT_LAYER_ORDER.forEach((id, i) => {
+    if (seen.has(id)) return;
+    // Place it just below the nearest layer above it in the default order, else at the top.
+    let at = 0;
+    for (let j = i - 1; j >= 0; j--) {
+      const k = out.indexOf(DEFAULT_LAYER_ORDER[j]!);
+      if (k >= 0) {
+        at = k + 1;
+        break;
+      }
+    }
+    out.splice(at, 0, id);
+    seen.add(id);
+  });
   return out;
 }
 
@@ -81,7 +147,7 @@ export function normalizeLayerNames(value: unknown): Partial<Record<ListLayerId,
 // --- Colour chip: the layer's main colour in the active style ------------------------------
 
 /** Which style property is a layer's main colour: fill for areas, stroke for lines. */
-const COLOR_PROP: Record<ListLayerId, 'fill' | 'stroke'> = {
+const COLOR_PROP: Record<ContextLayerId, 'fill' | 'stroke'> = {
   building: 'fill',
   road: 'fill',
   rail: 'stroke',
@@ -92,7 +158,7 @@ const COLOR_PROP: Record<ListLayerId, 'fill' | 'stroke'> = {
 };
 
 /** Same fallbacks as the map renderer (`src/map/site-layers.ts`). */
-const COLOR_FALLBACK: Record<ListLayerId, string> = {
+const COLOR_FALLBACK: Record<ContextLayerId, string> = {
   building: '#d6d1c7',
   road: '#ffffff',
   rail: '#71717a',
@@ -102,14 +168,18 @@ const COLOR_FALLBACK: Record<ListLayerId, string> = {
   landuse: '#ebe7df',
 };
 
-export function layerColor(preset: StylePreset, id: ListLayerId): string {
+export function layerColor(preset: StylePreset, id: ContextLayerId): string {
   const style: LayerStyle | undefined = preset.layers[id];
   const value = style?.[COLOR_PROP[id]] ?? (id === 'road' ? style?.stroke : undefined);
   return value ?? COLOR_FALLBACK[id];
 }
 
 /** Returns a copy of the preset with the layer's main colour changed. */
-export function withLayerColor(preset: StylePreset, id: ListLayerId, color: string): StylePreset {
+export function withLayerColor(
+  preset: StylePreset,
+  id: ContextLayerId,
+  color: string,
+): StylePreset {
   const layers = { ...preset.layers };
   layers[id] = { ...layers[id], [COLOR_PROP[id]]: color };
   if (id === 'building' && layers.building_part) {
@@ -120,28 +190,28 @@ export function withLayerColor(preset: StylePreset, id: ListLayerId, color: stri
 
 // --- Draw order on the map -----------------------------------------------------------------
 
-/**
- * The map layers of each list layer, bottom to top. Analysis overlays travel with the layer
- * they belong to: slope classes with land use, sun hours and contours with water, cast shadows
- * just under the buildings.
- */
+/** The MapLibre layers of each list layer, bottom to top. */
 const MAP_LAYERS: Record<ListLayerId, readonly string[]> = {
-  landuse: ['gravitymap-layer-landuse-fill', 'gravitymap-layer-slope-fill'],
+  relief: ['gravitymap-layer-hillshade'],
+  landuse: ['gravitymap-layer-landuse-fill'],
+  slope: ['gravitymap-layer-slope-fill'],
   green: ['gravitymap-layer-green-fill', 'gravitymap-layer-green-line'],
   water: [
     'gravitymap-layer-water-fill',
     'gravitymap-layer-water-line',
     'gravitymap-layer-waterway-line',
-    'gravitymap-layer-sunhours-fill',
-    'gravitymap-layer-contours-line',
-    'gravitymap-layer-contours-label',
   ],
+  'sun-hours': ['gravitymap-layer-sunhours-fill'],
+  contours: ['gravitymap-layer-contours-line', 'gravitymap-layer-contours-label'],
   parcel: ['gravitymap-layer-parcel-line', 'gravitymap-layer-parcel-label'],
   rail: ['gravitymap-layer-rail-line'],
   road: ['gravitymap-layer-road-casing', 'gravitymap-layer-road-fill'],
+  shadow: ['gravitymap-layer-shadows-fill', 'gravitymap-layer-shadows-line'],
+  'shadow-compare': [
+    'gravitymap-layer-shadows-compare-fill',
+    'gravitymap-layer-shadows-compare',
+  ],
   building: [
-    'gravitymap-layer-shadows-fill',
-    'gravitymap-layer-shadows-line',
     'gravitymap-layer-building-part-fill',
     'gravitymap-layer-building-part-line',
     'gravitymap-layer-building-fill',
@@ -151,14 +221,24 @@ const MAP_LAYERS: Record<ListLayerId, readonly string[]> = {
     'gravitymap-layer-building-part-3d',
     'gravitymap-layer-building-3d',
   ],
+  'facade-sun': ['gravitymap-layer-facade-sun'],
+  'sky-view': ['gravitymap-layer-sky-view'],
+  noise: ['gravitymap-layer-noise'],
+  walkshed: ['gravitymap-layer-walkshed'],
+  wind: ['gravitymap-layer-wind-fill', 'gravitymap-layer-wind-line', 'gravitymap-layer-wind-label'],
+  'sun-path': ['gravitymap-layer-sunpath-lines', 'gravitymap-layer-sunpath-markers'],
 };
 
-const BELOW_LIST = ['gravitymap-layer-diagram-bg', 'gravitymap-layer-hillshade'];
+/** Map layers a list layer draws, bottom to top. */
+export function mapLayersOf(id: ListLayerId): readonly string[] {
+  return MAP_LAYERS[id];
+}
+
+const BELOW_LIST = ['gravitymap-layer-diagram-bg'];
+// The site outline always stays on top, so it reads over every diagram.
 const ABOVE_LIST = [
   'gravitymap-site-boundary-fill',
   'gravitymap-site-boundary-line',
-  'gravitymap-layer-sunpath-lines',
-  'gravitymap-layer-sunpath-markers',
   'gravitymap-layer-solar-atmosphere',
 ];
 
@@ -175,7 +255,7 @@ export interface SavedLayerList {
   order: ListLayerId[];
   names: Partial<Record<ListLayerId, string>>;
   /** Main colour per layer (project files only; in the browser the style keeps it). */
-  colors?: Partial<Record<ListLayerId, string>>;
+  colors?: Partial<Record<ContextLayerId, string>>;
 }
 
 export function snapshotLayerList(withColors = false): SavedLayerList {
@@ -183,8 +263,8 @@ export function snapshotLayerList(withColors = false): SavedLayerList {
   if (withColors) {
     const preset = activeStylePreset.value;
     saved.colors = Object.fromEntries(
-      DEFAULT_LAYER_ORDER.map((id) => [id, layerColor(preset, id)]),
-    ) as Partial<Record<ListLayerId, string>>;
+      CONTEXT_LAYERS.map((id) => [id, layerColor(preset, id)]),
+    ) as Partial<Record<ContextLayerId, string>>;
   }
   return saved;
 }
@@ -198,7 +278,7 @@ export function applyLayerList(raw: unknown): void {
   layerNames.value = normalizeLayerNames(r.names);
   if (r.colors && typeof r.colors === 'object') {
     let preset = activeStylePreset.value;
-    for (const id of DEFAULT_LAYER_ORDER) {
+    for (const id of CONTEXT_LAYERS) {
       const c = (r.colors as Record<string, unknown>)[id];
       if (typeof c === 'string' && HEX_COLOR.test(c)) preset = withLayerColor(preset, id, c);
     }

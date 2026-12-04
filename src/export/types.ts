@@ -3,6 +3,7 @@ import type { SunHoursBandProps } from '../analysis/sun';
 import type { SlopePolygonProps } from '../analysis/terrain';
 import { DATA_SOURCES, getAttributionsForSources } from '../data/sources';
 import type { SiteModel } from '../model/types';
+import type { ExportOverlay } from './overlays';
 import type {
   PaperOrientation,
   PaperSizeId,
@@ -40,6 +41,8 @@ export interface ExportExtraLayers {
     GeoJSON.Feature<GeoJSON.MultiPolygon | GeoJSON.Polygon, SunHoursBandProps>
   >;
   shadows?: Array<GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>>;
+  /** Analysis overlays that are on, bottom first (v0.8.0). */
+  overlays?: ExportOverlay[];
 }
 
 export interface PaperDimensionsMm {

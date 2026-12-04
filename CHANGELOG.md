@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.8.0 — Every overlay is a layer; facade sunlight on the map
+
+- The layer list now holds everything the map can draw, not just the site context: cast shadows, shadows at a second time, sunlight hours, sun path, prevailing wind, walking catchment, contours, slope and relief shading. Drag any row to change what draws on top; rename it; show or hide it. Saved layer orders from earlier versions keep their order and get the new rows next to their default neighbours.
+- New map layers, worked out in the background the first time they are switched on:
+  - **Facade sunlight:** every outer wall coloured by its clear-sky direct sun for the chosen day (kWh/m²). Walls built against a neighbour keep only the part above it.
+  - **Sky view factor:** a grid over open ground, dark where enclosed and pale where the sky is open.
+  - **Traffic noise:** a daytime dB(A) grid over open ground, from the road classes.
+  - **Prevailing wind:** the wind rose drawn round the site as petals with N/E/S/W letters, in place of the floating card.
+- Layers that need a choice first (shadows at a second time, walking catchment) show a set-up button that opens their tool in the Analysis tab.
+- Layer names follow site-analysis practice: Buildings (figure-ground), Streets & access, Green space, Plot boundaries and so on. Under each name, a short note says what the layer shows; while an overlay is on, the note becomes its legend with the range and unit (dB(A), kWh/m², sky view 0–1, hours of sun, slope classes, walking minutes). English, German and Arabic.
+- Traffic noise, sky view and facade sunlight are worked out again when a building height is overridden, so they always match the heights on the map.
+- An overlay that cannot be worked out says so on its row, with a button to try again, instead of staying blank.
+- SVG, PDF, PNG and DXF exports include the overlays that are on: facade sunlight, traffic noise, sky view, wind petals, walking catchment, sun path and shadows at a second time. Each is its own Inkscape layer or DXF layer, coloured as on the map, and the DXF info block lists what each colour range means.
+- The export dialog reads shadows, sun hours, slope and the overlays each time it opens. Before, it kept what was on when it first opened.
+- `docs/SITE_CONTEXT_PLAN.md`: plan and free data sources for the remaining site-context layers (detailed streets, water and green types, facilities, businesses, utilities, land cover, canopy height, population, NDVI, flood hazard).
+
 ## v0.7.0 — Phase 11: camera presets and saved views
 
 - The Views tab is built. Its four camera presets open the 3D view:

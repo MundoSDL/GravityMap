@@ -747,6 +747,73 @@ code,
   color: var(--muted);
 }
 
+/* Overlay rows have no feature count: keep the eye in the last column. */
+.layer-row > .layer-eye {
+  grid-column: 5;
+}
+
+.layer-ramp {
+  display: block;
+  cursor: default;
+}
+
+.layer-setup {
+  color: var(--accent);
+}
+
+.layer-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.layer-retry:hover {
+  background: var(--danger-bg);
+}
+
+/* A short note on what the layer shows, or its legend while an overlay is on. */
+.layer-note {
+  grid-column: 3 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: -3px 0 3px;
+  padding: 0 7px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+/* Notes wrap to two lines; the full text is in the name's tooltip. */
+.layer-note:not(.layer-legend) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.layer-legend {
+  white-space: nowrap;
+}
+
+.layer-legend-ramp {
+  flex: 0 0 44px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+[dir='rtl'] .layer-legend-ramp {
+  transform: scaleX(-1);
+}
+
 /* ---------------------------------------------------------------- diagram presets */
 .diagram-presets {
   display: flex;

@@ -55,6 +55,7 @@ import type {
 } from '../style/types';
 
 import { closeExportDialog, isExportDialogOpen } from './export-dialog-state';
+import { currentExportOverlays } from './export-overlays';
 
 export { closeExportDialog, isExportDialogOpen, openExportDialog } from './export-dialog-state';
 
@@ -246,14 +247,19 @@ export function ExportDialog() {
     return formatJtmCoords(model.origin.lon, model.origin.lat);
   }, [model, inJordan]);
 
-  // Extra analysis layers (Shadows, Sun-Hours Heatmap, Terrain Slopes)
+  // Extra analysis layers (Shadows, Sun-Hours Heatmap, Terrain Slopes) and the map overlays that
+  // are on. The dialog stays mounted once loaded, so this is read again each time it opens.
   const extras: ExportExtraLayers = useMemo(
-    () => ({
-      shadows: sunAnalysisResult.value?.shadows,
-      sunHoursBands: sunHoursBands.value,
-      slopePolygons: terrainResult.value?.slopePolygons,
-    }),
-    [],
+    () =>
+      isOpen
+        ? {
+            shadows: sunAnalysisResult.value?.shadows,
+            sunHoursBands: sunHoursBands.value,
+            slopePolygons: terrainResult.value?.slopePolygons,
+            overlays: currentExportOverlays(),
+          }
+        : {},
+    [isOpen, model],
   );
 
   // Compute local site bounds and physical sheet dimensions

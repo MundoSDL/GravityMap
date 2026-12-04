@@ -554,6 +554,31 @@ export function serializeSiteToSvgString(
     svgLines.push(`  </g>`);
   }
 
+  // 2b. Analysis overlays that are on, bottom first, each its own Inkscape layer.
+  for (const overlay of extras?.overlays ?? []) {
+    if (overlay.features.length === 0) continue;
+    svgLines.push(
+      `  <g id="overlay-${escapeXml(overlay.id)}" inkscape:groupmode="layer" inkscape:label="${escapeXml(overlay.label)}" data-legend="${escapeXml(overlay.legend)}" ${activeClipAttr}>`,
+    );
+    const dash = overlay.dashed ? ` stroke-dasharray="1.2 0.8"` : '';
+    for (const feature of overlay.features) {
+      const { d, isClosed } = geometryToSvgPathD(feature.geometry, ctx, {
+        minX: Number.POSITIVE_INFINITY,
+        minY: Number.POSITIVE_INFINITY,
+        maxX: Number.NEGATIVE_INFINITY,
+        maxY: Number.NEGATIVE_INFINITY,
+      });
+      if (!d) continue;
+      const color = escapeXml(feature.properties.color);
+      svgLines.push(
+        isClosed
+          ? `    <path d="${d}" fill="${color}" fill-opacity="${overlay.fillOpacity}" stroke="${color}" stroke-width="${fmtMm(overlay.strokeWidth_mm)}" stroke-linejoin="round"${dash} />`
+          : `    <path d="${d}" fill="none" stroke="${color}" stroke-width="${fmtMm(overlay.strokeWidth_mm)}" stroke-linecap="butt" stroke-linejoin="round"${dash} />`,
+      );
+    }
+    svgLines.push(`  </g>`);
+  }
+
   // 3. Site Boundary Layer
   if (boundaryPath.d) {
     svgLines.push(

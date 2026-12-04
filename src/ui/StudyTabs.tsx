@@ -3,7 +3,7 @@
 // Built tools stay mounted when their tab is hidden, so their map overlays and state survive a
 // tab switch. Tabs whose tools are not built yet say what is coming.
 import type { ComponentChildren, ComponentType } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t, type TranslationKey } from '../i18n/index';
 import { siteBoundary, siteAreaInfo } from '../state/project';
 import { siteModel, heightSourceStats } from '../data/site-loader';
@@ -17,7 +17,13 @@ import { WindRosePanel } from './WindRosePanel';
 import { openExportDialog } from './export-dialog-state';
 import { LazyPanel } from './LazyPanel';
 import { SavedViewsPanel, ViewsPanel } from './ViewsPanel';
-import { PLANNED_TABS, STUDY_TABS, studyTab, type StudyTabId } from './workspace-state';
+import {
+  openToolRequest,
+  PLANNED_TABS,
+  STUDY_TABS,
+  studyTab,
+  type StudyTabId,
+} from './workspace-state';
 
 const loadMetricsPanel = () => import('./analysis/MetricsPanel').then((m) => m.MetricsPanel);
 const loadFacadePanel = () =>
@@ -39,8 +45,17 @@ function ToolSection({
   load: () => Promise<ComponentType>;
 }) {
   const [opened, setOpened] = useState(false);
+  const ref = useRef<HTMLDetailsElement>(null);
+  const request = openToolRequest.value;
+  useEffect(() => {
+    if (request?.id !== id || !ref.current) return;
+    ref.current.open = true;
+    setOpened(true);
+    ref.current.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [request?.n]);
   return (
     <details
+      ref={ref}
       class="panel-section tool-section"
       data-testid={`tool-${id}`}
       onToggle={(e) => {

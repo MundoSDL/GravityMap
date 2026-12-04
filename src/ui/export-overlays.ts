@@ -1,0 +1,169 @@
+// src/ui/export-overlays.ts
+// Collects the analysis overlays that are on right now for the 2D exports (v0.8.0), bottom
+// first in layer-list order, each coloured as the map draws it.
+import { generateSunPathMapFeatures } from '../analysis/sun';
+import {
+  compareShadows,
+  sunPathDiagram,
+  sunPathOverlayVisible,
+  walkshedLines,
+  windMapOverlayVisible,
+} from '../data/analysis-loader';
+import {
+  compareShadowsMapVisible,
+  facadeSunData,
+  facadeSunVisible,
+  noiseMapData,
+  noiseMapVisible,
+  skyViewMapData,
+  skyViewMapVisible,
+  walkshedMapVisible,
+  windPetalData,
+} from '../data/overlay-loader';
+import { siteModel } from '../data/site-loader';
+import { rampColor, type ExportOverlay, type OverlayGeometry } from '../export/overlays';
+import { t } from '../i18n/index';
+import {
+  FACADE_SUN_STOPS,
+  NOISE_STOPS,
+  SKY_VIEW_STOPS,
+  WALKSHED_COLORS,
+} from '../map/analysis-layers';
+import { layerNames, layerOrder, type OverlayLayerId } from '../state/layers';
+import { DEFAULT_NAME, LAYER_ABOUT, OVERLAY_LEGEND } from './LayerList';
+
+const CLAY = '#c9572e';
+const WIND_GREY = '#7a8fa6';
+const SUN_PATH = '#eab308';
+
+type Feat = GeoJSON.Feature<OverlayGeometry, { color: string }>;
+
+function feature(geometry: GeoJSON.Geometry | null | undefined, color: string): Feat | null {
+  if (!geometry) return null;
+  const ok =
+    geometry.type === 'Polygon' ||
+    geometry.type === 'MultiPolygon' ||
+    geometry.type === 'LineString' ||
+    geometry.type === 'MultiLineString';
+  return ok ? { type: 'Feature', properties: { color }, geometry } : null;
+}
+
+function each<P>(
+  features: ReadonlyArray<GeoJSON.Feature<GeoJSON.Geometry | null, P>> | undefined,
+  colorOf: (p: P) => string,
+): Feat[] {
+  const out: Feat[] = [];
+  for (const f of features ?? []) {
+    const g = feature(f.geometry, colorOf(f.properties));
+    if (g) out.push(g);
+  }
+  return out;
+}
+
+/** Features and look for one overlay, or null when it is off or has nothing to draw. */
+function overlayFeatures(
+  id: OverlayLayerId,
+): Omit<ExportOverlay, 'id' | 'label' | 'legend'> | null {
+  switch (id) {
+    case 'noise': {
+      const data = noiseMapVisible.value ? noiseMapData.value : null;
+      if (!data) return null;
+      return {
+        dxfLayer: 'NOISE',
+        features: each(data.features, (p) => rampColor(p.value, NOISE_STOPS)),
+        fillOpacity: 0.62,
+        strokeWidth_mm: 0.05,
+      };
+    }
+    case 'sky-view': {
+      const data = skyViewMapVisible.value ? skyViewMapData.value : null;
+      if (!data) return null;
+      return {
+        dxfLayer: 'SKY_VIEW',
+        features: each(data.features, (p) => rampColor(p.value, SKY_VIEW_STOPS)),
+        fillOpacity: 0.62,
+        strokeWidth_mm: 0.05,
+      };
+    }
+    case 'facade-sun': {
+      const data = facadeSunVisible.value ? facadeSunData.value : null;
+      if (!data) return null;
+      return {
+        dxfLayer: 'FACADE_SUN',
+        features: each(data.features, (p) => rampColor(p.kwh, FACADE_SUN_STOPS)),
+        fillOpacity: 1,
+        strokeWidth_mm: 0.6,
+      };
+    }
+    case 'wind': {
+      const data = windMapOverlayVisible.value ? windPetalData.value : null;
+      if (!data) return null;
+      return {
+        dxfLayer: 'WIND',
+        features: each(
+          data.features.filter((f) => f.geometry.type === 'Polygon'),
+          (p) => ((p as { prevailing?: boolean } | null)?.prevailing ? CLAY : WIND_GREY),
+        ),
+        fillOpacity: 0.28,
+        strokeWidth_mm: 0.2,
+      };
+    }
+    case 'walkshed': {
+      const data = walkshedMapVisible.value ? walkshedLines.value : null;
+      if (!data) return null;
+      return {
+        dxfLayer: 'WALKSHED',
+        features: each(
+          data.features,
+          (p) => WALKSHED_COLORS[p.band] ?? WALKSHED_COLORS[2],
+        ),
+        fillOpacity: 1,
+        strokeWidth_mm: 0.5,
+      };
+    }
+    case 'shadow-compare': {
+      const data = compareShadowsMapVisible.value ? compareShadows.value : null;
+      if (!data || data.length === 0) return null;
+      return {
+        dxfLayer: 'SHADOWS_COMPARE',
+        features: each(data, () => CLAY),
+        fillOpacity: 0.16,
+        strokeWidth_mm: 0.25,
+        dashed: true,
+      };
+    }
+    case 'sun-path': {
+      const diagram = sunPathOverlayVisible.value ? sunPathDiagram.value : null;
+      const m = siteModel.value;
+      if (!diagram || !m) return null;
+      const { lines } = generateSunPathMapFeatures(diagram, m.origin, 180);
+      return {
+        dxfLayer: 'SUN_PATH',
+        features: each(lines.features, () => SUN_PATH),
+        fillOpacity: 1,
+        strokeWidth_mm: 0.3,
+      };
+    }
+    // Shadows, sun hours, slope and contours export as styled layers; relief is a raster.
+    default:
+      return null;
+  }
+}
+
+/** The overlays that are on, bottom first, ready for the SVG and DXF exporters. */
+export function currentExportOverlays(): ExportOverlay[] {
+  const out: ExportOverlay[] = [];
+  for (const id of [...layerOrder.value].reverse()) {
+    const overlayId = id as OverlayLayerId;
+    const look = overlayFeatures(overlayId);
+    if (!look || look.features.length === 0) continue;
+    const legendKey = OVERLAY_LEGEND[overlayId];
+    out.push({
+      id,
+      label: layerNames.value[id] ?? t(DEFAULT_NAME[id]),
+      legend: t(legendKey ?? LAYER_ABOUT[id]),
+      ...look,
+    });
+  }
+  return out;
+}

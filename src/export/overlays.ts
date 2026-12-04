@@ -27,6 +27,26 @@ export interface ExportOverlay {
   strokeWidth_mm: number;
   /** Dashed outline, as on the map for the second-time shadows. */
   dashed?: boolean;
+  /**
+   * Where it sits in the drawing: map-tile context (v0.9.0) goes under the site layers, as on
+   * the map; everything else over them.
+   */
+  placement?: 'below' | 'above';
+  /** Text at points, e.g. street and place names (v0.9.0), WGS84. */
+  labels?: Array<{ at: [number, number]; text: string }>;
+  /** Label colour (#rrggbb) and size on paper, for label overlays. */
+  labelColor?: string;
+  labelSize_mm?: number;
+}
+
+/** Whether an overlay has anything to draw. */
+export function overlayHasContent(o: ExportOverlay): boolean {
+  return o.features.length > 0 || (o.labels?.length ?? 0) > 0;
+}
+
+/** The colour that stands for an overlay as a whole (the DXF layer colour). */
+export function overlayMainColor(o: ExportOverlay): string {
+  return o.features[0]?.properties.color ?? o.labelColor ?? '#000000';
 }
 
 function hexToRgb(hex: string): [number, number, number] {

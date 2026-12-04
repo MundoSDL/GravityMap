@@ -1,6 +1,7 @@
 // src/export/svg.ts
 import { wgs84ToLocalMeters } from '../geo/projection';
 import type { SiteModel } from '../model/types';
+import { overlayHasContent, type ExportOverlay } from './overlays';
 import type {
   HatchPatternId,
   LayerStyle,
@@ -425,6 +426,44 @@ export function serializeSiteToSvgString(
     `  </g>`,
   );
 
+  // Analysis overlays and map-tile context that are on, each its own Inkscape layer.
+  const emitOverlay = (overlay: ExportOverlay) => {
+    svgLines.push(
+      `  <g id="overlay-${escapeXml(overlay.id)}" inkscape:groupmode="layer" inkscape:label="${escapeXml(overlay.label)}" data-legend="${escapeXml(overlay.legend)}" ${activeClipAttr}>`,
+    );
+    const dash = overlay.dashed ? ` stroke-dasharray="1.2 0.8"` : '';
+    for (const feature of overlay.features) {
+      const { d, isClosed } = geometryToSvgPathD(feature.geometry, ctx, {
+        minX: Number.POSITIVE_INFINITY,
+        minY: Number.POSITIVE_INFINITY,
+        maxX: Number.NEGATIVE_INFINITY,
+        maxY: Number.NEGATIVE_INFINITY,
+      });
+      if (!d) continue;
+      const color = escapeXml(feature.properties.color);
+      svgLines.push(
+        isClosed
+          ? `    <path d="${d}" fill="${color}" fill-opacity="${overlay.fillOpacity}" stroke="${color}" stroke-width="${fmtMm(overlay.strokeWidth_mm)}" stroke-linejoin="round"${dash} />`
+          : `    <path d="${d}" fill="none" stroke="${color}" stroke-width="${fmtMm(overlay.strokeWidth_mm)}" stroke-linecap="butt" stroke-linejoin="round"${dash} />`,
+      );
+    }
+    const labelColor = escapeXml(overlay.labelColor ?? '#222222');
+    const labelSize = fmtMm(overlay.labelSize_mm ?? 2);
+    for (const label of overlay.labels ?? []) {
+      const [x, y] = projectLonLat(label.at[0], label.at[1]);
+      svgLines.push(
+        `    <text x="${fmtMm(x)}" y="${fmtMm(y)}" font-family="Inter, Helvetica, Arial, sans-serif" font-size="${labelSize}" fill="${labelColor}" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="0.35" paint-order="stroke">${escapeXml(label.text)}</text>`,
+      );
+    }
+    svgLines.push(`  </g>`);
+  };
+
+
+  // 1b. Map-tile context (v0.9.0) under the site layers, as on the map.
+  for (const overlay of extras?.overlays ?? []) {
+    if (overlay.placement === 'below' && overlayHasContent(overlay)) emitOverlay(overlay);
+  }
+
   // 2. Architectural data layers in draw order
   for (const { id: layerId, label: layerLabel } of LAYER_DRAW_ORDER) {
     if (!isLayerEnabled(layerId, options, style)) {
@@ -554,29 +593,9 @@ export function serializeSiteToSvgString(
     svgLines.push(`  </g>`);
   }
 
-  // 2b. Analysis overlays that are on, bottom first, each its own Inkscape layer.
+  // 2b. Overlays drawn over the site layers, bottom first.
   for (const overlay of extras?.overlays ?? []) {
-    if (overlay.features.length === 0) continue;
-    svgLines.push(
-      `  <g id="overlay-${escapeXml(overlay.id)}" inkscape:groupmode="layer" inkscape:label="${escapeXml(overlay.label)}" data-legend="${escapeXml(overlay.legend)}" ${activeClipAttr}>`,
-    );
-    const dash = overlay.dashed ? ` stroke-dasharray="1.2 0.8"` : '';
-    for (const feature of overlay.features) {
-      const { d, isClosed } = geometryToSvgPathD(feature.geometry, ctx, {
-        minX: Number.POSITIVE_INFINITY,
-        minY: Number.POSITIVE_INFINITY,
-        maxX: Number.NEGATIVE_INFINITY,
-        maxY: Number.NEGATIVE_INFINITY,
-      });
-      if (!d) continue;
-      const color = escapeXml(feature.properties.color);
-      svgLines.push(
-        isClosed
-          ? `    <path d="${d}" fill="${color}" fill-opacity="${overlay.fillOpacity}" stroke="${color}" stroke-width="${fmtMm(overlay.strokeWidth_mm)}" stroke-linejoin="round"${dash} />`
-          : `    <path d="${d}" fill="none" stroke="${color}" stroke-width="${fmtMm(overlay.strokeWidth_mm)}" stroke-linecap="butt" stroke-linejoin="round"${dash} />`,
-      );
-    }
-    svgLines.push(`  </g>`);
+    if (overlay.placement !== 'below' && overlayHasContent(overlay)) emitOverlay(overlay);
   }
 
   // 3. Site Boundary Layer

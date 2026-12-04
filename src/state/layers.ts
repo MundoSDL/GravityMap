@@ -6,6 +6,15 @@ import { signal } from '@preact/signals';
 import type { LayerId } from '../model/types';
 import { activeStylePreset } from '../style/state';
 import type { LayerStyle, StylePreset } from '../style/types';
+import {
+  applyTileLayers,
+  resetTileLayers,
+  snapshotTileLayers,
+  tileOrder,
+  tileZOrderAbove,
+  tileZOrderBelow,
+  type SavedTileLayers,
+} from './tile-layers';
 
 /** The context layers from the loaded site. Water also covers waterways. */
 export type ContextLayerId = Extract<
@@ -97,6 +106,7 @@ export function renameLayer(id: ListLayerId, name: string): void {
 export function resetLayerList(): void {
   layerOrder.value = [...DEFAULT_LAYER_ORDER];
   layerNames.value = {};
+  resetTileLayers();
 }
 
 /**
@@ -242,10 +252,22 @@ const ABOVE_LIST = [
   'gravitymap-layer-solar-atmosphere',
 ];
 
-/** Bottom-to-top MapLibre layer ids for a list order (top first). */
-export function mapZOrder(order: readonly ListLayerId[]): string[] {
+/**
+ * Bottom-to-top MapLibre layer ids for a list order (top first). The map-tile sub-layers
+ * (v0.9.0) sit under the site layers, as context, except the labels, which read over them.
+ */
+export function mapZOrder(
+  order: readonly ListLayerId[],
+  tiles = tileOrder.value,
+): string[] {
   const bottomUp = [...normalizeLayerOrder(order)].reverse();
-  return [...BELOW_LIST, ...bottomUp.flatMap((id) => MAP_LAYERS[id]), ...ABOVE_LIST];
+  return [
+    ...BELOW_LIST,
+    ...tileZOrderBelow(tiles),
+    ...bottomUp.flatMap((id) => MAP_LAYERS[id]),
+    ...tileZOrderAbove(tiles),
+    ...ABOVE_LIST,
+  ];
 }
 
 // --- Saving and loading --------------------------------------------------------------------
@@ -256,10 +278,16 @@ export interface SavedLayerList {
   names: Partial<Record<ListLayerId, string>>;
   /** Main colour per layer (project files only; in the browser the style keeps it). */
   colors?: Partial<Record<ContextLayerId, string>>;
+  /** Map-tile sub-layers (v0.9.0): which are on, their order, names and colours. */
+  tiles?: SavedTileLayers;
 }
 
 export function snapshotLayerList(withColors = false): SavedLayerList {
-  const saved: SavedLayerList = { order: [...layerOrder.value], names: { ...layerNames.value } };
+  const saved: SavedLayerList = {
+    order: [...layerOrder.value],
+    names: { ...layerNames.value },
+    tiles: snapshotTileLayers(),
+  };
   if (withColors) {
     const preset = activeStylePreset.value;
     saved.colors = Object.fromEntries(
@@ -276,6 +304,8 @@ export function applyLayerList(raw: unknown): void {
   const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   layerOrder.value = normalizeLayerOrder(r.order);
   layerNames.value = normalizeLayerNames(r.names);
+  // Diagram presets save only the order and names; they leave the tile sub-layers as they are.
+  if ('tiles' in r) applyTileLayers(r.tiles);
   if (r.colors && typeof r.colors === 'object') {
     let preset = activeStylePreset.value;
     for (const id of CONTEXT_LAYERS) {

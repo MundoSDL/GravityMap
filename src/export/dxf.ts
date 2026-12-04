@@ -3,7 +3,7 @@ import { wgs84ToLocalMeters } from '../geo/projection';
 import type { SiteModel } from '../model/types';
 import type { StylePreset, StyledLayerId } from '../style/types';
 import { computeSiteLocalBounds } from './svg';
-import { hexToAci } from './overlays';
+import { hexToAci, overlayHasContent, overlayMainColor } from './overlays';
 import {
   getCombinedAttribution,
   getPaperDimensionsMm,
@@ -255,12 +255,12 @@ export function serializeSiteToDxfString(
   // LAYER Table
   pushGroup(lines, 0, 'TABLE');
   pushGroup(lines, 2, 'LAYER');
-  const overlays = (extras?.overlays ?? []).filter((o) => o.features.length > 0);
+  const overlays = (extras?.overlays ?? []).filter(overlayHasContent);
   const layerTable: Array<{ name: string; colorIndex: number; lineType: string }> = [
     ...DXF_CAD_LAYERS,
     ...overlays.map((o) => ({
       name: o.dxfLayer,
-      colorIndex: hexToAci(o.features[0]!.properties.color),
+      colorIndex: hexToAci(overlayMainColor(o)),
       lineType: 'CONTINUOUS',
     })),
   ];
@@ -401,6 +401,12 @@ export function serializeSiteToDxfString(
       for (const path of paths) {
         emitPolylineEntity(lines, overlay.dxfLayer, toLocalVertices(path, 0), false, 0, color);
       }
+    }
+    // Names (v0.9.0): TEXT entities on the overlay's layer, about 2 mm high on paper.
+    const textHeight_m = ((overlay.labelSize_mm ?? 2) * options.scale) / 1000;
+    for (const label of overlay.labels ?? []) {
+      const [vertex] = toLocalVertices([label.at], 0);
+      if (vertex) emitTextEntity(lines, overlay.dxfLayer, vertex[0], vertex[1], 0, textHeight_m, label.text);
     }
   }
 

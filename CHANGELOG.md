@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.11.0 — Explode tab
+## v0.12.0 — Explode tab
 
 - A new **Explode** tab turns the 3D view into an exploded axonometric. Opening it switches to 3D, turns the camera to the axonometric, frames the whole stack and folds the inputs panel away for room (the › button on the left brings it back). Leaving the tab puts the model and the panel back as they were.
 - **Mode: Explode layers.** The site is lifted apart into four solid square plates, cut to the site and its context: terrain at the bottom, then roads and green, buildings, and sunlight on top.

@@ -11,6 +11,10 @@ import {
 } from '../../analysis/walkshed';
 import { walkNote } from '../../analysis/tool-notes';
 import { walkshedLines } from '../../data/analysis-loader';
+import { ensurePlaces } from '../../data/places-loader';
+import { tileLayerDef, tileLayersOf, type TileLayerId } from '../../map/tile-layers';
+import { tileColor, tileNames, tileOrder } from '../../state/tile-layers';
+import { tileNameKey } from '../LayerList';
 import { loadStreetsAround, siteModel } from '../../data/site-loader';
 import { localMetersToWgs84 } from '../../geo/projection';
 import { WALKSHED_COLORS } from '../../map/analysis-layers';
@@ -25,6 +29,38 @@ const running = signal(false);
 const failed = signal(false);
 /** True when the wider street fetch failed and only the site's loaded streets were used. */
 const loadedOnly = signal(false);
+/** v0.10.0: facilities and businesses per walk band, by category; null while not counted. */
+const placeCounts = signal<Record<string, number[]> | null>(null);
+const placeCountState = signal<'idle' | 'counting' | 'done' | 'failed'>('idle');
+
+/** Categories that are counted along the walk: facilities, then businesses. */
+const COUNTED: readonly TileLayerId[] = [...tileLayersOf('facilities'), ...tileLayersOf('businesses')];
+
+async function countPlaces(r: WalkshedResult, model: NonNullable<typeof siteModel.value>) {
+  placeCounts.value = null;
+  placeCountState.value = 'counting';
+  try {
+    const features = await ensurePlaces();
+    if (siteModel.value?.id !== model.id) return;
+    if (!features) {
+      placeCountState.value = 'failed';
+      return;
+    }
+    const counted = new Set<string>(COUNTED);
+    const points = features.flatMap((f) =>
+      f.geometry.type === 'Point' && counted.has(f.properties.cat)
+        ? [{ lon: f.geometry.coordinates[0]!, lat: f.geometry.coordinates[1]!, cat: f.properties.cat }]
+        : [],
+    );
+    const counts = await toolsWorker().countWalkPlaces(r.segments, points, model.origin);
+    if (siteModel.value?.id !== model.id || result.value !== r) return;
+    placeCounts.value = counts;
+    placeCountState.value = 'done';
+  } catch (err) {
+    console.error('Counting places along the walk failed', err);
+    placeCountState.value = 'failed';
+  }
+}
 
 async function run(): Promise<void> {
   const model = siteModel.value;
@@ -51,6 +87,8 @@ async function run(): Promise<void> {
     if (siteModel.value?.id !== model.id) return;
     result.value = r;
     resultFor.value = model.id;
+    if (r) void countPlaces(r, model);
+    else placeCountState.value = 'idle';
     walkshedLines.value = r
       ? {
           type: 'FeatureCollection',
@@ -70,6 +108,73 @@ async function run(): Promise<void> {
   } finally {
     running.value = false;
   }
+}
+
+/** The places table: one row per category with any place in reach, a column per band. */
+function WalkPlaces({ r }: { r: WalkshedResult }) {
+  const state = placeCountState.value;
+  const counts = placeCounts.value;
+  if (state === 'counting') {
+    return (
+      <p class="field-hint" role="status" data-testid="walk-places-loading">
+        {t('walkPlacesLoading')}
+      </p>
+    );
+  }
+  if (state === 'failed') {
+    return (
+      <p class="field-hint" data-testid="walk-places-failed">
+        {t('walkPlacesFailed')}
+      </p>
+    );
+  }
+  if (state !== 'done' || !counts) return null;
+  // List order, so the table reads like the layer list.
+  const order = [...tileOrder.value.facilities, ...tileOrder.value.businesses].filter(
+    (id) => (counts[id]?.at(-1) ?? 0) > 0,
+  );
+  const cut = (i: number) => (r.cutBand !== null && i >= r.cutBand ? '≥ ' : '');
+  return (
+    <div class="walk-places" data-testid="walk-places">
+      <h4 class="walk-places-title">{t('walkPlacesHeading')}</h4>
+      {order.length === 0 ? (
+        <p class="field-hint">{t('walkPlacesNone')}</p>
+      ) : (
+        <table class="walk-places-table">
+          <thead>
+            <tr>
+              <th />
+              {WALK_MINUTES.map((min) => (
+                <th key={min} scope="col">
+                  {t('walkPlacesMin', { min })}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {order.map((id) => (
+              <tr key={id} data-testid={`walk-places-${id}`}>
+                <th scope="row">
+                  <i
+                    class={`walk-swatch${tileLayerDef(id).parts.some((p) => p.kind === 'point') ? ' walk-swatch-dot' : ''}`}
+                    style={{ background: tileColor(id) }}
+                  />
+                  {tileNames.value[id] ?? t(tileNameKey(id))}
+                </th>
+                {WALK_MINUTES.map((min, i) => (
+                  <td key={min} class="mono">
+                    {cut(i)}
+                    {counts[id]?.[i] ?? 0}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p class="field-hint">{t('walkPlacesNote')}</p>
+    </div>
+  );
 }
 
 export function WalkshedPanel() {
@@ -147,6 +252,7 @@ export function WalkshedPanel() {
               {t(loadedOnly.value ? 'walkEdgeLoaded' : 'walkEdge')}
             </p>
           )}
+          <WalkPlaces r={r} />
           <p class="field-hint">{t('walkHint')}</p>
           <DesignNote note={walkNote(r)} testId="walk-design-note" />
         </>

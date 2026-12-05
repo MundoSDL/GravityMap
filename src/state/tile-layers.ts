@@ -5,6 +5,7 @@
 import { computed, signal } from '@preact/signals';
 import {
   TILE_GROUPS,
+  TILE_GROUPS_ABOVE,
   TILE_LAYERS,
   isTileLayerId,
   tileLayerDef,
@@ -100,14 +101,19 @@ export function setTileColor(id: TileLayerId, color: string): void {
 /** MapLibre layer ids of the groups drawn under the site layers, bottom to top. */
 export function tileZOrderBelow(order: Record<TileGroupId, TileLayerId[]>): string[] {
   return [...TILE_GROUPS]
-    .filter((g) => g !== 'labels')
+    .filter((g) => !TILE_GROUPS_ABOVE.includes(g))
     .reverse()
     .flatMap((g) => [...order[g]].reverse().flatMap(tileMapLayerIds));
 }
 
-/** MapLibre layer ids of the labels, drawn over the site layers, bottom to top. */
+/**
+ * MapLibre layer ids drawn over the site layers, bottom to top: utilities, businesses,
+ * facilities, then the names on top.
+ */
 export function tileZOrderAbove(order: Record<TileGroupId, TileLayerId[]>): string[] {
-  return [...order.labels].reverse().flatMap(tileMapLayerIds);
+  return [...TILE_GROUPS_ABOVE]
+    .reverse()
+    .flatMap((g) => [...order[g]].reverse().flatMap(tileMapLayerIds));
 }
 
 // --- Saving and loading --------------------------------------------------------------------

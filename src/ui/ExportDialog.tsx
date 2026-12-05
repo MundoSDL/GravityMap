@@ -56,6 +56,7 @@ import type {
 
 import { closeExportDialog, isExportDialogOpen } from './export-dialog-state';
 import { currentExportOverlays } from './export-overlays';
+import { tileOverlaySources } from './export-tiles';
 
 export { closeExportDialog, isExportDialogOpen, openExportDialog } from './export-dialog-state';
 
@@ -262,12 +263,14 @@ export function ExportDialog() {
     [isOpen, model],
   );
 
-  // Map-tile context (v0.9.0) in the drawing brings its own credit into the attribution.
+  // Map-tile context (v0.9.0) and places (v0.10.0) in the drawing bring their credits along.
   const exportModel = useMemo(() => {
     if (!model) return model;
-    const hasTiles = (extras.overlays ?? []).some((o) => o.id.startsWith('tile-'));
-    if (!hasTiles || model.sourcesUsed.includes('openfreemap')) return model;
-    return { ...model, sourcesUsed: [...model.sourcesUsed, 'openfreemap'] };
+    const extra = tileOverlaySources(extras.overlays ?? []).filter(
+      (id) => !model.sourcesUsed.includes(id),
+    );
+    if (extra.length === 0) return model;
+    return { ...model, sourcesUsed: [...model.sourcesUsed, ...extra] };
   }, [model, extras]);
 
   // Compute local site bounds and physical sheet dimensions

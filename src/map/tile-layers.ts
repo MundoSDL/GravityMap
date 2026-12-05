@@ -4,11 +4,23 @@
 // OpenFreeMap vector tiles the basemap already loads, so switching one on downloads nothing new
 // (on the blank diagram basemap the same tiles are fetched once a sub-layer is on).
 // Values were checked against live tiles on 2026-12-04 (see docs/ENDPOINTS.md).
+// v0.10.0 adds Facilities, Businesses and Utilities: points (and power lines) from Overture
+// places and infrastructure, loaded for the site once one of their rows is on, drawn from our
+// own GeoJSON source as a coloured dot with a white icon.
 import type * as maplibregl from 'maplibre-gl';
-import { OPENFREEMAP_MAP_ATTRIBUTION } from '../data/sources';
+import type { PlaceCategoryId } from '../data/adapters/overture-places';
+import { OPENFREEMAP_MAP_ATTRIBUTION, OVERTURE_PLACES_MAP_ATTRIBUTION } from '../data/sources';
 import { isMapStyleReady } from '../style/solar-lighting';
 
-export type TileGroupId = 'streets' | 'water' | 'green' | 'boundaries' | 'labels';
+export type TileGroupId =
+  | 'streets'
+  | 'water'
+  | 'green'
+  | 'boundaries'
+  | 'labels'
+  | 'facilities'
+  | 'businesses'
+  | 'utilities';
 
 export type TileLayerId =
   // Streets & access
@@ -58,14 +70,18 @@ export type TileLayerId =
   | 'street-names'
   | 'water-names'
   | 'place-names'
-  | 'park-names';
+  | 'park-names'
+  // Facilities, Businesses, Utilities (v0.10.0)
+  | PlaceCategoryId;
 
 type Filter = maplibregl.ExpressionSpecification | boolean;
 
 /** One MapLibre layer of a sub-layer: which tile layer it reads, how it draws, which features. */
 export interface TilePart {
+  /** Tile layer read; empty for the places source, which is GeoJSON. */
   sourceLayer: string;
-  kind: 'fill' | 'line' | 'label';
+  /** `point` is a coloured dot; `icon` the white symbol drawn on it from zoom 15. */
+  kind: 'fill' | 'line' | 'label' | 'point' | 'icon';
   filter: maplibregl.ExpressionSpecification;
   /** Line width in pixels at zoom 16 (lines only). */
   width?: number;
@@ -82,6 +98,8 @@ export interface TileLayerDef {
   /** Fill opacity for areas. */
   opacity?: number;
   parts: TilePart[];
+  /** Where it is drawn from: the basemap's tiles (default) or the site's places (v0.10.0). */
+  source?: 'tiles' | 'places';
 }
 
 const cls = (...values: string[]): Filter => ['in', ['get', 'class'], ['literal', values]];
@@ -113,6 +131,24 @@ const label = (sourceLayer: string, filter: Filter, alongLine = false): TilePart
 });
 
 const T = 'transportation';
+
+const placeFilter = (id: PlaceCategoryId): maplibregl.ExpressionSpecification => [
+  '==',
+  ['get', 'cat'],
+  id,
+];
+function place(id: PlaceCategoryId, group: TileGroupId, color: string): TileLayerDef {
+  return {
+    id,
+    group,
+    color,
+    source: 'places',
+    parts: [
+      { sourceLayer: '', kind: 'point', filter: placeFilter(id) },
+      { sourceLayer: '', kind: 'icon', filter: placeFilter(id) },
+    ],
+  };
+}
 const PROTECTED = ['nature_reserve', 'national_park', 'protected_area'];
 
 /** Every sub-layer, grouped, in the default list order (top of each group first). */
@@ -378,15 +414,57 @@ export const TILE_LAYERS: readonly TileLayerDef[] = [
     ],
   },
   { id: 'park-names', group: 'labels', color: '#3f6f2f', parts: [label('park', true)] },
+  // --- Facilities (v0.10.0) ---
+  place('education', 'facilities', '#2563eb'),
+  place('health', 'facilities', '#dc2626'),
+  place('culture', 'facilities', '#9333ea'),
+  place('worship', 'facilities', '#a16207'),
+  place('sport', 'facilities', '#16a34a'),
+  place('public-services', 'facilities', '#475569'),
+  place('transit-stop', 'facilities', '#0e7490'),
+  place('transport', 'facilities', '#64748b'),
+  // --- Businesses ---
+  place('food-drink', 'businesses', '#ea580c'),
+  place('retail', 'businesses', '#db2777'),
+  place('finance', 'businesses', '#0f766e'),
+  place('offices', 'businesses', '#6b7280'),
+  place('lodging', 'businesses', '#7c3aed'),
+  // --- Utilities & infrastructure ---
+  {
+    id: 'power-line',
+    group: 'utilities',
+    color: '#b91c1c',
+    source: 'places',
+    parts: [{ sourceLayer: '', kind: 'line', filter: placeFilter('power-line'), width: 1.4, dashed: true }],
+  },
+  place('pylon', 'utilities', '#7f1d1d'),
+  place('substation', 'utilities', '#c2410c'),
+  place('power-generation', 'utilities', '#ca8a04'),
+  place('telecom', 'utilities', '#4338ca'),
+  place('water-utility', 'utilities', '#0369a1'),
 ];
 
-/** Groups in list order, top first. Labels sit over everything; the rest under the site layers. */
+/**
+ * Groups in list order, top first. Labels, facilities, businesses and utilities draw over the
+ * site layers (TILE_GROUPS_ABOVE); the rest under them.
+ */
 export const TILE_GROUPS: readonly TileGroupId[] = [
+  'facilities',
+  'businesses',
+  'utilities',
   'labels',
   'boundaries',
   'streets',
   'water',
   'green',
+];
+
+/** Groups drawn over the site layers, top first. */
+export const TILE_GROUPS_ABOVE: readonly TileGroupId[] = [
+  'labels',
+  'facilities',
+  'businesses',
+  'utilities',
 ];
 
 export const TILE_LAYER_IDS: readonly TileLayerId[] = TILE_LAYERS.map((d) => d.id);
@@ -411,6 +489,13 @@ export const BASEMAP_TILE_SOURCE_ID = 'openmaptiles';
 export const OWN_TILE_SOURCE_ID = 'gravitymap-source-omt';
 export const OPENFREEMAP_TILEJSON = 'https://tiles.openfreemap.org/planet';
 export const TILE_FONT = ['Noto Sans Regular'];
+/** The site's facilities, businesses and utilities (v0.10.0), GeoJSON. */
+export const PLACES_SOURCE_ID = 'gravitymap-source-places';
+
+/** Map image of a category's white icon. */
+export function placeIconId(id: TileLayerId): string {
+  return `gravitymap-icon-${id}`;
+}
 
 /** MapLibre layer ids of one sub-layer, bottom to top. */
 export function tileMapLayerIds(id: TileLayerId): string[] {
@@ -436,7 +521,39 @@ function layerSpec(
   look: TileLayerLook,
 ): maplibregl.AddLayerObject {
   const visibility = look.visible ? 'visible' : 'none';
-  const base = { id: layerId, source, 'source-layer': part.sourceLayer, filter: part.filter };
+  const base = {
+    id: layerId,
+    source,
+    ...(part.sourceLayer ? { 'source-layer': part.sourceLayer } : {}),
+    filter: part.filter,
+  };
+  if (part.kind === 'point') {
+    return {
+      ...base,
+      type: 'circle',
+      layout: { visibility },
+      paint: {
+        'circle-color': look.color,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.5, 15, 5, 18, 10],
+        'circle-stroke-color': '#ffffff',
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0.5, 16, 1.2],
+      },
+    };
+  }
+  if (part.kind === 'icon') {
+    return {
+      ...base,
+      type: 'symbol',
+      minzoom: 15,
+      layout: {
+        visibility,
+        'icon-image': placeIconId(def.id),
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 15, 0.55, 18, 1],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+    };
+  }
   if (part.kind === 'fill') {
     return {
       ...base,
@@ -484,6 +601,14 @@ function layerSpec(
   };
 }
 
+const COLOR_PROP: Record<TilePart['kind'], Parameters<maplibregl.Map['setPaintProperty']>[1] | null> = {
+  fill: 'fill-color',
+  line: 'line-color',
+  label: 'text-color',
+  point: 'circle-color',
+  icon: null,
+};
+
 /**
  * Adds, shows, hides and recolours the tile sub-layers. A sub-layer's MapLibre layers are added
  * the first time it is switched on, so nothing is drawn (or fetched, on the blank basemap) until
@@ -496,11 +621,15 @@ export function syncTileLayers(
   if (!isMapStyleReady(map)) return false;
   let added = false;
   let source = tileSourceId(map);
+  const hasPlaces = !!map.getSource(PLACES_SOURCE_ID);
   for (const def of TILE_LAYERS) {
     const look = looks[def.id];
     const ids = tileMapLayerIds(def.id);
     if (!look.visible && !ids.some((id) => map.getLayer(id))) continue;
-    if (!source) {
+    const fromPlaces = def.source === 'places';
+    // Places are drawn once they have loaded for the site; until then there is nothing to show.
+    if (fromPlaces && !hasPlaces) continue;
+    if (!fromPlaces && !source) {
       if (!map.getSource(OWN_TILE_SOURCE_ID)) {
         map.addSource(OWN_TILE_SOURCE_ID, {
           type: 'vector',
@@ -513,14 +642,16 @@ export function syncTileLayers(
     def.parts.forEach((part, i) => {
       const layerId = ids[i]!;
       if (!map.getLayer(layerId)) {
-        map.addLayer(layerSpec(def, part, layerId, source!, look));
+        // An icon waits for its image (made in the browser), so the map never asks for a
+        // missing one; the next sync adds it.
+        if (part.kind === 'icon' && !map.hasImage(placeIconId(def.id))) return;
+        map.addLayer(layerSpec(def, part, layerId, fromPlaces ? PLACES_SOURCE_ID : source!, look));
         added = true;
         return;
       }
       map.setLayoutProperty(layerId, 'visibility', look.visible ? 'visible' : 'none');
-      const prop =
-        part.kind === 'fill' ? 'fill-color' : part.kind === 'line' ? 'line-color' : 'text-color';
-      if (map.getPaintProperty(layerId, prop) !== look.color) {
+      const prop = COLOR_PROP[part.kind];
+      if (prop && map.getPaintProperty(layerId, prop) !== look.color) {
         map.setPaintProperty(layerId, prop, look.color);
       }
     });
@@ -531,8 +662,32 @@ export function syncTileLayers(
 /** The source the tile sub-layers read, if any of them has been drawn. */
 export function activeTileSourceId(map: maplibregl.Map): string | null {
   for (const def of TILE_LAYERS) {
+    if (def.source === 'places') continue;
     const layer = map.getLayer(tileMapLayerIds(def.id)[0]!) as { source?: string } | undefined;
     if (layer?.source) return layer.source;
   }
   return null;
+}
+
+/**
+ * Puts the site's places on the map (v0.10.0), or empties them. The source is added with the
+ * first data, so the map draws nothing and credits no one until places are asked for.
+ */
+export function syncPlacesSource(
+  map: maplibregl.Map,
+  data: GeoJSON.FeatureCollection | null,
+): boolean {
+  if (!isMapStyleReady(map)) return false;
+  const existing = map.getSource(PLACES_SOURCE_ID) as maplibregl.GeoJSONSource | undefined;
+  if (existing) {
+    existing.setData(data ?? { type: 'FeatureCollection', features: [] });
+    return false;
+  }
+  if (!data) return false;
+  map.addSource(PLACES_SOURCE_ID, {
+    type: 'geojson',
+    data,
+    attribution: OVERTURE_PLACES_MAP_ATTRIBUTION,
+  });
+  return true;
 }

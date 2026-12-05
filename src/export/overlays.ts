@@ -37,16 +37,21 @@ export interface ExportOverlay {
   /** Label colour (#rrggbb) and size on paper, for label overlays. */
   labelColor?: string;
   labelSize_mm?: number;
+  /** Dots, e.g. facilities and businesses (v0.10.0), WGS84; drawn as circles in one colour. */
+  points?: Array<{ at: [number, number]; name?: string }>;
+  pointColor?: string;
+  /** Dot diameter on paper, mm. */
+  pointSize_mm?: number;
 }
 
 /** Whether an overlay has anything to draw. */
 export function overlayHasContent(o: ExportOverlay): boolean {
-  return o.features.length > 0 || (o.labels?.length ?? 0) > 0;
+  return o.features.length > 0 || (o.labels?.length ?? 0) > 0 || (o.points?.length ?? 0) > 0;
 }
 
 /** The colour that stands for an overlay as a whole (the DXF layer colour). */
 export function overlayMainColor(o: ExportOverlay): string {
-  return o.features[0]?.properties.color ?? o.labelColor ?? '#000000';
+  return o.features[0]?.properties.color ?? o.pointColor ?? o.labelColor ?? '#000000';
 }
 
 function hexToRgb(hex: string): [number, number, number] {

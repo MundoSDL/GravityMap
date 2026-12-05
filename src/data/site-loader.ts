@@ -126,6 +126,15 @@ function getOrCreateWorker(): Comlink.Remote<DataWorkerApi> | null {
   }
 }
 
+/** v0.10.0: Overture places, transit stops and utilities in a WGS84 box, via the data worker. */
+export async function loadPlacesAround(
+  bbox: [number, number, number, number],
+): ReturnType<DataWorkerModule['loadPlacesAround']> {
+  const remote = getOrCreateWorker();
+  if (remote) return remote.loadPlacesAround(bbox);
+  return (await loadDirectModule()).loadPlacesAround(bbox);
+}
+
 /** Overture streets within `radius_m` of a point (Phase 10 walkshed), via the data worker. */
 export async function loadStreetsAround(
   lon: number,

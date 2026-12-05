@@ -1,5 +1,5 @@
 // src/three/ThreeView.tsx
-import { effect } from '@preact/signals';
+import { effect, untracked } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Camera, Compass, Eye, Layers, Sparkles } from 'lucide-preact';
 import * as THREE from 'three';
@@ -9,6 +9,7 @@ import {
   shadowsVisible,
   solarPosition,
   sunAnalysisResult,
+  sunHoursBands,
 } from '../data/analysis-loader';
 import {
   hoveredBuilding,
@@ -21,6 +22,16 @@ import { t, type TranslationKey } from '../i18n/index';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import { wgs84ToLocalMeters } from '../geo/projection';
 import type { BuildingProps, SiteModel } from '../model/types';
+import {
+  explodeActive,
+  explodeGap,
+  hiddenPlates,
+  placePlates,
+  plateLabels,
+  plateOrder,
+  type PlateId,
+} from '../state/explode';
+import { layerColor } from '../state/layers';
 import { projectName } from '../state/project';
 import {
   activeViewPreset,
@@ -40,6 +51,15 @@ import {
   type ExtractedBuildingMeshData,
 } from './meshes';
 import { presetPose, type CameraPose, type SceneFrame } from './camera-presets';
+import {
+  buildFlatPlate,
+  buildGuides,
+  buildLabel,
+  buildPlateBase,
+  PLATE_GROUPS,
+  sunHoursColor,
+  type LocalRect,
+} from './explode-plates';
 import {
   active3DFacadeMode,
   getOrCreateProceduralTextures,
@@ -146,6 +166,10 @@ export function ThreeView() {
   );
   const pickableMeshesArrayRef = useRef<THREE.Object3D[]>([]);
   const lastCenteredModelIdRef = useRef<string | null>(null);
+  /** The loaded area's extent in local metres (for the exploded plates). */
+  const terrainRectRef = useRef<LocalRect | null>(null);
+  /** How far the camera has been raised to keep an exploded stack in view. */
+  const explodeLiftRef = useRef(0);
 
   const [isExportingPng, setIsExportingPng] = useState<2 | 4 | null>(null);
   const [buildingStats, setBuildingStats] = useState<{
@@ -233,7 +257,155 @@ export function ThreeView() {
     if (!req || req.n === appliedRequestRef.current || !frame || !controlsRef.current) return;
     appliedRequestRef.current = req.n;
     applyCameraPose(req.kind === 'preset' ? presetPose(req.preset, frame) : req.view.pose);
+    // The pose is for the model on the ground: raise it again for an exploded stack.
+    const lift = explodeLiftRef.current;
+    explodeLiftRef.current = 0;
+    liftCameraTo(lift);
   }
+
+  const PLATE_NAME: Record<PlateId, TranslationKey> = {
+    sun: 'plateSun',
+    buildings: 'plateBuildings',
+    streets: 'plateStreets',
+    ground: 'plateGround',
+    terrain: 'plateTerrain',
+  };
+
+  /** Raises or lowers the camera and its target so the stack stays framed. */
+  function liftCameraTo(lift: number): void {
+    const cam = cameraRef.current;
+    const controls = controlsRef.current;
+    if (!cam || !controls) return;
+    const before = explodeLiftRef.current;
+    const dy = lift - before;
+    if (dy === 0) return;
+    cam.position.y += dy;
+    controls.target.y += dy;
+    // Zoom out as the stack grows (and back in as it shrinks), so every plate stays in view.
+    if (cam instanceof THREE.OrthographicCamera) {
+      const hh = orthoHalfHeightRef.current;
+      cam.zoom *= (hh + before * 2.2) / (hh + lift * 2.2);
+      cam.updateProjectionMatrix();
+    } else {
+      const offset = cam.position.clone().sub(controls.target);
+      const dist = offset.length();
+      if (dist > 0) {
+        offset.setLength(Math.max(1, dist + dy * 4));
+        cam.position.copy(controls.target).add(offset);
+      }
+    }
+    controls.update();
+    explodeLiftRef.current = lift;
+  }
+
+  /**
+   * Lifts the scene's layer groups apart into plates (Explode tab), or puts them back.
+   * `track` reads the explode signals so an effect re-runs when they change; the model rebuild
+   * calls it with `track = false` so it does not subscribe to them.
+   */
+  function syncExplode(track: boolean): void {
+    const worldGroup = worldGroupRef.current;
+    const model = siteModel.peek();
+    const read = <T,>(sig: { value: T; peek(): T }): T => (track ? sig.value : sig.peek());
+    const active = read(explodeActive);
+    const gap = read(explodeGap);
+    const order = read(plateOrder);
+    const hidden = read(hiddenPlates);
+    const labels = read(plateLabels);
+    const bands = read(sunHoursBands);
+    const analysis = read(sunAnalysisResult);
+    const preset = read(activeStylePreset);
+    if (!worldGroup) return;
+
+    for (const name of ['explode-ground', 'explode-sun', 'explode-extras']) {
+      const old = worldGroup.getObjectByName(name);
+      if (old) {
+        worldGroup.remove(old);
+        disposeObject3D(old);
+      }
+    }
+    const rect = terrainRectRef.current;
+    if (!active || !model || !rect) {
+      for (const names of Object.values(PLATE_GROUPS)) {
+        for (const n of names) {
+          const obj = worldGroup.getObjectByName(n);
+          if (obj) {
+            obj.position.z = 0;
+            obj.visible = true;
+          }
+        }
+      }
+      liftCameraTo(0);
+      return;
+    }
+
+    const ground = buildFlatPlate(
+      'explode-ground',
+      [
+        { features: model.layers.landuse, color: layerColor(preset, 'landuse') },
+        { features: model.layers.green, color: layerColor(preset, 'green') },
+        { features: model.layers.water, color: layerColor(preset, 'water') },
+      ],
+      model.origin,
+    );
+    worldGroup.add(ground);
+
+    const sun =
+      bands.length > 0
+        ? buildFlatPlate(
+            'explode-sun',
+            [
+              {
+                features: bands,
+                color: (f) => sunHoursColor(Number(f.properties?.minHours ?? 0)),
+                opacity: 0.85,
+              },
+            ],
+            model.origin,
+          )
+        : buildFlatPlate(
+            'explode-sun',
+            [{ features: analysis?.shadows ?? [], color: '#3f3a34', opacity: 0.55 }],
+            model.origin,
+          );
+    worldGroup.add(sun);
+
+    const placed = placePlates(order, hidden, gap);
+    const extras = new THREE.Group();
+    extras.name = 'explode-extras';
+    const span = Math.hypot(rect.maxX - rect.minX, rect.maxY - rect.minY);
+    let top = 0;
+    for (const id of order) {
+      const place = placed.get(id);
+      for (const n of PLATE_GROUPS[id]) {
+        const obj = worldGroup.getObjectByName(n);
+        if (!obj) continue;
+        obj.visible = place !== undefined;
+        obj.position.z = place?.lift ?? 0;
+      }
+      if (!place) continue;
+      top = Math.max(top, place.lift);
+      if (id !== 'terrain' && place.lift > 0) {
+        extras.add(buildPlateBase(rect, place.lift - 0.3, preset.isDark ? '#3f3f46' : '#f3f1ec'));
+      }
+      if (labels) {
+        const label = buildLabel(place.number, t(PLATE_NAME[id]), Math.max(8, span * 0.028), Boolean(preset.isDark));
+        label.position.set(rect.minX - span * 0.02, rect.minY, place.lift);
+        extras.add(label);
+      }
+    }
+    if (top > 0) extras.add(buildGuides(rect, 0, top, preset.isDark ? '#a1a1aa' : '#8e8578'));
+    worldGroup.add(extras);
+    liftCameraTo(top / 2);
+  }
+
+  useEffect(
+    () =>
+      effect(() => {
+        syncExplode(true);
+      }),
+    [],
+  );
 
   useEffect(
     () =>
@@ -703,6 +875,8 @@ export function ThreeView() {
         worldGroup.add(buildingsGroup);
       }
 
+      terrainRectRef.current = terrainData.localBounds;
+
       const reliefM = Math.max(
         0,
         Math.round((terrainData.maxZ_m - terrainData.minZ_m) * 10) / 10,
@@ -733,6 +907,7 @@ export function ThreeView() {
         };
         // A new site opens in the preset chosen last (free orbit by default).
         applyCameraPose(presetPose(activeViewPreset.peek(), sceneFrameRef.current));
+        explodeLiftRef.current = 0;
         // A saved view chosen while the 3D view was closed or loading.
         applyPendingCameraRequest();
 
@@ -745,6 +920,9 @@ export function ThreeView() {
           sunLightRef.current.shadow.camera.updateProjectionMatrix();
         }
       }
+
+      // Lift the new groups apart again if the Explode tab has them exploded.
+      untracked(() => syncExplode(false));
     });
 
     return () => {

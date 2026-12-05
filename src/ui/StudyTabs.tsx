@@ -17,6 +17,7 @@ import { WindRosePanel } from './WindRosePanel';
 import { openExportDialog } from './export-dialog-state';
 import { LazyPanel } from './LazyPanel';
 import { SavedViewsPanel, ViewsPanel } from './ViewsPanel';
+import { ExplodePanel } from './ExplodePanel';
 import {
   openToolRequest,
   PLANNED_TABS,
@@ -81,7 +82,6 @@ const TAB_LABEL: Record<StudyTabId, TranslationKey> = {
 
 const PLANNED_TEXT: Partial<Record<StudyTabId, TranslationKey>> = {
   section: 'plannedSection',
-  explode: 'plannedExplode',
   fabricate: 'plannedFabricate',
 };
 
@@ -254,6 +254,12 @@ export function StudyTabs() {
         </Section>
         <Section title="sectionKeyFigures">
           <KeyFigures />
+        </Section>
+      </TabPanel>
+
+      <TabPanel id="explode">
+        <Section title="sectionExplode">
+          <ExplodePanel />
         </Section>
       </TabPanel>
 

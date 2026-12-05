@@ -3,6 +3,7 @@
 // analysis alike. The list order is the draw order on the map (top of the list = drawn on top),
 // and each layer can be renamed. Names follow the site-analysis diagrams architects draw.
 import { signal } from '@preact/signals';
+import { buildingDiagramLayerIds, type BuildingDiagramLayerId } from './building-diagram';
 import type { LayerId } from '../model/types';
 import { activeStylePreset } from '../style/state';
 import type { LayerStyle, StylePreset } from '../style/types';
@@ -35,7 +36,8 @@ export type OverlayLayerId =
   | 'contours'
   | 'sun-hours'
   | 'slope'
-  | 'relief';
+  | 'relief'
+  | BuildingDiagramLayerId;
 
 export type ListLayerId = ContextLayerId | OverlayLayerId;
 
@@ -65,6 +67,10 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
   'noise',
   'sky-view',
   'facade-sun',
+  'building-height',
+  'building-floors',
+  'building-use',
+  'building-age',
   'building',
   'shadow-compare',
   'shadow',
@@ -85,10 +91,16 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
  * of them, so a group's rows can sit between another group's on the map (shadows fall between
  * the streets and the buildings); a group only orders its own rows among themselves.
  */
-export type LayerSectionId = 'sun' | 'wind' | 'site' | 'other';
+export type LayerSectionId = 'sun' | 'wind' | 'buildings' | 'site' | 'other';
 
-/** Groups, top of the list first. */
-export const LAYER_SECTIONS: readonly LayerSectionId[] = ['sun', 'wind', 'site', 'other'];
+/** Groups, top of the list first. Buildings and their diagrams have their own (v0.11.0). */
+export const LAYER_SECTIONS: readonly LayerSectionId[] = [
+  'sun',
+  'wind',
+  'buildings',
+  'site',
+  'other',
+];
 
 export const LAYER_SECTION: Record<ListLayerId, LayerSectionId> = {
   'sun-path': 'sun',
@@ -97,7 +109,11 @@ export const LAYER_SECTION: Record<ListLayerId, LayerSectionId> = {
   'sun-hours': 'sun',
   'facade-sun': 'sun',
   wind: 'wind',
-  building: 'site',
+  building: 'buildings',
+  'building-height': 'buildings',
+  'building-floors': 'buildings',
+  'building-use': 'buildings',
+  'building-age': 'buildings',
   road: 'site',
   rail: 'site',
   parcel: 'site',
@@ -290,6 +306,10 @@ const MAP_LAYERS: Record<ListLayerId, readonly string[]> = {
     'gravitymap-layer-building-part-3d',
     'gravitymap-layer-building-3d',
   ],
+  'building-height': buildingDiagramLayerIds('height'),
+  'building-floors': buildingDiagramLayerIds('floors'),
+  'building-use': buildingDiagramLayerIds('use'),
+  'building-age': buildingDiagramLayerIds('age'),
   'facade-sun': ['gravitymap-layer-facade-sun'],
   'sky-view': ['gravitymap-layer-sky-view'],
   noise: ['gravitymap-layer-noise'],

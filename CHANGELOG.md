@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.11.0 — Buildings in depth
+
+- A new **Buildings** group in the layer list holds the buildings (figure-ground) and four building diagrams:
+  - **Height bands:** under 6 m, 6–10, 10–15, 15–25, 25–40, and 40 m and over.
+  - **Floors:** 1, 2, 3, 4–5, 6–8, and 9 and over.
+  - **Building use:** residential, commercial, industrial, public, education, religious, transport, agricultural and other.
+  - **Building age:** before 1919, 1919–1945, 1946–1970, 1971–1990, 1991–2010, and 2011 and later. Few sources give a year, so this is often empty.
+- One diagram shows at a time: switching one on switches the others off.
+- Each diagram only shows what the data says. Heights the app guessed from a building's class or a default, and floors set by a regional default, count as no data and draw light grey.
+- While a diagram is on, its row shows a key with the number of buildings in each class, and how many buildings have data at all.
+- In 3D, the building massing takes the diagram's colours.
+- SVG, PDF, PNG and DXF exports include the diagram that is on, as its own layer, with the key in the DXF info block.
+- Nothing new is downloaded: the diagrams use the buildings already loaded with the site.
+- No new cadastre feeds yet. Each needs its own licence check, so they will come in later releases, one country at a time.
+
 ## v0.10.0 — Facilities, businesses and utilities
 
 - Three new groups in the layer list, each row a category drawn on the map as a coloured dot with a white icon (from zoom 15):

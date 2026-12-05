@@ -11,7 +11,7 @@ import {
 import type { BuildingUse, HeightSource } from '../model/types';
 import { t, type TranslationKey } from '../i18n/index';
 
-const USE_LABEL: Record<BuildingUse, TranslationKey> = {
+export const USE_LABEL: Record<BuildingUse, TranslationKey> = {
   residential: 'useResidential',
   commercial: 'useCommercial',
   industrial: 'useIndustrial',

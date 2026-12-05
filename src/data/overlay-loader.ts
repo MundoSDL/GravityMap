@@ -4,6 +4,7 @@
 // in the site-tools worker the first time their layer is switched on, then kept per site (and
 // per date for facade sunlight). Overlays that need a choice first (a second time for the shadow
 // comparison, a walk for the walkshed) open their tool instead.
+import { buildingDiagram, DIAGRAM_OF_LAYER, toggleBuildingDiagram } from '../state/building-diagram';
 import { computed, effect, signal, type Signal } from '@preact/signals';
 import { windPetals } from '../analysis/map-overlays';
 import { localMetersToWgs84, wgs84ToLocalMeters } from '../geo/projection';
@@ -286,6 +287,8 @@ export function overlayVisible(id: OverlayLayerId): boolean {
       return skyViewMapVisible.value;
     case 'facade-sun':
       return facadeSunVisible.value;
+    default:
+      return buildingDiagram.value === DIAGRAM_OF_LAYER[id];
   }
 }
 
@@ -334,5 +337,7 @@ export function toggleOverlay(id: OverlayLayerId): void {
     case 'facade-sun':
       facadeSunVisible.value = !facadeSunVisible.value;
       return;
+    default:
+      toggleBuildingDiagram(DIAGRAM_OF_LAYER[id]);
   }
 }

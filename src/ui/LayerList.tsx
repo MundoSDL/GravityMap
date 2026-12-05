@@ -33,6 +33,9 @@ import {
   type OverlayLayerId,
 } from '../state/layers';
 import { activeStylePreset } from '../style/state';
+import { DIAGRAM_CLASSES, type BuildingDiagramId } from '../analysis/building-diagrams';
+import { DIAGRAM_OF_LAYER, isBuildingDiagramLayer } from '../state/building-diagram';
+import { BuildingDiagramLegend } from './BuildingDiagramLegend';
 import type { SiteModel } from '../model/types';
 import {
   TILE_GROUPS,
@@ -56,10 +59,11 @@ import {
   type ListGroupId,
 } from '../state/tile-layers';
 
-/** Group names, in list order: sun, wind, site, the rest, then the map-tile groups. */
+/** Group names, in list order: sun, wind, buildings, site, the rest, then the map-tile groups. */
 export const GROUP_NAME: Record<ListGroupId, TranslationKey> = {
   sun: 'layerGroupSun',
   wind: 'layerGroupWind',
+  buildings: 'layerGroupBuildings',
   site: 'layerGroupSite',
   other: 'layerGroupOther',
   facilities: 'layerGroupFacilities',
@@ -267,6 +271,10 @@ export const DEFAULT_NAME: Record<ListLayerId, TranslationKey> = {
   'sun-hours': 'layerSunHours',
   shadow: 'layerShadow',
   'shadow-compare': 'layerShadowCompare',
+  'building-height': 'layerBuildingHeight',
+  'building-floors': 'layerBuildingFloors',
+  'building-use': 'layerBuildingUse',
+  'building-age': 'layerBuildingAge',
   'facade-sun': 'layerFacadeSun',
   'sky-view': 'layerSkyView',
   noise: 'layerNoise',
@@ -290,6 +298,10 @@ export const LAYER_ABOUT: Record<ListLayerId, TranslationKey> = {
   'sun-hours': 'layerAboutSunHours',
   shadow: 'layerAboutShadow',
   'shadow-compare': 'layerAboutShadowCompare',
+  'building-height': 'layerAboutBuildingHeight',
+  'building-floors': 'layerAboutBuildingFloors',
+  'building-use': 'layerAboutBuildingUse',
+  'building-age': 'layerAboutBuildingAge',
   'facade-sun': 'layerAboutFacadeSun',
   'sky-view': 'layerAboutSkyView',
   noise: 'layerAboutNoise',
@@ -297,6 +309,13 @@ export const LAYER_ABOUT: Record<ListLayerId, TranslationKey> = {
   wind: 'layerAboutWind',
   'sun-path': 'layerAboutSunPath',
 };
+
+/** A diagram's classes side by side, as hard stops. */
+function diagramSwatch(d: BuildingDiagramId): string {
+  const cs = DIAGRAM_CLASSES[d];
+  const w = 100 / cs.length;
+  return `linear-gradient(90deg, ${cs.map((c, i) => `${c.color} ${i * w}% ${(i + 1) * w}%`).join(', ')})`;
+}
 
 /** The colours each overlay draws with, as a small ramp in place of a colour picker. */
 const OVERLAY_SWATCH: Record<OverlayLayerId, string> = {
@@ -312,6 +331,10 @@ const OVERLAY_SWATCH: Record<OverlayLayerId, string> = {
   walkshed: 'linear-gradient(90deg, #c9572e, #e8a07a, #9a7b6c)',
   wind: 'conic-gradient(#7a8fa6 0 70%, #c9572e 70% 85%, #7a8fa6 85%)',
   'sun-path': 'linear-gradient(90deg, #eab308, #f59e0b)',
+  'building-height': diagramSwatch('height'),
+  'building-floors': diagramSwatch('floors'),
+  'building-use': diagramSwatch('use'),
+  'building-age': diagramSwatch('age'),
 };
 
 /** What the colours of an overlay mean, shown under its row while it is on. */
@@ -364,6 +387,7 @@ function SectionGroup({ section }: { section: LayerSectionId }) {
             const busy = !context && overlayBusy.value.has(id);
             const failed = !context && overlayFailed.value.has(id);
             const legend = !context && visible && !failed ? OVERLAY_LEGEND[id] : undefined;
+            const diagram = isBuildingDiagramLayer(id) ? DIAGRAM_OF_LAYER[id] : null;
             return (
                 <li
                   key={id}
@@ -492,7 +516,9 @@ function SectionGroup({ section }: { section: LayerSectionId }) {
                       {visible ? <Eye size={14} /> : <EyeOff size={14} />}
                     </button>
                   )}
-                  {legend ? (
+                  {diagram && visible ? (
+                    <BuildingDiagramLegend diagram={diagram} />
+                  ) : legend ? (
                     <span class="layer-note layer-legend" data-testid={`layer-legend-${id}`}>
                       <span
                         class="layer-legend-ramp"

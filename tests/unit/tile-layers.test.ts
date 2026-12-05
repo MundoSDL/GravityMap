@@ -84,12 +84,19 @@ describe('tile sub-layer catalogue', () => {
 describe('site and analysis groups', () => {
   beforeEach(() => resetLayerList());
 
-  it('puts every layer in one of the sun, wind, site and other groups', () => {
-    expect(LAYER_SECTIONS).toEqual(['sun', 'wind', 'site', 'other']);
+  it('puts every layer in one of the sun, wind, buildings, site and other groups', () => {
+    expect(LAYER_SECTIONS).toEqual(['sun', 'wind', 'buildings', 'site', 'other']);
     for (const id of DEFAULT_LAYER_ORDER) expect(LAYER_SECTIONS).toContain(LAYER_SECTION[id]);
     expect(sectionLayers('sun')).toEqual(['sun-path', 'facade-sun', 'shadow-compare', 'shadow', 'sun-hours']);
     expect(sectionLayers('wind')).toEqual(['wind']);
-    for (const key of ['layerGroupSun', 'layerGroupWind', 'layerGroupSite', 'layerGroupOther'] as const) {
+    expect(sectionLayers('buildings')).toEqual([
+      'building-height',
+      'building-floors',
+      'building-use',
+      'building-age',
+      'building',
+    ]);
+    for (const key of ['layerGroupSun', 'layerGroupWind', 'layerGroupBuildings', 'layerGroupSite', 'layerGroupOther'] as const) {
       expect(DE[key], key).toBeTruthy();
       expect(AR[key], key).toBeTruthy();
     }
@@ -108,10 +115,10 @@ describe('site and analysis groups', () => {
   });
 
   it('moves down with the arrow key step and stops at the end of the group', () => {
-    moveLayerInSection('building', 1);
-    expect(sectionLayers('site').slice(0, 2)).toEqual(['road', 'building']);
-    moveLayerInSection('building', 99);
-    expect(sectionLayers('site').at(-1)).toBe('building');
+    moveLayerInSection('road', 1);
+    expect(sectionLayers('site').slice(0, 2)).toEqual(['rail', 'road']);
+    moveLayerInSection('road', 99);
+    expect(sectionLayers('site').at(-1)).toBe('road');
   });
 });
 

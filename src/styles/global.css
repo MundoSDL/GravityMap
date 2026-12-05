@@ -842,7 +842,7 @@ code,
 }
 
 /* Notes wrap to two lines; the full text is in the name's tooltip. */
-.layer-note:not(.layer-legend) {
+.layer-note:not(.layer-legend):not(.building-legend) {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -861,6 +861,54 @@ code,
 
 [dir='rtl'] .layer-legend-ramp {
   transform: scaleX(-1);
+}
+
+/* Building diagram key (v0.11.0): a swatch, label and count per class. */
+.building-legend {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding-bottom: 2px;
+}
+
+.building-legend ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  max-width: 220px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.building-legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.building-legend li.empty {
+  opacity: 0.5;
+}
+
+.building-legend-swatch {
+  flex: 0 0 10px;
+  height: 10px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
+}
+
+.building-legend-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.building-legend-count {
+  flex: 0 0 auto;
 }
 
 /* ---------------------------------------------------------------- diagram presets */

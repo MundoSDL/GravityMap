@@ -2,9 +2,15 @@
 
 ## v0.9.0 — Layer groups and detailed site context from the map tiles
 
-- The layer list is now split into groups that fold open and shut: the site and analysis layers, then **Labels**, **Boundaries**, **Streets**, **Water** and **Green & open space**. The new groups start folded. Each group header shows how many of its layers are on and has an eye to switch the whole group on or off.
+- The layer list is now split into groups that fold open and shut, each showing how many of its layers are on:
+  - **Sun & shadows:** sun path, facade sunlight, shadows at a second time, cast shadows and sunlight hours.
+  - **Wind:** prevailing wind.
+  - **Site context:** buildings, streets, railways, plot boundaries, water, green space and land use.
+  - **Everything else:** walking catchment, traffic noise, sky view, contours, slope and relief shading.
+  - Then the map-tile groups: **Labels**, **Boundaries**, **Street network**, **Water** and **Green & open space**. These start folded, and each has an eye to switch the whole group on or off.
+- Drag a row, or use the arrow keys on its handle, to reorder it inside its group; the higher row draws on top. Layers of different groups keep their places on the map, so shadows still fall between the streets and the buildings.
 - 44 new sub-layers are read from the OpenFreeMap tiles the map already loads, so nothing new is downloaded:
-  - **Streets:** motorways, main roads, streets, service roads, footpaths, cycleways, steps, ramps, bridges, tunnels, tram, subway, railway, railway land, ferries, cable cars, runways and piers.
+  - **Street network:** motorways, main roads, streets, service roads, footpaths, cycleways, steps, ramps, bridges, tunnels, tram, subway, railway, railway land, ferries, cable cars, runways and piers.
   - **Water:** sea, lakes, ponds, rivers, canals, streams, drains and swimming pools.
   - **Green & open space:** woodland, grass, farmland, wetland, sand, ice, parks and gardens, sports and play areas, nature reserves, cemeteries and historic sites.
   - **Boundaries:** administrative boundaries and protected areas.

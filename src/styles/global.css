@@ -1442,3 +1442,8 @@ code,
   top: 6px;
   bottom: auto;
 }
+
+/* The note that opens the map-tile groups (v0.9.0), set apart from the groups above it. */
+.layer-groups-note {
+  margin-top: 14px;
+}

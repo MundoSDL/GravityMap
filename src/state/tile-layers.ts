@@ -15,9 +15,10 @@ import {
   type TileLayerLook,
 } from '../map/tile-layers';
 
-export const LAYER_GROUP_SITE = 'site';
-/** Groups of the layer list: the site and analysis layers, then the map-tile groups. */
-export type ListGroupId = typeof LAYER_GROUP_SITE | TileGroupId;
+import type { LayerSectionId } from './layers';
+
+/** Groups of the layer list: sun, wind, site context and the rest, then the map-tile groups. */
+export type ListGroupId = LayerSectionId | TileGroupId;
 
 export const tileVisible = signal<ReadonlySet<TileLayerId>>(new Set());
 export const tileOrder = signal<Record<TileGroupId, TileLayerId[]>>(defaultTileOrder());

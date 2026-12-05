@@ -80,6 +80,46 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
   'relief',
 ];
 
+/**
+ * The groups the list shows these layers in (v0.9.0). The list keeps one draw order across all
+ * of them, so a group's rows can sit between another group's on the map (shadows fall between
+ * the streets and the buildings); a group only orders its own rows among themselves.
+ */
+export type LayerSectionId = 'sun' | 'wind' | 'site' | 'other';
+
+/** Groups, top of the list first. */
+export const LAYER_SECTIONS: readonly LayerSectionId[] = ['sun', 'wind', 'site', 'other'];
+
+export const LAYER_SECTION: Record<ListLayerId, LayerSectionId> = {
+  'sun-path': 'sun',
+  shadow: 'sun',
+  'shadow-compare': 'sun',
+  'sun-hours': 'sun',
+  'facade-sun': 'sun',
+  wind: 'wind',
+  building: 'site',
+  road: 'site',
+  rail: 'site',
+  parcel: 'site',
+  water: 'site',
+  green: 'site',
+  landuse: 'site',
+  walkshed: 'other',
+  noise: 'other',
+  'sky-view': 'other',
+  contours: 'other',
+  slope: 'other',
+  relief: 'other',
+};
+
+/** A group's layers in list order (top first). */
+export function sectionLayers(
+  section: LayerSectionId,
+  order: readonly ListLayerId[] = layerOrder.value,
+): ListLayerId[] {
+  return order.filter((id) => LAYER_SECTION[id] === section);
+}
+
 export const layerOrder = signal<ListLayerId[]>([...DEFAULT_LAYER_ORDER]);
 export const layerNames = signal<Partial<Record<ListLayerId, string>>>({});
 
@@ -92,6 +132,25 @@ export function moveLayerTo(id: ListLayerId, toIndex: number): void {
   const at = Math.max(0, Math.min(rest.length, toIndex));
   rest.splice(at, 0, id);
   layerOrder.value = rest;
+}
+
+/**
+ * Moves a layer inside its group (0 = top of the group). The group's layers swap places among
+ * the list positions they already hold, so every other layer keeps its place in the draw order.
+ */
+export function moveLayerInSection(id: ListLayerId, toIndex: number): void {
+  const order = [...layerOrder.value];
+  const section = LAYER_SECTION[id];
+  const slots: number[] = [];
+  order.forEach((l, i) => {
+    if (LAYER_SECTION[l] === section) slots.push(i);
+  });
+  const members = slots.map((i) => order[i]!).filter((l) => l !== id);
+  members.splice(Math.max(0, Math.min(members.length, toIndex)), 0, id);
+  slots.forEach((slot, k) => {
+    order[slot] = members[k]!;
+  });
+  layerOrder.value = order;
 }
 
 /** Renames a layer; an empty name goes back to the default. */

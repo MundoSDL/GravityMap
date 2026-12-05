@@ -19,19 +19,27 @@ import {
   layerColor,
   layerNames,
   layerOrder,
-  moveLayerTo,
+  moveLayerInSection,
+  sectionLayers,
+  LAYER_SECTIONS,
   renameLayer,
   withLayerColor,
   LAYER_NAME_MAX,
   type ContextLayerId,
+  type LayerSectionId,
   type ListLayerId,
   type OverlayLayerId,
 } from '../state/layers';
 import { activeStylePreset } from '../style/state';
 import type { SiteModel } from '../model/types';
-import { tileLayerDef, tileLayersOf, type TileGroupId, type TileLayerId } from '../map/tile-layers';
 import {
-  LAYER_GROUP_SITE,
+  TILE_GROUPS,
+  tileLayerDef,
+  tileLayersOf,
+  type TileGroupId,
+  type TileLayerId,
+} from '../map/tile-layers';
+import {
   collapsedGroups,
   moveTileLayerTo,
   renameTileLayer,
@@ -46,23 +54,18 @@ import {
   type ListGroupId,
 } from '../state/tile-layers';
 
-/** Group names. The list shows them in draw order: labels on top, ground cover at the bottom. */
+/** Group names, in list order: sun, wind, site, the rest, then the map-tile groups. */
 export const GROUP_NAME: Record<ListGroupId, TranslationKey> = {
+  sun: 'layerGroupSun',
+  wind: 'layerGroupWind',
   site: 'layerGroupSite',
+  other: 'layerGroupOther',
   labels: 'layerGroupLabels',
   boundaries: 'layerGroupBoundaries',
   streets: 'layerGroupStreets',
   water: 'layerGroupWater',
   green: 'layerGroupGreen',
 };
-
-export const TILE_GROUPS_ABOVE: readonly TileGroupId[] = ['labels'];
-export const TILE_GROUPS_BELOW: readonly TileGroupId[] = [
-  'boundaries',
-  'streets',
-  'water',
-  'green',
-];
 
 export function tileNameKey(id: TileLayerId): TranslationKey {
   return `tile.${id}` as TranslationKey;
@@ -329,8 +332,9 @@ function focusGrip(id: ListLayerId) {
   );
 }
 
-export function LayerList() {
-  const order = layerOrder.value;
+/** One group of site and analysis layers: drag or arrow keys reorder it within the group. */
+function SectionGroup({ section }: { section: LayerSectionId }) {
+  const order = sectionLayers(section, layerOrder.value);
   const names = layerNames.value;
   const visibility = layerVisibility.value;
   const preset = activeStylePreset.value;
@@ -339,27 +343,23 @@ export function LayerList() {
   const [overIndex, setOverIndex] = useState<number | null>(null);
 
   const nameOf = (id: ListLayerId) => names[id] ?? t(DEFAULT_NAME[id]);
+  const isOn = (id: ListLayerId) => (isContextLayer(id) ? visibility[id] : overlayVisible(id));
+  const on = order.filter(isOn).length;
 
   return (
-    <div class="layer-list-wrap">
-      <p class="field-hint">{t('layersHint')}</p>
-      <p class="field-hint">{t('layerGroupTilesNote')}</p>
-      {TILE_GROUPS_ABOVE.map((g) => (
-        <TileGroup key={g} group={g} />
-      ))}
-      <div class="layer-group" data-testid={`layer-group-wrap-${LAYER_GROUP_SITE}`}>
-        <GroupHeader group={LAYER_GROUP_SITE} />
-        {!collapsedGroups.value.has(LAYER_GROUP_SITE) && (
-          <ul class="layer-list" data-testid="layer-list">
-            {order.map((id, index) => {
-              const name = nameOf(id);
-              const context = isContextLayer(id);
-              const visible = context ? visibility[id] : overlayVisible(id);
-              const needsTool = !context && overlayNeedsTool(id);
-              const busy = !context && overlayBusy.value.has(id);
-              const failed = !context && overlayFailed.value.has(id);
-              const legend = !context && visible && !failed ? OVERLAY_LEGEND[id] : undefined;
-              return (
+    <div class="layer-group" data-testid={`layer-group-wrap-${section}`}>
+      <GroupHeader group={section} count={t('layerGroupCount', { on, total: order.length })} />
+      {!collapsedGroups.value.has(section) && (
+        <ul class="layer-list" data-testid={`layer-list-${section}`}>
+          {order.map((id, index) => {
+            const name = nameOf(id);
+            const context = isContextLayer(id);
+            const visible = isOn(id);
+            const needsTool = !context && overlayNeedsTool(id);
+            const busy = !context && overlayBusy.value.has(id);
+            const failed = !context && overlayFailed.value.has(id);
+            const legend = !context && visible && !failed ? OVERLAY_LEGEND[id] : undefined;
+            return (
                 <li
                   key={id}
                   class={`layer-row${dragId === id ? ' dragging' : ''}${overIndex === index && dragId !== id ? ' drop-target' : ''}`}
@@ -377,7 +377,7 @@ export function LayerList() {
                   }}
                   onDrop={(e) => {
                     e.preventDefault();
-                    if (dragId) moveLayerTo(dragId, index);
+                    if (dragId) moveLayerInSection(dragId, index);
                     setDragId(null);
                     setOverIndex(null);
                   }}
@@ -394,7 +394,7 @@ export function LayerList() {
                     onKeyDown={(e) => {
                       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
                       e.preventDefault();
-                      moveLayerTo(id, index + (e.key === 'ArrowUp' ? -1 : 1));
+                      moveLayerInSection(id, index + (e.key === 'ArrowUp' ? -1 : 1));
                       focusGrip(id);
                     }}
                   >
@@ -502,12 +502,23 @@ export function LayerList() {
                     </span>
                   )}
                 </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-      {TILE_GROUPS_BELOW.map((g) => (
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function LayerList() {
+  return (
+    <div class="layer-list-wrap">
+      <p class="field-hint">{t('layersHint')}</p>
+      {LAYER_SECTIONS.map((g) => (
+        <SectionGroup key={g} section={g} />
+      ))}
+      <p class="field-hint layer-groups-note">{t('layerGroupTilesNote')}</p>
+      {TILE_GROUPS.map((g) => (
         <TileGroup key={g} group={g} />
       ))}
     </div>

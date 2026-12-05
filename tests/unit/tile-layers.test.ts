@@ -25,7 +25,18 @@ import {
   type TileLayerLook,
 } from '../../src/map/tile-layers';
 import type { SiteModel } from '../../src/model/types';
-import { applyLayerList, mapZOrder, snapshotLayerList } from '../../src/state/layers';
+import {
+  DEFAULT_LAYER_ORDER,
+  LAYER_SECTION,
+  LAYER_SECTIONS,
+  applyLayerList,
+  layerOrder,
+  mapZOrder,
+  moveLayerInSection,
+  resetLayerList,
+  sectionLayers,
+  snapshotLayerList,
+} from '../../src/state/layers';
 import {
   applyTileLayers,
   moveTileLayerTo,
@@ -67,6 +78,40 @@ describe('tile sub-layer catalogue', () => {
   it('starts with every sub-layer off', () => {
     expect(tileVisible.value.size).toBe(0);
     expect(Object.values(tileLooks.value).every((l) => !l.visible)).toBe(true);
+  });
+});
+
+describe('site and analysis groups', () => {
+  beforeEach(() => resetLayerList());
+
+  it('puts every layer in one of the sun, wind, site and other groups', () => {
+    expect(LAYER_SECTIONS).toEqual(['sun', 'wind', 'site', 'other']);
+    for (const id of DEFAULT_LAYER_ORDER) expect(LAYER_SECTIONS).toContain(LAYER_SECTION[id]);
+    expect(sectionLayers('sun')).toEqual(['sun-path', 'facade-sun', 'shadow-compare', 'shadow', 'sun-hours']);
+    expect(sectionLayers('wind')).toEqual(['wind']);
+    for (const key of ['layerGroupSun', 'layerGroupWind', 'layerGroupSite', 'layerGroupOther'] as const) {
+      expect(DE[key], key).toBeTruthy();
+      expect(AR[key], key).toBeTruthy();
+    }
+  });
+
+  it('moves a layer within its group and leaves the other groups where they draw', () => {
+    const before = [...layerOrder.value];
+    moveLayerInSection('sun-hours', 0);
+    expect(sectionLayers('sun')[0]).toBe('sun-hours');
+    // Layers of the other groups keep their exact places in the draw order.
+    layerOrder.value.forEach((id, i) => {
+      if (LAYER_SECTION[id] !== 'sun') expect(id).toBe(before[i]);
+    });
+    // Sun-hours now draws where the sun path did, over the buildings.
+    expect(layerOrder.value.indexOf('sun-hours')).toBeLessThan(layerOrder.value.indexOf('building'));
+  });
+
+  it('moves down with the arrow key step and stops at the end of the group', () => {
+    moveLayerInSection('building', 1);
+    expect(sectionLayers('site').slice(0, 2)).toEqual(['road', 'building']);
+    moveLayerInSection('building', 99);
+    expect(sectionLayers('site').at(-1)).toBe('building');
   });
 });
 

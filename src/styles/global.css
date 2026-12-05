@@ -1500,53 +1500,61 @@ code,
 }
 
 /* ---------------------------------------------------------------- explode tab (Phase 11) */
-.explode-panel {
+.explode-panel .segmented.explode-mode {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  width: 100%;
+  margin-bottom: 8px;
 }
 
-.explode-panel .subsection-title {
-  margin: 8px 0 0;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.explode-panel .segmented.explode-mode button {
+  flex: 1;
+}
+
+.section-count {
   color: var(--muted);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
-.plate-list {
+.plate-list,
+.stack-drop {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 0;
+  margin: 0 0 4px;
   padding: 0;
   list-style: none;
 }
 
-.plate-row {
+.gm-lr {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 24px 24px;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
+  min-height: 26px;
+  padding: 1px 2px;
   border-radius: var(--radius-sm);
 }
 
-.plate-row:hover {
-  background: var(--field);
+.gm-lr.drag-over {
+  box-shadow: inset 0 2px 0 var(--mark-clay, #c9572e);
 }
 
-.plate-name {
-  color: var(--fg);
+.gm-lr-hint {
+  margin: 0;
 }
 
-.plate-name.plate-off {
+.gm-grip {
   color: var(--muted);
+  font-size: 10px;
+  letter-spacing: -1px;
+  cursor: grab;
+  user-select: none;
+  border-radius: 2px;
 }
 
-.plate-row .layer-eye:disabled {
-  opacity: 0.3;
-  cursor: default;
+.gm-grip:focus-visible {
+  outline: 1px solid var(--fg);
 }
 
 .check-row {
@@ -1554,8 +1562,258 @@ code,
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  min-width: 0;
 }
 
-.explode-panel .btn-secondary {
-  align-self: flex-start;
+.field-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.field-row-label {
+  color: var(--muted);
+}
+
+.field-row-value {
+  min-width: 44px;
+  text-align: end;
+}
+
+.field-row .field-range {
+  width: 100%;
+  accent-color: var(--mark-clay, #c9572e);
+}
+
+.field-row .field-select {
+  grid-column: 2 / 4;
+  height: var(--control-h);
+}
+
+.stack-drop {
+  min-height: 34px;
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius-sm);
+  padding: 4px 6px;
+  margin-bottom: 8px;
+}
+
+.stack-drop.drag-over {
+  border-color: var(--fg);
+  background: var(--hover);
+}
+
+.stack-drop-hint {
+  margin: 4px 0;
+}
+
+.stack-name {
+  min-width: 0;
+}
+
+.stack-missing {
+  margin: 0;
+}
+
+.btn-icon {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.btn-icon:hover {
+  color: var(--fg);
+  background: var(--hover);
+}
+
+.btn-small {
+  height: 22px;
+}
+
+.view-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.view-cell {
+  position: relative;
+}
+
+.gm-view {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  color: var(--fg);
+  overflow: hidden;
+  text-align: start;
+}
+
+.gm-view:hover {
+  border-color: var(--muted);
+}
+
+.gm-thumb {
+  display: block;
+  width: 100%;
+  height: 54px;
+  object-fit: cover;
+  background: #e7e2d8;
+}
+
+.gm-view-name {
+  padding: 0 6px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gm-view-delete {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1e1e1e;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.view-cell:hover .gm-view-delete,
+.gm-view-delete:focus-visible {
+  opacity: 1;
+}
+
+.gm-empty {
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--muted);
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.gm-empty:hover:not(:disabled) {
+  color: var(--fg);
+  border-color: var(--fg);
+}
+
+.gm-empty:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.explode-note {
+  margin-top: 10px;
+}
+
+/* Inputs panel folded away for room (Explode tab). */
+.workspace-grid.inputs-hidden {
+  grid-template-columns: 48px minmax(0, 1fr) 344px;
+}
+
+.panel-left[hidden] {
+  display: none;
+}
+
+.panel-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  background: var(--bg);
+  border-inline-end: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.panel-rail .rail-open {
+  width: 32px;
+  padding: 0;
+}
+
+:root[dir='rtl'] .panel-rail .rail-open {
+  transform: scaleX(-1);
+}
+
+.panel-rail .rail-note {
+  writing-mode: vertical-rl;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Exploded stack labels and empty-stack hint, over the 3D view. */
+.plate-labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.plate-labels .plate-label-name {
+  font: 500 11px/1.4 var(--font-ui, Montserrat, system-ui, sans-serif);
+}
+
+.plate-labels .plate-label-sub {
+  font: 400 11px/1.4 var(--font-ui, Montserrat, system-ui, sans-serif);
+}
+
+.explode-empty-hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 320px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1e1e1e;
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.explode-controls-hint {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 15;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1e1e1e;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+[data-testid='three-stats-hud'][hidden],
+[data-testid='three-solar-pill'][hidden] {
+  display: none !important;
 }

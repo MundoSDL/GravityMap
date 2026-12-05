@@ -2,11 +2,17 @@
 
 ## v0.11.0 — Explode tab
 
-- A new **Explode** tab lifts the 3D model apart into floating plates, so the site reads as a layered diagram: terrain at the bottom, then ground cover, streets, buildings and sunlight on top.
-- Each plate has a thin base board, a number and a name beside the stack (for example "03 Streets"), and dashed guides join the corners of the plates.
-- The ground cover plate draws landuse, green space and water in the colours of the layer list. The sunlight plate shows the sunlight-hours bands when they have been computed, otherwise the cast shadows of the study time.
-- Plates can be hidden and moved up or down the stack, and the gap between them is set with a slider (10 to 300 m). The first gap suits the size of the site. Labels can be switched off, and Reset puts the plates back in their usual order.
-- Turning Explode on switches to the 3D view in axonometric, and the camera moves back to fit the whole stack. Turning it off puts every layer back on the ground.
+- A new **Explode** tab turns the 3D view into an exploded axonometric. Opening it switches to 3D, turns the camera to the axonometric, frames the whole stack and folds the inputs panel away for room (the › button on the left brings it back). Leaving the tab puts the model and the panel back as they were.
+- **Mode: Explode layers.** The site is lifted apart into four solid square plates, cut to the site and its context: terrain at the bottom, then roads and green, buildings, and sunlight on top.
+  - **Terrain:** the ground in relief with its contours, and solid walls where the plate is cut. **Relief** exaggerates it (× 1, 1.5, 2 or 3).
+  - **Roads · green:** streets in white, green space and water in colour, rail and waterways as lines.
+  - **Buildings:** low blocks, site buildings darker than the context, with the site boundary dashed in clay.
+  - **Sunlight hours:** the sunlight-hours bands as a clay wash when they have been worked out in the Analysis tab, otherwise the shadows at the set time.
+- **Mode: Stack diagrams.** Add diagrams to a stack, top first, with Add or by dragging them into the box: **Heights** (buildings coloured by height), **Shadows** at the set time, **Sunlight hours** and **Wind** for the chosen season (the wind rose as petals over the site). A diagram whose data is not there yet says where to get it.
+- Each plate is numbered and named beside the stack with a line to its corner and a data line under it, e.g. "03 Buildings · 191 in site", "01 Terrain · contours · 2 m". **Number the plates** turns this off.
+- Plates can be switched off, and reordered by dragging the ⋮⋮ handle (or with the arrow keys on it). The **Gap** slider sets the height between plates; the first gap suits the size of the site.
+- **Views:** six slots under the stack. **+ Save** keeps the current camera with a small picture, and a view saved here also keeps the plates, gap and mode, so choosing it later brings the stack back exactly. **Export views as PNG** renders every saved view at twice the screen size and downloads them. Views saved in the Views tab show their pictures here too.
+- The status bar shows the view and the gap ("3D · Axonometric · plates 80 m apart"). 3D model export is off while the layers are exploded; close Explode to export.
 - English, German and Arabic.
 
 ## v0.10.0 — Facilities, businesses and utilities

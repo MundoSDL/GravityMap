@@ -7,7 +7,16 @@ import { heightSourceStats, siteModel } from '../data/site-loader';
 import { SATELLITE_PROVIDERS, satelliteProvider, satelliteVisible } from '../map/satellite-layers';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import type { DrawModeId } from '../storage/projects';
+import { explodeActive, explodeGap } from '../state/explode';
+import { activeViewPreset } from '../state/views';
 import { drawMode, siteBoundary, siteAreaM2, cursorCoords, basemapStyle } from '../state/project';
+
+const VIEW_LABELS: Record<string, TranslationKey> = {
+  free: 'viewPresetFree',
+  axonometric: 'viewPresetAxo',
+  'one-point': 'viewPresetOnePoint',
+  'two-point': 'viewPresetTwoPoint',
+};
 
 const MODE_LABELS: Record<DrawModeId, TranslationKey> = {
   static: 'modeNavigate',
@@ -71,6 +80,19 @@ export function StatusBar() {
         <span data-testid="status-site-state">
           {hasSite ? t('statusSiteDefined') : t('statusDrawSite')}
         </span>
+        {explodeActive.value && (
+          <>
+            <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
+              ·
+            </span>
+            <span data-testid="status-explode">
+              {t('statusExplode', {
+                view: t(VIEW_LABELS[activeViewPreset.value] ?? 'viewPresetFree'),
+                gap: explodeGap.value,
+              })}
+            </span>
+          </>
+        )}
         <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
           ·
         </span>

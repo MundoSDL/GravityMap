@@ -18,6 +18,7 @@ import { openExportDialog } from './export-dialog-state';
 import { LazyPanel } from './LazyPanel';
 import { SavedViewsPanel, ViewsPanel } from './ViewsPanel';
 import { ExplodePanel } from './ExplodePanel';
+import { followExplodeTab } from './explode-tab';
 import {
   openToolRequest,
   PLANNED_TABS,
@@ -183,6 +184,7 @@ function TabPanel({ id, children }: { id: StudyTabId; children: ComponentChildre
 
 export function StudyTabs() {
   const active = studyTab.value;
+  useEffect(() => followExplodeTab(), []);
 
   const onKey = (e: KeyboardEvent) => {
     const i = STUDY_TABS.indexOf(active);
@@ -258,9 +260,7 @@ export function StudyTabs() {
       </TabPanel>
 
       <TabPanel id="explode">
-        <Section title="sectionExplode">
-          <ExplodePanel />
-        </Section>
+        <ExplodePanel />
       </TabPanel>
 
       <TabPanel id="views">

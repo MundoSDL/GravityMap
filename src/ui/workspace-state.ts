@@ -27,6 +27,9 @@ export function openStudyTab(tab: StudyTabId): void {
 
 export type ViewMode = '2d' | '3d';
 
+/** True while the inputs panel on the left is folded away for room (the Explode tab does it). */
+export const inputsHidden = signal(false);
+
 /** Whether the centre shows the 2D map or the 3D view. */
 export const viewMode = signal<ViewMode>('2d');
 

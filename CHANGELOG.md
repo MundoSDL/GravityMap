@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.11.0 — Explode tab
+
+- A new **Explode** tab lifts the 3D model apart into floating plates, so the site reads as a layered diagram: terrain at the bottom, then ground cover, streets, buildings and sunlight on top.
+- Each plate has a thin base board, a number and a name beside the stack (for example "03 Streets"), and dashed guides join the corners of the plates.
+- The ground cover plate draws landuse, green space and water in the colours of the layer list. The sunlight plate shows the sunlight-hours bands when they have been computed, otherwise the cast shadows of the study time.
+- Plates can be hidden and moved up or down the stack, and the gap between them is set with a slider (10 to 300 m). The first gap suits the size of the site. Labels can be switched off, and Reset puts the plates back in their usual order.
+- Turning Explode on switches to the 3D view in axonometric, and the camera moves back to fit the whole stack. Turning it off puts every layer back on the ground.
+- English, German and Arabic.
+
 ## v0.10.0 — Facilities, businesses and utilities
 
 - Three new groups in the layer list, each row a category drawn on the map as a coloured dot with a white icon (from zoom 15):

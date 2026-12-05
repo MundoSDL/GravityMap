@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.10.0 — Facilities, businesses and utilities
+
+- Three new groups in the layer list, each row a category drawn on the map as a coloured dot with a white icon (from zoom 15):
+  - **Facilities:** education, health, culture & heritage, places of worship, sport & leisure, public services, public transport stops, parking & transport services.
+  - **Businesses:** food & drink, retail, banking & finance, offices & services, hotels & lodging.
+  - **Utilities & infrastructure:** power lines, pylons & poles, substations, power generation, masts & telecom, tanks & reservoirs.
+- Places come from Overture Maps places, and transit stops and utilities from the infrastructure layer of Overture base (OpenStreetMap). Both come from the same host as the buildings and streets, so nothing new is contacted and the privacy policy is unchanged. They are fetched once per site, the first time a row of these groups is switched on, covering the site, its context and the 15-minute walk around it. Closed places and doubtful listings (confidence under 0.5) are left out.
+- Click a dot to see its name and what it is, e.g. "Health · Dental clinic".
+- These groups draw over the site layers and under the street and place names. Like the other rows, each can be recoloured, renamed, reordered within its group and saved with the project.
+- **Walking catchment:** under the street lengths, a table now counts the facilities and businesses within a 5, 10 and 15-minute walk, by category. A place counts when a street reached on foot passes within 60 m of it.
+- SVG, PDF, PNG and DXF exports include the rows that are on: one layer each, with places as dots (CIRCLE entities in DXF, with the name as a tooltip in SVG) and power lines as lines. The drawing credits Overture places and Overture base where used.
+- The layer list says where these rows come from, shows while they load, and offers to try again if loading fails.
+
 ## v0.9.0 — Layer groups and detailed site context from the map tiles
 
 - The layer list is now split into groups that fold open and shut, each showing how many of its layers are on:

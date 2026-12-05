@@ -1447,3 +1447,54 @@ code,
 .layer-groups-note {
   margin-top: 14px;
 }
+
+/* Facilities, businesses and utilities (v0.10.0) are dots on the map, so their swatch is one. */
+.layer-chip.layer-chip-dot {
+  border-radius: 50%;
+}
+
+.place-popup strong {
+  display: block;
+  font-size: 13px;
+}
+.place-popup-kind {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #52525b;
+}
+
+/* Places within a 5, 10 and 15-minute walk (v0.10.0). */
+.walk-places {
+  margin-top: 12px;
+}
+.walk-places-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.walk-places-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.walk-places-table th,
+.walk-places-table td {
+  padding: 3px 4px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.walk-places-table thead th {
+  white-space: nowrap;
+  font-weight: 500;
+  color: #71717a;
+  text-align: end;
+}
+.walk-places-table tbody th {
+  font-weight: 400;
+  text-align: start;
+}
+.walk-places-table td {
+  text-align: end;
+}
+.walk-swatch.walk-swatch-dot {
+  border-radius: 50%;
+}

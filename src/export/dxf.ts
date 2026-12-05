@@ -144,6 +144,23 @@ function emitTextEntity(
   pushGroup(lines, 1, sanitizeDxfAscii(textValue));
 }
 
+function emitCircleEntity(
+  lines: string[],
+  cadLayerName: string,
+  x: number,
+  y: number,
+  radius: number,
+  colorIndexOverride?: number,
+): void {
+  pushGroup(lines, 0, 'CIRCLE');
+  pushGroup(lines, 8, cadLayerName);
+  if (typeof colorIndexOverride === 'number') pushGroup(lines, 62, colorIndexOverride);
+  pushGroup(lines, 10, fmtCoord(x));
+  pushGroup(lines, 20, fmtCoord(y));
+  pushGroup(lines, 30, fmtCoord(0));
+  pushGroup(lines, 40, fmtCoord(radius));
+}
+
 function isLayerEnabledForDxf(
   layerId: StyledLayerId,
   options: Export2DOptions,
@@ -400,6 +417,15 @@ export function serializeSiteToDxfString(
             : [];
       for (const path of paths) {
         emitPolylineEntity(lines, overlay.dxfLayer, toLocalVertices(path, 0), false, 0, color);
+      }
+    }
+    // Dots (v0.10.0): a CIRCLE per place, its diameter as on paper at the export scale.
+    if (overlay.points && overlay.points.length > 0) {
+      const radius_m = (((overlay.pointSize_mm ?? 1.6) / 2) * options.scale) / 1000;
+      const color = overlay.pointColor ? hexToAci(overlay.pointColor) : undefined;
+      for (const point of overlay.points) {
+        const [vertex] = toLocalVertices([point.at], 0);
+        if (vertex) emitCircleEntity(lines, overlay.dxfLayer, vertex[0], vertex[1], radius_m, color);
       }
     }
     // Names (v0.9.0): TEXT entities on the overlay's layer, about 2 mm high on paper.

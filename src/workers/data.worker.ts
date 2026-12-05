@@ -26,6 +26,12 @@ import { createBufferedBoundary, featureIntersectsSite } from '../geo/site-buffe
 import { normalizeOvertureBuildings } from '../data/adapters/overture-buildings';
 import { normalizeOvertureTransportation } from '../data/adapters/overture-transportation';
 import { normalizeOvertureBaseLayers } from '../data/adapters/overture-base';
+import {
+  clipAndDedupePlaces,
+  normalizeOvertureInfrastructure,
+  normalizeOverturePlaces,
+  type PlaceFeature,
+} from '../data/adapters/overture-places';
 import type { BuildingProps, RoadProps, SiteModel } from '../model/types';
 
 export type LoadStepStatus = 'pending' | 'loading' | 'done' | 'error';
@@ -68,8 +74,10 @@ function createAbortError(): Error {
   return err;
 }
 
+type ArchiveTheme = 'buildings' | 'transportation' | 'base' | 'places';
+
 async function resolveArchiveAndHeader(
-  theme: 'buildings' | 'transportation' | 'base',
+  theme: ArchiveTheme,
 ): Promise<{ pmtiles: PMTiles; release: string; maxZoom: number }> {
   const primaryUrl = getOverturePmtilesUrl(theme, OVERTURE_LATEST_RELEASE);
   const primaryPmtiles = getPmtilesInstance(primaryUrl);
@@ -98,7 +106,7 @@ async function resolveArchiveAndHeader(
  * with max 8 concurrent range requests and IndexedDB caching.
  */
 export async function fetchArchiveTiles(
-  theme: 'buildings' | 'transportation' | 'base',
+  theme: ArchiveTheme,
   bbox: [number, number, number, number],
   targetZoom: number,
   layerNames: string[],
@@ -476,9 +484,46 @@ export async function loadStreetsAround(
   );
 }
 
+/**
+ * v0.10.0: facilities, businesses, public transport stops and utilities in a box (WGS84), from
+ * Overture places (z14) and the `infrastructure` layer of Overture base (z13). Uses the same
+ * cached archive tiles as a site load. Either half may fail on its own; the other is kept.
+ */
+export async function loadPlacesAround(
+  bbox: [number, number, number, number],
+): Promise<{ features: PlaceFeature[]; failed: Array<'places' | 'infrastructure'> }> {
+  const failed: Array<'places' | 'infrastructure'> = [];
+  const [places, infra] = await Promise.all([
+    fetchArchiveTiles('places', bbox, 14, ['place'], () => false).catch((err: unknown) => {
+      console.warn('Overture places failed', err);
+      failed.push('places');
+      return {} as Record<string, GeoJSON.Feature[]>;
+    }),
+    fetchArchiveTiles('base', bbox, 13, ['infrastructure'], () => false).catch((err: unknown) => {
+      console.warn('Overture infrastructure failed', err);
+      failed.push('infrastructure');
+      return {} as Record<string, GeoJSON.Feature[]>;
+    }),
+  ]);
+  const rawInfra = infra['infrastructure'] ?? [];
+  // Power lines come cut at tile edges; join the pieces of each line first.
+  const lines = rawInfra.filter(
+    (f) => f.geometry?.type === 'LineString' || f.geometry?.type === 'MultiLineString',
+  );
+  const others = rawInfra.filter(
+    (f) => f.geometry?.type !== 'LineString' && f.geometry?.type !== 'MultiLineString',
+  );
+  const features = [
+    ...normalizeOverturePlaces(places['place'] ?? []),
+    ...normalizeOvertureInfrastructure([...others, ...stitchLineFragments(lines)]),
+  ];
+  return { features: clipAndDedupePlaces(features, bbox), failed };
+}
+
 export const workerApi = {
   loadSiteData,
   loadStreetsAround,
+  loadPlacesAround,
   cancelJob,
 };
 

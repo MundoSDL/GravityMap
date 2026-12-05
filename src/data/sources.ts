@@ -317,3 +317,7 @@ export function getAttributionsForSources(sourceIds: string[]): string[] {
 /** Map credit (HTML), shown when the app adds the tiles itself (the blank diagram basemap). */
 export const OPENFREEMAP_MAP_ATTRIBUTION =
   '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+
+/** Map credit for the facilities, businesses and utilities layers (v0.10.0). */
+export const OVERTURE_PLACES_MAP_ATTRIBUTION =
+  '<a href="https://docs.overturemaps.org/attribution" target="_blank" rel="noopener">© Overture Maps Foundation</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';

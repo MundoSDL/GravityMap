@@ -1,18 +1,23 @@
 // src/ui/export-tiles.ts
 // The map-tile sub-layers that are on (v0.9.0), for the 2D exports: read from the tiles the map
 // already holds, kept to the export area, in list order, coloured as on the map. Street, water,
-// place and park names come out as text.
+// place and park names come out as text. Facilities, businesses and utilities (v0.10.0) are read
+// from the places loaded for the site and come out as dots (power lines as lines).
 import type * as maplibregl from 'maplibre-gl';
 import type { ExportOverlay, OverlayGeometry } from '../export/overlays';
 import { t } from '../i18n/index';
 import {
   TILE_GROUPS,
+  TILE_GROUPS_ABOVE,
   activeTileSourceId,
+  isTileLayerId,
   tileLayerDef,
   type TileLayerId,
   type TilePart,
 } from '../map/tile-layers';
 import { tileColor, tileNames, tileOrder, tileVisible } from '../state/tile-layers';
+import { placesData } from '../data/places-loader';
+import type { DataSourceId as SourceId } from '../data/sources';
 import { tileAboutKey, tileNameKey } from './LayerList';
 
 type Bbox = [number, number, number, number];
@@ -93,10 +98,13 @@ export function tileExportOverlay(
   const seen = new Set<string>();
   // One name per ~150 m, so a street cut into many pieces is named once or twice, not each time.
   const named = new Set<string>();
+  const points: NonNullable<ExportOverlay['points']> = [];
   let fill = false;
   let widest = 0;
   let dashed = false;
   for (const part of def.parts) {
+    // The icon is the dot's symbol on screen; on paper the dot alone reads at plan scale.
+    if (part.kind === 'icon') continue;
     if (part.kind === 'fill') fill = true;
     if (part.kind === 'line') {
       widest = Math.max(widest, part.width ?? 1.5);
@@ -105,6 +113,15 @@ export function tileExportOverlay(
     for (const f of query(part)) {
       const g = f.geometry;
       if (!g || !touches(g, area)) continue;
+      if (part.kind === 'point') {
+        if (g.type !== 'Point') continue;
+        const id = String(f.properties?.id ?? '');
+        if (id && seen.has(id)) continue;
+        if (id) seen.add(id);
+        const name = typeof f.properties?.name === 'string' ? f.properties.name : undefined;
+        points.push({ at: [g.coordinates[0]!, g.coordinates[1]!], ...(name ? { name } : {}) });
+        continue;
+      }
       if (part.kind === 'label') {
         const text = nameOf(f.properties);
         const at = labelAnchor(g);
@@ -124,8 +141,8 @@ export function tileExportOverlay(
       features.push({ type: 'Feature', properties: { color }, geometry });
     }
   }
-  if (features.length === 0 && labels.length === 0) return null;
-  const isLabels = def.group === 'labels';
+  if (features.length === 0 && labels.length === 0 && points.length === 0) return null;
+  const isAbove = TILE_GROUPS_ABOVE.includes(def.group);
   return {
     id: `tile-${id}`,
     label: tileNames.value[id] ?? t(tileNameKey(id)),
@@ -136,8 +153,9 @@ export function tileExportOverlay(
     // Areas come cut at tile edges; an outline would draw those cuts, so areas have none.
     strokeWidth_mm: fill && widest === 0 ? 0 : Math.max(0.1, widest * PX_TO_MM),
     dashed,
-    placement: isLabels ? 'above' : 'below',
+    placement: isAbove ? 'above' : 'below',
     ...(labels.length > 0 ? { labels, labelColor: color, labelSize_mm: 2 } : {}),
+    ...(points.length > 0 ? { points, pointColor: color, pointSize_mm: 1.6 } : {}),
   };
 }
 
@@ -149,18 +167,53 @@ export function currentTileExportOverlays(
   map: maplibregl.Map | null,
   area: Bbox | null,
 ): ExportOverlay[] {
-  if (!map || !area || tileVisible.value.size === 0) return [];
-  const source = activeTileSourceId(map);
-  if (!source) return [];
-  const query: TileQuery = (part) =>
-    map.querySourceFeatures(source, { sourceLayer: part.sourceLayer, filter: part.filter });
+  if (!area || tileVisible.value.size === 0) return [];
+  const source = map ? activeTileSourceId(map) : null;
+  const fromTiles: TileQuery | null =
+    map && source
+      ? (part) =>
+          map.querySourceFeatures(source, { sourceLayer: part.sourceLayer, filter: part.filter })
+      : null;
+  // Places are read from what was loaded for the site, not from the map, which only holds the
+  // part on screen.
+  const places = placesData.value?.features ?? [];
+  const fromPlaces =
+    (id: TileLayerId): TileQuery =>
+    () =>
+      places.filter((f) => f.properties.cat === id);
   const out: ExportOverlay[] = [];
   for (const group of [...TILE_GROUPS].reverse()) {
     for (const id of [...tileOrder.value[group]].reverse()) {
       if (!tileVisible.value.has(id)) continue;
+      const query = tileLayerDef(id).source === 'places' ? fromPlaces(id) : fromTiles;
+      if (!query) continue;
       const overlay = tileExportOverlay(id, query, area);
       if (overlay) out.push(overlay);
     }
   }
   return out;
+}
+
+/** Infrastructure categories come from Overture base; the rest of the places from Overture places. */
+const FROM_BASE = new Set<TileLayerId>([
+  'transit-stop',
+  'power-line',
+  'pylon',
+  'substation',
+  'power-generation',
+  'telecom',
+  'water-utility',
+]);
+
+/** The data sources the exported sub-layers draw on, for the drawing's credits. */
+export function tileOverlaySources(overlays: readonly ExportOverlay[]): SourceId[] {
+  const out = new Set<SourceId>();
+  for (const o of overlays) {
+    if (!o.id.startsWith('tile-')) continue;
+    const id = o.id.slice('tile-'.length);
+    if (!isTileLayerId(id)) continue;
+    if (tileLayerDef(id).source !== 'places') out.add('openfreemap');
+    else out.add(FROM_BASE.has(id) ? 'overture-base' : 'overture-places');
+  }
+  return [...out];
 }

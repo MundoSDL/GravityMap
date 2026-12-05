@@ -3,7 +3,9 @@
 // the draw order on the map), rename, a colour chip per context layer, and show/hide. Keyboard: on a grip, the up and down arrow
 // keys move the layer.
 import { ChevronDown, ChevronRight, Eye, EyeOff, RotateCw, SlidersHorizontal } from 'lucide-preact';
+import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
+import { placesPartial, placesStatus, retryPlaces } from '../data/places-loader';
 import {
   overlayBusy,
   overlayFailed,
@@ -60,6 +62,9 @@ export const GROUP_NAME: Record<ListGroupId, TranslationKey> = {
   wind: 'layerGroupWind',
   site: 'layerGroupSite',
   other: 'layerGroupOther',
+  facilities: 'layerGroupFacilities',
+  businesses: 'layerGroupBusinesses',
+  utilities: 'layerGroupUtilities',
   labels: 'layerGroupLabels',
   boundaries: 'layerGroupBoundaries',
   streets: 'layerGroupStreets',
@@ -200,7 +205,7 @@ function TileGroup({ group }: { group: TileGroupId }) {
                 </button>
                 <input
                   type="color"
-                  class={`layer-chip${def.parts.every((p) => p.kind !== 'fill') ? ' layer-chip-line' : ''}`}
+                  class={`layer-chip${def.parts.some((p) => p.kind === 'point') ? ' layer-chip-dot' : def.parts.every((p) => p.kind !== 'fill') ? ' layer-chip-line' : ''}`}
                   data-testid={`tile-color-${id}`}
                   aria-label={t('layerColorLabel', { name })}
                   value={tileColor(id)}
@@ -510,6 +515,46 @@ function SectionGroup({ section }: { section: LayerSectionId }) {
   );
 }
 
+/** Where facilities, businesses and utilities come from, and whether they have loaded. */
+function PlacesNote() {
+  const status = placesStatus.value;
+  const anyOn = [...tileVisible.value].some((id) => tileLayerDef(id).source === 'places');
+  return (
+    <div class="layer-groups-note" data-testid="places-note">
+      <p class="field-hint">{t('layerGroupPlacesNote')}</p>
+      {anyOn && !siteModel.value && (
+        <p class="field-hint" data-testid="places-need-site">
+          {t('layerPlacesNeedSite')}
+        </p>
+      )}
+      {status === 'loading' && (
+        <p class="field-hint" role="status" data-testid="places-loading">
+          {t('layerPlacesLoading')}
+        </p>
+      )}
+      {status === 'ready' && placesPartial.value.length > 0 && (
+        <p class="field-hint" data-testid="places-partial">
+          {t('layerPlacesPartial')}
+        </p>
+      )}
+      {status === 'error' && (
+        <p class="field-hint" role="alert" data-testid="places-failed">
+          {t('layerPlacesFailed')}{' '}
+          <button
+            type="button"
+            class="layer-count layer-retry"
+            data-testid="places-retry"
+            onClick={() => retryPlaces()}
+          >
+            <RotateCw size={11} aria-hidden="true" />
+            {t('layerPlacesRetry')}
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function LayerList() {
   return (
     <div class="layer-list-wrap">
@@ -517,9 +562,14 @@ export function LayerList() {
       {LAYER_SECTIONS.map((g) => (
         <SectionGroup key={g} section={g} />
       ))}
-      <p class="field-hint layer-groups-note">{t('layerGroupTilesNote')}</p>
       {TILE_GROUPS.map((g) => (
-        <TileGroup key={g} group={g} />
+        <Fragment key={g}>
+          {g === 'facilities' && <PlacesNote />}
+          {g === 'labels' && (
+            <p class="field-hint layer-groups-note">{t('layerGroupTilesNote')}</p>
+          )}
+          <TileGroup group={g} />
+        </Fragment>
       ))}
     </div>
   );

@@ -447,6 +447,16 @@ export function serializeSiteToSvgString(
           : `    <path d="${d}" fill="none" stroke="${color}" stroke-width="${fmtMm(overlay.strokeWidth_mm)}" stroke-linecap="butt" stroke-linejoin="round"${dash} />`,
       );
     }
+    // Dots (v0.10.0): one circle per place, a white rim as on the map, the name as a tooltip.
+    const pointColor = escapeXml(overlay.pointColor ?? '#222222');
+    const pointR = fmtMm((overlay.pointSize_mm ?? 1.6) / 2);
+    for (const point of overlay.points ?? []) {
+      const [x, y] = projectLonLat(point.at[0], point.at[1]);
+      const title = point.name ? `<title>${escapeXml(point.name)}</title>` : '';
+      svgLines.push(
+        `    <circle cx="${fmtMm(x)}" cy="${fmtMm(y)}" r="${pointR}" fill="${pointColor}" stroke="#ffffff" stroke-width="0.15">${title}</circle>`,
+      );
+    }
     const labelColor = escapeXml(overlay.labelColor ?? '#222222');
     const labelSize = fmtMm(overlay.labelSize_mm ?? 2);
     for (const label of overlay.labels ?? []) {

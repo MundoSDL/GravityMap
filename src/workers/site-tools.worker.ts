@@ -5,7 +5,8 @@ import * as Comlink from 'comlink';
 import { computeSiteNoise } from '../analysis/noise';
 import { compareShade, computeShadeProfile } from '../analysis/shade-profile';
 import { computeSiteSkyView } from '../analysis/sky-view';
-import { computeWalkshed, type WalkRoad } from '../analysis/walkshed';
+import { computeWalkshed, type WalkRoad, type WalkshedSegment } from '../analysis/walkshed';
+import { countPlacesByWalk } from '../analysis/walk-places';
 import { siteToLocal, type LocalPolygon } from '../analysis/metrics';
 import { sunSamplesForDay } from '../analysis/facade-radiation';
 import {
@@ -123,7 +124,20 @@ function computeWalkshedFromFeatures(
   return computeWalkshed(site, roads);
 }
 
+/** v0.10.0: facilities and businesses within each walk band, from WGS84 points. */
+function countWalkPlaces(
+  segments: WalkshedSegment[],
+  places: Array<{ lon: number; lat: number; cat: string }>,
+  origin: SiteModel['origin'],
+) {
+  return countPlacesByWalk(
+    segments,
+    places.map((p) => ({ at: wgs84ToLocalMeters(p.lon, p.lat, origin), cat: p.cat })),
+  );
+}
+
 const api = {
+  countWalkPlaces,
   computeSiteSkyView,
   computeShadeProfile,
   compareShade,

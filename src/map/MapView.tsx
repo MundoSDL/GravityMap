@@ -16,7 +16,10 @@ import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { getBasemapStyleSpec, is3DBasemapStyle } from './basemaps';
 import { layerOrder } from '../state/layers';
 import { tileLooks, tileOrder } from '../state/tile-layers';
-import { syncTileLayers } from './tile-layers';
+import { syncPlacesSource, syncTileLayers } from './tile-layers';
+import { ensurePlaceIcons } from './place-icons';
+import { attachPlaceInteractions } from './place-interactions';
+import { placesData, watchPlaces } from '../data/places-loader';
 import { setActiveMap } from './active-map';
 import {
   compareShadowsMapVisible,
@@ -471,7 +474,13 @@ export function MapView() {
       }
 
       syncFallbackBoundaryLayer(targetMap, siteBoundary.value);
+      syncPlacesSource(targetMap, placesData.value);
       syncTileLayers(targetMap, tileLooks.value);
+      void ensurePlaceIcons(targetMap).then((added) => {
+        if (added && syncTileLayers(targetMap, tileLooks.value)) {
+          enforceGravityMapLayerOrder(targetMap);
+        }
+      });
       syncSatelliteMapLayer(
         targetMap,
         satelliteVisible.value,
@@ -1046,6 +1055,7 @@ export function MapView() {
     map.on('click', handleMapClick);
 
     const detachBuildingInteractions = attachBuildingInteractions(map);
+    const detachPlaceInteractions = attachPlaceInteractions(map);
 
     // Reactive signal effects
     const disposeSatelliteLayerEffect = effect(() => {
@@ -1078,6 +1088,18 @@ export function MapView() {
     // Map-tile sub-layers (v0.9.0): added the first time they are switched on.
     const disposeTileLayersEffect = effect(() => {
       if (syncTileLayers(map, tileLooks.value)) enforceGravityMapLayerOrder(map);
+    });
+
+    // Facilities, businesses and utilities (v0.10.0): fetched for the site once a row is on.
+    const disposePlacesWatch = watchPlaces();
+    const disposePlacesEffect = effect(() => {
+      const data = placesData.value;
+      const looks = tileLooks.value;
+      syncPlacesSource(map, data);
+      if (syncTileLayers(map, looks)) enforceGravityMapLayerOrder(map);
+      void ensurePlaceIcons(map).then((added) => {
+        if (added && syncTileLayers(map, tileLooks.peek())) enforceGravityMapLayerOrder(map);
+      });
     });
 
     const disposeTerrainLayersEffect = effect(() => {
@@ -1223,6 +1245,9 @@ export function MapView() {
       disposeSiteLayersEffect();
       disposeLayerOrderEffect();
       disposeTileLayersEffect();
+      disposePlacesEffect();
+      disposePlacesWatch();
+      detachPlaceInteractions();
       setActiveMap(null);
       disposeTerrainLayersEffect();
       disposeAnalysisLayersEffect();

@@ -262,6 +262,14 @@ export function ExportDialog() {
     [isOpen, model],
   );
 
+  // Map-tile context (v0.9.0) in the drawing brings its own credit into the attribution.
+  const exportModel = useMemo(() => {
+    if (!model) return model;
+    const hasTiles = (extras.overlays ?? []).some((o) => o.id.startsWith('tile-'));
+    if (!hasTiles || model.sourcesUsed.includes('openfreemap')) return model;
+    return { ...model, sourcesUsed: [...model.sourcesUsed, 'openfreemap'] };
+  }, [model, extras]);
+
   // Compute local site bounds and physical sheet dimensions
   const siteLocalBounds = useMemo(() => {
     if (!model) return null;
@@ -350,12 +358,12 @@ export function ExportDialog() {
   const previewSvg = useMemo(() => {
     if (!model || mode !== '2d') return null;
     try {
-      return serializeSiteToSvgString(model, stylePreset, exportOptions2D, extras);
+      return serializeSiteToSvgString(exportModel!, stylePreset, exportOptions2D, extras);
     } catch (err) {
       console.warn('Failed to serialize SVG for preview:', err);
       return null;
     }
-  }, [model, mode, stylePreset, exportOptions2D, extras]);
+  }, [model, exportModel, mode, stylePreset, exportOptions2D, extras]);
 
   // Render the preview through a blob: <img> so the SVG markup is never parsed into the
   // live DOM (images run no scripts and load no external resources).
@@ -425,13 +433,13 @@ export function ExportDialog() {
       if (mode === '2d') {
         let blob: Blob;
         if (format2d === 'svg') {
-          blob = exportSiteToSvgBlob(model, stylePreset, exportOptions2D, extras);
+          blob = exportSiteToSvgBlob(exportModel!, stylePreset, exportOptions2D, extras);
         } else if (format2d === 'pdf') {
-          blob = await exportSiteToPdfBlob(model, stylePreset, exportOptions2D, extras);
+          blob = await exportSiteToPdfBlob(exportModel!, stylePreset, exportOptions2D, extras);
         } else if (format2d === 'png') {
-          blob = await exportSiteToPngBlob(model, stylePreset, exportOptions2D, extras);
+          blob = await exportSiteToPngBlob(exportModel!, stylePreset, exportOptions2D, extras);
         } else {
-          blob = exportSiteToDxfBlob(model, stylePreset, exportOptions2D, extras);
+          blob = exportSiteToDxfBlob(exportModel!, stylePreset, exportOptions2D, extras);
         }
         const filename = `${sanitized}-${format2d}.${format2d}`;
         downloadBlob(blob, filename);

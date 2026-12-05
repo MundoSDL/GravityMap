@@ -15,6 +15,9 @@ import {
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import { getBasemapStyleSpec, is3DBasemapStyle } from './basemaps';
 import { layerOrder } from '../state/layers';
+import { tileLooks, tileOrder } from '../state/tile-layers';
+import { syncTileLayers } from './tile-layers';
+import { setActiveMap } from './active-map';
 import {
   compareShadowsMapVisible,
   facadeSunData,
@@ -381,6 +384,7 @@ export function MapView() {
       attributionControl: false,
     });
     mapRef.current = map;
+    setActiveMap(map);
 
     map.addControl(
       // Zoom only: the north arrow in the sun card (CanvasOverlays) resets the bearing.
@@ -467,6 +471,7 @@ export function MapView() {
       }
 
       syncFallbackBoundaryLayer(targetMap, siteBoundary.value);
+      syncTileLayers(targetMap, tileLooks.value);
       syncSatelliteMapLayer(
         targetMap,
         satelliteVisible.value,
@@ -1066,7 +1071,13 @@ export function MapView() {
     // The layer list's order is the draw order: re-sort the map whenever it changes.
     const disposeLayerOrderEffect = effect(() => {
       void layerOrder.value;
+      void tileOrder.value;
       enforceGravityMapLayerOrder(map);
+    });
+
+    // Map-tile sub-layers (v0.9.0): added the first time they are switched on.
+    const disposeTileLayersEffect = effect(() => {
+      if (syncTileLayers(map, tileLooks.value)) enforceGravityMapLayerOrder(map);
     });
 
     const disposeTerrainLayersEffect = effect(() => {
@@ -1211,6 +1222,8 @@ export function MapView() {
       disposeSatelliteLayerEffect();
       disposeSiteLayersEffect();
       disposeLayerOrderEffect();
+      disposeTileLayersEffect();
+      setActiveMap(null);
       disposeTerrainLayersEffect();
       disposeAnalysisLayersEffect();
       disposeDrawModeEffect();

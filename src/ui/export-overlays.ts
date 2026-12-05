@@ -31,6 +31,26 @@ import {
 } from '../map/analysis-layers';
 import { layerNames, layerOrder, type OverlayLayerId } from '../state/layers';
 import { DEFAULT_NAME, LAYER_ABOUT, OVERLAY_LEGEND } from './LayerList';
+import { getActiveMap } from '../map/active-map';
+import { currentTileExportOverlays } from './export-tiles';
+import type { SiteModel } from '../model/types';
+
+/** The site plus its context buffer as a lon/lat box: what the exports can show. */
+export function exportArea(model: SiteModel | null): [number, number, number, number] | null {
+  const ring = model?.boundary.geometry.coordinates[0];
+  if (!model || !ring || ring.length === 0) return null;
+  const lons = ring.map((p) => p[0]!);
+  const lats = ring.map((p) => p[1]!);
+  const pad = model.contextBuffer_m + 20;
+  const dLat = pad / 111_320;
+  const dLon = pad / (111_320 * Math.max(0.05, Math.cos((model.origin.lat * Math.PI) / 180)));
+  return [
+    Math.min(...lons) - dLon,
+    Math.min(...lats) - dLat,
+    Math.max(...lons) + dLon,
+    Math.max(...lats) + dLat,
+  ];
+}
 
 const CLAY = '#c9572e';
 const WIND_GREY = '#7a8fa6';
@@ -113,10 +133,7 @@ function overlayFeatures(
       if (!data) return null;
       return {
         dxfLayer: 'WALKSHED',
-        features: each(
-          data.features,
-          (p) => WALKSHED_COLORS[p.band] ?? WALKSHED_COLORS[2],
-        ),
+        features: each(data.features, (p) => WALKSHED_COLORS[p.band] ?? WALKSHED_COLORS[2]),
         fillOpacity: 1,
         strokeWidth_mm: 0.5,
       };
@@ -150,9 +167,13 @@ function overlayFeatures(
   }
 }
 
-/** The overlays that are on, bottom first, ready for the SVG and DXF exporters. */
+/**
+ * The overlays that are on, bottom first, ready for the SVG and DXF exporters: map-tile context
+ * (v0.9.0, drawn under the site layers), the analysis overlays, then the map-tile labels.
+ */
 export function currentExportOverlays(): ExportOverlay[] {
-  const out: ExportOverlay[] = [];
+  const tiles = currentTileExportOverlays(getActiveMap(), exportArea(siteModel.value));
+  const out: ExportOverlay[] = tiles.filter((o) => o.placement === 'below');
   for (const id of [...layerOrder.value].reverse()) {
     const overlayId = id as OverlayLayerId;
     const look = overlayFeatures(overlayId);
@@ -165,5 +186,5 @@ export function currentExportOverlays(): ExportOverlay[] {
       ...look,
     });
   }
-  return out;
+  return [...out, ...tiles.filter((o) => o.placement !== 'below')];
 }

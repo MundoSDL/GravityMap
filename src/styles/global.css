@@ -632,6 +632,55 @@ code,
 }
 
 /* ---------------------------------------------------------------- layer list */
+/* Collapsible groups (v0.9.0): the site and analysis layers, and the map-tile groups. */
+.layer-group + .layer-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.layer-group-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 24px;
+  align-items: center;
+  gap: 6px;
+}
+
+.layer-group-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.layer-group-fold:hover .layer-group-name {
+  text-decoration: underline;
+}
+
+.layer-group-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layer-group-head > .layer-eye {
+  grid-column: 3;
+}
+
+/* Line sub-layers show their colour as a bar rather than a square. */
+.layer-chip.layer-chip-line {
+  height: 6px;
+}
+
 .layer-list {
   list-style: none;
   display: flex;
@@ -1392,4 +1441,9 @@ code,
 .saved-view-delete {
   top: 6px;
   bottom: auto;
+}
+
+/* The note that opens the map-tile groups (v0.9.0), set apart from the groups above it. */
+.layer-groups-note {
+  margin-top: 14px;
 }

@@ -2,7 +2,7 @@
 // The layer list (Phase 9; analysis overlays since v0.8.0): drag to reorder (the list order is
 // the draw order on the map), rename, a colour chip per context layer, and show/hide. Keyboard: on a grip, the up and down arrow
 // keys move the layer.
-import { Eye, EyeOff, RotateCw, SlidersHorizontal } from 'lucide-preact';
+import { ChevronDown, ChevronRight, Eye, EyeOff, RotateCw, SlidersHorizontal } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import {
   overlayBusy,
@@ -19,16 +19,233 @@ import {
   layerColor,
   layerNames,
   layerOrder,
-  moveLayerTo,
+  moveLayerInSection,
+  sectionLayers,
+  LAYER_SECTIONS,
   renameLayer,
   withLayerColor,
   LAYER_NAME_MAX,
   type ContextLayerId,
+  type LayerSectionId,
   type ListLayerId,
   type OverlayLayerId,
 } from '../state/layers';
 import { activeStylePreset } from '../style/state';
 import type { SiteModel } from '../model/types';
+import {
+  TILE_GROUPS,
+  tileLayerDef,
+  tileLayersOf,
+  type TileGroupId,
+  type TileLayerId,
+} from '../map/tile-layers';
+import {
+  collapsedGroups,
+  moveTileLayerTo,
+  renameTileLayer,
+  setTileColor,
+  tileColor,
+  tileNames,
+  tileOrder,
+  tileVisible,
+  toggleGroupCollapsed,
+  toggleTileGroup,
+  toggleTileLayer,
+  type ListGroupId,
+} from '../state/tile-layers';
+
+/** Group names, in list order: sun, wind, site, the rest, then the map-tile groups. */
+export const GROUP_NAME: Record<ListGroupId, TranslationKey> = {
+  sun: 'layerGroupSun',
+  wind: 'layerGroupWind',
+  site: 'layerGroupSite',
+  other: 'layerGroupOther',
+  labels: 'layerGroupLabels',
+  boundaries: 'layerGroupBoundaries',
+  streets: 'layerGroupStreets',
+  water: 'layerGroupWater',
+  green: 'layerGroupGreen',
+};
+
+export function tileNameKey(id: TileLayerId): TranslationKey {
+  return `tile.${id}` as TranslationKey;
+}
+
+export function tileAboutKey(id: TileLayerId): TranslationKey {
+  return `tileAbout.${id}` as TranslationKey;
+}
+
+function GroupHeader({
+  group,
+  count,
+  onToggleAll,
+  allOn,
+}: {
+  group: ListGroupId;
+  count?: string;
+  onToggleAll?: () => void;
+  allOn?: boolean;
+}) {
+  const name = t(GROUP_NAME[group]);
+  const open = !collapsedGroups.value.has(group);
+  return (
+    <div class="layer-group-head" data-testid={`layer-group-${group}`}>
+      <button
+        type="button"
+        class="layer-group-fold"
+        data-testid={`layer-group-fold-${group}`}
+        aria-expanded={open}
+        aria-label={t('layerGroupFoldLabel', { name })}
+        onClick={() => toggleGroupCollapsed(group)}
+      >
+        {open ? (
+          <ChevronDown size={14} aria-hidden="true" />
+        ) : (
+          <ChevronRight size={14} aria-hidden="true" />
+        )}
+        <span class="layer-group-name">{name}</span>
+      </button>
+      {count && (
+        <span class="layer-count" data-testid={`layer-group-count-${group}`}>
+          {count}
+        </span>
+      )}
+      {onToggleAll && (
+        <button
+          type="button"
+          class="layer-eye"
+          data-testid={`layer-group-toggle-${group}`}
+          aria-pressed={allOn}
+          aria-label={t('layerGroupShowLabel', { name })}
+          title={t('layerGroupShowLabel', { name })}
+          onClick={onToggleAll}
+        >
+          {allOn ? <Eye size={14} /> : <EyeOff size={14} />}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function focusTileGrip(id: TileLayerId) {
+  requestAnimationFrame(() =>
+    document.querySelector<HTMLElement>(`[data-testid="tile-grip-${id}"]`)?.focus(),
+  );
+}
+
+/** One group of map-tile sub-layers: eye, colour, name, note, drag or arrow keys to reorder. */
+function TileGroup({ group }: { group: TileGroupId }) {
+  const order = tileOrder.value[group];
+  const visible = tileVisible.value;
+  const names = tileNames.value;
+  const [dragId, setDragId] = useState<TileLayerId | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
+  const on = order.filter((id) => visible.has(id)).length;
+  const open = !collapsedGroups.value.has(group);
+  return (
+    <div class="layer-group" data-testid={`layer-group-wrap-${group}`}>
+      <GroupHeader
+        group={group}
+        count={t('layerGroupCount', { on, total: tileLayersOf(group).length })}
+        allOn={on === order.length}
+        onToggleAll={() => toggleTileGroup(group)}
+      />
+      {open && (
+        <ul class="layer-list" data-testid={`tile-list-${group}`}>
+          {order.map((id, index) => {
+            const def = tileLayerDef(id);
+            const fallback = t(tileNameKey(id));
+            const name = names[id] ?? fallback;
+            const shown = visible.has(id);
+            return (
+              <li
+                key={id}
+                class={`layer-row${dragId === id ? ' dragging' : ''}${overIndex === index && dragId !== id ? ' drop-target' : ''}`}
+                data-testid={`tile-row-${id}`}
+                draggable
+                onDragStart={(e) => {
+                  setDragId(id);
+                  e.dataTransfer?.setData('text/plain', id);
+                  if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+                }}
+                onDragOver={(e) => {
+                  if (!dragId) return;
+                  e.preventDefault();
+                  setOverIndex(index);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (dragId) moveTileLayerTo(dragId, index);
+                  setDragId(null);
+                  setOverIndex(null);
+                }}
+                onDragEnd={() => {
+                  setDragId(null);
+                  setOverIndex(null);
+                }}
+              >
+                <button
+                  type="button"
+                  class="layer-grip"
+                  data-testid={`tile-grip-${id}`}
+                  aria-label={t('layerMoveLabel', { name })}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                    e.preventDefault();
+                    moveTileLayerTo(id, index + (e.key === 'ArrowUp' ? -1 : 1));
+                    focusTileGrip(id);
+                  }}
+                >
+                  ⋮⋮
+                </button>
+                <input
+                  type="color"
+                  class={`layer-chip${def.parts.every((p) => p.kind !== 'fill') ? ' layer-chip-line' : ''}`}
+                  data-testid={`tile-color-${id}`}
+                  aria-label={t('layerColorLabel', { name })}
+                  value={tileColor(id)}
+                  onInput={(e) => setTileColor(id, e.currentTarget.value)}
+                />
+                <input
+                  type="text"
+                  class="layer-name"
+                  data-testid={`tile-name-${id}`}
+                  aria-label={t('layerNameLabel', { name: fallback })}
+                  maxLength={LAYER_NAME_MAX}
+                  placeholder={fallback}
+                  title={t(tileAboutKey(id))}
+                  value={names[id] ?? ''}
+                  onChange={(e) => renameTileLayer(id, e.currentTarget.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.blur();
+                    if (e.key === 'Escape') {
+                      e.currentTarget.value = names[id] ?? '';
+                      e.currentTarget.blur();
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  class="layer-eye"
+                  data-testid={`tile-toggle-${id}`}
+                  aria-pressed={shown}
+                  aria-label={t('layerShowLabel', { name })}
+                  title={t('layerShowLabel', { name })}
+                  onClick={() => toggleTileLayer(id)}
+                >
+                  {shown ? <Eye size={14} /> : <EyeOff size={14} />}
+                </button>
+                <span class="layer-note" data-testid={`tile-note-${id}`}>
+                  {t(tileAboutKey(id))}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 /** Default names follow the site-analysis diagrams architects draw. */
 export const DEFAULT_NAME: Record<ListLayerId, TranslationKey> = {
@@ -115,8 +332,9 @@ function focusGrip(id: ListLayerId) {
   );
 }
 
-export function LayerList() {
-  const order = layerOrder.value;
+/** One group of site and analysis layers: drag or arrow keys reorder it within the group. */
+function SectionGroup({ section }: { section: LayerSectionId }) {
+  const order = sectionLayers(section, layerOrder.value);
   const names = layerNames.value;
   const visibility = layerVisibility.value;
   const preset = activeStylePreset.value;
@@ -125,165 +343,184 @@ export function LayerList() {
   const [overIndex, setOverIndex] = useState<number | null>(null);
 
   const nameOf = (id: ListLayerId) => names[id] ?? t(DEFAULT_NAME[id]);
+  const isOn = (id: ListLayerId) => (isContextLayer(id) ? visibility[id] : overlayVisible(id));
+  const on = order.filter(isOn).length;
 
+  return (
+    <div class="layer-group" data-testid={`layer-group-wrap-${section}`}>
+      <GroupHeader group={section} count={t('layerGroupCount', { on, total: order.length })} />
+      {!collapsedGroups.value.has(section) && (
+        <ul class="layer-list" data-testid={`layer-list-${section}`}>
+          {order.map((id, index) => {
+            const name = nameOf(id);
+            const context = isContextLayer(id);
+            const visible = isOn(id);
+            const needsTool = !context && overlayNeedsTool(id);
+            const busy = !context && overlayBusy.value.has(id);
+            const failed = !context && overlayFailed.value.has(id);
+            const legend = !context && visible && !failed ? OVERLAY_LEGEND[id] : undefined;
+            return (
+                <li
+                  key={id}
+                  class={`layer-row${dragId === id ? ' dragging' : ''}${overIndex === index && dragId !== id ? ' drop-target' : ''}`}
+                  data-testid={`layer-row-${id}`}
+                  draggable
+                  onDragStart={(e) => {
+                    setDragId(id);
+                    e.dataTransfer?.setData('text/plain', id);
+                    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+                  }}
+                  onDragOver={(e) => {
+                    if (!dragId) return;
+                    e.preventDefault();
+                    setOverIndex(index);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragId) moveLayerInSection(dragId, index);
+                    setDragId(null);
+                    setOverIndex(null);
+                  }}
+                  onDragEnd={() => {
+                    setDragId(null);
+                    setOverIndex(null);
+                  }}
+                >
+                  <button
+                    type="button"
+                    class="layer-grip"
+                    data-testid={`layer-grip-${id}`}
+                    aria-label={t('layerMoveLabel', { name })}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                      e.preventDefault();
+                      moveLayerInSection(id, index + (e.key === 'ArrowUp' ? -1 : 1));
+                      focusGrip(id);
+                    }}
+                  >
+                    ⋮⋮
+                  </button>
+                  {context ? (
+                    <input
+                      type="color"
+                      class="layer-chip"
+                      data-testid={`layer-color-${id}`}
+                      aria-label={t('layerColorLabel', { name })}
+                      value={layerColor(preset, id)}
+                      onInput={(e) => {
+                        activeStylePreset.value = withLayerColor(
+                          activeStylePreset.value,
+                          id,
+                          e.currentTarget.value,
+                        );
+                      }}
+                    />
+                  ) : (
+                    <span
+                      class="layer-chip layer-ramp"
+                      aria-hidden="true"
+                      style={{ background: OVERLAY_SWATCH[id] }}
+                    />
+                  )}
+                  <input
+                    type="text"
+                    class="layer-name"
+                    data-testid={`layer-name-${id}`}
+                    aria-label={t('layerNameLabel', { name: t(DEFAULT_NAME[id]) })}
+                    maxLength={LAYER_NAME_MAX}
+                    placeholder={t(DEFAULT_NAME[id])}
+                    title={t(LAYER_ABOUT[id])}
+                    value={names[id] ?? ''}
+                    onChange={(e) => renameLayer(id, e.currentTarget.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.currentTarget.blur();
+                      if (e.key === 'Escape') {
+                        e.currentTarget.value = names[id] ?? '';
+                        e.currentTarget.blur();
+                      }
+                    }}
+                  />
+                  {model && context && (
+                    <span class="layer-count mono" data-testid={`layer-count-${id}`}>
+                      {featureCount(model, id)}
+                    </span>
+                  )}
+                  {busy && (
+                    <span class="layer-count" data-testid={`layer-busy-${id}`}>
+                      {t('layerWorking')}
+                    </span>
+                  )}
+                  {failed && !busy && (
+                    <button
+                      type="button"
+                      class="layer-count layer-retry"
+                      data-testid={`layer-retry-${id}`}
+                      aria-label={t('layerRetryLabel', { name })}
+                      title={t('layerRetryLabel', { name })}
+                      onClick={() => retryOverlay(id)}
+                    >
+                      <RotateCw size={11} aria-hidden="true" />
+                      <span data-testid={`layer-failed-${id}`}>{t('layerFailed')}</span>
+                    </button>
+                  )}
+                  {needsTool ? (
+                    <button
+                      type="button"
+                      class="layer-eye layer-setup"
+                      data-testid={`layer-toggle-${id}`}
+                      aria-label={t('layerSetUpLabel', { name })}
+                      title={t('layerSetUpLabel', { name })}
+                      onClick={() => toggleOverlay(id)}
+                    >
+                      <SlidersHorizontal size={14} />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      class="layer-eye"
+                      data-testid={`layer-toggle-${id}`}
+                      aria-pressed={visible}
+                      aria-label={t('layerShowLabel', { name })}
+                      title={t('layerShowLabel', { name })}
+                      onClick={() => (context ? toggleLayerVisibility(id) : toggleOverlay(id))}
+                    >
+                      {visible ? <Eye size={14} /> : <EyeOff size={14} />}
+                    </button>
+                  )}
+                  {legend ? (
+                    <span class="layer-note layer-legend" data-testid={`layer-legend-${id}`}>
+                      <span
+                        class="layer-legend-ramp"
+                        aria-hidden="true"
+                        style={{ background: OVERLAY_SWATCH[id as OverlayLayerId] }}
+                      />
+                      {t(legend)}
+                    </span>
+                  ) : (
+                    <span class="layer-note" data-testid={`layer-note-${id}`}>
+                      {t(LAYER_ABOUT[id])}
+                    </span>
+                  )}
+                </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function LayerList() {
   return (
     <div class="layer-list-wrap">
       <p class="field-hint">{t('layersHint')}</p>
-      <ul class="layer-list" data-testid="layer-list">
-        {order.map((id, index) => {
-          const name = nameOf(id);
-          const context = isContextLayer(id);
-          const visible = context ? visibility[id] : overlayVisible(id);
-          const needsTool = !context && overlayNeedsTool(id);
-          const busy = !context && overlayBusy.value.has(id);
-          const failed = !context && overlayFailed.value.has(id);
-          const legend = !context && visible && !failed ? OVERLAY_LEGEND[id] : undefined;
-          return (
-            <li
-              key={id}
-              class={`layer-row${dragId === id ? ' dragging' : ''}${overIndex === index && dragId !== id ? ' drop-target' : ''}`}
-              data-testid={`layer-row-${id}`}
-              draggable
-              onDragStart={(e) => {
-                setDragId(id);
-                e.dataTransfer?.setData('text/plain', id);
-                if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-              }}
-              onDragOver={(e) => {
-                if (!dragId) return;
-                e.preventDefault();
-                setOverIndex(index);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (dragId) moveLayerTo(dragId, index);
-                setDragId(null);
-                setOverIndex(null);
-              }}
-              onDragEnd={() => {
-                setDragId(null);
-                setOverIndex(null);
-              }}
-            >
-              <button
-                type="button"
-                class="layer-grip"
-                data-testid={`layer-grip-${id}`}
-                aria-label={t('layerMoveLabel', { name })}
-                onKeyDown={(e) => {
-                  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-                  e.preventDefault();
-                  moveLayerTo(id, index + (e.key === 'ArrowUp' ? -1 : 1));
-                  focusGrip(id);
-                }}
-              >
-                ⋮⋮
-              </button>
-              {context ? (
-                <input
-                  type="color"
-                  class="layer-chip"
-                  data-testid={`layer-color-${id}`}
-                  aria-label={t('layerColorLabel', { name })}
-                  value={layerColor(preset, id)}
-                  onInput={(e) => {
-                    activeStylePreset.value = withLayerColor(
-                      activeStylePreset.value,
-                      id,
-                      e.currentTarget.value,
-                    );
-                  }}
-                />
-              ) : (
-                <span
-                  class="layer-chip layer-ramp"
-                  aria-hidden="true"
-                  style={{ background: OVERLAY_SWATCH[id] }}
-                />
-              )}
-              <input
-                type="text"
-                class="layer-name"
-                data-testid={`layer-name-${id}`}
-                aria-label={t('layerNameLabel', { name: t(DEFAULT_NAME[id]) })}
-                maxLength={LAYER_NAME_MAX}
-                placeholder={t(DEFAULT_NAME[id])}
-                title={t(LAYER_ABOUT[id])}
-                value={names[id] ?? ''}
-                onChange={(e) => renameLayer(id, e.currentTarget.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') e.currentTarget.blur();
-                  if (e.key === 'Escape') {
-                    e.currentTarget.value = names[id] ?? '';
-                    e.currentTarget.blur();
-                  }
-                }}
-              />
-              {model && context && (
-                <span class="layer-count mono" data-testid={`layer-count-${id}`}>
-                  {featureCount(model, id)}
-                </span>
-              )}
-              {busy && (
-                <span class="layer-count" data-testid={`layer-busy-${id}`}>
-                  {t('layerWorking')}
-                </span>
-              )}
-              {failed && !busy && (
-                <button
-                  type="button"
-                  class="layer-count layer-retry"
-                  data-testid={`layer-retry-${id}`}
-                  aria-label={t('layerRetryLabel', { name })}
-                  title={t('layerRetryLabel', { name })}
-                  onClick={() => retryOverlay(id)}
-                >
-                  <RotateCw size={11} aria-hidden="true" />
-                  <span data-testid={`layer-failed-${id}`}>{t('layerFailed')}</span>
-                </button>
-              )}
-              {needsTool ? (
-                <button
-                  type="button"
-                  class="layer-eye layer-setup"
-                  data-testid={`layer-toggle-${id}`}
-                  aria-label={t('layerSetUpLabel', { name })}
-                  title={t('layerSetUpLabel', { name })}
-                  onClick={() => toggleOverlay(id)}
-                >
-                  <SlidersHorizontal size={14} />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  class="layer-eye"
-                  data-testid={`layer-toggle-${id}`}
-                  aria-pressed={visible}
-                  aria-label={t('layerShowLabel', { name })}
-                  title={t('layerShowLabel', { name })}
-                  onClick={() => (context ? toggleLayerVisibility(id) : toggleOverlay(id))}
-                >
-                  {visible ? <Eye size={14} /> : <EyeOff size={14} />}
-                </button>
-              )}
-              {legend ? (
-                <span class="layer-note layer-legend" data-testid={`layer-legend-${id}`}>
-                  <span
-                    class="layer-legend-ramp"
-                    aria-hidden="true"
-                    style={{ background: OVERLAY_SWATCH[id as OverlayLayerId] }}
-                  />
-                  {t(legend)}
-                </span>
-              ) : (
-                <span class="layer-note" data-testid={`layer-note-${id}`}>
-                  {t(LAYER_ABOUT[id])}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {LAYER_SECTIONS.map((g) => (
+        <SectionGroup key={g} section={g} />
+      ))}
+      <p class="field-hint layer-groups-note">{t('layerGroupTilesNote')}</p>
+      {TILE_GROUPS.map((g) => (
+        <TileGroup key={g} group={g} />
+      ))}
     </div>
   );
 }

@@ -45,6 +45,8 @@ export const BASEMAP_OPTIONS: Array<BasemapOption> = [
 const DIAGRAM_BLANK_STYLE: StyleSpecification = {
   version: 8,
   name: 'Diagram Mode (Blank)',
+  // Fonts for the map-tile labels (v0.9.0), from the same host as the basemap tiles.
+  glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources: {},
   layers: [
     {

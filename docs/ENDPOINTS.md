@@ -45,6 +45,8 @@ Verified on **2026-11-05** using `scripts/verify-endpoints.mjs` and `curl` with 
   - Returns `tilejson: "3.0.0"`
   - Current planet build template: `https://tiles.openfreemap.org/planet/20261101_080013_pt/{z}/{x}/{y}.pbf`
   - Includes standard OpenMapTiles layers (`building`, `transportation`, `water`, `waterway`, `landuse`, `landcover`, `park`, `place`, `poi`, `boundary`).
+  - v0.9.0 tile sub-layers read these attribute values, checked on live tiles (2026-12-04): `transportation.class` (motorway, trunk, primary, secondary, tertiary, minor, service, path, track, rail, transit, ferry, aerialway, …) with `subclass`, `brunnel` (bridge/tunnel) and `ramp`; `water.class` (ocean, river, lake, pond, dock, swimming_pool); `waterway.class` (river, canal, stream, drain, ditch); `landcover.class` (grass, wood, wetland, farmland, sand, ice) and `subclass` (park, garden, recreation_ground); `landuse.class` (railway, cemetery, pitch, playground, stadium); `park.class` (nature_reserve, national_park, protected_area); `boundary.admin_level`; `place`, `transportation_name`, `water_name` with `name` / `name:latin`.
+- **Fonts (`https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf`):** `200 OK`, `application/x-protobuf` for `Noto Sans Regular/0-255.pbf` (2026-12-04). Used for the tile labels on the blank diagram basemap, which otherwise has no glyphs.
 
 ### 2.3 AWS Terrain Tiles (Terrarium)
 - **Important Caveat:** S3 bucket `elevation-tiles-prod` only returns `Access-Control-Allow-Origin: *` on `GET` requests (`Access-Control-Allow-Methods: GET`), not `HEAD` requests. Both MapLibre `raster-dem` and worker `fetch()` use `GET`, so browser CORS works out of the box.

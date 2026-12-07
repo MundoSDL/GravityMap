@@ -1,5 +1,5 @@
 // src/three/ThreeView.tsx
-import { effect } from '@preact/signals';
+import { effect, untracked } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Camera, Compass, Eye, Layers, Sparkles } from 'lucide-preact';
 import * as THREE from 'three';
@@ -9,6 +9,11 @@ import {
   shadowsVisible,
   solarPosition,
   sunAnalysisResult,
+  sunDateIso,
+  sunHoursBands,
+  sunTimeMinutes,
+  windRoseResult,
+  windSeason,
 } from '../data/analysis-loader';
 import {
   hoveredBuilding,
@@ -16,19 +21,35 @@ import {
   selectedBuildingId,
   siteModel,
 } from '../data/site-loader';
-import { contoursVisible } from '../data/terrain-loader';
-import { t, type TranslationKey } from '../i18n/index';
+import { contourInterval, contoursVisible } from '../data/terrain-loader';
+import { currentLocale, t, type TranslationKey } from '../i18n/index';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import { wgs84ToLocalMeters } from '../geo/projection';
 import type { BuildingProps, SiteModel } from '../model/types';
+import {
+  applyExplodeSnapshot,
+  explodeActive,
+  explodeGap,
+  explodeMode,
+  hiddenPlates,
+  plateLabels,
+  plateOrder,
+  reliefFactor,
+  snapshotExplode,
+  stackDiagrams,
+} from '../state/explode';
 import { projectName } from '../state/project';
 import {
   activeViewPreset,
   cameraReadable,
   cameraReader,
   cameraRequest,
+  cameraThumbnail,
   requestPreset,
+  viewsPngExporter,
+  type SavedView,
 } from '../state/views';
+
 import { computeSolarAtmosphere } from '../style/solar-lighting';
 import { activeStylePreset, solarAtmosphereEnabled } from '../style/state';
 import { BuildingHoverTooltip } from '../ui/BuildingInspector';
@@ -38,14 +59,25 @@ import {
   buildTerrainMeshData,
   sampleTerrainElevationAtLocalXY,
   type ExtractedBuildingMeshData,
+  type TerrainMeshData,
 } from './meshes';
 import { presetPose, type CameraPose, type SceneFrame } from './camera-presets';
+import type { LocalRect } from './explode-plates';
+import { buildExplodeStack, type PlateAnchor } from './explode-scene';
 import {
   active3DFacadeMode,
   getOrCreateProceduralTextures,
   setActive3DFacadeMode,
   type FacadeStyleMode,
 } from './textures';
+
+const SEASON_LABEL: Record<string, TranslationKey> = {
+  annual: 'seasonAnnual',
+  DJF: 'seasonDjf',
+  MAM: 'seasonMam',
+  JJA: 'seasonJja',
+  SON: 'seasonSon',
+};
 
 interface PickableBuildingEntry {
   mesh: THREE.Mesh;
@@ -146,6 +178,16 @@ export function ThreeView() {
   );
   const pickableMeshesArrayRef = useRef<THREE.Object3D[]>([]);
   const lastCenteredModelIdRef = useRef<string | null>(null);
+  /** The loaded area's extent in local metres (for the exploded plates). */
+  const terrainRectRef = useRef<LocalRect | null>(null);
+  const terrainDataRef = useRef<TerrainMeshData | null>(null);
+  /** The exploded stack's plates, for the labels beside it. */
+  const anchorsRef = useRef<PlateAnchor[]>([]);
+  const stackBoundsRef = useRef<THREE.Box3 | null>(null);
+  /** The camera before the plates opened, to go back to when they close. */
+  const prePoseRef = useRef<CameraPose | null>(null);
+  const fitKeyRef = useRef('');
+  const labelSvgRef = useRef<SVGSVGElement | null>(null);
 
   const [isExportingPng, setIsExportingPng] = useState<2 | 4 | null>(null);
   const [buildingStats, setBuildingStats] = useState<{
@@ -232,8 +274,265 @@ export function ThreeView() {
     const frame = sceneFrameRef.current;
     if (!req || req.n === appliedRequestRef.current || !frame || !controlsRef.current) return;
     appliedRequestRef.current = req.n;
+    if (req.kind === 'preset' && explodeActive.peek() && stackBoundsRef.current) {
+      // A preset while the plates are open: its direction, framed on the stack.
+      applyCameraPose(presetPose(req.preset, frame));
+      fitStack();
+      return;
+    }
     applyCameraPose(req.kind === 'preset' ? presetPose(req.preset, frame) : req.view.pose);
   }
+
+  /**
+   * Frames the exploded stack: centres it in the free space right of the labels and zooms so
+   * every plate fits, keeping the camera's direction.
+   */
+  function fitStack(): void {
+    const cam = cameraRef.current;
+    const controls = controlsRef.current;
+    const container = containerRef.current;
+    const box = stackBoundsRef.current;
+    if (!cam || !controls || !container || !box) return;
+    const W = Math.max(320, container.clientWidth || 800);
+    const H = Math.max(240, container.clientHeight || 600);
+    const labelPx = plateLabels.peek() ? 190 : 32;
+    const pad = 28;
+    // Room for the buttons along the top and the hint at the bottom.
+    const topPx = 72;
+    const bottomPx = 56;
+    const availW = Math.max(120, W - labelPx - pad);
+    const availH = Math.max(120, H - topPx - bottomPx);
+
+    cam.updateMatrixWorld();
+    const inv = cam.matrixWorldInverse;
+    const corners: THREE.Vector3[] = [];
+    for (const x of [box.min.x, box.max.x])
+      for (const y of [box.min.y, box.max.y])
+        for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z));
+    const view = corners.map((c) => c.clone().applyMatrix4(inv));
+    const xs = view.map((v) => v.x);
+    const ys = view.map((v) => v.y);
+    const extX = Math.max(1, Math.max(...xs) - Math.min(...xs));
+    const extY = Math.max(1, Math.max(...ys) - Math.min(...ys));
+    const midX = (Math.max(...xs) + Math.min(...xs)) / 2;
+    const midY = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+
+    // World units per pixel that make the stack fit the free space.
+    const perPx = Math.max(extX / availW, extY / availH);
+    // Put the stack's middle at the middle of the free space, not of the whole view.
+    const shiftPx = (labelPx - pad) / 2;
+    const shiftUpPx = (bottomPx - topPx) / 2;
+    const move = right
+      .clone()
+      .multiplyScalar(midX - shiftPx * perPx)
+      .add(up.clone().multiplyScalar(midY - shiftUpPx * perPx));
+    cam.position.add(move);
+    controls.target.add(move);
+
+    if (cam instanceof THREE.OrthographicCamera) {
+      cam.zoom = (2 * orthoHalfHeightRef.current) / H / perPx;
+      cam.updateProjectionMatrix();
+    } else {
+      // At the target's distance one pixel covers 2·d·tan(fov/2)/H.
+      const tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+      const want = (perPx * H) / (2 * tan);
+      const offset = cam.position.clone().sub(controls.target);
+      // The stack is deep: step back a little more than the flat estimate.
+      offset.setLength(Math.max(20, want * 1.15));
+      cam.position.copy(controls.target).add(offset);
+    }
+    controls.update();
+  }
+
+  /** Keeps the plate labels beside the stack: each one led to its plate's left corner. */
+  function updatePlateLabels(): void {
+    const svg = labelSvgRef.current;
+    const cam = cameraRef.current;
+    const world = worldGroupRef.current;
+    const container = containerRef.current;
+    if (!svg || !cam || !world || !container) return;
+    const anchors = anchorsRef.current;
+    const groups = svg.children;
+    if (anchors.length === 0 || !explodeActive.peek() || !plateLabels.peek()) {
+      if (svg.style.display !== 'none') svg.style.display = 'none';
+      return;
+    }
+    svg.style.display = '';
+    const W = container.clientWidth || 800;
+    const H = container.clientHeight || 600;
+    const v = new THREE.Vector3();
+    anchors.forEach((a, i) => {
+      const g = groups[i] as SVGGElement | undefined;
+      if (!g) return;
+      let best: [number, number] | null = null;
+      for (const c of a.corners) {
+        v.set(c[0], c[1], c[2]);
+        world.localToWorld(v);
+        v.project(cam);
+        const px = ((v.x + 1) / 2) * W;
+        const py = ((1 - v.y) / 2) * H;
+        if (!best || px < best[0]) best = [px, py];
+      }
+      if (!best) return;
+      const [cx, cy] = best;
+      g.setAttribute('transform', `translate(0 ${cy.toFixed(1)})`);
+      const line = g.querySelector('line');
+      line?.setAttribute('x2', Math.max(100, cx).toFixed(1));
+    });
+  }
+
+  /** Rebuilds the label overlay's elements for the current plates. */
+  function renderPlateLabelElements(dark: boolean): void {
+    const svg = labelSvgRef.current;
+    if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const fg = dark ? '#f4f4f5' : '#1e1e1e';
+    const muted = dark ? '#a1a1aa' : '#5e5e5e';
+    for (const a of anchorsRef.current) {
+      const g = document.createElementNS(ns, 'g');
+      g.setAttribute('data-testid', `plate-label-${a.number}`);
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', '36');
+      line.setAttribute('x2', '100');
+      line.setAttribute('y1', '0');
+      line.setAttribute('y2', '0');
+      line.setAttribute('stroke', fg);
+      line.setAttribute('stroke-width', '0.8');
+      const num = document.createElementNS(ns, 'text');
+      num.setAttribute('x', '36');
+      num.setAttribute('y', '-8');
+      num.setAttribute('class', 'plate-label-name');
+      num.setAttribute('fill', fg);
+      num.textContent = String(a.number).padStart(2, '0');
+      const name = document.createElementNS(ns, 'text');
+      name.setAttribute('x', '58');
+      name.setAttribute('y', '-8');
+      name.setAttribute('class', 'plate-label-name');
+      name.setAttribute('fill', fg);
+      name.textContent = a.name;
+      const sub = document.createElementNS(ns, 'text');
+      sub.setAttribute('x', '58');
+      sub.setAttribute('y', '16');
+      sub.setAttribute('class', 'plate-label-sub');
+      sub.setAttribute('fill', muted);
+      sub.textContent = a.sub;
+      g.append(line, num, name, sub);
+      svg.appendChild(g);
+    }
+  }
+
+  /**
+   * Shows the Explode tab's plates in place of the model, or puts the model back.
+   * `track` reads the signals so an effect re-runs when they change; the model rebuild calls it
+   * with `track = false` so it does not subscribe to them.
+   */
+  function syncExplode(track: boolean): void {
+    const worldGroup = worldGroupRef.current;
+    const read = <T,>(sig: { value: T; peek(): T }): T => (track ? sig.value : sig.peek());
+    const model = read(siteModel);
+    const active = read(explodeActive);
+    const mode = read(explodeMode);
+    const gap = read(explodeGap);
+    const order = read(plateOrder);
+    const hidden = read(hiddenPlates);
+    const relief = read(reliefFactor);
+    const stack = read(stackDiagrams);
+    const labels = read(plateLabels);
+    const bands = read(sunHoursBands);
+    const analysis = read(sunAnalysisResult);
+    const wind = read(windRoseResult);
+    const dateIso = read(sunDateIso);
+    const minutes = read(sunTimeMinutes);
+    const season = read(windSeason);
+    const interval = read(contourInterval);
+    const preset = read(activeStylePreset);
+    const locale = read(currentLocale);
+    if (!worldGroup) return;
+
+    const old = worldGroup.getObjectByName('explode-stack');
+    if (old) {
+      worldGroup.remove(old);
+      disposeObject3D(old);
+    }
+    const loaded = terrainRectRef.current;
+    if (!active || !model || !loaded) {
+      for (const child of worldGroup.children) child.visible = true;
+      anchorsRef.current = [];
+      stackBoundsRef.current = null;
+      renderPlateLabelElements(false);
+      if (prePoseRef.current) {
+        const pose = prePoseRef.current;
+        prePoseRef.current = null;
+        fitKeyRef.current = '';
+        applyCameraPose(pose);
+      }
+      return;
+    }
+
+    for (const child of worldGroup.children) child.visible = false;
+    const date = new Date(`${dateIso}T12:00:00Z`);
+    const dateLabel = Number.isNaN(date.getTime())
+      ? dateIso
+      : date.toLocaleDateString(locale === 'en' ? 'en-GB' : locale, {
+          day: 'numeric',
+          month: 'short',
+          timeZone: 'UTC',
+        });
+    const hh = String(Math.floor(minutes / 60)).padStart(2, '0');
+    const mm = String(Math.round(minutes % 60)).padStart(2, '0');
+    const built = buildExplodeStack({
+      model,
+      loaded,
+      terrain: terrainDataRef.current,
+      mode,
+      gap,
+      order,
+      hidden,
+      relief,
+      stack,
+      dark: Boolean(preset.isDark),
+      bands,
+      shadows: analysis?.shadows ?? null,
+      wind,
+      dateLabel,
+      timeLabel: `${hh}:${mm}`,
+      windSeasonLabel: t(SEASON_LABEL[season] ?? 'seasonAnnual'),
+      contourInterval: interval,
+    });
+    worldGroup.add(built.group);
+    anchorsRef.current = built.anchors;
+    renderPlateLabelElements(Boolean(preset.isDark));
+
+    // The stack's bounds in world space, for framing.
+    const box = new THREE.Box3();
+    const { rect } = built;
+    for (const [x, y, z] of [
+      [rect.minX, rect.minY, -2],
+      [rect.maxX, rect.maxY, Math.max(built.top + 2, built.ceiling)],
+    ] as const) {
+      box.expandByPoint(worldGroup.localToWorld(new THREE.Vector3(x, y, z)));
+    }
+    stackBoundsRef.current = box;
+
+    if (!prePoseRef.current) prePoseRef.current = readCameraPose();
+    // Re-frame only when the stack's shape changes, not for a new colour or language.
+    const key = JSON.stringify([model.id, mode, gap, order, [...hidden], relief, stack, labels]);
+    if (key !== fitKeyRef.current) {
+      fitKeyRef.current = key;
+      fitStack();
+    }
+  }
+
+  useEffect(
+    () =>
+      effect(() => {
+        syncExplode(true);
+      }),
+    [],
+  );
 
   useEffect(
     () =>
@@ -272,6 +571,8 @@ export function ThreeView() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(width, height);
       renderer.shadowMap.enabled = true;
+      // The Explode tab cuts each plate's content to the plate square.
+      renderer.localClippingEnabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
@@ -338,7 +639,7 @@ export function ThreeView() {
     };
 
     const handlePointerMove = (e: MouseEvent) => {
-      if (pickableMeshesArrayRef.current.length === 0) {
+      if (pickableMeshesArrayRef.current.length === 0 || explodeActive.peek()) {
         hoveredBuilding.value = null;
         return;
       }
@@ -368,7 +669,7 @@ export function ThreeView() {
     };
 
     const handlePointerUp = (e: MouseEvent) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || explodeActive.peek()) return;
       const moveDist = Math.hypot(
         e.clientX - pointerDownPos.x,
         e.clientY - pointerDownPos.y,
@@ -421,14 +722,19 @@ export function ThreeView() {
       animFrameId = window.requestAnimationFrame(animate);
       controls.update();
       renderer.render(scene, cameraRef.current ?? camera);
+      updatePlateLabels();
     };
     animate();
 
     cameraReader.current = readCameraPose;
+    cameraThumbnail.current = () => takeThumbnail(renderer, scene);
+    viewsPngExporter.current = (views) => exportViewsAsPng(views);
     cameraReadable.value = true;
 
     return () => {
       cameraReader.current = null;
+      cameraThumbnail.current = null;
+      viewsPngExporter.current = null;
       cameraReadable.value = false;
       window.cancelAnimationFrame(animFrameId);
       window.removeEventListener('resize', handleResize);
@@ -703,6 +1009,9 @@ export function ThreeView() {
         worldGroup.add(buildingsGroup);
       }
 
+      terrainRectRef.current = terrainData.localBounds;
+      terrainDataRef.current = terrainData;
+
       const reliefM = Math.max(
         0,
         Math.round((terrainData.maxZ_m - terrainData.minZ_m) * 10) / 10,
@@ -745,6 +1054,9 @@ export function ThreeView() {
           sunLightRef.current.shadow.camera.updateProjectionMatrix();
         }
       }
+
+      // Lift the new groups apart again if the Explode tab has them exploded.
+      untracked(() => syncExplode(false));
     });
 
     return () => {
@@ -863,6 +1175,85 @@ export function ThreeView() {
     };
   }, []);
 
+  /** A small JPEG of the view as it is drawn now, for a saved view's tile. */
+  function takeThumbnail(renderer: THREE.WebGLRenderer, scene: THREE.Scene): string | null {
+    const cam = cameraRef.current;
+    if (!cam) return null;
+    try {
+      renderer.render(scene, cam);
+      const src = renderer.domElement;
+      const out = document.createElement('canvas');
+      out.width = 192;
+      out.height = 120;
+      const ctx = out.getContext('2d');
+      if (!ctx || src.width === 0 || src.height === 0) return null;
+      // Cover: crop the middle of the view to the tile's shape.
+      const scale = Math.max(out.width / src.width, out.height / src.height);
+      const w = out.width / scale;
+      const h = out.height / scale;
+      ctx.drawImage(src, (src.width - w) / 2, (src.height - h) / 2, w, h, 0, 0, out.width, out.height);
+      return out.toDataURL('image/jpeg', 0.72);
+    } catch {
+      return null;
+    }
+  }
+
+  /** Renders each saved view at twice the screen size and downloads it as a PNG. */
+  async function exportViewsAsPng(views: SavedView[]): Promise<number> {
+    const renderer = rendererRef.current;
+    const scene = sceneRef.current;
+    const container = containerRef.current;
+    if (!renderer || !scene || !container || views.length === 0) return 0;
+    const before = readCameraPose();
+    const beforeExplode = snapshotExplode();
+    const wasActive = explodeActive.peek();
+    const beforePrePose = prePoseRef.current;
+    const slug =
+      (projectName.value || 'site-model')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'gravitymap';
+    const baseW = Math.max(640, container.clientWidth || 1280);
+    const baseH = Math.max(480, container.clientHeight || 800);
+    const prevRatio = renderer.getPixelRatio();
+    let done = 0;
+    try {
+      for (const [i, v] of views.entries()) {
+        if (v.explode) applyExplodeSnapshot(v.explode);
+        explodeActive.value = Boolean(v.explode);
+        applyCameraPose(v.pose);
+        renderer.setPixelRatio(2);
+        renderer.setSize(baseW, baseH, false);
+        setCameraAspect(baseW / baseH);
+        const cam = cameraRef.current;
+        if (!cam) continue;
+        renderer.render(scene, cam);
+        const url = renderer.domElement.toDataURL('image/png');
+        const name = (v.name || `view-${i + 1}`)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+        const link = document.createElement('a');
+        link.download = `${slug}-${String(i + 1).padStart(2, '0')}-${name || 'view'}.png`;
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        done += 1;
+        // Give the browser a moment between downloads.
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    } finally {
+      renderer.setPixelRatio(prevRatio);
+      renderer.setSize(baseW, baseH);
+      applyExplodeSnapshot(beforeExplode);
+      explodeActive.value = wasActive;
+      prePoseRef.current = beforePrePose;
+      if (before) applyCameraPose(before);
+    }
+    return done;
+  }
+
   /**
    * Renders the Three.js scene at `2×` or `4×` resolution and triggers a PNG download
    * (`OPENSITE_BUILD_PLAN.md` §6.10).
@@ -912,6 +1303,9 @@ export function ThreeView() {
 
   const handleResetCamera = () => requestPreset('free');
 
+  /** The Explode tab's plates are showing in place of the model. */
+  const exploded = explodeActive.value && model !== null;
+
   const activeAlt =
     solPos?.altitude_deg ?? sunAnalysis?.altitude_deg ?? 52;
   const activeBearing =
@@ -939,6 +1333,20 @@ export function ThreeView() {
         }}
       />
 
+      {/* Explode tab: each plate's number, name and data line, led to its left corner. */}
+      <svg
+        ref={labelSvgRef}
+        class="plate-labels"
+        data-testid="plate-labels"
+        aria-hidden="true"
+        style={{ display: 'none' }}
+      />
+      {exploded && explodeMode.value === 'stack' && stackDiagrams.value.length === 0 && (
+        <div class="explode-empty-hint" data-testid="stack-empty-hint">
+          {t('stackEmptyHint')}
+        </div>
+      )}
+
       {/* Top HUD row: one wrapping flex row so the left and right groups never
           overlap in narrow viewports (QA A1) — they wrap onto a second line instead. */}
       <div
@@ -961,6 +1369,7 @@ export function ThreeView() {
         <div
           data-testid="three-material-hud"
           style={{
+            visibility: exploded ? 'hidden' : 'visible',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
@@ -1065,6 +1474,7 @@ export function ThreeView() {
           <div
             data-testid="three-solar-pill"
             class="mono"
+            hidden={exploded}
             style={{
               padding: '5px 10px',
               borderRadius: '9999px',
@@ -1153,9 +1563,16 @@ export function ThreeView() {
         </div>
       </div>
 
+      {exploded && (
+        <div class="explode-controls-hint" data-testid="explode-controls-hint">
+          {t('explodeControlsHint')}
+        </div>
+      )}
+
       {/* Bottom-Left HUD: 3D Massing & Terrain Summary */}
       <div
         data-testid="three-stats-hud"
+        hidden={exploded}
         style={{
           position: 'absolute',
           bottom: '14px',

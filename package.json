@@ -1,7 +1,7 @@
 {
   "name": "gravitymap",
   "private": true,
-  "version": "0.11.0",
+  "version": "0.13.0",
   "description": "Free, open-source browser-based architectural site analysis and CAD/3D export tool",
   "license": "MIT",
   "type": "module",
@@ -33,6 +33,7 @@
     "d3-contour": "4.0.3",
     "earcut": "3.2.4",
     "fflate": "0.8.3",
+    "geotiff": "3.0.5",
     "idb-keyval": "6.3.0",
     "jspdf": "4.2.1",
     "lucide-preact": "1.69.0",

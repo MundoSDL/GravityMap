@@ -209,6 +209,9 @@ const FROM_BASE = new Set<TileLayerId>([
 export function tileOverlaySources(overlays: readonly ExportOverlay[]): SourceId[] {
   const out = new Set<SourceId>();
   for (const o of overlays) {
+    // Satellite layers (v0.13.0) credit their own datasets.
+    if (o.id === 'land-cover') out.add('esa-worldcover');
+    if (o.id === 'ndvi') out.add('sentinel2-l2a');
     if (!o.id.startsWith('tile-')) continue;
     const id = o.id.slice('tile-'.length);
     if (!isTileLayerId(id)) continue;

@@ -431,6 +431,17 @@ export function serializeSiteToSvgString(
     svgLines.push(
       `  <g id="overlay-${escapeXml(overlay.id)}" inkscape:groupmode="layer" inkscape:label="${escapeXml(overlay.label)}" data-legend="${escapeXml(overlay.legend)}" ${activeClipAttr}>`,
     );
+    // Rasters (v0.13.0): the image stretched over the box its corners span on the sheet.
+    if (overlay.image) {
+      const pts = overlay.image.corners.map(([lon, lat]) => projectLonLat(lon, lat));
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      const x = Math.min(...xs);
+      const y = Math.min(...ys);
+      svgLines.push(
+        `    <image x="${fmtMm(x)}" y="${fmtMm(y)}" width="${fmtMm(Math.max(...xs) - x)}" height="${fmtMm(Math.max(...ys) - y)}" preserveAspectRatio="none" opacity="${overlay.image.opacity}" style="image-rendering:pixelated" href="${escapeXml(overlay.image.url)}" />`,
+      );
+    }
     const dash = overlay.dashed ? ` stroke-dasharray="1.2 0.8"` : '';
     for (const feature of overlay.features) {
       const { d, isClosed } = geometryToSvgPathD(feature.geometry, ctx, {

@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.13.0 — Satellite layers: land cover and vegetation
+
+- A new **Satellite & land cover** group in the layer list:
+  - **Land cover:** what covers the ground in 10 m cells (trees, shrubs, grass, crops, built-up land, bare ground, water, wetland and more), from ESA WorldCover 2021. Its key lists the share of each class in the area shown.
+  - **Vegetation (NDVI):** how green the ground is, from the newest Sentinel-2 scene of the last year that is clear over the site. Clouds, cloud shadow and snow are left blank. Its key gives the date of the scene, the mean NDVI and the share of healthy vegetation (NDVI 0.4 and above).
+- Both are read in the data worker the first time their row is switched on, fetching only the part of each satellite file that covers the site and its context, then kept for the site.
+- The map credits ESA WorldCover and Copernicus Sentinel data while a layer is on, and so do SVG, PDF and PNG exports, which include the layers as images. DXF has no raster layer, so it leaves them out.
+- New outside services, listed in the privacy policy: Earth Search (Element 84) to find Sentinel-2 scenes, the Sentinel-2 files on AWS, and Microsoft Planetary Computer for land cover. Planetary Computer gives a free, anonymous access token for each session: no account and no key.
+- **Not added yet:** flood hazard, population and tree canopy height. Their licences are open, but their servers don't let a browser read the files (no CORS). They can come later through the optional CORS proxy, or from a copy that allows it.
+- This was planned as v0.12.0 and renumbered, because v0.12.0 is the Explode tab.
+
 ## v0.11.0 — Buildings in depth
 
 - A new **Buildings** group in the layer list holds the buildings (figure-ground) and four building diagrams:

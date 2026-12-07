@@ -1,4 +1,5 @@
 // src/workers/data.worker.ts
+import { loadLandCover, loadNdvi } from './rasters';
 import * as Comlink from 'comlink';
 import { PMTiles } from 'pmtiles';
 import {
@@ -520,10 +521,14 @@ export async function loadPlacesAround(
   return { features: clipAndDedupePlaces(features, bbox), failed };
 }
 
+export { loadLandCover, loadNdvi };
+
 export const workerApi = {
   loadSiteData,
   loadStreetsAround,
   loadPlacesAround,
+  loadLandCover,
+  loadNdvi,
   cancelJob,
 };
 

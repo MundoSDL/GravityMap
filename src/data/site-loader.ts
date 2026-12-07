@@ -135,6 +135,24 @@ export async function loadPlacesAround(
   return (await loadDirectModule()).loadPlacesAround(bbox);
 }
 
+/** v0.13.0: ESA WorldCover land cover for a WGS84 box, via the data worker. */
+export async function loadLandCover(
+  bbox: [number, number, number, number],
+): ReturnType<DataWorkerModule['loadLandCover']> {
+  const remote = getOrCreateWorker();
+  if (remote) return remote.loadLandCover(bbox);
+  return (await loadDirectModule()).loadLandCover(bbox);
+}
+
+/** v0.13.0: NDVI from the newest clear Sentinel-2 scene for a WGS84 box, via the data worker. */
+export async function loadNdvi(
+  bbox: [number, number, number, number],
+): ReturnType<DataWorkerModule['loadNdvi']> {
+  const remote = getOrCreateWorker();
+  if (remote) return remote.loadNdvi(bbox);
+  return (await loadDirectModule()).loadNdvi(bbox);
+}
+
 /** Overture streets within `radius_m` of a point (Phase 10 walkshed), via the data worker. */
 export async function loadStreetsAround(
   lon: number,

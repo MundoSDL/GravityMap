@@ -4,7 +4,12 @@
 // in the site-tools worker the first time their layer is switched on, then kept per site (and
 // per date for facade sunlight). Overlays that need a choice first (a second time for the shadow
 // comparison, a walk for the walkshed) open their tool instead.
-import { buildingDiagram, DIAGRAM_OF_LAYER, toggleBuildingDiagram } from '../state/building-diagram';
+import {
+  buildingDiagram,
+  DIAGRAM_OF_LAYER,
+  toggleBuildingDiagram,
+  type BuildingDiagramLayerId,
+} from '../state/building-diagram';
 import { computed, effect, signal, type Signal } from '@preact/signals';
 import { windPetals } from '../analysis/map-overlays';
 import { localMetersToWgs84, wgs84ToLocalMeters } from '../geo/projection';
@@ -26,7 +31,8 @@ import {
   windRoseResult,
   toggleWindMapOverlay,
 } from './analysis-loader';
-import { siteModel } from './site-loader';
+import { loadLandCover, loadNdvi, siteModel } from './site-loader';
+import { rasterArea, rasterToDataUrl } from './raster-image';
 import {
   contoursVisible,
   hillshadeVisible,
@@ -50,6 +56,14 @@ export const compareShadowsMapVisible = signal(true);
 export const walkshedMapVisible = signal(true);
 
 export const noiseMapData = signal<CellCollection | null>(null);
+
+/** Satellite layers (v0.13.0); each result carries its image as a PNG data URL. */
+export const landCoverVisible = signal(false);
+export const ndviVisible = signal(false);
+export type LandCoverData = Awaited<ReturnType<typeof loadLandCover>> & { url: string };
+export type NdviData = Awaited<ReturnType<typeof loadNdvi>> & { url: string };
+export const landCoverData = signal<LandCoverData | null>(null);
+export const ndviData = signal<NdviData | null>(null);
 export const skyViewMapData = signal<CellCollection | null>(null);
 export const facadeSunData = signal<WallCollection | null>(null);
 
@@ -183,6 +197,23 @@ keepFresh(
   async (input) => (await tools()).facadeSunMap(input, sunDateIso.value),
 );
 
+// Satellite layers (v0.13.0): read in the data worker the first time their row is on, then kept
+// for the site. Keyed on the site alone: buildings and heights don't change them.
+const siteOnlyKey = () => siteId.value;
+
+keepFresh('land-cover', landCoverVisible, landCoverData, siteOnlyKey, async () => {
+  const m = siteModel.peek();
+  if (!m) throw new Error('No site');
+  const result = await loadLandCover(rasterArea(m));
+  return { ...result, url: rasterToDataUrl(result.image) };
+});
+keepFresh('ndvi', ndviVisible, ndviData, siteOnlyKey, async () => {
+  const m = siteModel.peek();
+  if (!m) throw new Error('No site');
+  const result = await loadNdvi(rasterArea(m));
+  return { ...result, url: rasterToDataUrl(result.image) };
+});
+
 // The site's shape alone, so the petals aren't rebuilt when only analysis results change.
 const siteBoundary = computed(() => siteModel.value?.boundary ?? null);
 const siteOrigin = computed(() => siteModel.value?.origin ?? null);
@@ -287,8 +318,12 @@ export function overlayVisible(id: OverlayLayerId): boolean {
       return skyViewMapVisible.value;
     case 'facade-sun':
       return facadeSunVisible.value;
+    case 'land-cover':
+      return landCoverVisible.value;
+    case 'ndvi':
+      return ndviVisible.value;
     default:
-      return buildingDiagram.value === DIAGRAM_OF_LAYER[id];
+      return buildingDiagram.value === DIAGRAM_OF_LAYER[id as BuildingDiagramLayerId];
   }
 }
 
@@ -337,7 +372,13 @@ export function toggleOverlay(id: OverlayLayerId): void {
     case 'facade-sun':
       facadeSunVisible.value = !facadeSunVisible.value;
       return;
+    case 'land-cover':
+      landCoverVisible.value = !landCoverVisible.value;
+      return;
+    case 'ndvi':
+      ndviVisible.value = !ndviVisible.value;
+      return;
     default:
-      toggleBuildingDiagram(DIAGRAM_OF_LAYER[id]);
+      toggleBuildingDiagram(DIAGRAM_OF_LAYER[id as BuildingDiagramLayerId]);
   }
 }

@@ -20,7 +20,9 @@ export type DataSourceId =
   | 'eox-s2'
   | 'esri-world'
   | 'rlp-dop20'
-  | 'dls-jordan-import';
+  | 'dls-jordan-import'
+  | 'esa-worldcover'
+  | 'sentinel2-l2a';
 
 export interface DataSource {
   id: DataSourceId | string;
@@ -37,6 +39,29 @@ export interface DataSource {
 }
 
 export const DATA_SOURCES: Record<string, DataSource> = {
+  'esa-worldcover': {
+    id: 'esa-worldcover',
+    name: 'ESA WorldCover 2021 (10 m land cover)',
+    provider: 'European Space Agency; served by Microsoft Planetary Computer',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    attribution: '© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium',
+    url: 'https://esa-worldcover.org',
+    commercialUse: true,
+    commercialUseAllowed: true,
+    notes: 'Read from Planetary Computer with its free anonymous access token (no account or key).',
+  },
+  'sentinel2-l2a': {
+    id: 'sentinel2-l2a',
+    name: 'Copernicus Sentinel-2 Level-2A (NDVI)',
+    provider: 'European Union / ESA Copernicus; Earth Search by Element 84; AWS Open Data',
+    license: 'Copernicus Sentinel data terms (free, full and open)',
+    licenseUrl: 'https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice',
+    attribution: 'Contains modified Copernicus Sentinel data (Sentinel-2 L2A via Earth Search)',
+    url: 'https://registry.opendata.aws/sentinel-2-l2a-cogs/',
+    commercialUse: true,
+    commercialUseAllowed: true,
+  },
   'openfreemap': {
     id: 'openfreemap',
     name: 'OpenFreeMap Basemap & Vector Tiles',
@@ -321,3 +346,12 @@ export const OPENFREEMAP_MAP_ATTRIBUTION =
 /** Map credit for the facilities, businesses and utilities layers (v0.10.0). */
 export const OVERTURE_PLACES_MAP_ATTRIBUTION =
   '<a href="https://docs.overturemaps.org/attribution" target="_blank" rel="noopener">© Overture Maps Foundation</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+
+/** Map credit for the land cover layer (v0.13.0). */
+export const WORLDCOVER_MAP_ATTRIBUTION =
+  '<a href="https://esa-worldcover.org" target="_blank" rel="noopener">© ESA WorldCover project 2021</a>';
+
+/** Map credit for the vegetation layer (v0.13.0), with the year of the scene. */
+export function sentinelMapAttribution(year: string): string {
+  return `<a href="https://sentinels.copernicus.eu" target="_blank" rel="noopener">Contains modified Copernicus Sentinel data ${year}</a>`;
+}

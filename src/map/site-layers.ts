@@ -30,6 +30,8 @@ import {
 } from '../style/state';
 import type { AttributeColorRule, LayerStyle } from '../style/types';
 import { is3DBasemapStyle } from './basemaps';
+import { BUILDING_DIAGRAMS, buildingDiagramColorExpr } from '../analysis/building-diagrams';
+import { buildingDiagram, buildingDiagramLayerIds } from '../state/building-diagram';
 import { DEFAULT_LAYER_ORDER, layerOrder, mapZOrder } from '../state/layers';
 
 export const DIAGRAM_BG_LAYER_ID = 'gravitymap-layer-diagram-bg';
@@ -307,6 +309,7 @@ export function syncSiteModelLayers(
   const is3D = is3DBasemapStyle(currentBasemap);
   const currentSolarPos = solarPosition.value;
   const currentSunAnalysis = sunAnalysisResult.value;
+  const diagram = buildingDiagram.value;
 
   if (!isMapStyleReady(map)) return;
 
@@ -868,6 +871,20 @@ export function syncSiteModelLayers(
       beforeLayer,
     );
 
+    const diagram3DColor = (
+      fallback: maplibregl.DataDrivenPropertyValueSpecification<string>,
+    ): maplibregl.DataDrivenPropertyValueSpecification<string> =>
+      diagram
+        ? ([
+            'case',
+            ['==', ['get', 'id'], activeSelectedId],
+            '#3b82f6',
+            buildingDiagramColorExpr(diagram),
+          ] as unknown as maplibregl.DataDrivenPropertyValueSpecification<string>)
+        : fallback;
+    const building3DColorExpr = diagram3DColor(buildingFillColorExpr);
+    const part3DColorExpr = diagram3DColor(partFillColorExpr);
+
     // 3D Extruded Buildings for Liberty 3D mode (Issue A fix)
     const extrusionHeightExpr: maplibregl.DataDrivenPropertyValueSpecification<number> =
       ['coalesce', ['to-number', ['get', 'height_m']], 9];
@@ -890,7 +907,7 @@ export function syncSiteModelLayers(
               : 'none',
         },
         paint: {
-          'fill-extrusion-color': partFillColorExpr,
+          'fill-extrusion-color': part3DColorExpr,
           'fill-extrusion-height': extrusionHeightExpr,
           'fill-extrusion-base': extrusionBaseExpr,
           'fill-extrusion-opacity': 0.92,
@@ -910,7 +927,7 @@ export function syncSiteModelLayers(
             hasModel && is3D && visibility.building ? 'visible' : 'none',
         },
         paint: {
-          'fill-extrusion-color': buildingFillColorExpr,
+          'fill-extrusion-color': building3DColorExpr,
           'fill-extrusion-height': extrusionHeightExpr,
           'fill-extrusion-base': extrusionBaseExpr,
           'fill-extrusion-opacity': 0.92,
@@ -918,6 +935,42 @@ export function syncSiteModelLayers(
       },
       beforeLayer,
     );
+
+    // Building diagrams (v0.11.0): a flat fill and outline per diagram in 2D. In 3D the massing
+    // itself takes the diagram's colours, so the flat fill only shows when the massing is off.
+    for (const d of BUILDING_DIAGRAMS) {
+      const [fillId, lineId] = buildingDiagramLayerIds(d);
+      const expr = [
+        'case',
+        ['==', ['get', 'id'], activeSelectedId],
+        '#3b82f6',
+        buildingDiagramColorExpr(d),
+      ] as unknown as maplibregl.DataDrivenPropertyValueSpecification<string>;
+      ensureLayer(
+        map,
+        {
+          id: fillId,
+          type: 'fill',
+          source: getSourceId('building'),
+          paint: { 'fill-color': expr, 'fill-opacity': 0.95 },
+        },
+        beforeLayer,
+      );
+      ensureLayer(
+        map,
+        {
+          id: lineId,
+          type: 'line',
+          source: getSourceId('building'),
+          paint: { 'line-color': buildingStrokeHex, 'line-width': Math.max(0.4, buildingLineWidth * 0.6) },
+        },
+        beforeLayer,
+      );
+      if (map.getLayer(fillId)) map.setPaintProperty(fillId, 'fill-color', expr);
+      const on = hasModel && diagram === d && !(is3D && visibility.building);
+      setLayerVisibility(map, fillId, on);
+      setLayerVisibility(map, lineId, on);
+    }
 
     // Update dynamic properties on existing building layers
     if (map.getLayer(BUILDING_FILL_LAYER_ID)) {
@@ -972,7 +1025,7 @@ export function syncSiteModelLayers(
       map.setPaintProperty(
         BUILDING_3D_LAYER_ID,
         'fill-extrusion-color',
-        buildingFillColorExpr,
+        building3DColorExpr,
       );
       map.setPaintProperty(
         BUILDING_3D_LAYER_ID,
@@ -989,7 +1042,7 @@ export function syncSiteModelLayers(
       map.setPaintProperty(
         BUILDING_PART_3D_LAYER_ID,
         'fill-extrusion-color',
-        partFillColorExpr,
+        part3DColorExpr,
       );
       map.setPaintProperty(
         BUILDING_PART_3D_LAYER_ID,

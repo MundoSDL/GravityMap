@@ -2,6 +2,7 @@
 // Clicking a facility, business or utility dot (v0.10.0) shows its name and category.
 import * as maplibregl from 'maplibre-gl';
 import { t, type TranslationKey } from '../i18n/index';
+import { sectionDrawing } from '../state/sections';
 import { tileNames } from '../state/tile-layers';
 import { TILE_LAYERS, isTileLayerId, tileMapLayerIds, type TileLayerId } from './tile-layers';
 
@@ -46,6 +47,7 @@ export function attachPlaceInteractions(map: maplibregl.Map): () => void {
   };
 
   const onClick = (e: maplibregl.MapMouseEvent) => {
+    if (sectionDrawing.peek()) return;
     const hit = featureAt(e.point);
     if (!hit) return;
     const p = (hit.properties ?? {}) as Record<string, unknown>;

@@ -19,6 +19,7 @@ import { tileLooks, tileOrder } from '../state/tile-layers';
 import { syncPlacesSource, syncTileLayers } from './tile-layers';
 import { ensurePlaceIcons } from './place-icons';
 import { attachPlaceInteractions } from './place-interactions';
+import { attachSectionLayers } from './section-layers';
 import { placesData, watchPlaces } from '../data/places-loader';
 import { setActiveMap } from './active-map';
 import {
@@ -1056,6 +1057,7 @@ export function MapView() {
 
     const detachBuildingInteractions = attachBuildingInteractions(map);
     const detachPlaceInteractions = attachPlaceInteractions(map);
+    const detachSectionLayers = attachSectionLayers(map);
 
     // Reactive signal effects
     const disposeSatelliteLayerEffect = effect(() => {
@@ -1248,6 +1250,7 @@ export function MapView() {
       disposePlacesEffect();
       disposePlacesWatch();
       detachPlaceInteractions();
+      detachSectionLayers();
       setActiveMap(null);
       disposeTerrainLayersEffect();
       disposeAnalysisLayersEffect();

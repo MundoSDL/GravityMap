@@ -23,6 +23,7 @@ import {
 } from '../ui/export-dialog-state';
 import { LanguageSwitcher, ProjectAndHelpModals } from '../ui/ProjectAndHelpModals';
 import { StatusBar } from '../ui/StatusBar';
+import { SectionDrawer } from '../ui/SectionPanel';
 import { AppNoticeBanner, showAppNotice } from '../ui/app-notice';
 import { MapView } from '../map/MapView';
 import { installTourOffer, tourMode } from '../ui/tour/tour-state';
@@ -268,6 +269,7 @@ export function App() {
               )}
             </div>
           )}
+          <SectionDrawer />
         </section>
 
         <aside class="panel-right" aria-label={t('studyTabsLabel')}>

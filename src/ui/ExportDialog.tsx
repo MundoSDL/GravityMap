@@ -45,6 +45,7 @@ import {
   type ExportFormat2D,
 } from '../export/types';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
+import { explodeActive } from '../state/explode';
 import { projectName } from '../state/project';
 import { activeStylePreset } from '../style/state';
 import type {
@@ -2430,10 +2431,15 @@ export function ExportDialog() {
                   )}
                 </button>
 
+                {mode === '3d' && explodeActive.value && (
+                  <span class="field-hint" data-testid="export-3d-exploded-note">
+                    {t('explodeExportNote')}
+                  </span>
+                )}
                 <button
                   type="button"
                   data-testid="export-download-button"
-                  disabled={!model || isExporting}
+                  disabled={!model || isExporting || (mode === '3d' && explodeActive.value)}
                   onClick={handleDownload}
                   style={{
                     display: 'flex',
@@ -2445,7 +2451,9 @@ export function ExportDialog() {
                     flexShrink: 0,
                     border: 'none',
                     background:
-                      !model || isExporting ? '#475569' : 'var(--accent, #1d4ed8)',
+                      !model || isExporting || (mode === '3d' && explodeActive.value)
+                        ? '#475569'
+                        : 'var(--accent, #1d4ed8)',
                     color: 'var(--accent-contrast)',
                     fontSize: '12px',
                     fontWeight: 500,

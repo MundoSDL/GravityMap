@@ -17,6 +17,8 @@ import { WindRosePanel } from './WindRosePanel';
 import { openExportDialog } from './export-dialog-state';
 import { LazyPanel } from './LazyPanel';
 import { SavedViewsPanel, ViewsPanel } from './ViewsPanel';
+import { ExplodePanel } from './ExplodePanel';
+import { followExplodeTab } from './explode-tab';
 import {
   openToolRequest,
   PLANNED_TABS,
@@ -81,7 +83,6 @@ const TAB_LABEL: Record<StudyTabId, TranslationKey> = {
 
 const PLANNED_TEXT: Partial<Record<StudyTabId, TranslationKey>> = {
   section: 'plannedSection',
-  explode: 'plannedExplode',
   fabricate: 'plannedFabricate',
 };
 
@@ -183,6 +184,7 @@ function TabPanel({ id, children }: { id: StudyTabId; children: ComponentChildre
 
 export function StudyTabs() {
   const active = studyTab.value;
+  useEffect(() => followExplodeTab(), []);
 
   const onKey = (e: KeyboardEvent) => {
     const i = STUDY_TABS.indexOf(active);
@@ -255,6 +257,10 @@ export function StudyTabs() {
         <Section title="sectionKeyFigures">
           <KeyFigures />
         </Section>
+      </TabPanel>
+
+      <TabPanel id="explode">
+        <ExplodePanel />
       </TabPanel>
 
       <TabPanel id="views">

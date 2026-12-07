@@ -3,6 +3,13 @@
 // ThreeView applies them and registers how to read the current camera. No Three.js import.
 import { signal } from '@preact/signals';
 import { normalizePose, type CameraPose, type ViewPresetId } from '../three/camera-presets';
+import {
+  applyExplodeSnapshot,
+  explodeActive,
+  normalizeExplodeSnapshot,
+  snapshotExplode,
+  type ExplodeSnapshot,
+} from './explode';
 
 export const MAX_SAVED_VIEWS = 6;
 
@@ -12,6 +19,10 @@ export interface SavedView {
   /** The preset the view was taken from, or 'free' after orbiting. */
   preset: ViewPresetId;
   pose: CameraPose;
+  /** A small picture of the view (JPEG data URL), when one could be taken. */
+  thumb?: string;
+  /** The Explode tab's plates, for a view taken while they were open. */
+  explode?: ExplodeSnapshot;
 }
 
 /** The preset the camera is in now; orbiting by hand keeps it, Reset returns to 'free'. */
@@ -34,13 +45,27 @@ export function requestPreset(preset: ViewPresetId): void {
   cameraRequest.value = { kind: 'preset', preset, n: ++requestCount };
 }
 
+/** Set by the Explode tab: opens it (with the given plates) or closes it for a saved view. */
+export const explodeOpener: { current: ((open: boolean) => void) | null } = { current: null };
+
 export function requestSavedView(view: SavedView): void {
+  // The plates first, so the camera pose lands on the stack as it was saved.
+  if (view.explode) applyExplodeSnapshot(view.explode);
+  explodeOpener.current?.(Boolean(view.explode));
   activeViewPreset.value = view.preset;
   cameraRequest.value = { kind: 'view', view, n: ++requestCount };
 }
 
 /** Set by ThreeView while it is open: reads the camera as it is now. */
 export const cameraReader: { current: (() => CameraPose | null) | null } = { current: null };
+
+/** Set by ThreeView while it is open: a small JPEG of the view as it is now. */
+export const cameraThumbnail: { current: (() => string | null) | null } = { current: null };
+
+/** Set by ThreeView while it is open: renders each view to a PNG and downloads it. */
+export const viewsPngExporter: {
+  current: ((views: SavedView[]) => Promise<number>) | null;
+} = { current: null };
 
 /** Whether the 3D view is open and can be read (drives the Save button). */
 export const cameraReadable = signal(false);
@@ -56,9 +81,23 @@ export function saveCurrentView(name: string): boolean {
   if (!pose) return false;
   savedViews.value = [
     ...savedViews.value,
-    { id: newId(), name: name.slice(0, 60), preset: activeViewPreset.value, pose },
+    {
+      id: newId(),
+      name: name.slice(0, 60),
+      preset: activeViewPreset.value,
+      pose,
+      ...thumbAndExplode(),
+    },
   ];
   return true;
+}
+
+function thumbAndExplode(): Pick<SavedView, 'thumb' | 'explode'> {
+  const out: Pick<SavedView, 'thumb' | 'explode'> = {};
+  const thumb = cameraThumbnail.current?.();
+  if (thumb) out.thumb = thumb;
+  if (explodeActive.value) out.explode = snapshotExplode();
+  return out;
 }
 
 export function deleteSavedView(id: string): void {
@@ -84,7 +123,13 @@ export function normalizeSavedViews(raw: unknown): SavedView[] {
     const preset = PRESET_IDS.includes(r.preset as ViewPresetId)
       ? (r.preset as ViewPresetId)
       : 'free';
-    out.push({ id, name, preset, pose });
+    const view: SavedView = { id, name, preset, pose };
+    if (typeof r.thumb === 'string' && /^data:image\/(jpeg|png);base64,/.test(r.thumb) && r.thumb.length < 200_000) {
+      view.thumb = r.thumb;
+    }
+    const explode = normalizeExplodeSnapshot(r.explode);
+    if (explode) view.explode = explode;
+    out.push(view);
   }
   return out;
 }

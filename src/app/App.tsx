@@ -26,7 +26,11 @@ import { StatusBar } from '../ui/StatusBar';
 import { AppNoticeBanner, showAppNotice } from '../ui/app-notice';
 import { MapView } from '../map/MapView';
 import { installTourOffer, tourMode } from '../ui/tour/tour-state';
-import { viewMode as viewModeSignal, type ViewMode } from '../ui/workspace-state';
+import {
+  inputsHidden,
+  viewMode as viewModeSignal,
+  type ViewMode,
+} from '../ui/workspace-state';
 
 export function App() {
   const viewMode = viewModeSignal.value;
@@ -197,8 +201,23 @@ export function App() {
         </div>
       </header>
 
-      <main class="workspace-grid">
-        <aside class="panel-left" aria-label={t('sectionSite')}>
+      <main class={inputsHidden.value ? 'workspace-grid inputs-hidden' : 'workspace-grid'}>
+        {inputsHidden.value && (
+          <aside class="panel-rail" aria-label={t('sectionSite')} data-testid="inputs-rail">
+            <button
+              type="button"
+              class="btn-secondary rail-open"
+              data-testid="show-inputs-btn"
+              aria-label={t('showInputs')}
+              title={t('showInputs')}
+              onClick={() => (inputsHidden.value = false)}
+            >
+              ›
+            </button>
+            <span class="rail-note">{t('inputsHiddenNote')}</span>
+          </aside>
+        )}
+        <aside class="panel-left" aria-label={t('sectionSite')} hidden={inputsHidden.value}>
           <section class="panel-section">
             <h2 class="section-title">{t('sectionFindPlace')}</h2>
             <SearchBar onSelectResult={handleSelectSearchResult} />

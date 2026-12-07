@@ -411,3 +411,40 @@ export function deduplicateFeaturesById<T extends GeoJSON.Feature>(features: T[]
 
   return result;
 }
+
+/**
+ * Cuts polygon features to an area (the site and its context buffer), so a large land, land use
+ * or water polygon that only touches the site ends at the edge of the context instead of at the
+ * edge of the tiles it was read from. Lines and points pass through unchanged; polygons left
+ * with nothing inside the area are dropped.
+ */
+export function clipPolygonsToArea<T extends GeoJSON.Feature>(
+  features: T[],
+  area: GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>,
+): T[] {
+  const clip = toClippingMultiPolygon(area.geometry);
+  const out: T[] = [];
+  for (const feature of features) {
+    const geom = feature.geometry;
+    if (!geom || (geom.type !== 'Polygon' && geom.type !== 'MultiPolygon')) {
+      out.push(feature);
+      continue;
+    }
+    let result: polygonClippingNamespace.MultiPolygon;
+    try {
+      result = polygonClipping.intersection(toClippingMultiPolygon(geom), clip);
+    } catch {
+      // Degenerate rings can make the clipper throw: keep the feature as it was.
+      out.push(feature);
+      continue;
+    }
+    const polys = result.filter((p) => p[0] && p[0].length >= 4);
+    if (polys.length === 0) continue;
+    const geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon =
+      polys.length === 1
+        ? { type: 'Polygon', coordinates: polys[0]! }
+        : { type: 'MultiPolygon', coordinates: polys };
+    out.push({ ...feature, geometry });
+  }
+  return out;
+}

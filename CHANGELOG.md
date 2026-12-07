@@ -9,6 +9,7 @@
 - The map credits ESA WorldCover and Copernicus Sentinel data while a layer is on, and so do SVG, PDF and PNG exports, which include the layers as images. DXF has no raster layer, so it leaves them out.
 - New outside services, listed in the privacy policy: Earth Search (Element 84) to find Sentinel-2 scenes, the Sentinel-2 files on AWS, and Microsoft Planetary Computer for land cover. Planetary Computer gives a free, anonymous access token for each session: no account and no key.
 - **Not added yet:** flood hazard, population and tree canopy height. Their licences are open, but their servers don't let a browser read the files (no CORS). They can come later through the optional CORS proxy, or from a copy that allows it.
+- **Fix:** land use, green space and water are now cut to the site and its context. Before, a large polygon that only touched the site (Overture has some that cover a whole town's surroundings) was kept whole up to the edge of the map tiles it came from, and showed as a pale rectangle several kilometres wide.
 - This was planned as v0.12.0 and renumbered, because v0.12.0 is the Explode tab.
 
 ## v0.12.0 — Explode tab

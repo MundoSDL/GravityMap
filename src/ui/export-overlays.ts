@@ -33,6 +33,14 @@ import { layerNames, layerOrder, type OverlayLayerId } from '../state/layers';
 import { DEFAULT_NAME, LAYER_ABOUT, OVERLAY_LEGEND } from './LayerList';
 import { getActiveMap } from '../map/active-map';
 import { currentTileExportOverlays } from './export-tiles';
+import {
+  buildingDiagramColor,
+  DIAGRAM_CLASSES,
+  NO_DATA_COLOR,
+  type BuildingDiagramId,
+} from '../analysis/building-diagrams';
+import { buildingDiagram, DIAGRAM_OF_LAYER, isBuildingDiagramLayer } from '../state/building-diagram';
+import { diagramClassLabel } from './BuildingDiagramLegend';
 import type { SiteModel } from '../model/types';
 
 /** The site plus its context buffer as a lon/lat box: what the exports can show. */
@@ -78,6 +86,13 @@ function each<P>(
     if (g) out.push(g);
   }
   return out;
+}
+
+/** A diagram's key in one line, e.g. "under 6 m #f6ead6; 6–10 m #ecc89c; …; No data #e7e5e4". */
+export function diagramLegendText(d: BuildingDiagramId): string {
+  const parts = DIAGRAM_CLASSES[d].map((c) => `${diagramClassLabel(d, c)} ${c.color}`);
+  parts.push(`${t('diagramNoData')} ${NO_DATA_COLOR}`);
+  return parts.join('; ');
 }
 
 /** Features and look for one overlay, or null when it is off or has nothing to draw. */
@@ -161,6 +176,20 @@ function overlayFeatures(
         strokeWidth_mm: 0.3,
       };
     }
+    case 'building-height':
+    case 'building-floors':
+    case 'building-use':
+    case 'building-age': {
+      const d = DIAGRAM_OF_LAYER[id];
+      const m = siteModel.value;
+      if (buildingDiagram.value !== d || !m) return null;
+      return {
+        dxfLayer: `BUILDING_${d.toUpperCase()}`,
+        features: each(m.layers.building, (p) => buildingDiagramColor(d, p ?? {})),
+        fillOpacity: 0.95,
+        strokeWidth_mm: 0.1,
+      };
+    }
     // Shadows, sun hours, slope and contours export as styled layers; relief is a raster.
     default:
       return null;
@@ -182,7 +211,9 @@ export function currentExportOverlays(): ExportOverlay[] {
     out.push({
       id,
       label: layerNames.value[id] ?? t(DEFAULT_NAME[id]),
-      legend: t(legendKey ?? LAYER_ABOUT[id]),
+      legend: isBuildingDiagramLayer(id)
+        ? diagramLegendText(DIAGRAM_OF_LAYER[id])
+        : t(legendKey ?? LAYER_ABOUT[id]),
       ...look,
     });
   }

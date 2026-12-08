@@ -9,6 +9,8 @@ import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import type { DrawModeId } from '../storage/projects';
 import { explodeActive, explodeGap } from '../state/explode';
 import { activeViewPreset } from '../state/views';
+import { cursorElevation } from '../state/map-terrain';
+import { terrainShown } from '../map/map-terrain';
 import { drawMode, siteBoundary, siteAreaM2, cursorCoords, basemapStyle } from '../state/project';
 
 const VIEW_LABELS: Record<string, TranslationKey> = {
@@ -41,10 +43,14 @@ export function StatusBar() {
   const modeLabel = t(MODE_LABELS[drawMode.value] ?? 'modeNavigate');
   const hasSite = siteBoundary.value !== null && siteAreaM2.value > 0;
   const heights = heightSourceStats.value;
-  const coordsText = formatCoordinates(cursorCoords.value);
+  const elevation = cursorCoords.value ? cursorElevation.value : null;
+  const coordsText =
+    formatCoordinates(cursorCoords.value) +
+    (elevation !== null ? ` · ${t('statusGroundHeight', { m: Math.round(elevation) })}` : '');
 
   const baseSources =
     basemapStyle.value === 'none' ? ['photon-osm'] : ['openfreemap', 'photon-osm'];
+  if (terrainShown()) baseSources.push('aws-terrarium');
   if (satelliteVisible.value) {
     baseSources.push(SATELLITE_PROVIDERS[satelliteProvider.value]?.sourceId ?? 'esri-world');
   }

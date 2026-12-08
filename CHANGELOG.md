@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.16.0 — Terrain in 3D
+
+(v0.15.0 is the surface temperature release, still open as PR #22.)
+
+- **Terrain relief in the Liberty (3D) map:** the ground is raised to its real height, so hills and valleys show when you tilt the map. Roads, labels and the 3D buildings sit on the slopes, with light hill shading and a soft sky at the horizon.
+- Under the basemap picker, while Liberty is chosen: **Show terrain relief** (on by default) and **Exaggeration** (× 1, × 1.5, × 2 or × 3; × 1.5 by default). Both are remembered in this browser.
+- **Ground height under the cursor:** the status bar adds the height above sea level next to the coordinates, for example "ground 144 m". It gives the true height whatever the exaggeration.
+- **3D exports: smooth, stepped or flat ground.** **Stepped terraces** shapes the ground like a cardboard site model: flat terraces every 0.5, 1, 2 or 5 m with vertical risers between them. Buildings, roads, water, green and contours sit on the terraces.
+  - With a base, the stepped ground is a closed solid, so it 3D-prints.
+  - It works in every 3D format (3DM, SKP, OBJ, STL, GLB).
+- Older settings still work: "flat ground" is the same as before.
+- The relief uses the same AWS Terrain Tiles as the hillshade, so no new service is contacted. The status bar credits them while relief is shown.
+- English, German and Arabic.
+
 ## v0.14.0 — Site sections
 
 (v0.13.0 is the satellite layers release.)

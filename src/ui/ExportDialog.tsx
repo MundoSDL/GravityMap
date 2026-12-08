@@ -27,6 +27,9 @@ import {
   type Export3DOptions,
   type ExportFormat3D,
   type ModelPrintScale3D,
+  type TerrainMode3D,
+  DEFAULT_TERRAIN_STEP_M,
+  TERRAIN_STEP_OPTIONS_M,
 } from '../export/export-3d-types';
 import { exportSiteToPdfBlob } from '../export/pdf';
 import { exportSiteToPngBlob } from '../export/png';
@@ -162,6 +165,12 @@ function downloadBlob(blob: Blob, filename: string): void {
  * - Live Vector SVG preview for 2D; Live spatial summary card with UTM/JTM coords & Revit notes for 3D.
  * - Keyboard shortcut: `Ctrl/Cmd + E` to open, `Escape` to close.
  */
+const TERRAIN_MODE_BUTTONS: ReadonlyArray<{ mode: TerrainMode3D; testId: string; labelKey: TranslationKey }> = [
+  { mode: 'smooth', testId: 'export-3d-elevation-terrain', labelKey: 'exOnTerrain' },
+  { mode: 'stepped', testId: 'export-3d-elevation-stepped', labelKey: 'exTerrainStepped' },
+  { mode: 'flat', testId: 'export-3d-elevation-flat', labelKey: 'exFlat' },
+];
+
 export function ExportDialog() {
   const isOpen = isExportDialogOpen.value;
 
@@ -209,9 +218,9 @@ export function ExportDialog() {
   });
 
   // 3D Model Options
-  const [flattenTerrain, setFlattenTerrain] = useState<boolean>(
-    DEFAULT_EXPORT_3D_OPTIONS.flattenTerrain,
-  );
+  const [terrainMode, setTerrainMode] = useState<TerrainMode3D>('smooth');
+  const [terrainStep_m, setTerrainStep_m] = useState<number>(DEFAULT_TERRAIN_STEP_M);
+  const flattenTerrain = terrainMode === 'flat';
   const [includeBuildings, setIncludeBuildings] = useState<boolean>(
     DEFAULT_EXPORT_3D_OPTIONS.includeBuildings,
   );
@@ -336,6 +345,8 @@ export function ExportDialog() {
       format: format3d,
       clipMode,
       flattenTerrain,
+      terrainMode,
+      terrainStep_m,
       includeTerrain,
       includeBuildings,
       includeRoadsAndContours,
@@ -348,6 +359,8 @@ export function ExportDialog() {
       format3d,
       clipMode,
       flattenTerrain,
+      terrainMode,
+      terrainStep_m,
       includeTerrain,
       includeBuildings,
       includeRoadsAndContours,
@@ -1591,59 +1604,70 @@ export function ExportDialog() {
                         {t('exElevation')}
                       </div>
                       <div
+                        role="radiogroup"
+                        aria-label={t('exElevation')}
                         style={{
                           display: 'grid',
-                          gridTemplateColumns: '1fr 1fr',
+                          gridTemplateColumns: '1fr 1fr 1fr',
                           gap: '6px',
                         }}
                       >
-                        <button
-                          type="button"
-                          data-testid="export-3d-elevation-terrain"
-                          onClick={() => setFlattenTerrain(false)}
-                          style={{
-                            padding: '8px 6px',
-                            borderRadius: '4px',
-                            border: !flattenTerrain
-                              ? '1.5px solid var(--accent, #1d4ed8)'
-                              : '1px solid var(--border-subtle, #e0e0dc)',
-                            background: !flattenTerrain
-                              ? 'var(--accent-subtle, #eff6ff)'
-                              : 'var(--bg-surface, #ffffff)',
-                            color: !flattenTerrain
-                              ? 'var(--accent, #1d4ed8)'
-                              : 'var(--text-primary, #161616)',
-                            fontWeight: !flattenTerrain ? 500 : 500,
-                            fontSize: '12px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {t('exOnTerrain')}
-                        </button>
-                        <button
-                          type="button"
-                          data-testid="export-3d-elevation-flat"
-                          onClick={() => setFlattenTerrain(true)}
-                          style={{
-                            padding: '8px 6px',
-                            borderRadius: '4px',
-                            border: flattenTerrain
-                              ? '1.5px solid var(--accent, #1d4ed8)'
-                              : '1px solid var(--border-subtle, #e0e0dc)',
-                            background: flattenTerrain
-                              ? 'var(--accent-subtle, #eff6ff)'
-                              : 'var(--bg-surface, #ffffff)',
-                            color: flattenTerrain
-                              ? 'var(--accent, #1d4ed8)'
-                              : 'var(--text-primary, #161616)',
-                            fontWeight: flattenTerrain ? 500 : 500,
-                            fontSize: '12px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {t('exFlat')}
-                        </button>
+                        {TERRAIN_MODE_BUTTONS.map(({ mode, testId, labelKey }) => {
+                          const on = terrainMode === mode;
+                          return (
+                            <button
+                              key={mode}
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              data-testid={testId}
+                              onClick={() => setTerrainMode(mode)}
+                              style={{
+                                padding: '8px 6px',
+                                borderRadius: '4px',
+                                border: on
+                                  ? '1.5px solid var(--accent, #1d4ed8)'
+                                  : '1px solid var(--border-subtle, #e0e0dc)',
+                                background: on
+                                  ? 'var(--accent-subtle, #eff6ff)'
+                                  : 'var(--bg-surface, #ffffff)',
+                                color: on ? 'var(--accent, #1d4ed8)' : 'var(--text-primary, #161616)',
+                                fontWeight: 500,
+                                fontSize: '12px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {t(labelKey)}
+                            </button>
+                          );
+                        })}
                       </div>
+                      {terrainMode === 'stepped' && (
+                        <label
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                            marginTop: '8px',
+                            fontSize: '12px',
+                          }}
+                        >
+                          <span>{t('exTerrainStep')}</span>
+                          <select
+                            data-testid="export-3d-terrain-step"
+                            class="field-select"
+                            value={String(terrainStep_m)}
+                            onChange={(e) => setTerrainStep_m(Number(e.currentTarget.value))}
+                          >
+                            {TERRAIN_STEP_OPTIONS_M.map((m) => (
+                              <option key={m} value={String(m)} dir="ltr">
+                                {m} m
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
                     </div>
 
                     {/* Included 3D Geometry Checkboxes */}
@@ -2132,7 +2156,7 @@ export function ExportDialog() {
                         </span>
                       </div>
                       <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '4px' }}>
-                        {t('exSpecBuildingsSub', { b: buildingCount, p: buildingPartCount })} · {flattenTerrain ? t('exFlatShort') : t('exOnTerrainShort')}
+                        {t('exSpecBuildingsSub', { b: buildingCount, p: buildingPartCount })} · {terrainMode === 'flat' ? t('exFlatShort') : terrainMode === 'stepped' ? t('exSteppedShort', { m: terrainStep_m }) : t('exOnTerrainShort')}
                       </div>
                     </div>
 

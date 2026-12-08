@@ -18,7 +18,12 @@ import {
   MAX_SITE_AREA_M2,
   type ExactShape,
 } from '../geo/area';
-import { BASEMAP_OPTIONS } from '../map/basemaps';
+import { BASEMAP_OPTIONS, is3DBasemapStyle } from '../map/basemaps';
+import {
+  MAP_TERRAIN_EXAGGERATIONS,
+  mapTerrainExaggeration,
+  mapTerrainOn,
+} from '../state/map-terrain';
 import type { BasemapStyleId, DrawModeId } from '../storage/projects';
 import {
   drawMode,
@@ -400,6 +405,37 @@ export function DrawToolbar() {
             );
           })}
         </div>
+
+        {is3DBasemapStyle(currentBasemap) && (
+          <div class="map-terrain-controls" data-testid="map-terrain-controls">
+            <label class="check-row">
+              <input
+                type="checkbox"
+                data-testid="map-terrain-on"
+                checked={mapTerrainOn.value}
+                onChange={(e) => (mapTerrainOn.value = e.currentTarget.checked)}
+              />
+              <span title={t('mapTerrainHint')}>{t('mapTerrainShow')}</span>
+            </label>
+            <label class="field-row" for="gm-map-terrain-ex">
+              <span class="field-row-label">{t('mapTerrainExaggeration')}</span>
+              <select
+                id="gm-map-terrain-ex"
+                class="field-select"
+                data-testid="map-terrain-exaggeration"
+                disabled={!mapTerrainOn.value}
+                value={String(mapTerrainExaggeration.value)}
+                onChange={(e) => (mapTerrainExaggeration.value = Number(e.currentTarget.value))}
+              >
+                {MAP_TERRAIN_EXAGGERATIONS.map((x) => (
+                  <option key={x} value={String(x)} dir="ltr">
+                    × {x}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
       </div>
     </div>
   );

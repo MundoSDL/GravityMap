@@ -21,6 +21,7 @@ Built for architecture and urban design students, researchers and practitioners,
 - Official cadastral parcels for Rhineland-Palatinate (ALKIS) and Luxembourg, and import of Jordan DLS parcels (`.geojson` / `.dxf` in JTM, EPSG:28193).
 - Aerial and satellite backgrounds: Sentinel-2 Cloudless, Esri World Imagery and Rhineland-Palatinate 20 cm orthophotos.
 - Coordinates in WGS84 and the site's UTM zone; in Jordan, also Jordan Transverse Mercator.
+- The Liberty (3D) map shows the terrain in relief, with an exaggeration setting, and the status bar gives the ground height under the cursor.
 
 ### Analysis
 | Tool | What you get |
@@ -53,7 +54,7 @@ Most results come with a **design note**: a sentence of plain advice, such as wh
 | Kind | Formats |
 |---|---|
 | 2D drawings | SVG with named layers (Illustrator, Inkscape), vector PDF, PNG at 150 or 300 dpi, DXF in metres with contour heights |
-| 3D models | Rhino `.3dm`, SketchUp `.skp` (2017 to 2026), OBJ + MTL, glTF `.glb`, STL with an optional solid base for 3D printing |
+| 3D models | Rhino `.3dm`, SketchUp `.skp` (2017 to 2026), OBJ + MTL, glTF `.glb`, STL with an optional solid base for 3D printing; ground smooth, stepped in terraces, or flat |
 | Images | 2× and 4× PNG renders from the 3D view, through the chosen camera |
 | Report | A 7-page A4 site report in PDF: overview, key figures, figure-ground and land use, terrain, sun and shadows, wind, data sources |
 
@@ -191,7 +192,7 @@ Some imagery is free for non-commercial use only. Read [`docs/LICENSES.md`](./do
 The full plan is in [`OPENSITE_BUILD_PLAN.md`](./OPENSITE_BUILD_PLAN.md); every release is listed in the [changelog](./CHANGELOG.md).
 
 - **Done:** Phases 0 to 8 (map, data, terrain, sun and wind, styles, 3D, exports, report), Phase 9 (workspace redesign) and Phase 10 (analysis tools).
-- **In progress, Phase 11 (compose and 3D):** camera presets, saved views, the Explode tab (v0.12.0) and site sections (v0.14.0) are done. Still to come: placing your own 3D model, demolishing or replacing a building, and terrain options in 3D exports.
+- **In progress, Phase 11 (compose and 3D):** camera presets, saved views, the Explode tab (v0.12.0), site sections (v0.14.0) and terrain in 3D (v0.16.0) are done. Still to come: placing your own 3D model, and demolishing or replacing a building.
 - **Planned, Phase 12 (output):** laser-cut sheets with numbered parts, a 12-page site report, and places, facilities and infrastructure layers.
 
 ---

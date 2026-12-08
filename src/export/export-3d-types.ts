@@ -11,10 +11,20 @@ export { getCombinedAttribution };
 export type ExportFormat3D = 'obj' | 'stl' | 'glb' | '3dm' | 'skp';
 export type ModelPrintScale3D = 1 | 200 | 500 | 1000 | 2000;
 
+/** How the ground is shaped in 3D exports (v0.16.0). */
+export type TerrainMode3D = 'smooth' | 'stepped' | 'flat';
+export const TERRAIN_STEP_OPTIONS_M: readonly number[] = [0.5, 1, 2, 5];
+export const DEFAULT_TERRAIN_STEP_M = 1;
+
 export interface Export3DOptions {
   format: ExportFormat3D;
   clipMode: 'boundary' | 'buffer';
+  /** Kept for older callers: true is the same as `terrainMode: 'flat'`. */
   flattenTerrain: boolean;
+  /** Smooth ground, terraces of `terrainStep_m` (like a cardboard site model), or flat. */
+  terrainMode?: TerrainMode3D;
+  /** Height of one terrace when `terrainMode` is 'stepped', in metres. */
+  terrainStep_m?: number;
   includeTerrain: boolean;
   includeBuildings: boolean;
   includeRoadsAndContours: boolean;
@@ -42,10 +52,35 @@ export const DEFAULT_EXPORT_3D_OPTIONS: Export3DOptions = {
 export function resolveExport3DOptions(
   options?: Partial<Export3DOptions>,
 ): Export3DOptions {
+  const merged = { ...DEFAULT_EXPORT_3D_OPTIONS, ...options };
+  const mode: TerrainMode3D =
+    merged.terrainMode === 'stepped' || merged.terrainMode === 'flat' || merged.terrainMode === 'smooth'
+      ? merged.terrainMode
+      : merged.flattenTerrain
+        ? 'flat'
+        : 'smooth';
+  const step = Number(merged.terrainStep_m);
   return {
-    ...DEFAULT_EXPORT_3D_OPTIONS,
-    ...options,
+    ...merged,
+    terrainMode: mode,
+    terrainStep_m: Number.isFinite(step) && step > 0 ? step : DEFAULT_TERRAIN_STEP_M,
+    flattenTerrain: mode === 'flat',
   };
+}
+
+/** How heights are read off the ground: `true` = flat, `{ step_m }` = terraced, `false` = smooth. */
+export type TerrainShape = boolean | { step_m: number };
+
+export function terrainShapeOf(options: Export3DOptions): TerrainShape {
+  if (options.terrainMode === 'flat' || options.flattenTerrain) return true;
+  if (options.terrainMode === 'stepped') return { step_m: options.terrainStep_m ?? DEFAULT_TERRAIN_STEP_M };
+  return false;
+}
+
+/** Snaps a height above the lowest point to its terrace. */
+export function stepHeight(z: number, step_m: number): number {
+  if (!(step_m > 0) || !Number.isFinite(z)) return z;
+  return Math.round(Math.round(z / step_m) * step_m * 1000) / 1000;
 }
 
 export interface Vec3 {
@@ -90,6 +125,8 @@ export interface TerrainMeshData {
   /** Flat triangle indices into `vertices` */
   indices: number[];
   triangles: Triangle3D[];
+  /** True when the ground is terraced: `topVertices` is then only the smooth grid, use `triangles`. */
+  stepped?: boolean;
 }
 
 export interface Polyline3D {
@@ -258,17 +295,21 @@ export function cleanRing2D(
 
 /**
  * Samples relative terrain elevation (in meters above `terrain.minElevation_m`) at local `(x_m, y_m)`.
- * Returns `0` when `flattenTerrain` is true or when `terrain` is absent.
+ * Returns `0` when the shape is flat (`true`) or when `terrain` is absent; snaps to terraces
+ * when the shape is `{ step_m }`.
  */
 export function sampleRelativeTerrainElevation(
   x_m: number,
   y_m: number,
   terrain: TerrainGrid | undefined,
   origin: UtmOrigin,
-  flattenTerrain: boolean,
+  shape: TerrainShape,
 ): number {
-  if (flattenTerrain || !terrain || terrain.values.length === 0) {
+  if (shape === true || !terrain || terrain.values.length === 0) {
     return 0;
+  }
+  if (typeof shape === 'object') {
+    return stepHeight(sampleRelativeTerrainElevation(x_m, y_m, terrain, origin, false), shape.step_m);
   }
 
   const rawBbox: [number, number, number, number] = [
@@ -499,6 +540,13 @@ export function buildTerrainMeshData(
   }
 
   const quantize = (v: number): number => Math.round(v * 10000) / 10000;
+  const shape = terrainShapeOf(options);
+  if (typeof shape === 'object' && terrain) {
+    // Terraces need finer cells than the smooth grid so their edges follow the slope.
+    const limit = maxGridCells && maxGridCells >= 2 ? maxGridCells : 240;
+    cols = Math.max(2, Math.min((cols - 1) * 3 + 1, limit + 1));
+    rows = Math.max(2, Math.min((rows - 1) * 3 + 1, limit + 1));
+  }
   minX = quantize(minX);
   minY = quantize(minY);
   maxX = quantize(Math.max(minX + 10, maxX));
@@ -516,10 +564,19 @@ export function buildTerrainMeshData(
         y,
         terrain,
         model.origin,
-        options.flattenTerrain,
+        typeof shape === 'object' ? false : shape,
       );
       topVertices.push({ x, y, z });
     }
+  }
+
+  if (typeof shape === 'object' && terrain) {
+    return buildSteppedTerrain(
+      { cols, rows, minX, minY, maxX, maxY, baseElevation_m, topVertices },
+      shape.step_m,
+      options.watertightBasePlate ? quantize(-Math.max(0.5, options.basePlateThickness_m || 4)) : null,
+      (x, y) => sampleRelativeTerrainElevation(x, y, terrain, model.origin, false),
+    );
   }
 
   const vertices: Vec3[] = [...topVertices];
@@ -608,6 +665,138 @@ export function buildTerrainMeshData(
     vertices,
     indices,
     triangles,
+  };
+}
+
+/**
+ * Terraced ground: every cell is flat at its terrace height, with vertical risers where
+ * neighbouring cells differ, and (with a base) closed sides and bottom. Risers are split at
+ * each terrace so that edges meet vertex to vertex.
+ */
+export function buildSteppedTerrain(
+  grid: {
+    cols: number;
+    rows: number;
+    minX: number;
+    minY: number;
+    maxX: number;
+    maxY: number;
+    baseElevation_m: number;
+    topVertices: Vec3[];
+  },
+  step_m: number,
+  bottomZ: number | null,
+  heightAt: (x: number, y: number) => number,
+): TerrainMeshData {
+  const { cols, rows, minX, minY, maxX, maxY } = grid;
+  const dx = (maxX - minX) / (cols - 1);
+  const dy = (maxY - minY) / (rows - 1);
+  const nodeX = (c: number) => Math.round((minX + c * dx) * 10000) / 10000;
+  const nodeY = (r: number) => Math.round((minY + r * dy) * 10000) / 10000;
+
+  // Terrace number of each cell from the ground height at its centre.
+  const levels: number[] = [];
+  for (let r = 0; r < rows - 1; r += 1) {
+    for (let c = 0; c < cols - 1; c += 1) {
+      const z = heightAt(minX + (c + 0.5) * dx, minY + (r + 0.5) * dy);
+      levels.push(Math.max(0, Math.round(z / step_m)));
+    }
+  }
+  const level = (r: number, c: number) => levels[r * (cols - 1) + c] ?? 0;
+
+  const vertices: Vec3[] = [];
+  const indices: number[] = [];
+  const triangles: Triangle3D[] = [];
+  const index = new Map<string, number>();
+  const at = (r: number, c: number, l: number | 'b'): number => {
+    const key = `${r},${c},${l}`;
+    let i = index.get(key);
+    if (i === undefined) {
+      i = vertices.length;
+      const z = l === 'b' ? (bottomZ ?? 0) : Math.round(l * step_m * 1000) / 1000;
+      vertices.push({ x: nodeX(c), y: nodeY(r), z });
+      index.set(key, i);
+    }
+    return i;
+  };
+  const tri = (i0: number, i1: number, i2: number) => {
+    const v0 = vertices[i0]!;
+    const v1 = vertices[i1]!;
+    const v2 = vertices[i2]!;
+    indices.push(i0, i1, i2);
+    triangles.push({ v0, v1, v2, normal: computeTriangleUnitNormal(v0, v1, v2) });
+  };
+  /** Quad a-b-c-d, counter-clockwise as seen from the side it faces. */
+  const quad = (a: number, b: number, c: number, d: number) => {
+    tri(a, b, c);
+    tri(a, c, d);
+  };
+
+  for (let r = 0; r < rows - 1; r += 1) {
+    for (let c = 0; c < cols - 1; c += 1) {
+      const l = level(r, c);
+      // Terrace top, facing up.
+      quad(at(r, c, l), at(r, c + 1, l), at(r + 1, c + 1, l), at(r + 1, c, l));
+      // Riser to the east neighbour (shared edge at node column c + 1).
+      if (c < cols - 2) {
+        const e = level(r, c + 1);
+        for (let k = Math.min(l, e); k < Math.max(l, e); k += 1) {
+          const s0 = at(r, c + 1, k);
+          const n0 = at(r + 1, c + 1, k);
+          const s1 = at(r, c + 1, k + 1);
+          const n1 = at(r + 1, c + 1, k + 1);
+          if (l > e) quad(s0, n0, n1, s1); // faces east, down to the lower cell
+          else quad(n0, s0, s1, n1); // faces west
+        }
+      }
+      // Riser to the north neighbour (shared edge at node row r + 1).
+      if (r < rows - 2) {
+        const n = level(r + 1, c);
+        for (let k = Math.min(l, n); k < Math.max(l, n); k += 1) {
+          const w0 = at(r + 1, c, k);
+          const e0 = at(r + 1, c + 1, k);
+          const w1 = at(r + 1, c, k + 1);
+          const e1 = at(r + 1, c + 1, k + 1);
+          if (l > n) quad(e0, w0, w1, e1); // faces north
+          else quad(w0, e0, e1, w1); // faces south
+        }
+      }
+    }
+  }
+
+  if (bottomZ !== null) {
+    // Bottom, facing down.
+    for (let r = 0; r < rows - 1; r += 1) {
+      for (let c = 0; c < cols - 1; c += 1) {
+        quad(at(r, c, 'b'), at(r + 1, c, 'b'), at(r + 1, c + 1, 'b'), at(r, c + 1, 'b'));
+      }
+    }
+    // Outer sides, counter-clockwise round the edge: from node u to node v, beside a cell at level l.
+    const side = (ur: number, uc: number, vr: number, vc: number, l: number) => {
+      quad(at(ur, uc, 'b'), at(vr, vc, 'b'), at(vr, vc, 0), at(ur, uc, 0));
+      for (let k = 0; k < l; k += 1) {
+        quad(at(ur, uc, k), at(vr, vc, k), at(vr, vc, k + 1), at(ur, uc, k + 1));
+      }
+    };
+    for (let c = 0; c < cols - 1; c += 1) side(0, c, 0, c + 1, level(0, c));
+    for (let r = 0; r < rows - 1; r += 1) side(r, cols - 1, r + 1, cols - 1, level(r, cols - 2));
+    for (let c = cols - 1; c > 0; c -= 1) side(rows - 1, c, rows - 1, c - 1, level(rows - 2, c - 1));
+    for (let r = rows - 1; r > 0; r -= 1) side(r, 0, r - 1, 0, level(r - 1, 0));
+  }
+
+  return {
+    cols,
+    rows,
+    minX,
+    minY,
+    maxX,
+    maxY,
+    baseElevation_m: grid.baseElevation_m,
+    topVertices: grid.topVertices,
+    vertices,
+    indices,
+    triangles,
+    stepped: true,
   };
 }
 
@@ -716,7 +905,7 @@ export function extractSite3DGeometry(
           cy,
           model.terrain,
           model.origin,
-          options.flattenTerrain,
+          terrainShapeOf(options),
         );
         const baseZ = Math.round((terrainZ + minHeight_m) * 1000) / 1000;
         const topZ = Math.round((baseZ + effectiveHeight) * 1000) / 1000;
@@ -787,7 +976,7 @@ export function extractSite3DGeometry(
               y,
               model.terrain,
               model.origin,
-              options.flattenTerrain,
+              terrainShapeOf(options),
             ) + 0.08;
           pts3d.push({ x, y, z });
         }
@@ -865,11 +1054,9 @@ export function extractSite3DGeometry(
         elevation_m?: number;
       };
       const rawElev = Number(props.elevation_m ?? minElev);
-      const zElev = options.flattenTerrain
-        ? 0
-        : model.terrain
-          ? rawElev - minElev
-          : rawElev;
+      const shape = terrainShapeOf(options);
+      const relElev = model.terrain ? rawElev - minElev : rawElev;
+      const zElev = shape === true ? 0 : typeof shape === 'object' ? stepHeight(relElev, shape.step_m) : relElev;
 
       const lines: GeoJSON.Position[][] =
         feature.geometry.type === 'LineString'
@@ -949,7 +1136,7 @@ export function extractSite3DGeometry(
               y,
               model.terrain,
               model.origin,
-              options.flattenTerrain,
+              terrainShapeOf(options),
             ) + zOffset,
         }));
         const triangleList: Triangle3D[] = [];
@@ -996,7 +1183,7 @@ export function extractSite3DGeometry(
           y,
           model.terrain,
           model.origin,
-          options.flattenTerrain,
+          terrainShapeOf(options),
         ) + 0.15;
       return { x, y, z };
     });

@@ -17,6 +17,8 @@ import {
   landCoverVisible,
   ndviData,
   ndviVisible,
+  surfaceTempData,
+  surfaceTempVisible,
   noiseMapData,
   noiseMapVisible,
   skyViewMapData,
@@ -67,6 +69,13 @@ export function exportArea(model: SiteModel | null): [number, number, number, nu
 const CLAY = '#c9572e';
 const WIND_GREY = '#7a8fa6';
 const SUN_PATH = '#eab308';
+
+/** How each satellite layer exports: an image at the map's opacity, named for DXF/SVG groups. */
+const RASTER_EXPORT = {
+  'land-cover': { dxfLayer: 'LAND_COVER', opacity: 0.6 },
+  ndvi: { dxfLayer: 'NDVI', opacity: 0.78 },
+  'surface-temp': { dxfLayer: 'SURFACE_TEMP', opacity: 0.72 },
+} as const;
 
 type Feat = GeoJSON.Feature<OverlayGeometry, { color: string }>;
 
@@ -195,17 +204,22 @@ function overlayFeatures(
       };
     }
     case 'land-cover':
-    case 'ndvi': {
-      const data = id === 'land-cover'
-        ? (landCoverVisible.value ? landCoverData.value : null)
-        : (ndviVisible.value ? ndviData.value : null);
+    case 'ndvi':
+    case 'surface-temp': {
+      const data =
+        id === 'land-cover'
+          ? (landCoverVisible.value ? landCoverData.value : null)
+          : id === 'ndvi'
+            ? (ndviVisible.value ? ndviData.value : null)
+            : (surfaceTempVisible.value ? surfaceTempData.value : null);
       if (!data?.url) return null;
+      const look = RASTER_EXPORT[id];
       return {
-        dxfLayer: id === 'land-cover' ? 'LAND_COVER' : 'NDVI',
+        dxfLayer: look.dxfLayer,
         features: [],
         fillOpacity: 1,
         strokeWidth_mm: 0,
-        image: { url: data.url, corners: data.image.corners, opacity: id === 'land-cover' ? 0.6 : 0.78 },
+        image: { url: data.url, corners: data.image.corners, opacity: look.opacity },
       };
     }
     // Shadows, sun hours, slope and contours export as styled layers; relief is a raster.

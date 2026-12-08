@@ -31,7 +31,7 @@ import {
   windRoseResult,
   toggleWindMapOverlay,
 } from './analysis-loader';
-import { loadLandCover, loadNdvi, siteModel } from './site-loader';
+import { loadLandCover, loadNdvi, loadSurfaceTemp, siteModel } from './site-loader';
 import { rasterArea, rasterToDataUrl } from './raster-image';
 import {
   contoursVisible,
@@ -57,13 +57,16 @@ export const walkshedMapVisible = signal(true);
 
 export const noiseMapData = signal<CellCollection | null>(null);
 
-/** Satellite layers (v0.13.0); each result carries its image as a PNG data URL. */
+/** Satellite layers (v0.13.0, v0.15.0); each result carries its image as a PNG data URL. */
 export const landCoverVisible = signal(false);
 export const ndviVisible = signal(false);
+export const surfaceTempVisible = signal(false);
 export type LandCoverData = Awaited<ReturnType<typeof loadLandCover>> & { url: string };
 export type NdviData = Awaited<ReturnType<typeof loadNdvi>> & { url: string };
 export const landCoverData = signal<LandCoverData | null>(null);
 export const ndviData = signal<NdviData | null>(null);
+export type SurfaceTempData = Awaited<ReturnType<typeof loadSurfaceTemp>> & { url: string };
+export const surfaceTempData = signal<SurfaceTempData | null>(null);
 export const skyViewMapData = signal<CellCollection | null>(null);
 export const facadeSunData = signal<WallCollection | null>(null);
 
@@ -213,6 +216,12 @@ keepFresh('ndvi', ndviVisible, ndviData, siteOnlyKey, async () => {
   const result = await loadNdvi(rasterArea(m));
   return { ...result, url: rasterToDataUrl(result.image) };
 });
+keepFresh('surface-temp', surfaceTempVisible, surfaceTempData, siteOnlyKey, async () => {
+  const m = siteModel.peek();
+  if (!m) throw new Error('No site');
+  const result = await loadSurfaceTemp(rasterArea(m));
+  return { ...result, url: rasterToDataUrl(result.image) };
+});
 
 // The site's shape alone, so the petals aren't rebuilt when only analysis results change.
 const siteBoundary = computed(() => siteModel.value?.boundary ?? null);
@@ -322,6 +331,8 @@ export function overlayVisible(id: OverlayLayerId): boolean {
       return landCoverVisible.value;
     case 'ndvi':
       return ndviVisible.value;
+    case 'surface-temp':
+      return surfaceTempVisible.value;
     default:
       return buildingDiagram.value === DIAGRAM_OF_LAYER[id as BuildingDiagramLayerId];
   }
@@ -377,6 +388,9 @@ export function toggleOverlay(id: OverlayLayerId): void {
       return;
     case 'ndvi':
       ndviVisible.value = !ndviVisible.value;
+      return;
+    case 'surface-temp':
+      surfaceTempVisible.value = !surfaceTempVisible.value;
       return;
     default:
       toggleBuildingDiagram(DIAGRAM_OF_LAYER[id as BuildingDiagramLayerId]);

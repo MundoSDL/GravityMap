@@ -1,10 +1,14 @@
 // src/map/raster-layers.ts
-// Draws the satellite layers (v0.13.0) as MapLibre image layers: each is one PNG laid over its
+// Draws the satellite layers (v0.13.0, v0.15.0) as MapLibre image layers: each is one PNG laid over its
 // four corners. The layer list sets their place in the draw order like every other row.
 import type * as maplibregl from 'maplibre-gl';
 import { isMapStyleReady } from '../style/solar-lighting';
 import type { RasterImage } from '../analysis/rasters';
-import { sentinelMapAttribution, WORLDCOVER_MAP_ATTRIBUTION } from '../data/sources';
+import {
+  LANDSAT_MAP_ATTRIBUTION,
+  sentinelMapAttribution,
+  WORLDCOVER_MAP_ATTRIBUTION,
+} from '../data/sources';
 
 export interface RasterOverlay {
   url: string;
@@ -14,14 +18,15 @@ export interface RasterOverlay {
 }
 
 function attributionOf(id: RasterOverlayId, overlay: RasterOverlay): string {
-  return id === 'land-cover'
-    ? WORLDCOVER_MAP_ATTRIBUTION
-    : sentinelMapAttribution((overlay.date ?? '').slice(0, 4) || String(new Date().getFullYear()));
+  if (id === 'land-cover') return WORLDCOVER_MAP_ATTRIBUTION;
+  if (id === 'surface-temp') return LANDSAT_MAP_ATTRIBUTION;
+  return sentinelMapAttribution((overlay.date ?? '').slice(0, 4) || String(new Date().getFullYear()));
 }
 
 const LAYERS = {
   'land-cover': { opacity: 0.6 },
   ndvi: { opacity: 0.78 },
+  'surface-temp': { opacity: 0.72 },
 } as const;
 
 export type RasterOverlayId = keyof typeof LAYERS;

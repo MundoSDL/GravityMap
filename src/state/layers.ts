@@ -39,6 +39,7 @@ export type OverlayLayerId =
   | 'relief'
   | 'land-cover'
   | 'ndvi'
+  | 'surface-temp'
   | BuildingDiagramLayerId;
 
 export type ListLayerId = ContextLayerId | OverlayLayerId;
@@ -84,6 +85,7 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
   'water',
   'green',
   'slope',
+  'surface-temp',
   'ndvi',
   'land-cover',
   'landuse',
@@ -130,6 +132,7 @@ export const LAYER_SECTION: Record<ListLayerId, LayerSectionId> = {
   landuse: 'site',
   'land-cover': 'satellite',
   ndvi: 'satellite',
+  'surface-temp': 'satellite',
   walkshed: 'other',
   noise: 'other',
   'sky-view': 'other',
@@ -292,6 +295,7 @@ const MAP_LAYERS: Record<ListLayerId, readonly string[]> = {
   slope: ['gravitymap-layer-slope-fill'],
   'land-cover': ['gravitymap-layer-land-cover'],
   ndvi: ['gravitymap-layer-ndvi'],
+  'surface-temp': ['gravitymap-layer-surface-temp'],
   green: ['gravitymap-layer-green-fill', 'gravitymap-layer-green-line'],
   water: [
     'gravitymap-layer-water-fill',

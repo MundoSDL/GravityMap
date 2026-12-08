@@ -86,7 +86,7 @@ describe('site and analysis groups', () => {
 
   it('puts every layer in one of the sun, wind, buildings, site, satellite and other groups', () => {
     expect(LAYER_SECTIONS).toEqual(['sun', 'wind', 'buildings', 'site', 'satellite', 'other']);
-    expect(sectionLayers('satellite')).toEqual(['ndvi', 'land-cover']);
+    expect(sectionLayers('satellite')).toEqual(['surface-temp', 'ndvi', 'land-cover']);
     for (const id of DEFAULT_LAYER_ORDER) expect(LAYER_SECTIONS).toContain(LAYER_SECTION[id]);
     expect(sectionLayers('sun')).toEqual(['sun-path', 'facade-sun', 'shadow-compare', 'shadow', 'sun-hours']);
     expect(sectionLayers('wind')).toEqual(['wind']);

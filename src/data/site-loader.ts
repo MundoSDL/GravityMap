@@ -153,6 +153,15 @@ export async function loadNdvi(
   return (await loadDirectModule()).loadNdvi(bbox);
 }
 
+/** v0.15.0: surface temperature from a clear Landsat scene for a WGS84 box, via the data worker. */
+export async function loadSurfaceTemp(
+  bbox: [number, number, number, number],
+): ReturnType<DataWorkerModule['loadSurfaceTemp']> {
+  const remote = getOrCreateWorker();
+  if (remote) return remote.loadSurfaceTemp(bbox);
+  return (await loadDirectModule()).loadSurfaceTemp(bbox);
+}
+
 /** Overture streets within `radius_m` of a point (Phase 10 walkshed), via the data worker. */
 export async function loadStreetsAround(
   lon: number,

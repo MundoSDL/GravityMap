@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.15.0 — Surface temperature
+
+- A new **Surface temperature** row in the **Satellite & land cover** group: how hot the ground and roofs get, from a clear Landsat 8 or 9 scene (30 m cells). Scenes from the warm season come first (June to August north of 15°, December to February south of −15°), newest first, within the last two years; a scene cloudy over the site is skipped for the next.
+- Colours run from the coolest to the hottest ground in the area, so differences show in any season; the key gives both ends in °C, the scene's date and time (UTC) and the mean. It says plainly that this is the ground surface on one day, not the air temperature.
+- Read in the data worker the first time the row is switched on, fetching only the part of the scene that covers the site and its context. Exports to SVG, PDF and PNG as an image with the Landsat credit; DXF leaves it out like the other satellite layers.
+- One new storage host, listed in the privacy policy: Planetary Computer's copy of Landsat on Azure, with the same free, anonymous access token as land cover.
+- Also in docs: research on the plan's "not planned" list (traffic volumes, zoning) in `docs/SITE_CONTEXT_PLAN.md`.
+- This is v0.15.0 because v0.14.0 is the Site sections PR (#21).
+
 ## v0.13.0 — Satellite layers: land cover and vegetation
 
 - A new **Satellite & land cover** group in the layer list:

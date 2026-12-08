@@ -9,6 +9,7 @@ import { placesPartial, placesStatus, retryPlaces } from '../data/places-loader'
 import {
   landCoverData,
   ndviData,
+  surfaceTempData,
   overlayBusy,
   overlayFailed,
   overlayNeedsTool,
@@ -38,7 +39,14 @@ import { activeStylePreset } from '../style/state';
 import { DIAGRAM_CLASSES, type BuildingDiagramId } from '../analysis/building-diagrams';
 import { DIAGRAM_OF_LAYER, isBuildingDiagramLayer } from '../state/building-diagram';
 import { BuildingDiagramLegend } from './BuildingDiagramLegend';
-import { LAND_COVER_SWATCH, LandCoverLegend, NDVI_SWATCH, NdviLegend } from './SatelliteLegend';
+import {
+  LAND_COVER_SWATCH,
+  LandCoverLegend,
+  NDVI_SWATCH,
+  NdviLegend,
+  SURFACE_TEMP_SWATCH,
+  SurfaceTempLegend,
+} from './SatelliteLegend';
 import type { SiteModel } from '../model/types';
 import {
   TILE_GROUPS,
@@ -277,6 +285,7 @@ export const DEFAULT_NAME: Record<ListLayerId, TranslationKey> = {
   'shadow-compare': 'layerShadowCompare',
   'land-cover': 'layerLandCover',
   ndvi: 'layerNdvi',
+  'surface-temp': 'layerSurfaceTemp',
   'building-height': 'layerBuildingHeight',
   'building-floors': 'layerBuildingFloors',
   'building-use': 'layerBuildingUse',
@@ -306,6 +315,7 @@ export const LAYER_ABOUT: Record<ListLayerId, TranslationKey> = {
   'shadow-compare': 'layerAboutShadowCompare',
   'land-cover': 'layerAboutLandCover',
   ndvi: 'layerAboutNdvi',
+  'surface-temp': 'layerAboutSurfaceTemp',
   'building-height': 'layerAboutBuildingHeight',
   'building-floors': 'layerAboutBuildingFloors',
   'building-use': 'layerAboutBuildingUse',
@@ -341,6 +351,7 @@ const OVERLAY_SWATCH: Record<OverlayLayerId, string> = {
   'sun-path': 'linear-gradient(90deg, #eab308, #f59e0b)',
   'land-cover': LAND_COVER_SWATCH,
   ndvi: NDVI_SWATCH,
+  'surface-temp': SURFACE_TEMP_SWATCH,
   'building-height': diagramSwatch('height'),
   'building-floors': diagramSwatch('floors'),
   'building-use': diagramSwatch('use'),
@@ -532,6 +543,8 @@ function SectionGroup({ section }: { section: LayerSectionId }) {
                     <LandCoverLegend />
                   ) : id === 'ndvi' && visible && ndviData.value ? (
                     <NdviLegend />
+                  ) : id === 'surface-temp' && visible && surfaceTempData.value ? (
+                    <SurfaceTempLegend />
                   ) : legend ? (
                     <span class="layer-note layer-legend" data-testid={`layer-legend-${id}`}>
                       <span

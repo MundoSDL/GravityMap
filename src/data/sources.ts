@@ -22,7 +22,8 @@ export type DataSourceId =
   | 'rlp-dop20'
   | 'dls-jordan-import'
   | 'esa-worldcover'
-  | 'sentinel2-l2a';
+  | 'sentinel2-l2a'
+  | 'landsat-c2-l2';
 
 export interface DataSource {
   id: DataSourceId | string;
@@ -61,6 +62,18 @@ export const DATA_SOURCES: Record<string, DataSource> = {
     url: 'https://registry.opendata.aws/sentinel-2-l2a-cogs/',
     commercialUse: true,
     commercialUseAllowed: true,
+  },
+  'landsat-c2-l2': {
+    id: 'landsat-c2-l2',
+    name: 'Landsat 8/9 Collection 2 Level-2 surface temperature',
+    provider: 'U.S. Geological Survey / NASA; served by Microsoft Planetary Computer',
+    license: 'Public domain (USGS)',
+    licenseUrl: 'https://www.usgs.gov/information-policies-and-instructions/crediting-usgs',
+    attribution: 'Landsat-8/9 image courtesy of the U.S. Geological Survey',
+    url: 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2',
+    commercialUse: true,
+    commercialUseAllowed: true,
+    notes: 'Read from Planetary Computer with its free anonymous access token (no account or key).',
   },
   'openfreemap': {
     id: 'openfreemap',
@@ -350,6 +363,10 @@ export const OVERTURE_PLACES_MAP_ATTRIBUTION =
 /** Map credit for the land cover layer (v0.13.0). */
 export const WORLDCOVER_MAP_ATTRIBUTION =
   '<a href="https://esa-worldcover.org" target="_blank" rel="noopener">© ESA WorldCover project 2021</a>';
+
+/** Map credit for the surface temperature layer (v0.15.0). */
+export const LANDSAT_MAP_ATTRIBUTION =
+  '<a href="https://www.usgs.gov/landsat-missions" target="_blank" rel="noopener">Landsat image courtesy of the U.S. Geological Survey</a>';
 
 /** Map credit for the vegetation layer (v0.13.0), with the year of the scene. */
 export function sentinelMapAttribution(year: string): string {

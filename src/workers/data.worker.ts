@@ -1,4 +1,5 @@
 // src/workers/data.worker.ts
+import { loadLandCover, loadNdvi } from './rasters';
 import * as Comlink from 'comlink';
 import { PMTiles } from 'pmtiles';
 import {
@@ -14,6 +15,7 @@ import {
 import {
   deduplicateFeaturesById,
   stitchLineFragments,
+  clipPolygonsToArea,
   stitchPolygonFragments,
 } from '../data/tiles/stitcher';
 import {
@@ -206,7 +208,9 @@ function stitchAndFilterMixedGeometry(
 
   const combined: GeoJSON.Feature[] = [...stitchedPolygons, ...stitchedLines];
   const filtered = combined.filter((f) => featureIntersectsSite(f, siteEnvelope));
-  return deduplicateFeaturesById(filtered);
+  // Land, land use and water polygons can be kilometres across: cut them to the site and its
+  // context, as the tiles they came from would otherwise show as a large rectangle.
+  return clipPolygonsToArea(deduplicateFeaturesById(filtered), siteEnvelope);
 }
 
 /**
@@ -520,10 +524,14 @@ export async function loadPlacesAround(
   return { features: clipAndDedupePlaces(features, bbox), failed };
 }
 
+export { loadLandCover, loadNdvi };
+
 export const workerApi = {
   loadSiteData,
   loadStreetsAround,
   loadPlacesAround,
+  loadLandCover,
+  loadNdvi,
   cancelJob,
 };
 

@@ -42,11 +42,21 @@ export interface ExportOverlay {
   pointColor?: string;
   /** Dot diameter on paper, mm. */
   pointSize_mm?: number;
+  /**
+   * A raster, e.g. land cover or NDVI (v0.13.0): a PNG data URL over its lon/lat corners (TL, TR,
+   * BR, BL). SVG, PDF and PNG draw it; DXF has no raster layer and leaves it out.
+   */
+  image?: { url: string; corners: ReadonlyArray<readonly [number, number]>; opacity: number };
 }
 
 /** Whether an overlay has anything to draw. */
 export function overlayHasContent(o: ExportOverlay): boolean {
-  return o.features.length > 0 || (o.labels?.length ?? 0) > 0 || (o.points?.length ?? 0) > 0;
+  return (
+    o.features.length > 0 ||
+    (o.labels?.length ?? 0) > 0 ||
+    (o.points?.length ?? 0) > 0 ||
+    Boolean(o.image?.url)
+  );
 }
 
 /** The colour that stands for an overlay as a whole (the DXF layer colour). */

@@ -37,6 +37,8 @@ export type OverlayLayerId =
   | 'sun-hours'
   | 'slope'
   | 'relief'
+  | 'land-cover'
+  | 'ndvi'
   | BuildingDiagramLayerId;
 
 export type ListLayerId = ContextLayerId | OverlayLayerId;
@@ -82,6 +84,8 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
   'water',
   'green',
   'slope',
+  'ndvi',
+  'land-cover',
   'landuse',
   'relief',
 ];
@@ -91,14 +95,18 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
  * of them, so a group's rows can sit between another group's on the map (shadows fall between
  * the streets and the buildings); a group only orders its own rows among themselves.
  */
-export type LayerSectionId = 'sun' | 'wind' | 'buildings' | 'site' | 'other';
+export type LayerSectionId = 'sun' | 'wind' | 'buildings' | 'site' | 'satellite' | 'other';
 
-/** Groups, top of the list first. Buildings and their diagrams have their own (v0.11.0). */
+/**
+ * Groups, top of the list first. Buildings and their diagrams have their own (v0.11.0), and so
+ * do the satellite layers (v0.13.0).
+ */
 export const LAYER_SECTIONS: readonly LayerSectionId[] = [
   'sun',
   'wind',
   'buildings',
   'site',
+  'satellite',
   'other',
 ];
 
@@ -120,6 +128,8 @@ export const LAYER_SECTION: Record<ListLayerId, LayerSectionId> = {
   water: 'site',
   green: 'site',
   landuse: 'site',
+  'land-cover': 'satellite',
+  ndvi: 'satellite',
   walkshed: 'other',
   noise: 'other',
   'sky-view': 'other',
@@ -280,6 +290,8 @@ const MAP_LAYERS: Record<ListLayerId, readonly string[]> = {
   relief: ['gravitymap-layer-hillshade'],
   landuse: ['gravitymap-layer-landuse-fill'],
   slope: ['gravitymap-layer-slope-fill'],
+  'land-cover': ['gravitymap-layer-land-cover'],
+  ndvi: ['gravitymap-layer-ndvi'],
   green: ['gravitymap-layer-green-fill', 'gravitymap-layer-green-line'],
   water: [
     'gravitymap-layer-water-fill',

@@ -4,6 +4,7 @@ import { PbfWriter } from 'pbf';
 import { describe, expect, it } from 'vitest';
 
 import {
+  clipPolygonsToArea,
   deduplicateFeaturesById,
   stitchLineFragments,
   stitchPolygonFragments,
@@ -274,3 +275,26 @@ describe('Phase 2 — Polygon & Line Stitching, UTM Projection, Tile Math & Cach
     expect(buildings?.[0]?.geometry.type).toBe('Polygon');
   });
 });
+
+describe('clipPolygonsToArea', () => {
+  const area = polygon([[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]]);
+
+  it('cuts a large polygon to the area and keeps its properties', () => {
+    const big = polygon([[[-5, -5], [5, -5], [5, 5], [-5, 5], [-5, -5]]], { id: 'land', class: 'forest' });
+    const [out] = clipPolygonsToArea([big], area);
+    expect(out!.properties).toEqual({ id: 'land', class: 'forest' });
+    expect(out!.geometry.type).toBe('Polygon');
+    expect(Math.round(area_(out!) / 1e6)).toBe(Math.round(area_(area) / 1e6));
+  });
+
+  it('drops polygons outside the area and passes lines through', () => {
+    const outside = polygon([[[2, 2], [3, 2], [3, 3], [2, 3], [2, 2]]]);
+    const line = lineString([[-5, 0.5], [5, 0.5]]);
+    const out = clipPolygonsToArea([outside, line], area);
+    expect(out).toEqual([line]);
+  });
+});
+
+function area_(f: GeoJSON.Feature): number {
+  return area(f);
+}

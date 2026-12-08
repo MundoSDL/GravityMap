@@ -84,8 +84,9 @@ describe('tile sub-layer catalogue', () => {
 describe('site and analysis groups', () => {
   beforeEach(() => resetLayerList());
 
-  it('puts every layer in one of the sun, wind, buildings, site and other groups', () => {
-    expect(LAYER_SECTIONS).toEqual(['sun', 'wind', 'buildings', 'site', 'other']);
+  it('puts every layer in one of the sun, wind, buildings, site, satellite and other groups', () => {
+    expect(LAYER_SECTIONS).toEqual(['sun', 'wind', 'buildings', 'site', 'satellite', 'other']);
+    expect(sectionLayers('satellite')).toEqual(['ndvi', 'land-cover']);
     for (const id of DEFAULT_LAYER_ORDER) expect(LAYER_SECTIONS).toContain(LAYER_SECTION[id]);
     expect(sectionLayers('sun')).toEqual(['sun-path', 'facade-sun', 'shadow-compare', 'shadow', 'sun-hours']);
     expect(sectionLayers('wind')).toEqual(['wind']);
@@ -96,7 +97,7 @@ describe('site and analysis groups', () => {
       'building-age',
       'building',
     ]);
-    for (const key of ['layerGroupSun', 'layerGroupWind', 'layerGroupBuildings', 'layerGroupSite', 'layerGroupOther'] as const) {
+    for (const key of ['layerGroupSun', 'layerGroupWind', 'layerGroupBuildings', 'layerGroupSite', 'layerGroupSatellite', 'layerGroupOther'] as const) {
       expect(DE[key], key).toBeTruthy();
       expect(AR[key], key).toBeTruthy();
     }

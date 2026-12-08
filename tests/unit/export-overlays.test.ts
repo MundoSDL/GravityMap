@@ -125,6 +125,42 @@ describe('v0.8.0 overlay export', () => {
     expect(svg.indexOf('overlay-facade-sun')).toBeLessThan(svg.indexOf('id="site_boundary"'));
   });
 
+  it('embeds a satellite layer as an image in SVG and leaves it out of DXF (v0.13.0)', () => {
+    const model = site();
+    const [lon, lat] = [model.origin.lon, model.origin.lat];
+    const image: ExportOverlay = {
+      id: 'land-cover',
+      label: 'Land cover',
+      dxfLayer: 'LAND_COVER',
+      legend: 'ESA WorldCover',
+      features: [],
+      fillOpacity: 1,
+      strokeWidth_mm: 0,
+      image: {
+        url: 'data:image/png;base64,iVBORw0KGgo=',
+        corners: [
+          [lon - 0.001, lat + 0.001],
+          [lon + 0.001, lat + 0.001],
+          [lon + 0.001, lat - 0.001],
+          [lon - 0.001, lat - 0.001],
+        ],
+        opacity: 0.6,
+      },
+    };
+    const svg = serializeSiteToSvgString(model, SOFT_CONTEXT_PRESET, DEFAULT_EXPORT_2D_OPTIONS, {
+      overlays: [image],
+    });
+    expect(svg).toContain('id="overlay-land-cover"');
+    expect(svg).toMatch(/<image [^>]*opacity="0.6"[^>]*href="data:image\/png;base64,/);
+    const dxf = serializeSiteToDxfString(
+      model,
+      SOFT_CONTEXT_PRESET,
+      { ...DEFAULT_EXPORT_2D_OPTIONS, format: 'dxf' },
+      { overlays: [image] },
+    );
+    expect(dxf).not.toContain('LAND_COVER');
+  });
+
   it('writes no overlay groups when none are on', () => {
     const svg = serializeSiteToSvgString(site(), SOFT_CONTEXT_PRESET, DEFAULT_EXPORT_2D_OPTIONS, {
       overlays: [],

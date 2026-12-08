@@ -13,6 +13,10 @@ import {
   compareShadowsMapVisible,
   facadeSunData,
   facadeSunVisible,
+  landCoverData,
+  landCoverVisible,
+  ndviData,
+  ndviVisible,
   noiseMapData,
   noiseMapVisible,
   skyViewMapData,
@@ -190,6 +194,20 @@ function overlayFeatures(
         strokeWidth_mm: 0.1,
       };
     }
+    case 'land-cover':
+    case 'ndvi': {
+      const data = id === 'land-cover'
+        ? (landCoverVisible.value ? landCoverData.value : null)
+        : (ndviVisible.value ? ndviData.value : null);
+      if (!data?.url) return null;
+      return {
+        dxfLayer: id === 'land-cover' ? 'LAND_COVER' : 'NDVI',
+        features: [],
+        fillOpacity: 1,
+        strokeWidth_mm: 0,
+        image: { url: data.url, corners: data.image.corners, opacity: id === 'land-cover' ? 0.6 : 0.78 },
+      };
+    }
     // Shadows, sun hours, slope and contours export as styled layers; relief is a raster.
     default:
       return null;
@@ -206,7 +224,7 @@ export function currentExportOverlays(): ExportOverlay[] {
   for (const id of [...layerOrder.value].reverse()) {
     const overlayId = id as OverlayLayerId;
     const look = overlayFeatures(overlayId);
-    if (!look || look.features.length === 0) continue;
+    if (!look || (look.features.length === 0 && !look.image)) continue;
     const legendKey = OVERLAY_LEGEND[overlayId];
     out.push({
       id,

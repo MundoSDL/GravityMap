@@ -25,6 +25,10 @@ import { setActiveMap } from './active-map';
 import {
   compareShadowsMapVisible,
   facadeSunData,
+  landCoverData,
+  landCoverVisible,
+  ndviData,
+  ndviVisible,
   facadeSunVisible,
   noiseMapData,
   noiseMapVisible,
@@ -44,6 +48,7 @@ import { syncTerrainMapLayers } from './terrain-layers';
 import { ensureMapLibreWorkerUrl } from './maplibre-worker';
 import { ensureRtlTextPlugin } from './rtl-text';
 import { syncAnalysisMapLayers } from './analysis-layers';
+import { syncRasterOverlay } from './raster-layers';
 import {
   satelliteProvider,
   satelliteVisible,
@@ -493,6 +498,12 @@ export function MapView() {
         layerVisibility.value,
         selectedBuildingId.value,
       );
+      syncRasterOverlay(
+        targetMap,
+        'land-cover',
+        landCoverVisible.value ? landCoverData.value : null,
+      );
+      syncRasterOverlay(targetMap, 'ndvi', ndviVisible.value ? ndviData.value : null);
       syncTerrainMapLayers(targetMap, {
         hillshadeVisible: hillshadeVisible.value,
         contoursVisible: contoursVisible.value,
@@ -1104,6 +1115,13 @@ export function MapView() {
       });
     });
 
+    // Satellite layers (v0.13.0): image layers, read in the data worker when their row is on.
+    const disposeRasterLayersEffect = effect(() => {
+      syncRasterOverlay(map, 'land-cover', landCoverVisible.value ? landCoverData.value : null);
+      syncRasterOverlay(map, 'ndvi', ndviVisible.value ? ndviData.value : null);
+      enforceGravityMapLayerOrder(map);
+    });
+
     const disposeTerrainLayersEffect = effect(() => {
       syncTerrainMapLayers(map, {
         hillshadeVisible: hillshadeVisible.value,
@@ -1253,6 +1271,7 @@ export function MapView() {
       detachSectionLayers();
       setActiveMap(null);
       disposeTerrainLayersEffect();
+      disposeRasterLayersEffect();
       disposeAnalysisLayersEffect();
       disposeDrawModeEffect();
       disposeBoundaryEffect();

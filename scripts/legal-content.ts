@@ -99,7 +99,9 @@ export const CONTENT: Record<Lang, LangContent> = {
     purposes: {
       hosting: 'Hosts the website',
       basemap: 'Base map tiles',
-      aws: 'Buildings, roads and land use (Overture Maps); terrain heights',
+      aws: 'Buildings, roads and land use (Overture Maps); terrain heights; Sentinel-2 satellite data for the vegetation layer, if you turn it on',
+      earthsearch: 'Finding the newest clear Sentinel-2 satellite scene, if you turn on the vegetation layer',
+      planetary: 'Land cover data (ESA WorldCover), if you turn on the land cover layer',
       weather: 'Historical weather and wind',
       photon: 'Place search',
       nominatim: 'Place search (fallback)',
@@ -228,7 +230,9 @@ export const CONTENT: Record<Lang, LangContent> = {
     purposes: {
       hosting: 'Hostet die Website',
       basemap: 'Grundkarten-Kacheln',
-      aws: 'Gebäude, Straßen und Landnutzung (Overture Maps); Geländehöhen',
+      aws: 'Gebäude, Straßen und Landnutzung (Overture Maps); Geländehöhen; Sentinel-2-Satellitendaten für die Vegetationsebene, wenn Sie sie einschalten',
+      earthsearch: 'Suche nach der neuesten wolkenfreien Sentinel-2-Aufnahme, wenn Sie die Vegetationsebene einschalten',
+      planetary: 'Daten zur Bodenbedeckung (ESA WorldCover), wenn Sie diese Ebene einschalten',
       weather: 'Historische Wetter- und Winddaten',
       photon: 'Ortssuche',
       nominatim: 'Ortssuche (Ersatz)',
@@ -356,7 +360,9 @@ export const CONTENT: Record<Lang, LangContent> = {
     purposes: {
       hosting: 'استضافة الموقع',
       basemap: 'بلاطات الخريطة الأساسية',
-      aws: 'المباني والطرق واستعمالات الأراضي (Overture Maps)، وارتفاعات التضاريس',
+      aws: 'المباني والطرق واستعمالات الأراضي (Overture Maps)، وارتفاعات التضاريس، وبيانات القمر الصناعي Sentinel-2 لطبقة الغطاء النباتي إذا فعّلتها',
+      earthsearch: 'البحث عن أحدث صورة صافية من Sentinel-2، إذا فعّلت طبقة الغطاء النباتي',
+      planetary: 'بيانات الغطاء الأرضي (ESA WorldCover)، إذا فعّلت طبقة الغطاء الأرضي',
       weather: 'بيانات الطقس والرياح التاريخية',
       photon: 'البحث عن الأماكن',
       nominatim: 'البحث عن الأماكن (بديل)',

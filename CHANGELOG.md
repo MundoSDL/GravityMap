@@ -2,7 +2,7 @@
 
 ## v0.14.0 — Site sections
 
-(v0.13.0 is the satellite layers release in PR #20.)
+(v0.13.0 is the satellite layers release.)
 
 - The **Section** tab is built. Draw up to four section lines (A to D) across the site: **+ Draw section**, then click the start and the end on the map (Esc cancels). Each line is cut to the loaded area.
 - The first line is a **long section**; a later line across it (more than 45°) is a **cross section**. Each row shows its letter, kind and length, with ⇅ to look the other way and × to remove it.
@@ -20,6 +20,18 @@
 - Heights you change on a building show in the sections at once. Without terrain, the ground is drawn flat and the drawing says so.
 - Nothing new is downloaded: sections use the terrain and buildings already loaded with the site.
 - English, German and Arabic.
+
+## v0.13.0 — Satellite layers: land cover and vegetation
+
+- A new **Satellite & land cover** group in the layer list:
+  - **Land cover:** what covers the ground in 10 m cells (trees, shrubs, grass, crops, built-up land, bare ground, water, wetland and more), from ESA WorldCover 2021. Its key lists the share of each class in the area shown.
+  - **Vegetation (NDVI):** how green the ground is, from the newest Sentinel-2 scene of the last year that is clear over the site. Clouds, cloud shadow and snow are left blank. Its key gives the date of the scene, the mean NDVI and the share of healthy vegetation (NDVI 0.4 and above).
+- Both are read in the data worker the first time their row is switched on, fetching only the part of each satellite file that covers the site and its context, then kept for the site.
+- The map credits ESA WorldCover and Copernicus Sentinel data while a layer is on, and so do SVG, PDF and PNG exports, which include the layers as images. DXF has no raster layer, so it leaves them out.
+- New outside services, listed in the privacy policy: Earth Search (Element 84) to find Sentinel-2 scenes, the Sentinel-2 files on AWS, and Microsoft Planetary Computer for land cover. Planetary Computer gives a free, anonymous access token for each session: no account and no key.
+- **Not added yet:** flood hazard, population and tree canopy height. Their licences are open, but their servers don't let a browser read the files (no CORS). They can come later through the optional CORS proxy, or from a copy that allows it.
+- **Fix:** land use, green space and water are now cut to the site and its context. Before, a large polygon that only touched the site (Overture has some that cover a whole town's surroundings) was kept whole up to the edge of the map tiles it came from, and showed as a pale rectangle several kilometres wide.
+- This was planned as v0.12.0 and renumbered, because v0.12.0 is the Explode tab.
 
 ## v0.12.0 — Explode tab
 

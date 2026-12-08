@@ -40,8 +40,12 @@ export const RECIPIENTS: readonly Recipient[] = [
   },
   {
     id: 'aws',
-    name: 'Amazon Web Services (Overture Maps, Terrain Tiles)',
-    hosts: ['overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com', 's3.amazonaws.com'],
+    name: 'Amazon Web Services (Overture Maps, Terrain Tiles, Sentinel-2)',
+    hosts: [
+      'overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com',
+      's3.amazonaws.com',
+      'sentinel-cogs.s3.us-west-2.amazonaws.com',
+    ],
     policyUrl: 'https://aws.amazon.com/privacy/',
     region: 'US',
     onOpen: false,
@@ -68,6 +72,22 @@ export const RECIPIENTS: readonly Recipient[] = [
     hosts: ['nominatim.openstreetmap.org'],
     policyUrl: 'https://osmfoundation.org/wiki/Privacy_Policy',
     region: 'EU',
+    onOpen: false,
+  },
+  {
+    id: 'earthsearch',
+    name: 'Earth Search (Element 84, Inc.)',
+    hosts: ['earth-search.aws.element84.com'],
+    policyUrl: 'https://element84.com',
+    region: 'US',
+    onOpen: false,
+  },
+  {
+    id: 'planetary',
+    name: 'Microsoft Planetary Computer',
+    hosts: ['planetarycomputer.microsoft.com', 'ai4edataeuwest.blob.core.windows.net'],
+    policyUrl: 'https://privacy.microsoft.com/privacystatement',
+    region: 'US',
     onOpen: false,
   },
   {

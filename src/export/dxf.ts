@@ -272,7 +272,10 @@ export function serializeSiteToDxfString(
   // LAYER Table
   pushGroup(lines, 0, 'TABLE');
   pushGroup(lines, 2, 'LAYER');
-  const overlays = (extras?.overlays ?? []).filter(overlayHasContent);
+  // DXF has no raster layer: an overlay that is only an image (v0.13.0) is left out.
+  const overlays = (extras?.overlays ?? []).filter((o) =>
+    overlayHasContent({ ...o, image: undefined }),
+  );
   const layerTable: Array<{ name: string; colorIndex: number; lineType: string }> = [
     ...DXF_CAD_LAYERS,
     ...overlays.map((o) => ({

@@ -52,6 +52,11 @@ import {
 
 import { computeSolarAtmosphere } from '../style/solar-lighting';
 import { activeStylePreset, solarAtmosphereEnabled } from '../style/state';
+import { isoCutFrame } from '../analysis/section-profile';
+import { crossingPair, isoCutOn, isoCutQuarter, sectionLines } from '../state/sections';
+import { sectionScene } from '../ui/section-tab';
+import { studyTab } from '../ui/workspace-state';
+import { buildIsoCutFaces, isoClipPlanes, quarterOf } from './iso-cut';
 import { BuildingHoverTooltip } from '../ui/BuildingInspector';
 import {
   buildAllSiteBuildingMeshes,
@@ -526,10 +531,92 @@ export function ThreeView() {
     }
   }
 
+  /**
+   * The Section tab's isometric cut: takes away the quarter in front of two crossing section
+   * lines and fills the cut faces. Off while the Explode tab shows its plates.
+   */
+  function syncIsoCut(track: boolean): void {
+    const worldGroup = worldGroupRef.current;
+    const read = <T,>(sig: { value: T; peek(): T }): T => (track ? sig.value : sig.peek());
+    // Shown only while the Section tab is open.
+    const on = read(isoCutOn) && read(studyTab) === 'section';
+    const quarter = read(isoCutQuarter);
+    const lines = read(sectionLines);
+    const exploded = read(explodeActive);
+    const scene = read(sectionScene);
+    const model = read(siteModel);
+    const dark = read(activeStylePreset).isDark ?? false;
+    if (!worldGroup) return;
+
+    const old = worldGroup.getObjectByName('iso-cut');
+    if (old) {
+      worldGroup.remove(old);
+      disposeObject3D(old);
+    }
+    const setPlanes = (planes: THREE.Plane[] | null) => {
+      worldGroup.traverse((obj) => {
+        const mats = (obj as THREE.Mesh).material;
+        if (!mats) return;
+        for (const m of Array.isArray(mats) ? mats : [mats]) {
+          if (planes) {
+            m.clippingPlanes = planes;
+            m.clipIntersection = true;
+            m.userData.isoClip = true;
+            m.needsUpdate = true;
+          } else if (m.userData.isoClip) {
+            m.clippingPlanes = null;
+            m.clipIntersection = false;
+            delete m.userData.isoClip;
+            m.needsUpdate = true;
+          }
+        }
+      });
+    };
+    setPlanes(null);
+
+    const pair = crossingPair(lines);
+    const bounds = terrainRectRef.current;
+    if (!on || exploded || !pair || !scene || !model || !bounds) return;
+
+    const toLocal = (p: [number, number]) => wgs84ToLocalMeters(p[0], p[1], model.origin);
+    const [l1, l2] = pair;
+    const frameFor = (q: [1 | -1, 1 | -1]) =>
+      isoCutFrame(toLocal(l1.a), toLocal(l1.b), toLocal(l2.a), toLocal(l2.b), q, bounds);
+    let q = quarter;
+    if (!q) {
+      // Take away the quarter nearest the camera, so the cut faces the viewer.
+      const probe = frameFor([1, 1]);
+      const camera = cameraRef.current;
+      if (!probe || !camera) return;
+      worldGroup.updateMatrixWorld(true);
+      const c = worldGroup.worldToLocal(camera.position.clone());
+      q = quarterOf(probe, c.x, c.y);
+      untracked(() => {
+        isoCutQuarter.value = q;
+      });
+    }
+    const frame = frameFor(q);
+    if (!frame) return;
+
+    worldGroup.updateMatrixWorld(true);
+    setPlanes(isoClipPlanes(frame, q, worldGroup.matrixWorld));
+    const refZ =
+      model.terrain && Number.isFinite(model.terrain.minElevation_m) ? model.terrain.minElevation_m : 0;
+    worldGroup.add(buildIsoCutFaces(scene, frame, refZ, dark));
+  }
+
   useEffect(
     () =>
       effect(() => {
         syncExplode(true);
+      }),
+    [],
+  );
+
+  useEffect(
+    () =>
+      effect(() => {
+        syncIsoCut(true);
       }),
     [],
   );
@@ -1057,6 +1144,7 @@ export function ThreeView() {
 
       // Lift the new groups apart again if the Explode tab has them exploded.
       untracked(() => syncExplode(false));
+      untracked(() => syncIsoCut(false));
     });
 
     return () => {

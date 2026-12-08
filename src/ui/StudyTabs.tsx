@@ -18,6 +18,7 @@ import { openExportDialog } from './export-dialog-state';
 import { LazyPanel } from './LazyPanel';
 import { SavedViewsPanel, ViewsPanel } from './ViewsPanel';
 import { ExplodePanel } from './ExplodePanel';
+import { SectionPanel } from './SectionPanel';
 import { followExplodeTab } from './explode-tab';
 import {
   openToolRequest,
@@ -82,7 +83,6 @@ const TAB_LABEL: Record<StudyTabId, TranslationKey> = {
 };
 
 const PLANNED_TEXT: Partial<Record<StudyTabId, TranslationKey>> = {
-  section: 'plannedSection',
   fabricate: 'plannedFabricate',
 };
 
@@ -257,6 +257,10 @@ export function StudyTabs() {
         <Section title="sectionKeyFigures">
           <KeyFigures />
         </Section>
+      </TabPanel>
+
+      <TabPanel id="section">
+        <SectionPanel />
       </TabPanel>
 
       <TabPanel id="explode">

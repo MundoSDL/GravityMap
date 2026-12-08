@@ -48,6 +48,7 @@ import {
   snapshotSavedViews,
   type SavedView,
 } from '../state/views';
+import { applySectionLines, snapshotSectionLines, type SectionLine } from '../state/sections';
 import { clearTileCache } from './tile-cache';
 
 export type StylePresetId = BuiltInPresetId | string;
@@ -83,6 +84,8 @@ export interface OpenSiteProjectFileV1 {
   layerList?: SavedLayerList;
   /** Up to six saved 3D views (Phase 11); optional in older files. */
   views?: SavedView[];
+  /** Section lines (v0.14.0); optional in older files. */
+  sections?: SectionLine[];
   licenseNote: string;
 }
 
@@ -142,6 +145,7 @@ export function serializeCurrentProjectToOpenSiteJson(): OpenSiteProjectFileV1 {
     },
     layerList: snapshotLayerList(true),
     views: snapshotSavedViews(),
+    sections: snapshotSectionLines(),
     licenseNote: OPENSITE_LICENSE_NOTE,
   };
 }
@@ -336,6 +340,7 @@ export function validateAndApplyOpenSiteProjectJson(
   toggleDiagramMode(nextDiagramMode);
   applyLayerList(record.layerList);
   savedViews.value = normalizeSavedViews(record.views);
+  applySectionLines(record.sections);
 
   contourInterval.value = nextContourInterval;
   sunDateIso.value = nextSunDateISO;
@@ -366,6 +371,7 @@ export function validateAndApplyOpenSiteProjectJson(
     },
     layerList: snapshotLayerList(true),
     views: snapshotSavedViews(),
+    sections: snapshotSectionLines(),
     licenseNote:
       typeof record.licenseNote === 'string' && record.licenseNote.trim()
         ? record.licenseNote
@@ -381,6 +387,7 @@ export function validateAndApplyOpenSiteProjectJson(
     viewport: nextViewport,
     layers: snapshotLayerList(),
     views: snapshotSavedViews(),
+    sections: snapshotSectionLines(),
   });
   void persistProjectState();
 

@@ -2,6 +2,7 @@ import { computed, effect, signal } from '@preact/signals';
 import { calculateAreaM2, formatArea, type FormattedArea } from '../geo/area';
 import { applyLayerList, layerNames, layerOrder, snapshotLayerList } from './layers';
 import { normalizeSavedViews, savedViews, snapshotSavedViews } from './views';
+import { applySectionLines, clearSections, sectionLines, snapshotSectionLines } from './sections';
 import {
   loadActiveProject,
   saveActiveProject,
@@ -53,6 +54,7 @@ effect(() => {
   void layerOrder.value;
   void layerNames.value;
   void savedViews.value;
+  void sectionLines.value;
   if (layerListLoaded) void persistProjectState();
 });
 
@@ -76,6 +78,7 @@ export async function persistProjectState(): Promise<void> {
     viewport: { ...mapViewport.value },
     layers: snapshotLayerList(),
     views: snapshotSavedViews(),
+    sections: snapshotSectionLines(),
   };
 
   await saveActiveProject(snapshot);
@@ -94,6 +97,7 @@ export function setBoundary(boundary: GeoJSON.Feature<GeoJSON.Polygon> | null): 
  */
 export function clearBoundary(): void {
   siteBoundary.value = null;
+  clearSections();
   void persistProjectState();
 }
 
@@ -166,6 +170,7 @@ export async function hydrateProjectFromStorage(): Promise<StoredProject | null>
   mapViewport.value = { ...stored.viewport };
   applyLayerList(stored.layers);
   savedViews.value = normalizeSavedViews(stored.views);
+  applySectionLines(stored.sections);
   layerListLoaded = true;
 
   return stored;

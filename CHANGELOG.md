@@ -9,6 +9,27 @@
 - Also in docs: research on the plan's "not planned" list (traffic volumes, zoning) in `docs/SITE_CONTEXT_PLAN.md`.
 - This is v0.15.0 because v0.14.0 is the Site sections PR (#21).
 
+## v0.14.0 — Site sections
+
+(v0.13.0 is the satellite layers release.)
+
+- The **Section** tab is built. Draw up to four section lines (A to D) across the site: **+ Draw section**, then click the start and the end on the map (Esc cancels). Each line is cut to the loaded area.
+- The first line is a **long section**; a later line across it (more than 45°) is a **cross section**. Each row shows its letter, kind and length, with ⇅ to look the other way and × to remove it.
+- On the map, each line is drawn in clay with its letters at both ends (A and A′) and short ticks showing which way the section looks. Click a line or a letter to show its section.
+- **The section drawing** opens under the map for the chosen line:
+  - the ground cut along the line, filled in poché;
+  - buildings the line cuts through, outlined heavily;
+  - buildings up to 60 m behind the cut, in a lighter tone, fading with distance;
+  - the site's stretch marked in clay;
+  - the letters at both ends, ground elevations in metres above sea level, a scale bar, and the relief.
+- **Relief** exaggerates the ground in the drawing (× 2 by default, or × 1 or × 3). Buildings keep their true height on the raised ground.
+- **SVG** and **PNG** buttons download the drawing (PNG at twice the size, both in the light colours).
+- **Isometric cut:** with two crossing lines, the 3D model is cut along them and the quarter nearest the camera is taken away. The cut faces are filled: the ground in poché and the buildings cut through in clay. **Turn the cut** takes away another quarter. The cut shows while the Section tab is open.
+- Section lines are saved with the project, in the browser and in the project file. Clearing the site boundary removes them.
+- Heights you change on a building show in the sections at once. Without terrain, the ground is drawn flat and the drawing says so.
+- Nothing new is downloaded: sections use the terrain and buildings already loaded with the site.
+- English, German and Arabic.
+
 ## v0.13.0 — Satellite layers: land cover and vegetation
 
 - A new **Satellite & land cover** group in the layer list:

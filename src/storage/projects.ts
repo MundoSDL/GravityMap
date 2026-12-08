@@ -18,6 +18,8 @@ export interface StoredProject {
   layers?: { order: string[]; names: Record<string, string> };
   /** Saved 3D views (Phase 11); checked with normalizeSavedViews when read. */
   views?: unknown[];
+  /** Section lines (v0.14.0); checked with normalizeSectionLines when read. */
+  sections?: unknown[];
 }
 
 export const ACTIVE_PROJECT_KEY = 'gravitymap:active-project';

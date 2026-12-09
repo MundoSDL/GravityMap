@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.18.1 — Panels never scroll sideways, and map labels follow the layer list
+
+- **Side panels no longer scroll sideways.** A long satellite source name (for example "Esri High-Res Aerial (0.3m)") was widening the left panel. Dropdowns now clip a long name with an ellipsis, and the left panel clips overflow like the right one.
+- **Landmarks, shops and stops no longer show on the map by themselves.** Liberty and Bright draw their own point-of-interest labels outside the layer list, so switching layers off did nothing to them. They are now hidden, and the **Facilities** and **Businesses** rows draw those places when you switch them on. Street, water and place names from the basemap are unchanged.
+
 ## v0.18.0 — Satellite imagery loads faster
 
 - Satellite and aerial imagery you have looked at is reused instead of downloaded again, also after switching basemap or imagery source.

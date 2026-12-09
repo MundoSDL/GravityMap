@@ -23,6 +23,7 @@ export const AR: TranslationDict = {
   menuWhatWeStore: 'ما نخزّنه',
   menuWelcome: 'شاشة الترحيب',
   menuAbout: 'حول GravityMap',
+  menuGuide: 'دليل الاستخدام (بالإنجليزية)',
   themeLabel: 'المظهر',
   themeDark: 'داكن',
   themeLight: 'فاتح',

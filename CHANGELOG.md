@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.17.0 — User guide
+
+(v0.15.0 is the surface temperature release and v0.16.0 is terrain in 3D.)
+
+- A new **user guide** at `guide/index.html`, opened from **Help → User guide**. It walks through every part of GravityMap with screenshots: finding a place, drawing the site, loading its context and building heights, parcels, date and time, the layer list, building diagrams, satellite and land cover layers, every Analysis tool (terrain, sun and shadows, wind, shade through the day, facade sunlight, sky view, traffic noise, walkshed), the Diagrams and Metrics tabs, the 3D model and camera views, sections and the isometric cut, the Explode tab, every 2D and 3D export, the site report, projects and settings, keyboard shortcuts, data sources, and common questions.
+- The guide is a static page next to the app, in the app's look, with light and dark colours. Like the legal pages, it runs no scripts and loads nothing from other sites.
+- The screenshots show a site on Jabal Amman, Jordan, and are kept in `public/guide/img/` as WebP. They were taken in v0.15.0, before surface temperature and terrain in 3D.
+- The guide is in English; the menu item says so in German and Arabic.
+- A unit test checks that every picture in the guide ships with it and has a description, and that every link inside the page lands on a heading.
+
 ## v0.16.0 — Terrain in 3D
 
 (v0.15.0 is the surface temperature release.)

@@ -74,6 +74,7 @@ const MENUS: MenuDef[] = [
     testId: 'menu-help',
     label: 'menuHelp',
     items: [
+      { label: 'menuGuide', testId: 'menu-guide', href: () => 'guide/index.html' },
       { label: 'startTourBtn', testId: 'menu-tour', run: startTour },
       { label: 'menuWelcome', testId: 'menu-welcome', run: () => window.gmWelcome?.open() },
       {

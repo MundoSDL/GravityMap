@@ -3,6 +3,7 @@ import { signal } from '@preact/signals';
 import type * as maplibregl from 'maplibre-gl';
 import type { DataSourceId } from '../data/sources';
 import { isMapStyleReady } from '../style/solar-lighting';
+import { satelliteTileUrl } from './satellite-tile-cache';
 
 export const SATELLITE_SOURCE_ID = 'gravitymap-eox-sentinel2';
 export const SATELLITE_LAYER_ID = 'gravitymap-layer-satellite';
@@ -154,8 +155,9 @@ export function syncSatelliteMapLayer(
       | { tiles?: string[]; maxzoom?: number }
       | undefined;
     const previousProvider = activeProviderByMap.get(map);
+    const providerTiles = provider.tiles.map(satelliteTileUrl);
     const tilesChanged =
-      existingSource?.tiles !== undefined && existingSource.tiles[0] !== provider.tiles[0];
+      existingSource?.tiles !== undefined && existingSource.tiles[0] !== providerTiles[0];
     const providerChanged =
       Boolean(existingSource) &&
       ((previousProvider !== undefined && previousProvider !== provider.id) || tilesChanged);
@@ -172,7 +174,7 @@ export function syncSatelliteMapLayer(
     if (!map.getSource(SATELLITE_SOURCE_ID)) {
       map.addSource(SATELLITE_SOURCE_ID, {
         type: 'raster',
-        tiles: [...provider.tiles],
+        tiles: providerTiles,
         tileSize: 256,
         maxzoom: provider.maxzoom,
         attribution: provider.attribution,

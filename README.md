@@ -2,7 +2,7 @@
 
 **Site analysis and CAD export for architects, in the browser. Free, open source, no account.**
 
-[Open GravityMap](https://mundosdl.github.io/gravitymap/) · [Changelog](./CHANGELOG.md) · [Architecture](./docs/ARCHITECTURE.md) · [Data licences](./docs/LICENSES.md)
+[Open GravityMap](https://mundosdl.github.io/gravitymap/) · [User guide](https://mundosdl.github.io/gravitymap/guide/index.html) · [Changelog](./CHANGELOG.md) · [Architecture](./docs/ARCHITECTURE.md) · [Data licences](./docs/LICENSES.md)
 
 Draw a site anywhere in the world. GravityMap loads the buildings, streets, water, green space and terrain around it, runs sun, shadow, wind, noise and walking studies, and exports drawings, 3D models and a site report you can take into Illustrator, AutoCAD, Rhino, SketchUp or a 3D printer.
 
@@ -62,6 +62,7 @@ Every drawing and report carries a scale bar, north arrow and the attribution it
 
 ### Workspace
 - English, German and Arabic (right to left), dark and light themes, and a one-minute tour on first visit.
+- A [user guide](./public/guide/index.html) with screenshots of every tool, under **Help → User guide**.
 - Projects save in your browser and as `.opensite.json` files you can share. Project files hold your site and settings only, not the map data, which is fetched again when opened.
 
 ---

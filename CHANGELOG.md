@@ -8,6 +8,7 @@
 - The guide is a static page next to the app, in the app's look, with light and dark colours. Like the legal pages, it runs no scripts and loads nothing from other sites.
 - The screenshots show a site on Jabal Amman, Jordan, and are kept in `public/guide/img/` as WebP. They were taken in v0.15.0, before surface temperature and terrain in 3D.
 - The guide is also in **Arabic** (`guide/ar.html`), written right to left. In Arabic, **Help → User guide** opens it; in English and German the menu opens the English guide and says so.
+- The Arabic guide shows **pictures of the Arabic app** (`public/guide/img/ar/`), laid out right to left, taken of the same Jabal Amman site. `scripts/capture-guide.mjs` takes them: it opens the app in a language, searches the site, loads its context and saves each picture cropped to what it shows. It needs the dev server and network access to the map data hosts; run `node scripts/capture-guide.mjs --locale ar --out public/guide/img/ar` (add `--only name,name` to retake some).
 - Tab pictures are cropped to their content, and the single-panel pictures (wind, diagrams, metrics, views, report) show at panel width instead of stretched across the page.
 - A unit test checks that every picture in both guides ships with it and has a description, that every link inside a page lands on a heading, and that the Arabic guide has the same sections and pictures as the English one.
 

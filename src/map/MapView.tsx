@@ -58,6 +58,7 @@ import {
   satelliteVisible,
   syncSatelliteMapLayer,
 } from './satellite-layers';
+import { registerSatelliteTileProtocol } from './satellite-tile-cache';
 import {
   layerVisibility,
   selectedBuildingId,
@@ -383,6 +384,8 @@ export function MapView() {
     // Must be registered before the first tiles are parsed (QA B1).
     ensureMapLibreWorkerUrl();
     ensureRtlTextPlugin();
+    // Satellite tiles go through an on-device cache, registered before the first satellite source.
+    registerSatelliteTileProtocol(maplibregl.addProtocol);
 
     const map = new maplibregl.Map({
       container,

@@ -3,6 +3,7 @@ import { signal } from '@preact/signals';
 import type * as maplibregl from 'maplibre-gl';
 import type { DataSourceId } from '../data/sources';
 import { isMapStyleReady } from '../style/solar-lighting';
+import { satelliteTileUrl } from './satellite-tile-cache';
 
 export const SATELLITE_SOURCE_ID = 'gravitymap-eox-sentinel2';
 export const SATELLITE_LAYER_ID = 'gravitymap-layer-satellite';
@@ -90,39 +91,53 @@ export function setSatelliteProvider(provider: SatelliteProviderId): void {
 
 const activeProviderByMap = new WeakMap<object, SatelliteProviderId>();
 
-function getFirstOverlayLayerId(map: maplibregl.Map): string | undefined {
-  const candidates = [
-    'gravitymap-layer-hillshade',
-    'gravitymap-layer-landuse-fill',
-    'gravitymap-layer-slope-fill',
-    'gravitymap-layer-green-fill',
-    'gravitymap-layer-water-fill',
-    'gravitymap-layer-sunhours-fill',
-    'gravitymap-layer-contours-line',
-    'gravitymap-layer-parcel-fill',
-    'gravitymap-layer-parcel-line',
-    'gravitymap-layer-rail-line',
-    'gravitymap-layer-road-casing',
-    'gravitymap-layer-shadows-fill',
-    'gravitymap-layer-building-part-fill',
-    'gravitymap-layer-building-fill',
-    'gravitymap-layer-building-part-3d',
-    'gravitymap-layer-building-3d',
-    'gravitymap-site-boundary-fill',
-  ];
+/** GravityMap's own overlay layers, which must draw on top of the imagery. */
+const OVERLAY_LAYER_IDS: readonly string[] = [
+  'gravitymap-layer-hillshade',
+  'gravitymap-layer-landuse-fill',
+  'gravitymap-layer-slope-fill',
+  'gravitymap-layer-green-fill',
+  'gravitymap-layer-water-fill',
+  'gravitymap-layer-sunhours-fill',
+  'gravitymap-layer-contours-line',
+  'gravitymap-layer-parcel-fill',
+  'gravitymap-layer-parcel-line',
+  'gravitymap-layer-rail-line',
+  'gravitymap-layer-road-casing',
+  'gravitymap-layer-shadows-fill',
+  'gravitymap-layer-building-part-fill',
+  'gravitymap-layer-building-fill',
+  'gravitymap-layer-building-part-3d',
+  'gravitymap-layer-building-3d',
+  'gravitymap-site-boundary-fill',
+];
+const OVERLAY_LAYER_ID_SET: ReadonlySet<string> = new Set(OVERLAY_LAYER_IDS);
 
-  for (const id of candidates) {
-    if (map.getLayer(id)) {
-      return id;
+/**
+ * Returns the layer the imagery must be inserted before: the first layer, in the style's
+ * drawing order, that is either a GravityMap overlay or a `fill-extrusion` layer. Basemaps
+ * such as Liberty (3D) ship their own extruded buildings; without this check the raster was
+ * added above them and covered the 3D buildings.
+ */
+export function getSatelliteBeforeLayerId(map: maplibregl.Map): string | undefined {
+  const styleLayers = typeof map.getStyle === 'function' ? map.getStyle()?.layers : undefined;
+  if (styleLayers) {
+    for (const layer of styleLayers) {
+      if (layer.id === SATELLITE_LAYER_ID) continue;
+      if (layer.type === 'fill-extrusion' || OVERLAY_LAYER_ID_SET.has(layer.id)) {
+        return layer.id;
+      }
     }
+    return undefined;
   }
-  return undefined;
+  // No style snapshot available (e.g. a minimal map stub): fall back to the known overlays.
+  return OVERLAY_LAYER_IDS.find((id) => Boolean(map.getLayer(id)));
 }
 
 /**
  * Synchronizes the selected satellite / aerial imagery raster layer onto the MapLibre map instance,
- * positioning it beneath roads, contours, parcels, cast shadows, and buildings so site analysis
- * overlays read crisply on top of the imagery.
+ * positioning it beneath roads, contours, parcels, cast shadows, and buildings (including a
+ * basemap's own 3D extrusions) so site analysis overlays read crisply on top of the imagery.
  */
 export function syncSatelliteMapLayer(
   map: maplibregl.Map,
@@ -140,8 +155,9 @@ export function syncSatelliteMapLayer(
       | { tiles?: string[]; maxzoom?: number }
       | undefined;
     const previousProvider = activeProviderByMap.get(map);
+    const providerTiles = provider.tiles.map(satelliteTileUrl);
     const tilesChanged =
-      existingSource?.tiles !== undefined && existingSource.tiles[0] !== provider.tiles[0];
+      existingSource?.tiles !== undefined && existingSource.tiles[0] !== providerTiles[0];
     const providerChanged =
       Boolean(existingSource) &&
       ((previousProvider !== undefined && previousProvider !== provider.id) || tilesChanged);
@@ -158,7 +174,7 @@ export function syncSatelliteMapLayer(
     if (!map.getSource(SATELLITE_SOURCE_ID)) {
       map.addSource(SATELLITE_SOURCE_ID, {
         type: 'raster',
-        tiles: [...provider.tiles],
+        tiles: providerTiles,
         tileSize: 256,
         maxzoom: provider.maxzoom,
         attribution: provider.attribution,
@@ -167,7 +183,7 @@ export function syncSatelliteMapLayer(
 
     activeProviderByMap.set(map, provider.id);
 
-    const beforeId = getFirstOverlayLayerId(map);
+    const beforeId = getSatelliteBeforeLayerId(map);
 
     if (!map.getLayer(SATELLITE_LAYER_ID)) {
       map.addLayer(

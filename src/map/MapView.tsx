@@ -20,6 +20,8 @@ import { syncPlacesSource, syncTileLayers } from './tile-layers';
 import { ensurePlaceIcons } from './place-icons';
 import { attachPlaceInteractions } from './place-interactions';
 import { attachSectionLayers } from './section-layers';
+import { attachMapTerrain } from './map-terrain';
+import { cursorElevation, mapTerrainExaggeration, trueElevation } from '../state/map-terrain';
 import { placesData, watchPlaces } from '../data/places-loader';
 import { setActiveMap } from './active-map';
 import {
@@ -728,10 +730,20 @@ export function MapView() {
         lon: e.lngLat.lng,
         lat: e.lngLat.lat,
       };
+      let height: number | null = null;
+      if (map.getTerrain()) {
+        try {
+          height = trueElevation(map.queryTerrainElevation(e.lngLat), mapTerrainExaggeration.peek());
+        } catch {
+          height = null;
+        }
+      }
+      cursorElevation.value = height;
     });
 
     const handleMouseLeave = () => {
       cursorCoords.value = null;
+      cursorElevation.value = null;
     };
     container.addEventListener('mouseleave', handleMouseLeave);
 
@@ -1076,6 +1088,7 @@ export function MapView() {
     const detachBuildingInteractions = attachBuildingInteractions(map);
     const detachPlaceInteractions = attachPlaceInteractions(map);
     const detachSectionLayers = attachSectionLayers(map);
+    const detachMapTerrain = attachMapTerrain(map);
 
     // Reactive signal effects
     const disposeSatelliteLayerEffect = effect(() => {
@@ -1281,6 +1294,7 @@ export function MapView() {
       disposePlacesWatch();
       detachPlaceInteractions();
       detachSectionLayers();
+      detachMapTerrain();
       setActiveMap(null);
       disposeTerrainLayersEffect();
       disposeRasterLayersEffect();

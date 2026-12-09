@@ -2017,3 +2017,20 @@ code,
 .section-drawer-note {
   margin: 0 12px 8px;
 }
+
+/* v0.16.0: terrain relief controls under the basemap picker (Liberty 3D only) */
+.map-terrain-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+}
+
+.map-terrain-controls .field-row {
+  grid-template-columns: minmax(0, 1fr) 96px;
+  margin: 0;
+}
+
+.map-terrain-controls .field-row .field-select {
+  grid-column: auto;
+}

@@ -132,7 +132,16 @@ export function serializeSiteToSkpBytes(
   }
 
   // 3b. Terrain grid faces
-  if (geom.terrain && options.includeTerrain) {
+  if (geom.terrain && options.includeTerrain && geom.terrain.stepped) {
+    // Terraced ground: flat treads and vertical risers, so no soft or smooth edges.
+    for (const tri of geom.terrain.triangles) {
+      builder.addFace([toInches(tri.v0), toInches(tri.v1), toInches(tri.v2)], {
+        material: matTerrain,
+        layer: layerTerrain,
+        autoTriangulate: true,
+      });
+    }
+  } else if (geom.terrain && options.includeTerrain) {
     const { cols, rows, topVertices } = geom.terrain;
     for (let r = 0; r < rows - 1; r += 1) {
       for (let c = 0; c < cols - 1; c += 1) {

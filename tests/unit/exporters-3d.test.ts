@@ -458,6 +458,51 @@ describe('Phase 6 — 3D CAD & 3D Printing Exporters (3DM, SKP, STL, OBJ+MTL, GL
       const x500Mm = view500.getFloat32(84 + 12, true);
       expect(Math.abs(x500Mm - xMeters * 2)).toBeLessThan(1e-3);
     });
+
+    it('exports stepped terraces as a watertight 2-manifold with flat treads at whole steps', () => {
+      const model = buildFixture3DSiteModel();
+      for (const step of [1, 2]) {
+        const stl = serializeSiteToStlBytes(model, {
+          ...DEFAULT_EXPORT_3D_OPTIONS,
+          format: 'stl',
+          watertightBasePlate: true,
+          terrainMode: 'stepped',
+          terrainStep_m: step,
+          stlScaleRatio: 1,
+        });
+        const report = verifyStlWatertightAndNormals(stl);
+        expect(report.allNormalsUnitLength).toBe(true);
+        expect(report.isWatertightManifold).toBe(true);
+
+        const geom = extractSite3DGeometry(model, {
+          terrainMode: 'stepped',
+          terrainStep_m: step,
+          watertightBasePlate: true,
+        });
+        expect(geom.terrain?.stepped).toBe(true);
+        const ups = geom.terrain!.triangles.filter((t) => t.normal.z > 0.99);
+        expect(ups.length).toBeGreaterThan(0);
+        for (const t of ups) {
+          expect(t.v0.z).toBe(t.v1.z);
+          expect(Math.abs(t.v0.z / step - Math.round(t.v0.z / step))).toBeLessThan(1e-6);
+        }
+        // The fixture slopes by 10 m, so there is more than one terrace and some risers.
+        expect(new Set(ups.map((t) => t.v0.z)).size).toBeGreaterThan(1);
+        expect(geom.terrain!.triangles.some((t) => Math.abs(t.normal.z) < 1e-6)).toBe(true);
+        for (const b of geom.buildings) {
+          expect(Math.abs(b.baseZ / step - Math.round(b.baseZ / step))).toBeLessThan(1e-6);
+        }
+      }
+    });
+
+    it('keeps flattenTerrain working and lets terrainMode take over', () => {
+      const model = buildFixture3DSiteModel();
+      const flat = extractSite3DGeometry(model, { flattenTerrain: true });
+      expect(flat.terrain!.topVertices.every((v) => v.z === 0)).toBe(true);
+      const smooth = extractSite3DGeometry(model, { flattenTerrain: true, terrainMode: 'smooth' });
+      expect(smooth.terrain!.topVertices.some((v) => v.z > 0)).toBe(true);
+      expect(smooth.terrain!.stepped).toBeUndefined();
+    });
   });
 
   describe('4. Wavefront OBJ + MTL Zip Archive Validation (fflate)', () => {

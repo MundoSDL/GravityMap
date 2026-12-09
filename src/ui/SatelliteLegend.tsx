@@ -1,7 +1,12 @@
 // src/ui/SatelliteLegend.tsx
-// Keys for the satellite layers (v0.13.0), under their rows while they are on and loaded.
-import { LAND_COVER_CLASSES, NDVI_STOPS, type LandCoverKey } from '../analysis/rasters';
-import { landCoverData, ndviData } from '../data/overlay-loader';
+// Keys for the satellite layers (v0.13.0, v0.15.0), under their rows while they are on and loaded.
+import {
+  LAND_COVER_CLASSES,
+  NDVI_STOPS,
+  SURFACE_TEMP_STOPS,
+  type LandCoverKey,
+} from '../analysis/rasters';
+import { landCoverData, ndviData, surfaceTempData } from '../data/overlay-loader';
 import { currentLocale, t, type TranslationKey } from '../i18n/index';
 
 export const LAND_COVER_LABEL: Record<LandCoverKey, TranslationKey> = {
@@ -23,6 +28,8 @@ export const LAND_COVER_SWATCH = `conic-gradient(${LAND_COVER_CLASSES.slice(0, 6
   .join(', ')})`;
 
 export const NDVI_SWATCH = `linear-gradient(90deg, ${NDVI_STOPS.map((s) => s[1]).join(', ')})`;
+
+export const SURFACE_TEMP_SWATCH = `linear-gradient(90deg, ${SURFACE_TEMP_STOPS.map((s) => s[1]).join(', ')})`;
 
 const pct = (v: number) => Math.round(v * 100);
 
@@ -70,6 +77,37 @@ export function NdviLegend() {
         {t('ndviSummary', { mean: stats.mean.toFixed(2), green: pct(stats.greenShare) })}
         {stats.maskedShare >= 0.01 ? ` · ${t('ndviMasked', { share: pct(stats.maskedShare) })}` : ''}
       </span>
+    </div>
+  );
+}
+
+/** "14 Jul 2026, 10:28" in the active language and the site's own time zone is unknown, so UTC. */
+function sceneDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString(currentLocale.value, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+}
+
+const deg = (v: number) => `${Math.round(v)} °C`;
+
+export function SurfaceTempLegend() {
+  const data = surfaceTempData.value;
+  if (!data) return null;
+  const { stats } = data;
+  return (
+    <div class="layer-note building-legend" data-testid="surface-temp-legend">
+      <span class="layer-legend">
+        <span class="layer-legend-ramp" aria-hidden="true" style={{ background: SURFACE_TEMP_SWATCH }} />
+        {t('surfaceTempRamp', { low: deg(stats.low), high: deg(stats.high) })}
+      </span>
+      <span class="building-legend-coverage" data-testid="surface-temp-scene">
+        {t('surfaceTempScene', { date: sceneDateTime(data.date) })}
+      </span>
+      <span class="building-legend-coverage">
+        {t('surfaceTempSummary', { mean: deg(stats.mean) })}
+        {stats.maskedShare >= 0.01 ? ` · ${t('ndviMasked', { share: pct(stats.maskedShare) })}` : ''}
+      </span>
+      <span class="building-legend-coverage">{t('surfaceTempNote')}</span>
     </div>
   );
 }

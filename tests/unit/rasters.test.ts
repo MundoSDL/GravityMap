@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   colorizeLandCover,
   colorizeNdvi,
+  colorizeSurfaceTemp,
   hexToRgb,
   LAND_COVER_CLASSES,
   landCoverShares,
@@ -9,9 +10,14 @@ import {
   ndviFromBands,
   ndviStats,
   NDVI_STOPS,
+  rankLandsatScenes,
   rankSentinelScenes,
   sceneEpsg,
+  SURFACE_TEMP_STOPS,
+  surfaceTempFromBand,
+  surfaceTempStats,
   utmProj4,
+  warmMonths,
   worldCoverTiles,
   type SentinelItem,
 } from '../../src/analysis/rasters';
@@ -111,5 +117,53 @@ describe('satellite sources', () => {
   it('are registered with open licences', () => {
     expect(DATA_SOURCES['esa-worldcover']?.license).toBe('CC BY 4.0');
     expect(DATA_SOURCES['sentinel2-l2a']?.commercialUseAllowed).toBe(true);
+  });
+});
+
+describe('surface temperature', () => {
+  it('turns Landsat numbers into °C and drops cloud, shadow and no data', () => {
+    // 293.15 K = 20 °C: (293.15 - 149) / 0.00341802
+    const dn = Math.round((293.15 - 149) / 0.00341802);
+    const out = surfaceTempFromBand([dn, 0, dn, dn], 0.00341802, 149, [0b1000000, 0, 1 << 3, 1 << 7]);
+    expect(out[0]).toBeCloseTo(20, 1);
+    expect(Number.isNaN(out[1]!)).toBe(true); // no data
+    expect(Number.isNaN(out[2]!)).toBe(true); // cloud
+    expect(out[3]).toBeCloseTo(20, 1); // water stays
+  });
+
+  it('gives mean, the 5th and 95th percentiles and the masked share', () => {
+    const values = Float32Array.from([...Array.from({ length: 100 }, (_, i) => i), NaN]);
+    const s = surfaceTempStats(values);
+    expect(s.mean).toBeCloseTo(49.5);
+    expect(s.low).toBe(4);
+    expect(s.high).toBe(94);
+    expect(s.maskedShare).toBeCloseTo(1 / 101);
+  });
+
+  it('colours from cool to hot between low and high, NaN transparent', () => {
+    const rgba = colorizeSurfaceTemp([10, 30, NaN], 10, 30);
+    expect([...rgba.slice(0, 3)]).toEqual(hexToRgb(SURFACE_TEMP_STOPS[0]![1]));
+    expect([...rgba.slice(4, 7)]).toEqual(hexToRgb(SURFACE_TEMP_STOPS[SURFACE_TEMP_STOPS.length - 1]![1]));
+    expect(rgba[11]).toBe(0);
+  });
+
+  it('prefers warm-season scenes for the hemisphere, newest first', () => {
+    const scene = (id: string, datetime: string, cloud = 5): SentinelItem => ({
+      id,
+      properties: { datetime, 'eo:cloud_cover': cloud },
+      assets: { lwir11: { href: 'st' }, qa_pixel: { href: 'qa' } },
+    });
+    const items = [
+      scene('nov', '2026-11-14T10:00:00Z'),
+      scene('jul25', '2025-07-02T10:00:00Z'),
+      scene('aug26', '2026-08-10T10:00:00Z'),
+      scene('cloudy', '2026-07-20T10:00:00Z', 40),
+      { ...scene('noqa', '2026-07-01T10:00:00Z'), assets: { lwir11: { href: 'st' } } },
+    ];
+    expect(rankLandsatScenes(items, 49.75).map((s) => s.id)).toEqual(['aug26', 'jul25', 'nov']);
+    // Southern hemisphere: December to February are the warm months.
+    expect(rankLandsatScenes([scene('jan', '2026-01-10T00:00:00Z'), scene('jul', '2026-07-10T00:00:00Z')], -33)[0]!.id).toBe('jan');
+    expect(warmMonths(5)).toBeNull();
+    expect(warmMonths(32)).toEqual([6, 7, 8]);
   });
 });

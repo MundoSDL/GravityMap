@@ -13,6 +13,7 @@ export const DATA_ORIGINS: readonly string[] = [
   'https://earth-search.aws.element84.com',
   'https://planetarycomputer.microsoft.com',
   'https://ai4edataeuwest.blob.core.windows.net',
+  'https://landsateuwest.blob.core.windows.net',
   'https://server.arcgisonline.com',
   'https://services.arcgisonline.com',
   'https://tiles.maps.eox.at',

@@ -1,10 +1,11 @@
 // src/analysis/rasters.ts
-// Satellite layers (v0.13.0): land cover from ESA WorldCover and vegetation (NDVI) from the
-// latest clear Sentinel-2 scene. This file holds the pure parts: the classes and colours, the
+// Satellite layers: land cover from ESA WorldCover and vegetation (NDVI) from the latest clear
+// Sentinel-2 scene (v0.13.0), and surface temperature from a clear Landsat 8/9 scene (v0.15.0).
+// This file holds the pure parts: the classes and colours, the
 // NDVI sums, which scene and which tiles to read, and the shares shown in the key. Reading the
 // GeoTIFFs happens in the data worker (`src/workers/rasters.ts`).
 
-export type RasterLayerKind = 'land-cover' | 'ndvi';
+export type RasterLayerKind = 'land-cover' | 'ndvi' | 'surface-temp';
 
 /** A raster ready to draw: RGBA pixels and the lon/lat of its corners (TL, TR, BR, BL). */
 export interface RasterImage {
@@ -288,4 +289,138 @@ export function utmProj4(epsg: number): string | null {
   if (Math.floor(epsg / 100) === 327)
     return `+proj=utm +zone=${zone} +south +datum=WGS84 +units=m +no_defs`;
   return null;
+}
+
+// --- Surface temperature (Landsat) ---------------------------------------------------------
+
+/**
+ * Landsat Collection 2 `QA_PIXEL` bits that mark a pixel as not clear ground: fill (0), dilated
+ * cloud (1), cirrus (2), cloud (3), cloud shadow (4) and snow (5). Water (7) stays: a river's
+ * temperature is worth seeing.
+ */
+const LANDSAT_QA_MASK = 0b111111;
+
+/**
+ * Surface temperature in °C per pixel from the Landsat surface temperature band (`ST_B10`, called
+ * `lwir11` on Planetary Computer). Kelvin = value × scale + offset. Pixels with no data (0) or
+ * that the QA band marks as cloud, cloud shadow, snow or fill are NaN.
+ */
+export function surfaceTempFromBand(
+  st: ArrayLike<number>,
+  scale = 0.00341802,
+  offset = 149,
+  qa?: ArrayLike<number>,
+): Float32Array {
+  const out = new Float32Array(st.length);
+  for (let i = 0; i < st.length; i++) {
+    const v = st[i]!;
+    if (v === 0 || (qa && (qa[i]! & LANDSAT_QA_MASK) !== 0)) {
+      out[i] = NaN;
+      continue;
+    }
+    out[i] = v * scale + offset - 273.15;
+  }
+  return out;
+}
+
+export interface SurfaceTempStats {
+  /** Mean of the clear pixels, °C. */
+  mean: number;
+  /** 5th and 95th percentiles, °C: the ends of the colour ramp, so a few odd pixels don't flatten it. */
+  low: number;
+  high: number;
+  /** Share of the pixels that were cloud, shadow, snow or no data. */
+  maskedShare: number;
+}
+
+export function surfaceTempStats(values: ArrayLike<number>): SurfaceTempStats {
+  const clear: number[] = [];
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i]!;
+    if (Number.isFinite(v)) clear.push(v);
+  }
+  const maskedShare = values.length ? 1 - clear.length / values.length : 1;
+  if (clear.length === 0) return { mean: NaN, low: NaN, high: NaN, maskedShare };
+  clear.sort((a, b) => a - b);
+  const at = (q: number) => clear[Math.min(clear.length - 1, Math.floor(q * (clear.length - 1)))]!;
+  return {
+    mean: clear.reduce((a, b) => a + b, 0) / clear.length,
+    low: at(0.05),
+    high: at(0.95),
+    maskedShare,
+  };
+}
+
+/** Ramp from the coolest to the hottest ground in the area (0 = low, 1 = high). */
+export const SURFACE_TEMP_STOPS: ReadonlyArray<[number, string]> = [
+  [0, '#2c5f8a'],
+  [0.25, '#7fb3c8'],
+  [0.5, '#f2e6b6'],
+  [0.75, '#e8894a'],
+  [1, '#a8261c'],
+];
+
+export function surfaceTempColor(f: number): [number, number, number] {
+  const stops = SURFACE_TEMP_STOPS;
+  const t = Math.max(0, Math.min(1, f));
+  for (let i = 1; i < stops.length; i++) {
+    const [v1, c1] = stops[i]!;
+    if (t <= v1) {
+      const [v0, c0] = stops[i - 1]!;
+      const k = (t - v0) / (v1 - v0);
+      const a = hexToRgb(c0);
+      const b = hexToRgb(c1);
+      return [0, 1, 2].map((j) => Math.round(a[j]! + (b[j]! - a[j]!) * k)) as [number, number, number];
+    }
+  }
+  return hexToRgb(stops[stops.length - 1]![1]);
+}
+
+/**
+ * RGBA pixels for surface temperatures, coloured from `low` (cool) to `high` (hot) so the
+ * differences inside the area show whatever the season. NaN is transparent.
+ */
+export function colorizeSurfaceTemp(
+  values: ArrayLike<number>,
+  low: number,
+  high: number,
+): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(values.length * 4);
+  const span = high - low > 0.1 ? high - low : 1;
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i]!;
+    if (!Number.isFinite(v)) continue;
+    const [r, g, b] = surfaceTempColor((v - low) / span);
+    out[i * 4] = r;
+    out[i * 4 + 1] = g;
+    out[i * 4 + 2] = b;
+    out[i * 4 + 3] = 255;
+  }
+  return out;
+}
+
+/** The three warmest months for a latitude (1–12), or null near the equator, where any will do. */
+export function warmMonths(lat: number): readonly number[] | null {
+  if (Math.abs(lat) < 15) return null;
+  return lat > 0 ? [6, 7, 8] : [12, 1, 2];
+}
+
+/**
+ * Landsat scenes to try, best first: clear enough over the whole scene, with the surface
+ * temperature and QA bands. Scenes from the warm season come first, because a hot day shows
+ * which ground heats up; within each, newest first.
+ */
+export function rankLandsatScenes(items: readonly SentinelItem[], lat: number): SentinelItem[] {
+  const warm = warmMonths(lat);
+  const isWarm = (it: SentinelItem) => {
+    if (!warm) return true;
+    const m = Number((it.properties.datetime ?? '').slice(5, 7));
+    return warm.includes(m);
+  };
+  return items
+    .filter((it) => (it.properties['eo:cloud_cover'] ?? 100) <= MAX_SCENE_CLOUD && it.assets.lwir11 && it.assets.qa_pixel)
+    .sort((a, b) => {
+      const w = Number(isWarm(b)) - Number(isWarm(a));
+      return w !== 0 ? w : (b.properties.datetime ?? '').localeCompare(a.properties.datetime ?? '');
+    });
 }

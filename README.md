@@ -190,7 +190,7 @@ Some imagery is free for non-commercial use only. Read [`docs/LICENSES.md`](./do
 
 ## Roadmap
 
-The full plan is in [`OPENSITE_BUILD_PLAN.md`](./OPENSITE_BUILD_PLAN.md); every release is listed in the [changelog](./CHANGELOG.md).
+Every release is listed in the [changelog](./CHANGELOG.md).
 
 - **Done:** Phases 0 to 8 (map, data, terrain, sun and wind, styles, 3D, exports, report), Phase 9 (workspace redesign) and Phase 10 (analysis tools).
 - **In progress, Phase 11 (compose and 3D):** camera presets, saved views, the Explode tab (v0.12.0), site sections (v0.14.0) and terrain in 3D (v0.16.0) are done. Still to come: placing your own 3D model, and demolishing or replacing a building.
@@ -200,7 +200,7 @@ The full plan is in [`OPENSITE_BUILD_PLAN.md`](./OPENSITE_BUILD_PLAN.md); every 
 
 ## Contributing
 
-Read [`AGENTS.md`](./AGENTS.md) and section 0 of the build plan before you start. In short: no paid services, permissive licences only, strict TypeScript, heavy work in workers, small commits, and run `npm run typecheck`, `npm run lint` and `npm test` before each commit. Versions follow [Semantic Versioning](https://semver.org/), and each release adds an entry to [`CHANGELOG.md`](./CHANGELOG.md).
+The house rules: no paid services, permissive licences only, strict TypeScript, heavy work in workers, small commits, and run `npm run typecheck`, `npm run lint` and `npm test` before each commit. Versions follow [Semantic Versioning](https://semver.org/), and each release adds an entry to [`CHANGELOG.md`](./CHANGELOG.md).
 
 ---
 

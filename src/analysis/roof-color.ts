@@ -13,7 +13,7 @@ export const MAX_ROOF_ZOOM = 18;
 export const MIN_ROOF_ZOOM = 16;
 
 /** How much of the roof colour the 3D buildings take (0 = the style's own colour, 1 = the roof). */
-export const ROOF_TINT_WEIGHT = 0.45;
+export const ROOF_TINT_WEIGHT = 0.65;
 
 /** Pixels in from the footprint edge that are ignored: walls, shadows and the lean of the roof. */
 const EDGE_INSET_PX = 2;

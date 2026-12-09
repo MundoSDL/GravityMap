@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.17.1 — Satellite imagery under the 3D buildings
+
+- **Fix:** in the Liberty (3D) map, satellite imagery no longer covers the basemap's own 3D buildings. The imagery now sits below the first extruded building or GravityMap layer, so buildings stand on top of the photo. 2D basemaps are unchanged.
+
 ## v0.17.0 — User guide
 
 (v0.15.0 is the surface temperature release and v0.16.0 is terrain in 3D.)

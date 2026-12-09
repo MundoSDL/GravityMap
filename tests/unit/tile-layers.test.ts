@@ -19,6 +19,7 @@ import {
   OWN_TILE_SOURCE_ID,
   TILE_GROUPS,
   TILE_LAYERS,
+  hideBasemapPoiLabels,
   syncTileLayers,
   tileMapLayerIds,
   type TileLayerId,
@@ -243,6 +244,27 @@ describe('syncTileLayers', () => {
     syncTileLayers(map, looks([]));
     const lake = layers.get(tileMapLayerIds('lake')[0]!) as { layout: { visibility: string } };
     expect(lake.layout.visibility).toBe('none');
+  });
+});
+
+describe('basemap point-of-interest labels', () => {
+  const sym = (id: string, sourceLayer: string): maplibregl.LayerSpecification =>
+    ({ id, type: 'symbol', source: 'openmaptiles', 'source-layer': sourceLayer, layout: {} }) as maplibregl.LayerSpecification;
+
+  it('hides the style\'s own landmark, shop and stop symbols and leaves street and place names', () => {
+    const { map, layers, raw } = fakeMap(true);
+    for (const l of [sym('poi_r20', 'poi'), sym('poi_transit', 'poi'), sym('label_city', 'place'), sym('highway-name-minor', 'transportation_name')]) {
+      layers.set(l.id, l);
+    }
+    (raw as unknown as { getStyle: () => unknown }).getStyle = () => ({ layers: [...layers.values()] });
+    syncTileLayers(map, looks([]));
+    const vis = (id: string) => (layers.get(id) as { layout?: { visibility?: string } }).layout?.visibility;
+    expect(vis('poi_r20')).toBe('none');
+    expect(vis('poi_transit')).toBe('none');
+    expect(vis('label_city')).toBeUndefined();
+    expect(vis('highway-name-minor')).toBeUndefined();
+    // Idempotent: nothing left to hide the second time.
+    expect(hideBasemapPoiLabels(map)).toBe(0);
   });
 });
 

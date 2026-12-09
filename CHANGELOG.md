@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.19.0 — Roof colours from aerial imagery
+
+(v0.18.0 is the satellite tile cache, PR #26.)
+
+- **Tint buildings with their roof colour** (off by default), a new switch under the basemap picker while Liberty (3D) is chosen, and next to the facade styles in the 3D model view. Switched on, GravityMap reads the colour of each building's roof from Esri World Imagery and mixes 45% of it into the 3D building, so a street of identical grey boxes picks up the real variety of cream, grey, red and brown roofs. A selected building keeps its selection colour, and diagram colours win while a building diagram is shown.
+- **How a colour is read:** the imagery tiles that cover the site's buildings (zoom 18, or coarser for a very large site) are fetched in a Web Worker. Per footprint, the pixels two pixels in from the edge give the median red, green and blue, so a water tank, a solar panel or a car park does not pull the colour. Deep shadow is left out, and a footprint that is mostly shadow gets no colour and keeps the style's own. A site of 180 buildings in Amman took about one second.
+- **Limits, said plainly:** aerial photos are taken slightly off vertical, so the roof of a tall building sits away from its footprint and its colour can come from a neighbour or from shade. The tint is a hint of the real roofs, not a photograph of them. The 3D walls take the same tint: MapLibre extrusions, and the 3D model's walls and roof, have one colour per building.
+- The imagery host (Esri) is already listed in the privacy policy; its entry now also says roof colours. Nothing is requested until the switch is on, and nothing is stored beyond the browser's usual cache. English, German and Arabic.
+- New script `scripts/check-overture-attributes.mjs` counts which building attributes Overture fills in around a place. Around Amman, none of the facade or roof material and colour attributes are filled in at all (0 of 27,580 buildings; storeys 2.7%, building type 10%), and in Trier and Luxembourg they are under 1%. That is why roofs are read from imagery and not from tags. Details in `docs/ENDPOINTS.md` §2.2d.
+
 ## v0.17.1 — Satellite imagery under the 3D buildings
 
 - **Fix:** in the Liberty (3D) map, satellite imagery no longer covers the basemap's own 3D buildings. The imagery now sits below the first extruded building or GravityMap layer, so buildings stand on top of the photo. 2D basemaps are unchanged.

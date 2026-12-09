@@ -69,6 +69,22 @@ Checked 2026-12-07 from the build environment, with an `Origin` header and a COR
   - *Tree canopy height, Meta / WRI* (`dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/<quadkey>.tif`): range reads work, but no CORS (preflight `403`).
   - These three could come through the repo's optional CORS proxy (`proxy/`) if it is deployed and forwards range requests.
 
+### 2.2d Overture building attributes, and Esri tiles for roof colours (v0.19.0)
+Checked 2026-12-09 with `node scripts/check-overture-attributes.mjs --lat <lat> --lon <lon>` (release `2026-10-21.0`, the four z14 tiles around the point, layer `building`).
+
+| Share of buildings with the attribute | Amman (Jabal Amman), 27,580 buildings | Trier, 10,346 | Luxembourg City, 6,903 |
+|---|---|---|---|
+| `height` | 0.0% | 16.1% | 0.7% |
+| `num_floors` | 2.7% | 52.8% | 18.8% |
+| `class` / `subtype` | 10.3% / 10.5% | 43.1% / 43.4% | 37.6% / 38.6% |
+| `roof_shape` | 0.0% | 51.3% | 1.9% |
+| `roof_material`, `roof_color` | 0.0%, 0.0% | 0.2%, 0.6% | 0.1%, 0.6% |
+| `facade_material`, `facade_color` | 0.0%, 0.0% | 0.3%, 0.5% | 0.1%, 0.1% |
+
+- Facade and roof material or colour tags are close to empty even in Europe, and absent around Amman. A facade or roof look driven by tags alone would show almost no variety. The values that are present can also be doubtful (Trier's `facade_color` includes `#FF0000` and `#FFFF00`).
+- Roof colours therefore come from imagery. The tiles are Esri World Imagery, `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}` (the satellite layer's own source, already in the CSP and the privacy policy). Checked from the build environment on 2026-12-09: `200 OK`, `image/jpeg`, 256 px, and a cross-origin `fetch()` from a page and from a Web Worker works, so no proxy is needed. Zoom 18 is about 0.5 m per pixel at Amman's latitude.
+- Licence: see the Esri row in `docs/LICENSES.md`. Roof colours tint the buildings on screen and in screenshots of the 3D view; the 3D model exports (OBJ, GLB, 3DM, SKP, STL) do not carry them.
+
 ### 2.3 AWS Terrain Tiles (Terrarium)
 - **Important Caveat:** S3 bucket `elevation-tiles-prod` only returns `Access-Control-Allow-Origin: *` on `GET` requests (`Access-Control-Allow-Methods: GET`), not `HEAD` requests. Both MapLibre `raster-dem` and worker `fetch()` use `GET`, so browser CORS works out of the box.
 - Exposed metadata header `x-amz-meta-x-imagery-sources` reports the underlying DEM source per tile (e.g., `eudem/eudem_dem_5deg_n45e005.tif` for Trier).

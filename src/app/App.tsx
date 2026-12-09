@@ -4,6 +4,7 @@ import type { ComponentType } from 'preact';
 import type { GeocodingResult } from '../data/geocoder';
 import { projectName, flyToLocation, hydrateProjectFromStorage } from '../state/project';
 import { importUserParcelsIntoSite } from '../data/site-loader';
+import { startRoofColorSync } from '../data/roof-color-loader';
 import { t } from '../i18n/index';
 import { version as appVersion } from '../../package.json';
 import { downloadCurrentProjectFile } from '../storage/project-file';
@@ -45,6 +46,7 @@ export function App() {
   }, []);
 
   useEffect(() => installExportDialogShortcut(), []);
+  useEffect(() => startRoofColorSync(), []);
   useEffect(() => applyTheme(theme.value), []);
 
   // The first-run tour is offered after the welcome screen and lazy-loaded when first needed.

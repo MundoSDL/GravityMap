@@ -610,6 +610,26 @@ const COLOR_PROP: Record<TilePart['kind'], Parameters<maplibregl.Map['setPaintPr
 };
 
 /**
+ * Turns off the basemap's own point-of-interest symbols (landmarks, shops, restaurants, stops:
+ * the `poi` tile layer that Liberty and Bright draw as icons with names). They are drawn by the
+ * style, outside the layer list, so no toggle could hide them. The list's Facilities and
+ * Businesses rows draw the same kind of place on request, so nothing is lost. Returns how many
+ * layers it hid; a style swap brings the layers back, so this runs after every style load.
+ */
+export function hideBasemapPoiLabels(map: maplibregl.Map): number {
+  if (typeof map.getStyle !== 'function') return 0;
+  let hidden = 0;
+  for (const layer of map.getStyle()?.layers ?? []) {
+    if (layer.type !== 'symbol' || layer.id.startsWith('gravitymap-')) continue;
+    if ((layer as { 'source-layer'?: string })['source-layer'] !== 'poi') continue;
+    if (layer.layout?.visibility === 'none') continue;
+    map.setLayoutProperty(layer.id, 'visibility', 'none');
+    hidden += 1;
+  }
+  return hidden;
+}
+
+/**
  * Adds, shows, hides and recolours the tile sub-layers. A sub-layer's MapLibre layers are added
  * the first time it is switched on, so nothing is drawn (or fetched, on the blank basemap) until
  * asked. Returns true when anything was added, so the caller can re-sort the layer stack.
@@ -619,6 +639,7 @@ export function syncTileLayers(
   looks: Record<TileLayerId, TileLayerLook>,
 ): boolean {
   if (!isMapStyleReady(map)) return false;
+  hideBasemapPoiLabels(map);
   let added = false;
   let source = tileSourceId(map);
   const hasPlaces = !!map.getSource(PLACES_SOURCE_ID);

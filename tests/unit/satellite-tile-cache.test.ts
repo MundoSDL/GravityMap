@@ -1,6 +1,9 @@
+import { keys } from 'idb-keyval';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   SATELLITE_TILE_CACHE_PREFIX,
+  isStoredOnDevice,
+  satelliteCacheKey,
   loadSatelliteTile,
   registerSatelliteTileProtocol,
   resetSatelliteTileCacheForTests,
@@ -8,8 +11,20 @@ import {
 } from '../../src/map/satellite-tile-cache';
 import { TILE_CACHE_PREFIX, TILE_CACHE_TTL_MS } from '../../src/storage/tile-cache';
 
-const URL1 =
+// In-memory stand-in for IndexedDB, so the "stored on the device" path is exercised.
+const idb = vi.hoisted(() => new Map<string, unknown>());
+vi.mock('idb-keyval', () => ({
+  get: async (k: string) => idb.get(k),
+  set: async (k: string, v: unknown) => void idb.set(k, v),
+  del: async (k: string) => void idb.delete(k),
+  keys: async () => [...idb.keys()],
+}));
+
+const ESRI_URL =
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/1/2';
+// Openly licensed imagery: stored on the device. (Esri is kept in memory only.)
+const URL1 =
+  'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/GoogleMapsCompatible/10/340/540.jpg';
 
 function imageResponse(bytes: number[], type = 'image/jpeg', status = 200): Response {
   return new Response(new Uint8Array(bytes), { status, headers: { 'content-type': type } });
@@ -17,6 +32,8 @@ function imageResponse(bytes: number[], type = 'image/jpeg', status = 200): Resp
 
 describe('satellite tile cache', () => {
   beforeEach(() => {
+    vi.stubGlobal('indexedDB', {});
+    idb.clear();
     resetSatelliteTileCacheForTests();
     vi.restoreAllMocks();
   });
@@ -74,5 +91,29 @@ describe('satellite tile cache', () => {
       loadSatelliteTile({ url: 'gmsat://https://example.com/x.jpg' }, new AbortController()),
     ).rejects.toThrow(/not allowed/);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('stores open-licence imagery on the device but keeps Esri tiles in memory only', async () => {
+    expect(isStoredOnDevice(URL1)).toBe(true);
+    expect(isStoredOnDevice(ESRI_URL)).toBe(false);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => imageResponse([5])),
+    );
+    await loadSatelliteTile({ url: ESRI_URL }, new AbortController());
+    await loadSatelliteTile({ url: URL1 }, new AbortController());
+    const stored = (await keys()).filter(
+      (k) => typeof k === 'string' && k.startsWith(SATELLITE_TILE_CACHE_PREFIX),
+    );
+    expect(stored).toContain(satelliteCacheKey(URL1));
+    expect(stored).not.toContain(satelliteCacheKey(ESRI_URL));
+  });
+
+  it('serves a repeat Esri request from memory, without downloading again', async () => {
+    const fetchMock = vi.fn(async () => imageResponse([6]));
+    vi.stubGlobal('fetch', fetchMock);
+    await loadSatelliteTile({ url: ESRI_URL }, new AbortController());
+    await loadSatelliteTile({ url: ESRI_URL }, new AbortController());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

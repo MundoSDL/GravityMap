@@ -1,10 +1,12 @@
 # Changelog
 
-## v0.18.0 — Satellite imagery stays on your device
+## v0.18.0 — Satellite imagery loads faster
 
-- Satellite and aerial imagery you have looked at is now kept in this browser, so it shows again at once after a reload, a basemap switch or a change of imagery source, without downloading it again. Imagery you haven't looked at yet loads as before.
-- Kept until you use **Clear my data**, and refreshed after 30 days. At most 4,000 tiles are kept (about 100 MB); older ones are dropped beyond that.
-- Covered by the existing "tiles" row in the **What we store** page (now naming satellite imagery in English, German and Arabic). No new service is contacted.
+- Satellite and aerial imagery you have looked at is reused instead of downloaded again, also after switching basemap or imagery source.
+- **EOX Sentinel-2 and the Rhineland-Palatinate orthophotos** are kept in this browser, so they also load at once after a reload. Kept until you use **Clear my data**, refreshed after 30 days, at most 4,000 tiles (about 100 MB).
+- **Esri imagery is never stored.** Esri's terms don't allow harvesting or self-hosting its tiles, so they are only held in memory while the tab is open.
+- The **export dialog** now says, while imagery is on, that satellite imagery is shown on the map only and is not in exported files (for Esri, because its terms don't allow redistributing it). No export has ever included the imagery.
+- The "What we store" page names the stored imagery (English, German and Arabic). No new service is contacted.
 
 ## v0.16.1 — Satellite imagery under the 3D buildings
 

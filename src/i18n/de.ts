@@ -197,6 +197,10 @@ export const DE: TranslationDict = {
   ex3DFormats: '3D-Formate:',
   exSkpNote:
     'Speichert im SketchUp-2017-Format (.skp), das sich in SketchUp 2017–2026 und Rhino öffnen lässt.',
+  exSatelliteNoteEsri:
+    'Esri-Satellitenbilder werden nur auf der Karte angezeigt und nicht in die exportierten Dateien aufgenommen, weil die Nutzungsbedingungen von Esri ihre Weitergabe nicht erlauben. Ihre übrigen Ebenen werden wie gewohnt exportiert.',
+  exSatelliteNote:
+    'Satellitenbilder werden nur auf der Karte angezeigt und nicht in die exportierten Dateien aufgenommen. Ihre übrigen Ebenen werden wie gewohnt exportiert.',
   exRevitLabel: 'Revit:',
   exRevitText:
     'DXF für 2D-Linien importieren oder 3DM bzw. SKP in eine Körper- oder Geländefamilie verknüpfen.',

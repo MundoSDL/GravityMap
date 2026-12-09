@@ -202,6 +202,10 @@ const EN = {
   ex2DFormats: '2D formats:',
   ex3DFormats: '3D formats:',
   exSkpNote: 'Saves in SketchUp 2017 format (.skp), which opens in SketchUp 2017–2026 and Rhino.',
+  exSatelliteNoteEsri:
+    "Esri satellite imagery is shown on the map only and is not included in exported files, because Esri's terms don't allow redistributing it. Your other layers export as usual.",
+  exSatelliteNote:
+    'Satellite imagery is shown on the map only and is not included in exported files. Your other layers export as usual.',
   exRevitLabel: 'Revit:',
   exRevitText: 'import the DXF for 2D linework, or link the 3DM or SKP into a mass or site family.',
   exStepPaper: '2. Paper and scale',

@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="كيف تستخدم GravityMap: ابحث عن مكان، وارسم موقعًا، وحمّل سياقه، وشغّل دراسات الشمس والظل والرياح والضجيج والمشي، ونسّق المخططات، واعمل في 3D، وصدّر الرسومات والنماذج وتقرير الموقع.">
+<title>دليل الاستخدام · GravityMap</title>
+<style>
+@font-face{font-family:Montserrat;font-weight:400;font-display:swap;src:url(../fonts/montserrat-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-weight:500;font-display:swap;src:url(../fonts/montserrat-latin-500-normal.woff2) format('woff2')}
+:root{--bg:#f0f0f0;--card:#fafafa;--fg:#1e1e1e;--mu:#5e5e5e;--ln:rgba(0,0,0,.12);--ac:#a8441f;--clay:#c9572e;--tip:#fbf1ec;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#2b2b2b;--card:#333;--fg:#e6e6e6;--mu:#a6a6a6;--ln:rgba(255,255,255,.14);--ac:#f0a27e;--tip:#3a302b}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.8 Montserrat,'Noto Naskh Arabic','Segoe UI',Tahoma,'Geeza Pro',Arial,sans-serif}
+a{color:var(--ac)}
+a:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}
+.skip{position:absolute;inset-inline-start:-9999px}.skip:focus{inset-inline-start:12px;top:12px;background:var(--card);padding:6px 10px;z-index:9}
+header.top{border-bottom:1px solid var(--ln);background:var(--bg)}
+header.top .in{max-width:1240px;margin:0 auto;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--fg);text-decoration:none;font-size:16px}
+header.top nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin-inline-start:auto}
+.open{display:inline-block;padding:6px 14px;border-radius:4px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:500}
+.layout{max-width:1240px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px}
+@media (max-width:900px){.layout{grid-template-columns:1fr;gap:0}}
+.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:24px 0 24px;font-size:13px}
+@media (max-width:900px){.toc{position:static;max-height:none;border-bottom:1px solid var(--ln)}}
+.toc h2{font-size:12px;color:var(--mu);margin:0 0 8px;font-weight:500}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{display:block;padding:3px 0;color:var(--fg);text-decoration:none}
+.toc a:hover{color:var(--ac)}
+.toc ol ol{padding-inline-start:12px;border-inline-start:1px solid var(--ln);margin:2px 0 6px}
+.toc ol ol a{color:var(--mu);font-size:12.5px}
+main{min-width:0;max-width:880px;padding:8px 0 40px}
+h1{font-size:30px;font-weight:500;margin:28px 0 6px;line-height:1.2}
+.lede{font-size:16px;color:var(--mu);margin:0 0 18px}
+h2{font-size:22px;font-weight:500;margin:52px 0 10px;padding-top:18px;border-top:1px solid var(--ln);line-height:1.3}
+h3{font-size:17px;font-weight:500;margin:30px 0 8px}
+h4{font-size:14px;font-weight:500;margin:20px 0 4px}
+p{margin:0 0 12px}
+ul,ol{padding-inline-start:22px;margin:0 0 12px}
+li{margin:4px 0}
+strong{font-weight:500}
+figure{margin:16px 0 22px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--ln);border-radius:6px;background:var(--card)}
+figure a{display:block}
+figcaption{font-size:12.5px;color:var(--mu);margin-top:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.pair.side{grid-template-columns:1.55fr 1fr}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:640px){.pair,.pair.side,.trio{grid-template-columns:1fr}}
+.pair figure,.trio figure{margin:0}
+.narrow{max-width:380px}
+.tip,.note,.warn{background:var(--tip);border-inline-start:3px solid var(--clay);padding:10px 14px;border-radius:4px;margin:14px 0;font-size:14px}
+.note{background:var(--card);border-inline-start-color:var(--mu)}
+.tip b,.note b,.warn b{font-weight:500}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding-inline-start:40px;margin:12px 0}
+.steps>li::before{content:counter(s);position:absolute;inset-inline-start:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--clay);color:#fff;font-weight:500;font-size:13px;display:flex;align-items:center;justify-content:center}
+.legend{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+@media (max-width:640px){.legend{grid-template-columns:1fr}}
+.legend li{display:flex;gap:10px;align-items:flex-start;margin:0}
+.legend .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--clay);color:#fff;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.tw{overflow-x:auto;margin:10px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--card)}
+th,td{border:1px solid var(--ln);padding:7px 10px;text-align:start;vertical-align:top}
+th{font-weight:500}
+kbd{font:12px/1 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--ln);border-bottom-width:2px;border-radius:4px;padding:2px 6px;background:var(--card);white-space:nowrap}
+code{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.ui{font-weight:500;white-space:nowrap}
+.mu{color:var(--mu);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0 18px}
+.cards a{display:block;padding:12px 14px;border:1px solid var(--ln);border-radius:6px;background:var(--card);text-decoration:none;color:var(--fg)}
+.cards a:hover{border-color:var(--clay)}
+.cards b{display:block;font-weight:500;margin-bottom:2px}
+.cards span{font-size:12.5px;color:var(--mu)}
+.top-link{font-size:12px;float:inline-end;margin-top:-4px}
+footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px solid var(--ln);font-size:12.5px;color:var(--mu)}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">تخطَّ إلى الدليل</a>
+<header class="top">
+<div class="in">
+<a class="brand" href="../index.html"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#c9572e" stroke-width="1.5"/><circle cx="10" cy="10" r="5" fill="none" stroke="#e8a07a" stroke-width="1.5"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/></svg>GravityMap · دليل الاستخدام</a>
+<nav aria-label="صفحات أخرى"><a href="../legal/privacy.ar.html">الخصوصية</a><a href="../legal/storage.ar.html">ما نخزّنه</a><a href="../legal/terms.ar.html">الشروط</a><a href="https://github.com/MundoSDL/gravitymap" rel="noopener">الشيفرة المصدرية</a><a class="open" href="../index.html">افتح GravityMap</a></nav>
+</div>
+</header>
+
+<div class="layout">
+<aside class="toc" aria-labelledby="toc-h">
+<h2 id="toc-h">في هذه الصفحة</h2>
+<ol>
+<li><a href="#start">ابدأ من هنا</a>
+  <ol><li><a href="#quick-start">البدء السريع في ست خطوات</a></li><li><a href="#workspace">مساحة العمل</a></li></ol></li>
+<li><a href="#site">1 · موقعك</a>
+  <ol><li><a href="#search">البحث عن مكان</a></li><li><a href="#draw">رسم الموقع</a></li><li><a href="#load">تحميل سياق الموقع</a></li><li><a href="#heights">ارتفاعات المباني</a></li><li><a href="#parcels">قطع الأراضي</a></li><li><a href="#datetime">التاريخ والوقت</a></li></ol></li>
+<li><a href="#layers">2 · الطبقات</a>
+  <ol><li><a href="#layer-list">قائمة الطبقات</a></li><li><a href="#building-diagrams">مخططات المباني</a></li><li><a href="#satellite">الأقمار الصناعية والغطاء الأرضي</a></li><li><a href="#places">المرافق والأعمال والبنية التحتية</a></li></ol></li>
+<li><a href="#analysis">3 · تبويب التحليل</a>
+  <ol><li><a href="#terrain">التضاريس والكنتور والميل</a></li><li><a href="#sun">الشمس والظلال</a></li><li><a href="#wind">وردة الرياح</a></li><li><a href="#shade">الظل على مدار اليوم</a></li><li><a href="#facade">شمس الواجهات</a></li><li><a href="#sky">رؤية السماء</a></li><li><a href="#noise">ضجيج الطرق</a></li><li><a href="#walkshed">نطاق المشي</a></li><li><a href="#notes">ملاحظات التصميم</a></li></ol></li>
+<li><a href="#diagrams">4 · تبويب المخططات</a></li>
+<li><a href="#metrics">5 · تبويب المؤشرات</a></li>
+<li><a href="#three-d">6 · النموذج ثلاثي الأبعاد</a>
+  <ol><li><a href="#views">تبويب المناظر</a></li></ol></li>
+<li><a href="#section">7 · تبويب المقطع</a></li>
+<li><a href="#explode">8 · تبويب التفكيك</a></li>
+<li><a href="#export">9 · التصدير</a>
+  <ol><li><a href="#export-2d">رسومات 2D</a></li><li><a href="#export-3d">نماذج 3D والطباعة ثلاثية الأبعاد</a></li><li><a href="#report">تقرير الموقع</a></li><li><a href="#which-format">أي صيغة لأي برنامج</a></li></ol></li>
+<li><a href="#projects">10 · المشاريع والإعدادات</a></li>
+<li><a href="#shortcuts">اختصارات لوحة المفاتيح</a></li>
+<li><a href="#data">مصادر البيانات والدقة</a></li>
+<li><a href="#faq">أسئلة ومشكلات</a></li>
+</ol>
+</aside>
+
+<main id="content">
+<h1>دليل استخدام GravityMap</h1>
+<p class="lede">كل ما يستطيع GravityMap فعله، خطوة بخطوة ومع الصور. GravityMap أداة مجانية لتحليل المواقع، موجهة للمعماريين ومصممي المدن والطلاب. تعمل بالكامل داخل متصفحك على بيانات مفتوحة: بلا حساب ولا تثبيت ولا تكلفة.</p>
+
+<div class="cards">
+<a href="#quick-start"><b>أول مرة هنا؟</b><span>ست خطوات من خريطة فارغة إلى أول رسم لك.</span></a>
+<a href="#analysis"><b>شغّل دراسة</b><span>التضاريس والشمس والظل والرياح والضجيج والمشي.</span></a>
+<a href="#three-d"><b>اعمل في 3D</b><span>زوايا الكاميرا والمقاطع والأكسونومتري المفكَّك.</span></a>
+<a href="#export"><b>انقل عملك إلى CAD</b><span>SVG وPDF وDXF وRhino وSketchUp وSTL وتقرير.</span></a>
+</div>
+
+<p class="note"><b>عن الصور.</b> تُظهر لقطات الشاشة موقعًا مساحته 300 × 300 م في جبل عمّان بالأردن، وهو سفح شديد الانحدار فيه نحو 80 م فرق ارتفاع. سيبدو موقعك مختلفًا، لكن الأدوات والأزرار هي نفسها في أي مكان من العالم. التُقطت الصور في GravityMap v0.15.0، لذلك لا تُظهر بعد حرارة السطح ولا تضاريس الخريطة ثلاثية الأبعاد.</p>
+
+<!-- ============================================================ -->
+<h2 id="start">ابدأ من هنا</h2>
+
+<p>عند فتح GravityMap لأول مرة تظهر لك <strong>شاشة ترحيب</strong> قصيرة تشرح ما يفعله التطبيق وما البيانات التي يستخدمها. فعّل <span class="ui">لا نعرض هذا مرة أخرى</span> إن لم تكن بحاجة إليها لاحقًا. يمكنك دائمًا إعادة فتحها من <span class="ui">المساعدة ← شاشة الترحيب</span>. بعدها يعرض التطبيق <strong>جولة من دقيقة واحدة</strong> تشير إلى أجزاء الشاشة الرئيسية، ويمكنك بدؤها من جديد عبر <span class="ui">المساعدة ← ابدأ الجولة</span>.</p>
+
+<div class="pair">
+<figure><a href="img/welcome.webp"><img src="img/welcome.webp" width="1440" height="900" alt="شاشة ترحيب GravityMap: بطاقة فوق الخريطة تشرح فائدة التطبيق وما يستخدمه، وزر البدء." loading="lazy"></a><figcaption>تظهر شاشة الترحيب قبل أن يكتمل تحميل التطبيق.</figcaption></figure>
+<figure><a href="img/tour.webp"><img src="img/tour.webp" width="1440" height="900" alt="الخطوة الأولى من الجولة: بطاقة تشير إلى مربع البحث مع زرَّي التالي وتخطي الجولة." loading="lazy"></a><figcaption>الجولة، الخطوة 1 من 6.</figcaption></figure>
+</div>
+
+<p><strong>ما تحتاج إليه:</strong> متصفحًا حديثًا على الحاسوب (Chrome أو Edge أو Firefox أو Safari) يدعم WebGL، واتصالًا بالإنترنت لجلب بيانات الخريطة. الفأرة مفيدة للرسم وللعرض ثلاثي الأبعاد. يفتح GravityMap على الهواتف واللوحيات، لكن الرسم والتصدير مصمَّمان لشاشة الحاسوب.</p>
+
+<h3 id="quick-start">البدء السريع في ست خطوات</h3>
+<ol class="steps">
+<li><strong>ابحث عن مكانك.</strong> اكتب اسم مدينة أو عنوانًا أو معلمًا في <span class="ui">ابحث عن مكان</span> واختر نتيجة. تنتقل الخريطة إليه.</li>
+<li><strong>ارسم الموقع.</strong> اختر <span class="ui">مستطيل</span> أو <span class="ui">دائرة</span> أو <span class="ui">مضلع</span> وارسم على الخريطة، أو اكتب عرضًا وعمقًا محددين واضغط <span class="ui">وضع في المركز</span>.</li>
+<li><strong>حمّل السياق.</strong> اضغط <span class="ui">تحميل سياق الموقع</span>. تُجلب وتُرسم المباني والشوارع والمياه والمساحات الخضراء والتضاريس ضمن 100 م حول موقعك.</li>
+<li><strong>حدّد التاريخ والوقت.</strong> في <span class="ui">التاريخ · الوقت</span> اختر يومًا (مثل الانقلاب الشتوي) ووقتًا. تتحدث الظلال فورًا.</li>
+<li><strong>ادرس.</strong> افتح تبويب <span class="ui">التحليل</span> لدراسات التضاريس والشمس والرياح والضجيج والمشي، وتبويب <span class="ui">المخططات</span> لتغيير المظهر، و<span class="ui">نموذج 3D</span> في الأعلى لرؤيته ثلاثي الأبعاد.</li>
+<li><strong>صدّر.</strong> اضغط <span class="ui">تصدير 2D و 3D</span> للرسومات والنماذج، و<span class="ui">حفظ</span> للاحتفاظ بالمشروع في ملف.</li>
+</ol>
+
+<h3 id="workspace">مساحة العمل</h3>
+<p>تتألف الشاشة من ثلاثة أعمدة. في واجهة GravityMap العربية، التي تنعكس من اليمين إلى اليسار، تجد <strong>المدخلات</strong> على اليمين، و<strong>الخريطة أو العرض ثلاثي الأبعاد</strong> في الوسط، و<strong>تبويبات الدراسة</strong> على اليسار، مع شريط في الأعلى وشريط حالة في الأسفل.</p>
+
+<figure><a href="img/overview.webp"><img src="img/overview.webp" width="1440" height="900" alt="مساحة عمل GravityMap مع أرقام تشير إلى أجزائها الرئيسية." loading="lazy"></a><figcaption>أجزاء مساحة العمل. الأرقام تطابق القائمة أدناه.</figcaption></figure>
+
+<ul class="legend">
+<li><span class="n">1</span><span><strong>ابحث عن مكان:</strong> ابحث عن أي مدينة أو عنوان أو معلم.</span></li>
+<li><span class="n">2</span><span><strong>الموقع:</strong> أدوات الرسم، والأبعاد الدقيقة، ونمط الخريطة الأساسية، و<span class="ui">تحميل سياق الموقع</span>.</span></li>
+<li><span class="n">3</span><span><strong>التاريخ · الوقت</strong> وتحتها قائمة <strong>الطبقات</strong>.</span></li>
+<li><span class="n">4</span><span><strong>الخريطة</strong> (أو العرض ثلاثي الأبعاد). البطاقة في أعلى يمين الخريطة تُظهر اتجاه الشمس وارتفاعها.</span></li>
+<li><span class="n">5</span><span><strong>تبويبات الدراسة:</strong> المخططات، التحليل، المؤشرات، المقطع، التفكيك، المناظر، التصنيع، التقرير.</span></li>
+<li><span class="n">6</span><span><strong>القوائم:</strong> المشروع، النمط، المصادر، المساعدة.</span></li>
+<li><span class="n">7</span><span><strong>أدوات العرض والتطبيق:</strong> المظهر الداكن أو الفاتح، <span class="ui">خريطة 2D</span> / <span class="ui">نموذج 3D</span>، اللغة، <span class="ui">حفظ</span> و<span class="ui">تصدير 2D و 3D</span>.</span></li>
+<li><span class="n">8</span><span><strong>شريط الحالة:</strong> الوضع الحالي، وحالة الموقع، وإصدار البيانات، وعدد المباني، ومزيج مصادر الارتفاعات، والإشارات إلى مصادر البيانات المعروضة.</span></li>
+</ul>
+
+<p>على الخريطة، اسحب للتحريك وحرّك العجلة (أو انقر نقرًا مزدوجًا) للتكبير. تكبّر الأزرار <span class="ui">+</span>/<span class="ui">−</span> كذلك، وتعيد البوصلة في بطاقة الشمس الخريطة إلى اتجاه الشمال. يظهر شريط المقياس في أسفل يسار الخريطة، ويبدّل <span class="ui">مخطط</span> و<span class="ui">قمر صناعي</span> في أسفل يمينها الخلفية.</p>
+
+<!-- ============================================================ -->
+<h2 id="site">1 · موقعك</h2>
+
+<h3 id="search">البحث عن مكان</h3>
+<p>اكتب في مربع البحث أعلى لوحة المدخلات. تظهر الاقتراحات أثناء الكتابة؛ استخدم مفاتيح الأسهم و<kbd>Enter</kbd>، أو انقر على أحدها. النتائج المتشابهة في الاسم تبيّن نوعها (مدينة، حي، شارع، عنوان…) لتميّز بينها. تنتقل الخريطة إلى المكان الذي اخترته، ويأخذ المشروع اسمه.</p>
+<figure class="narrow"><a href="img/search.webp"><img src="img/search.webp" alt="مربع البحث وتحته قائمة بالأماكن المقترحة." loading="lazy"></a><figcaption>تأتي اقتراحات البحث من OpenStreetMap عبر Photon، مع Nominatim احتياطيًا.</figcaption></figure>
+<p class="tip"><b>نصيحة.</b> لا يلزمك البحث: يكفي أن تحرّك الخريطة وتكبّرها حتى تصل إلى موقعك.</p>
+
+<h3 id="draw">رسم الموقع</h3>
+<p>يضم قسم <span class="ui">الموقع</span> أدوات رسم الحدود:</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">الأداة</th><th scope="col">المفتاح</th><th scope="col">طريقة الرسم</th></tr></thead>
+<tbody>
+<tr><td><span class="ui">دائرة</span></td><td><kbd>C</kbd></td><td>انقر على المركز، وابتعد للخارج، ثم انقر مرة أخرى.</td></tr>
+<tr><td><span class="ui">مستطيل</span></td><td><kbd>R</kbd></td><td>انقر على زاوية، ثم على الزاوية المقابلة.</td></tr>
+<tr><td><span class="ui">مضلع</span></td><td><kbd>P</kbd></td><td>انقر على كل زاوية من القطعة؛ ثم انقر على النقطة الأولى (أو انقر نقرًا مزدوجًا) لإغلاق الشكل.</td></tr>
+<tr><td><span class="ui">تعديل</span></td><td><kbd>S</kbd></td><td>حدّد الحدود لسحبها أو لتحريك زواياها. انقر على الحدود نقرًا مزدوجًا لبدء التعديل.</td></tr>
+</tbody></table></div>
+<p>يلغي <kbd>Esc</kbd> الرسم؛ ويزيل <kbd>Delete</kbd> أو <span class="ui">مسح الحدود</span> الموقع.</p>
+<p><strong>أبعاد دقيقة.</strong> للحصول على موقع بأبعاد معروفة، اختر <span class="ui">مستطيل</span> أو <span class="ui">دائرة</span> تحت <span class="ui">الأبعاد الدقيقة</span>، واكتب العرض والعمق (أو القطر) بالأمتار، ثم اضغط <span class="ui">وضع في المركز</span>. يوضع الشكل في وسط عرض الخريطة، ويمكنك بعدها تحريكه بأداة <span class="ui">تعديل</span>.</p>
+
+<div class="pair side">
+<figure><a href="img/site-drawn.webp"><img src="img/site-drawn.webp" alt="موقع مربع 300 × 300 متر مرسوم على الخريطة بلون الطين الأحمر، مع مساحته ظاهرة على الجانب." loading="lazy"></a><figcaption>موقع 300 × 300 م وُضع بخيار <span class="ui">الأبعاد الدقيقة</span>.</figcaption></figure>
+<figure><a href="img/draw-toolbar.webp"><img src="img/draw-toolbar.webp" alt="قسم الموقع: أدوات الحدود، ومدخلات الأبعاد الدقيقة، وبطاقة مساحة الموقع، وأزرار نمط الخريطة الأساسية." loading="lazy"></a><figcaption>قسم <span class="ui">الموقع</span> بعد الرسم.</figcaption></figure>
+</div>
+
+<p>تعرض بطاقة <span class="ui">مساحة الموقع</span> المساحة بالمتر المربع وبالهكتار. يمكن أن تبلغ مساحة الموقع حتى <strong>9 كم² (900 هكتار)</strong>؛ أما الحدود الأكبر فتُعلَّم ولا يمكن تحميلها.</p>
+<p><strong>نمط الخريطة الأساسية</strong> يغيّر الخريطة الخلفية فقط: <span class="ui">Positron</span> (رمادي فاتح، وهو الافتراضي)، <span class="ui">Bright</span>، <span class="ui">Dark</span>، <span class="ui">Liberty (3D)</span> بمبانٍ ثلاثية الأبعاد في الخريطة الأساسية، و<span class="ui">بدون / مخطط</span>، وهي ورقة فارغة لمخططات نظيفة.</p>
+
+<h3 id="load">تحميل سياق الموقع</h3>
+<p>اضغط <span class="ui">تحميل سياق الموقع</span>. يجلب GravityMap كل ما يقع ضمن <strong>100 م حول موقعك</strong> ويعرض التقدم خطوة بخطوة:</p>
+<ul>
+<li><strong>المباني وبصمات 3D:</strong> مخططات المباني مع ارتفاعاتها، وأجزاء المباني مثل الأبراج والبروزات (Overture Maps).</li>
+<li><strong>الطرق والسكك الحديدية:</strong> الشوارع والممرات وخطوط القطارات.</li>
+<li><strong>المياه والمساحات الخضراء واستعمالات الأراضي:</strong> المياه والحدائق والأرض المزروعة وما تُستعمل له الأرض.</li>
+<li><strong>التضاريس:</strong> ارتفاعات الأرض، وتُرسم منها خطوط الكنتور والميل (وتظهر في تبويب التحليل).</li>
+</ul>
+
+<figure><a href="img/site-loaded.webp"><img src="img/site-loaded.webp" width="1440" height="900" alt="الموقع بعد التحميل: مبانٍ وشوارع وخطوط كنتور حول الموقع المربع، وخطوات التحميل على جانب المدخلات، وإحصاءات التضاريس على جانب الدراسة." loading="lazy"></a><figcaption>بعد التحميل: مبانٍ وشوارع وخطوط كنتور ضمن 100 م من الموقع، وإحصاءات التضاريس في لوحة الدراسة.</figcaption></figure>
+
+<p>يستغرق التحميل عادة بضع ثوانٍ، ويمكنك إلغاؤه أثناء سيره. يجلب <span class="ui">إعادة تحميل سياق الموقع</span> البيانات من جديد (مثلًا بعد تغيير الحدود)، ويمسح <span class="ui">إعادة ضبط</span> البيانات المحمّلة والطبقات وأي ارتفاعات مبانٍ غيّرتها. تُخزَّن بيانات الخريطة المنزَّلة في متصفحك، فيكون تحميل المنطقة نفسها مرة أخرى أسرع.</p>
+
+<h3 id="heights">ارتفاعات المباني</h3>
+<div class="pair side">
+<div>
+<p>يحتاج كل مبنى إلى ارتفاع للظلال والعرض ثلاثي الأبعاد والتصدير. يأخذ GravityMap أفضل قيمة متاحة، بهذا الترتيب:</p>
+<ol>
+<li>الارتفاع <strong>المقيس</strong> من البيانات.</li>
+<li><strong>من الطوابق:</strong> عدد الطوابق مضروبًا في ارتفاع الطابق.</li>
+<li><strong>الافتراضي حسب الفئة:</strong> ارتفاع نموذجي لنوع المبنى (المرآب أخفض من مبنى المكاتب). داخل الأردن تُستخدم أنواع المباني في عمّان الكبرى.</li>
+<li><strong>9 م افتراضيًا</strong> حين لا يُعرف شيء آخر.</li>
+</ol>
+<p>يبيّن شريط <span class="ui">مصادر ارتفاعات المباني</span> كم مبنى حصل على كل نوع من الارتفاعات، ويكرره شريط الحالة. إذا كانت معظم الارتفاعات افتراضية، كما في مثال عمّان هذا، فعامل أطوال الظلال ومساحات الطوابق على أنها تقديرات، وحدّد بنفسك الارتفاعات التي تعرفها (انظر <a href="#inspect">فحص مبنى</a>).</p>
+</div>
+<figure><a href="img/pipeline.webp"><img src="img/pipeline.webp" alt="خطوات التحميل مع أعداد المباني والطرق والمساحات الخضراء، وزر استيراد قطع الأراضي، وشريط مصادر ارتفاعات المباني." loading="lazy"></a><figcaption>خطوات التحميل ومزيج الارتفاعات.</figcaption></figure>
+</div>
+
+<h4 id="inspect">فحص مبنى وتحديد ارتفاعه</h4>
+<p>انقر على مبنى في الخريطة ثنائية الأبعاد أو في العرض ثلاثي الأبعاد. تُفتح بطاقة فوق تبويبات الدراسة فيها ارتفاعه، ومصدر هذا الارتفاع، وعدد الطوابق، والاستعمال، والاسم، ومصدر البيانات. اكتب ارتفاعك الخاص واضغط <span class="ui">تطبيق</span>؛ تستخدمه الظلال والمقاطع والعرض ثلاثي الأبعاد والتصدير فورًا، ويُحفظ مع المشروع. يتراجع عنه <span class="ui">العودة إلى ارتفاع البيانات</span>. وعند تمرير المؤشر فوق مبنى تظهر تلميحة سريعة.</p>
+<div class="pair side">
+<figure><a href="img/app-inspector.webp"><img src="img/app-inspector.webp" alt="مبنى محدد ومميَّز على الخريطة، مع بطاقة الفحص في لوحة الدراسة." loading="lazy"></a><figcaption>انقر على مبنى لفحصه.</figcaption></figure>
+<figure><a href="img/inspector-card.webp"><img src="img/inspector-card.webp" alt="بطاقة فحص المبنى: الارتفاع والمصدر والطوابق والاستعمال وحقل لتحديد ارتفاعك الخاص." loading="lazy"></a><figcaption>بطاقة الفحص.</figcaption></figure>
+</div>
+
+<h3 id="parcels">قطع الأراضي (الكادستر)</h3>
+<p>تُحمَّل حدود القطع الرسمية تلقائيًا حيثما توجد بيانات كادستر مفتوحة: <strong>راينلاند-بفالتس</strong> (ألمانيا، ALKIS) و<strong>لوكسمبورغ</strong>. لا تسمح هذه الخدمات الحكومية بطلبات المتصفح المباشرة، لذلك تحتاج إلى وسيط الكادستر الاختياري (انظر <a href="#faq">أسئلة ومشكلات</a>)؛ وتذكر اللوحة ذلك حين يتعذر الوصول إليها.</p>
+<p>في أي مكان آخر، استخدم <span class="ui">استيراد قطع الأراضي (.geojson / .dxf / JTM الأردن)</span> لإضافة حدود قطعك من ملف GeoJSON أو AutoCAD DXF. يُكتشف تلقائيًا نظام WGS84 (EPSG:4326) ونظام شبكة الأردن المستعرضة (EPSG:28193) الذي تستخدمه دائرة الأراضي والمساحة الأردنية. تظهر القطع كطبقة <span class="ui">حدود القطع</span> وتدخل في التصدير.</p>
+
+<h3 id="datetime">التاريخ والوقت</h3>
+<div class="pair side">
+<div>
+<p>يتحكم التاريخ والوقت في الظلال ومسار الشمس وساعات الشمس وشمس الواجهات وإضاءة العرض ثلاثي الأبعاد.</p>
+<ul>
+<li>اختر أي تاريخ، أو اقفز إلى <span class="ui">20 مارس</span> (الاعتدال الربيعي) أو <span class="ui">21 يونيو</span> (الانقلاب الصيفي) أو <span class="ui">22 سبتمبر</span> (الاعتدال الخريفي) أو <span class="ui">21 ديسمبر</span> (الانقلاب الشتوي).</li>
+<li>اسحب شريط <span class="ui">وقت اليوم</span>، أو اضغط <span class="ui">09:00</span> أو <span class="ui">12:00</span> أو <span class="ui">15:00</span> أو <span class="ui">الظهيرة الشمسية</span>.</li>
+<li>يحرّك <span class="ui">تشغيل اليوم</span> الظلال من الشروق إلى الغروب. وأثناء حساب يوم كامل يظهر سطر يبيّن مقدار ما اكتمل.</li>
+</ul>
+<p>الأوقات بحسب <strong>المنطقة الزمنية للموقع نفسه</strong> (مثل Asia/Amman)، وتظهر في أعلى القسم، فتعني 12:00 الظهر في الموقع أينما كنت.</p>
+</div>
+<figure><a href="img/date-time.webp"><img src="img/date-time.webp" alt="قسم التاريخ والوقت: حقل تاريخ، وأزرار المواسم، وشريط الوقت، وأزرار الأوقات." loading="lazy"></a><figcaption>التاريخ · الوقت.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="layers">2 · الطبقات</h2>
+
+<h3 id="layer-list">قائمة الطبقات</h3>
+<div class="pair side">
+<div>
+<p>أسفل التاريخ · الوقت في لوحة المدخلات قائمة <strong>بكل طبقة تستطيع الخريطة رسمها</strong>، في مجموعات: الشمس والظلال، الرياح، المباني، سياق الموقع، الأقمار الصناعية والغطاء الأرضي، وكل ما عداها، ثم مجموعات الأماكن وطبقات بلاطات الخريطة.</p>
+<ul>
+<li><strong>أظهر أو أخفِ</strong> طبقة بزر العين؛ وعين المجموعة تبدّل المجموعة كلها. وتعدّ ترويسة المجموعة كم طبقة مفعّلة فيها.</li>
+<li><strong>أعد الترتيب</strong> بسحب الصف من مقبض ⋮⋮ (أو بمفاتيح الأسهم عليه): الصف الأعلى يُرسم فوق ما تحته.</li>
+<li><strong>أعد تسمية</strong> طبقة بالكتابة فوق اسمها. يُستخدم الاسم في التصدير أيضًا، مثلًا اسمًا للطبقة في SVG وDXF.</li>
+<li><strong>غيّر لون</strong> طبقة بمربع اللون الخاص بها.</li>
+<li>يذكر كل صف ما تعرضه الطبقة. وتعرض طبقات التحليل مفتاحها (مثل «0 ← 8+ ساعات شمس») عند تفعيلها.</li>
+<li>الصفوف التي فيها زر منزلقات على شكل <span class="ui">⚙</span> يجب ضبطها أولًا في أداة التحليل الخاصة بها؛ ويأخذك الزر إليها.</li>
+</ul>
+<p>يُحفظ ترتيب الطبقات وأسماؤها وألوانها وظهورها مع المشروع، وتستخدمها كل عمليات التصدير ثنائية الأبعاد.</p>
+</div>
+<figure><a href="img/layer-list.webp"><img src="img/layer-list.webp" alt="قائمة الطبقات بمجموعاتها: الشمس والظلال، الرياح، المباني، وسياق الموقع، في كل منها صفوف طبقات ومربعات ألوان وأزرار عين." loading="lazy"></a><figcaption>أعلى قائمة الطبقات.</figcaption></figure>
+</div>
+
+<h3 id="building-diagrams">مخططات المباني</h3>
+<p>تضم مجموعة <strong>المباني</strong> أربعة مخططات تلوّن المباني بحسب ما تقوله البيانات عنها. يظهر واحد منها في كل مرة.</p>
+<ul>
+<li><strong>نطاقات الارتفاع:</strong> أقل من 6 م، و6–10، و10–15، و15–25، و25–40، و40 م فأكثر.</li>
+<li><strong>الطوابق:</strong> 1 و2 و3 و4–5 و6–8 و9 فأكثر.</li>
+<li><strong>استعمال المبنى:</strong> سكني وتجاري وصناعي وعام وتعليمي وديني ونقل وزراعي وغير ذلك.</li>
+<li><strong>عمر المبنى:</strong> بحسب سنة البناء حيث تذكرها البيانات (وكثيرًا ما تغيب).</li>
+</ul>
+<p>الارتفاعات والطوابق التي خمّنها GravityMap فقط تُعدّ <em>بلا بيانات</em> وتُرسم بالرمادي الفاتح، فلا يدّعي المخطط معرفة أكثر مما يعرف. ويذكر مفتاح الصف عدد المباني التي لها بيانات.</p>
+<div class="pair">
+<figure><a href="img/map-height-bands.webp"><img src="img/map-height-bands.webp" alt="مبانٍ ملوّنة بنطاقات الارتفاع؛ معظمها رمادي لأن ارتفاعاتها تقديرية." loading="lazy"></a><figcaption>نطاقات الارتفاع: المباني الرمادية بلا ارتفاع مقيس.</figcaption></figure>
+<figure><a href="img/map-building-use.webp"><img src="img/map-building-use.webp" alt="مبانٍ ملوّنة بحسب الاستعمال." loading="lazy"></a><figcaption>استعمال المبنى.</figcaption></figure>
+</div>
+
+<h3 id="satellite">صور الأقمار الصناعية والغطاء الأرضي</h3>
+<p>اضغط <span class="ui">قمر صناعي</span> في أسفل يمين الخريطة لوضع صور جوية تحت الرسم (يعيدك <span class="ui">مخطط</span> إلى الوضع السابق). وأثناء تفعيلها تختار قائمة <span class="ui">المصدر</span> في لوحة الموقع الصور: Esri World Imagery (حادة، للعرض غير التجاري)، أو Sentinel-2 Cloudless من EOX، أو، في راينلاند-بفالتس، صور جوية رسمية بدقة 20 سم.</p>
+<p>تضيف مجموعة <strong>الأقمار الصناعية والغطاء الأرضي</strong> طبقتي تحليل:</p>
+<ul>
+<li><strong>الغطاء الأرضي:</strong> ما يغطي الأرض في خلايا 10 م (أشجار وشجيرات وعشب ومحاصيل وأرض مبنية وأرض جرداء وماء وأراضٍ رطبة…)، من ESA WorldCover 2021. يسرد مفتاحه حصة كل فئة.</li>
+<li><strong>الغطاء النباتي (NDVI):</strong> مدى خضرة الأرض، من أحدث مشهد Sentinel-2 في السنة الأخيرة يكون صافيًا فوق الموقع. تُترك الغيوم فارغة. ويعطي مفتاحه تاريخ المشهد ومتوسط NDVI وحصة الغطاء النباتي السليم.</li>
+</ul>
+<div class="trio">
+<figure><a href="img/map-satellite.webp"><img src="img/map-satellite.webp" alt="الموقع فوق صور الأقمار الصناعية." loading="lazy"></a><figcaption>خلفية القمر الصناعي.</figcaption></figure>
+<figure><a href="img/map-landcover.webp"><img src="img/map-landcover.webp" alt="فئات الغطاء الأرضي على منطقة الموقع." loading="lazy"></a><figcaption>الغطاء الأرضي.</figcaption></figure>
+<figure><a href="img/map-ndvi.webp"><img src="img/map-ndvi.webp" alt="مؤشر الغطاء النباتي NDVI على منطقة الموقع." loading="lazy"></a><figcaption>الغطاء النباتي (NDVI).</figcaption></figure>
+</div>
+<p class="note">لا تُقرأ هاتان الطبقتان إلا عند تفعيلهما أول مرة، ولمنطقة موقعك ومحيطه فقط.</p>
+
+<h3 id="places">المرافق والأعمال والبنية التحتية وطبقات بلاطات الخريطة</h3>
+<p>في أسفل القائمة مجموعات مطوية:</p>
+<ul>
+<li><strong>المرافق</strong> (التعليم والصحة والثقافة والعبادة والرياضة والخدمات العامة ومحطات النقل ومواقف السيارات)، و<strong>الأعمال</strong> (المطاعم والمقاهي والتجزئة والمال والمكاتب والفنادق)، و<strong>الخدمات والبنية التحتية</strong> (خطوط الكهرباء والأبراج ومحطات التحويل والتوليد والصواري والخزانات). تأتي من Overture Maps وتُجلب عند تفعيل إحداها أول مرة.</li>
+<li><strong>التسميات والحدود وشبكة الشوارع والمياه والمساحات الخضراء والمفتوحة</strong>: طبقات أدق مأخوذة من بلاطات الخريطة الأساسية المحمّلة أصلًا (مثل ممرات المشاة ومسارات الدراجات والدرج والجسور وخطوط الترام والأنهار والمقابر وأسماء الشوارع). لا يُنزَّل شيء جديد.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="analysis">3 · تبويب التحليل</h2>
+<p>يضم تبويب <span class="ui">التحليل</span> في اللوحة الجانبية الدراسات. التضاريس والشمس والرياح مفتوحة دائمًا؛ أما الأدوات الخمس تحتها (الظل، وشمس الواجهات، ورؤية السماء، وضجيج الطرق، ونطاق المشي) فمطوية وتُحمَّل عند فتحها أول مرة. وكلها تحتاج إلى موقع محمّل.</p>
+
+<h3 id="terrain">التضاريس وخطوط الكنتور والميل</h3>
+<div class="pair side">
+<figure><a href="img/map-terrain.webp"><img src="img/map-terrain.webp" alt="تظليل تضاريسي وخطوط كنتور وفئات الميل فوق الموقع." loading="lazy"></a><figcaption>التظليل التضاريسي وخطوط الكنتور وفئات الميل على الخريطة.</figcaption></figure>
+<figure><a href="img/panel-terrain.webp"><img src="img/panel-terrain.webp" alt="لوحة التضاريس: مفاتيح الطبقات والفاصل الرأسي للكنتور وإحصاءات التضاريس." loading="lazy"></a><figcaption>لوحة التضاريس.</figcaption></figure>
+</div>
+<ul>
+<li><strong>التظليل التضاريسي:</strong> الأرض مضاءة من الشمال الغربي، فتُقرأ التلال والأودية في لمحة.</li>
+<li><strong>خطوط الكنتور:</strong> خطوط متساوية الارتفاع. اختر <span class="ui">الفاصل الرأسي للكنتور</span>: 0.5 أو 1 أو 2 أو 5 أو 10 م. وكل خط خامس <em>خط كنتور رئيسي</em> يُرسم أعرض ويُكتب عليه ارتفاعه.</li>
+<li><strong>الميل:</strong> أربع فئات بحسب Horn (1981): مستوٍ 0–5°، وخفيف 5–15°، ومتوسط 15–30°، وشديد فوق 30°. استعمله لترى أين يسهل البناء على الأرض.</li>
+<li><strong>إحصاءات التضاريس:</strong> أدنى منسوب وأعلاه ومتوسطه فوق سطح البحر، والفرق الرأسي (ΔZ، أي فرق الارتفاع عبر الموقع)، ومتوسط الميل، وحصة كل فئة ميل.</li>
+</ul>
+<p class="note">يأتي الارتفاع من بلاطات AWS Terrain العالمية (SRTM وEU-DEM وUSGS 3DEP وغيرها)، لذلك يختلف التفصيل بين البلدان: من نحو 1 م في أجزاء من الولايات المتحدة وأوروبا إلى نحو 30 م في غيرها. وتظهر خلية الشبكة بجانب الإحصاءات.</p>
+
+<h3 id="sun">الشمس والظلال</h3>
+<p>تقرأ دراسة الشمس التاريخ والوقت من <a href="#datetime">التاريخ · الوقت</a>. وتعرض بطاقاتها <strong>ارتفاع</strong> الشمس (علوها فوق الأفق)، و<strong>اتجاهها</strong> على البوصلة، و<strong>المنطقة الزمنية</strong> للموقع، وطول الظل الذي يلقيه مبنى ارتفاعه 10 م في هذه اللحظة.</p>
+<div class="pair side">
+<figure><a href="img/map-shadows.webp"><img src="img/map-shadows.webp" alt="ظلال طويلة للمباني تسقط نحو الشمال الشرقي عبر الموقع في 21 ديسمبر الساعة 15:00." loading="lazy"></a><figcaption>الظلال المسقطة في 21 ديسمبر الساعة 15:00. تسقط الظلال على التضاريس الحقيقية.</figcaption></figure>
+<figure><a href="img/panel-sun.webp"><img src="img/panel-sun.webp" alt="لوحة دراسة الشمس: الارتفاع والاتجاه والمنطقة الزمنية وطول الظل ومفاتيح طبقات الخريطة ومخطط مسار الشمس الستيريوغرافي." loading="lazy"></a><figcaption>لوحة دراسة الشمس.</figcaption></figure>
+</div>
+<p>تحت <span class="ui">طبقات الخريطة</span> يمكنك تفعيل:</p>
+<ul>
+<li><strong>ظلال المباني المسقطة</strong> في اللحظة المختارة (مفعّلة افتراضيًا).</li>
+<li><strong>خريطة حرارية لساعات الشمس اليومية:</strong> ساعات الشمس المباشرة على الأرض على مدار اليوم كله، على شبكة 2 م، من 0 إلى 8 أو أكثر. اضغط <span class="ui">حساب شبكة ساعات الشمس</span> أول مرة، و<span class="ui">إعادة حساب</span> بعد تغيير التاريخ.</li>
+<li><strong>مسار الشمس الستيريوغرافي على الخريطة:</strong> مسار الشمس في السماء خلال اليوم، مرسومًا فوق الموقع وعليه الساعات.</li>
+</ul>
+<div class="pair">
+<figure><a href="img/map-sunhours.webp"><img src="img/map-sunhours.webp" alt="خريطة حرارية ملوّنة لساعات الشمس اليومية عبر الموقع، داكنة حيث تظلل المباني الأرض ودافئة حيث الشمس." loading="lazy"></a><figcaption>ساعات الشمس اليومية على الأرض.</figcaption></figure>
+<figure><a href="img/map-sunpath.webp"><img src="img/map-sunpath.webp" alt="مسار الشمس مرسومًا كقوس من نقاط ساعية فوق الموقع." loading="lazy"></a><figcaption>مسار الشمس مرسومًا فوق الموقع.</figcaption></figure>
+</div>
+<p>يعرض مخطط <strong>مسار الشمس الستيريوغرافي</strong> في اللوحة مسار الشمس في 21 يونيو وفي الاعتدال وفي 21 ديسمبر، إضافة إلى التاريخ الحالي، مع موضع الشمس الحالي. ينزّله <span class="ui">SVG</span> للوحاتك.</p>
+
+<h3 id="wind">وردة الرياح</h3>
+<div class="pair side">
+<div>
+<p>تعرض وردة الرياح <strong>من أين تهبّ الرياح وما قوتها</strong> في الموقع، من إعادة التحليل المناخي ERA5 (عبر Open-Meteo) لسنة كاملة حديثة.</p>
+<ul>
+<li>تشير كل بتلة من البتلات الـ16 إلى الاتجاه الذي تهبّ <em>منه</em> الرياح؛ وطولها هو حصة الساعات. والألوان فئات سرعة من 0.5 م/ث إلى أكثر من 10 م/ث.</li>
+<li><span class="ui">تصفية حسب الموسم</span>: سنوي، أو الشتاء (DJF) أو الربيع (MAM) أو الصيف (JJA) أو الخريف (SON).</li>
+<li>تظهر <strong>الرياح السائدة</strong> وحصة <strong>ساعات الهدوء</strong> (أقل من 0.5 م/ث) فوق الوردة.</li>
+<li>تُرسم الوردة أيضًا على الخريطة بتلاتٍ حول الموقع، وتكون السائدة بلون الطين. يظهرها أو يخفيها <span class="ui">إظهار وردة رياح مصغّرة على الخريطة</span> (أو طبقة <strong>الرياح السائدة</strong>).</li>
+</ul>
+<p class="note">دقة ERA5 نحو 25 كم. تُظهر الرياح الإقليمية جيدًا، لكنها لا تُظهر الهبّات ولا بقع الهدوء بين المباني. وليست بديلًا عن القياسات المحلية.</p>
+</div>
+<figure class="narrow"><a href="img/panel-wind.webp"><img src="img/panel-wind.webp" alt="لوحة وردة الرياح: تصفية الموسم، والرياح السائدة غربية، و1.6 % ساعات هدوء، ووردة من 16 اتجاهًا، وملاحظة تصميم." loading="lazy"></a><figcaption>وردة الرياح للسنة.</figcaption></figure>
+</div>
+<figure><a href="img/map-wind.webp"><img src="img/map-wind.webp" alt="بتلات وردة الرياح مرسومة حول الموقع، تشير إلى الجهة التي تهبّ منها الرياح." loading="lazy"></a><figcaption>وردة الرياح مرسومة حول الموقع على الخريطة.</figcaption></figure>
+
+<h3 id="shade">الظل على مدار اليوم</h3>
+<div class="pair side">
+<figure><a href="img/map-shade-compare.webp"><img src="img/map-shade-compare.webp" alt="ظلال في وقتين معروضة معًا، والوقت الثاني بخط متقطع." loading="lazy"></a><figcaption>مقارنة الظلال في وقتين: الثاني بخط متقطع.</figcaption></figure>
+<figure><a href="img/panel-shade.webp"><img src="img/panel-shade.webp" alt="أداة الظل: مخطط أعمدة لحصة الأرض المفتوحة الواقعة في الظل لكل ساعة، ومقارنة بين وقتين." loading="lazy"></a><figcaption>حصة الأرض المفتوحة الواقعة في الظل، ساعة بساعة.</figcaption></figure>
+</div>
+<p>يعرض مخطط الأعمدة، لكل ساعة كاملة والشمس في السماء، <strong>كم من الأرض المفتوحة في الموقع يقع في ظل المباني</strong>. وتُبرَز الساعة الحالية. اضغط <span class="ui">قارن بوقت آخر</span> واختر وقتًا ثانيًا: ترسم الخريطة ظلاله بخط متقطع، وتقسّم اللوحة الأرض إلى ما هو في الظل في الوقت الأول فقط، أو الثاني فقط، أو في الاثنين، أو في أي منهما. وينهي <span class="ui">أوقف المقارنة</span> ذلك.</p>
+
+<h3 id="facade">شمس الواجهات</h3>
+<div class="pair side">
+<figure><a href="img/map-facade.webp"><img src="img/map-facade.webp" alt="الجدران الخارجية للمباني في الموقع ملوّنة بمقدار ما تتلقاه من شمس مباشرة." loading="lazy"></a><figcaption>الجدران ملوّنة بالشمس المباشرة على مدار اليوم.</figcaption></figure>
+<figure><a href="img/panel-facade.webp"><img src="img/panel-facade.webp" alt="وردة الشمس المباشرة على الجدران بحسب اتجاهها، مع الاتجاه الأكثر شمسًا والمجاميع." loading="lazy"></a><figcaption>وردة شمس الواجهات.</figcaption></figure>
+</div>
+<p>مقدار الشمس المباشرة الساقطة على الجدران، بحسب الاتجاه الذي تواجهه، في اليوم المختار، بوحدة kWh/م². تُظهر الوردة كل اتجاه؛ وتسرد اللوحة الاتجاه الأكثر شمسًا، والمتوسط على جدران الموقع، ومساحة الجدران، والمجموع. فعّل طبقة <strong>شمس الواجهات</strong> لتلوين كل جدار خارجي على الخريطة. سماء صافية وشمس مباشرة فقط؛ والجدران الملاصقة لجار تُحتسب حيث ترتفع فوقه فقط، ولا يُحتسب ظل المباني المقابلة عبر الشارع.</p>
+
+<h3 id="sky">رؤية السماء</h3>
+<div class="pair side">
+<figure><a href="img/map-sky.webp"><img src="img/map-sky.webp" alt="أرض مفتوحة في الموقع مظلَّلة من الداكن (مغلقة) إلى الفاتح (مفتوحة)." loading="lazy"></a><figcaption>معامل رؤية السماء على الأرض المفتوحة: الداكن مغلق.</figcaption></figure>
+<figure><a href="img/panel-sky.webp"><img src="img/panel-sky.webp" alt="لوحة رؤية السماء: متوسط معامل رؤية السماء ومداه وثلاث فئات." loading="lazy"></a><figcaption>نتائج رؤية السماء.</figcaption></figure>
+</div>
+<p>مقدار ما تراه كل نقطة من الأرض المفتوحة من السماء، من <strong>0 (لا شيء)</strong> إلى <strong>1 (أفق مفتوح)</strong>، بحسب المباني المحمّلة. اضغط <span class="ui">احسب رؤية السماء</span>. تعطي النتيجة المتوسط والمدى وتقسّم الأرض إلى مغلقة (أقل من 0.4) ومفتوحة جزئيًا (0.4–0.7) ومفتوحة (فوق 0.7). القيم المنخفضة تعني ضوء نهار أقل في مستوى الشارع، لكن أيضًا حرارة أقل تُفقد ليلًا. ولا تُحتسب الأشجار. فعّل طبقة <strong>معامل رؤية السماء</strong> لرؤيتها على الخريطة.</p>
+
+<h3 id="noise">ضجيج الطرق</h3>
+<div class="pair side">
+<figure><a href="img/map-noise.webp"><img src="img/map-noise.webp" alt="مستويات ضجيج الطرق المقدّرة على الأرض المفتوحة، أعلى قرب الطرق الرئيسية." loading="lazy"></a><figcaption>ضجيج الطرق النهاري المقدَّر.</figcaption></figure>
+<figure><a href="img/panel-noise.webp"><img src="img/panel-noise.webp" alt="لوحة ضجيج الطرق: المستوى المتوسط والمدى وأعلى المصادر صوتًا وحصة الأرض الهادئة والمعتدلة والصاخبة." loading="lazy"></a><figcaption>لوحة ضجيج الطرق.</figcaption></figure>
+</div>
+<p><strong>تقدير أولي</strong> لضجيج الطرق النهاري على الأرض المفتوحة، بحسب فئة كل طريق محمّل (سريع، رئيسي، ثانوي… سكني، خدمي، ترام). يتناقص مستوى كل طريق 3 ديسيبل عند كل مضاعفة للمسافة. تعطي اللوحة المتوسط والمدى وأعلى مصدر صوتًا وحصة الأرض الهادئة (أقل من 55 ديسيبل A) أو المعتدلة (55–65) أو الصاخبة (65 فأكثر)، بحسب حدود منظمة الصحة العالمية والاتحاد الأوروبي للنهار. لا توجد أعداد للمرور، ولا تُحتسب المباني والحواجز والسكك الحديدية، فاستعمله للمقارنة بين جهات الموقع، لا كمسح للضجيج.</p>
+
+<h3 id="walkshed">نطاق المشي</h3>
+<div class="pair side">
+<figure><a href="img/map-walkshed.webp"><img src="img/map-walkshed.webp" alt="شوارع ملوّنة بزمن المشي من وسط الموقع: 5 و10 و15 دقيقة، تمتد عبر وسط عمّان." loading="lazy"></a><figcaption>الشوارع ضمن مشي 5 و10 و15 دقيقة.</figcaption></figure>
+<figure><a href="img/panel-walkshed.webp"><img src="img/panel-walkshed.webp" alt="لوحة نطاق المشي: أطوال الشوارع لكل زمن مشي وجدول بالأماكن التي يمكن بلوغها." loading="lazy"></a><figcaption>نتائج نطاق المشي والأماكن التي يمكن بلوغها.</figcaption></figure>
+</div>
+<p>اضغط <span class="ui">اعرض نطاق المشي</span> لإيجاد الشوارع والممرات التي تستطيع السير عليها من وسط الموقع خلال <strong>5 و10 و15 دقيقة</strong> بسرعة نحو 5 كم/س. تُجلب الشوارع في منطقة أوسع ويُحسب المشي داخل متصفحك. تعطي اللوحة طول الشوارع ضمن كل زمن وجدولًا <strong>بالأماكن التي يمكن بلوغها</strong>: التعليم والصحة والثقافة والعبادة والرياضة والخدمات العامة ومحطات النقل والمطاعم والتجزئة وغيرها. ويزيله <span class="ui">أخفِ من الخريطة</span> عن الخريطة.</p>
+<p class="note">الطرق السريعة والسكك الحديدية غير صالحة للمشي. ولا تُحتسب التقاطعات ولا الميول ولا ساعات العمل. والأرقام المعلَّمة بـ ≥ تبلغ حافة الشوارع المجلوبة وتعني «على الأقل».</p>
+
+<h3 id="notes">ملاحظات التصميم</h3>
+<p>تنتهي معظم النتائج <strong>بملاحظة تصميم</strong>: جملة واضحة واحدة من النصح مستخلصة من الأرقام، مثل «تهبّ الرياح غالبًا من الغرب. احمِ المداخل ومقاعد الجلوس في الجهة الشرقية، وافتح الواجهة الغربية للتهوية المتقاطعة». هي نقاط انطلاق لحكمك أنت، لا قواعد.</p>
+
+<!-- ============================================================ -->
+<h2 id="diagrams">4 · تبويب المخططات</h2>
+<p>يغيّر تبويب <span class="ui">المخططات</span> مظهر الرسم كله، على الشاشة وفي كل تصدير ثنائي الأبعاد.</p>
+<div class="pair side">
+<div>
+<ul>
+<li><strong>قوالب المخططات:</strong> القالب مجموعة محفوظة من الطبقات مع نمطها. اكتب اسمًا واضغط <span class="ui">حفظ كقالب</span> للاحتفاظ بالمظهر الحالي، ثم انقر على بلاطته لتطبيقه من جديد على أي موقع.</li>
+<li><strong>قوالب الأنماط:</strong> ستة مظاهر جاهزة: <span class="ui">Soft Context</span> (الافتراضي) و<span class="ui">Mono Line</span> و<span class="ui">Figure-Ground</span> و<span class="ui">Night</span> و<span class="ui">Heights</span> و<span class="ui">Use</span>.</li>
+<li><strong>وضع المخطط (بلا خريطة أساسية):</strong> يخفي الخريطة الخلفية فلا يبقى سوى متجهات موقعك على ورقة سادة.</li>
+<li><strong>درجة حرارة لون الشمس:</strong> يصبغ الضوء بحسب ارتفاع الشمس، من الساعة الذهبية الدافئة إلى الظهيرة الباردة. ويتبع <span class="ui">تلقائي</span> الوقتَ.</li>
+<li><strong>لوحات الألوان:</strong> 24 لوحة من خمسة ألوان، تُصفّى بحسب Arch وMaterial وEditorial وNature وDark.</li>
+<li><strong>نمط تهشير المباني:</strong> مصمت أو مائل أو متقاطع أو نقاط.</li>
+<li><strong>مقياس سُمك الخطوط:</strong> تُضبط سماكات الخطوط والتهشير بملليمترات الورق الحقيقية لمقياس الرسم الذي تختاره.</li>
+<li><strong>النمط كملف (JSON):</strong> صدّر نمطًا لمشاركته، أو استورد نمطًا.</li>
+</ul>
+<p>يعيدك <span class="ui">النمط ← إعادة ضبط النمط</span> في القائمة العليا إلى Soft Context.</p>
+</div>
+<figure class="narrow"><a href="img/panel-diagrams.webp"><img src="img/panel-diagrams.webp" alt="تبويب المخططات: بلاطات القوالب وقوالب الأنماط ولوحات الألوان والتهشير وسماكات الخطوط." loading="lazy"></a><figcaption>تبويب المخططات.</figcaption></figure>
+</div>
+<div class="trio">
+<figure><a href="img/style-figure-ground.webp"><img src="img/style-figure-ground.webp" alt="الموقع بنمط Figure-Ground: مبانٍ سوداء على خلفية بيضاء." loading="lazy"></a><figcaption>Figure-Ground.</figcaption></figure>
+<figure><a href="img/style-night.webp"><img src="img/style-night.webp" alt="الموقع بنمط Night على خلفية داكنة." loading="lazy"></a><figcaption>Night.</figcaption></figure>
+<figure><a href="img/style-heights.webp"><img src="img/style-heights.webp" alt="الموقع بنمط Heights، مبانٍ مظلَّلة بحسب الارتفاع." loading="lazy"></a><figcaption>Heights.</figcaption></figure>
+<figure><a href="img/style-mono-line.webp"><img src="img/style-mono-line.webp" alt="الموقع بنمط Mono Line: خطوط سوداء رفيعة." loading="lazy"></a><figcaption>Mono Line.</figcaption></figure>
+<figure><a href="img/style-use.webp"><img src="img/style-use.webp" alt="الموقع بنمط Use، مبانٍ ملوّنة بحسب الاستعمال." loading="lazy"></a><figcaption>Use.</figcaption></figure>
+<figure><a href="img/site-loaded-map.webp"><img src="img/site-loaded-map.webp" alt="الموقع بنمط Soft Context الافتراضي." loading="lazy"></a><figcaption>Soft Context (الافتراضي).</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="metrics">5 · تبويب المؤشرات</h2>
+<div class="pair side">
+<div>
+<p>أرقام <strong>الكثافة</strong> للموقع المرسوم:</p>
+<ul>
+<li>المباني في الموقع، والبصمة المبنية، ومساحة الطوابق التقديرية (GFA)؛</li>
+<li><strong>نسبة مساحة الطوابق</strong> (FAR)، ومتوسط الارتفاع وأعلاه؛</li>
+<li>طول الطرق والممرات؛</li>
+<li><strong>نسبة البناء في الموقع</strong> وحصة الأرض المفتوحة.</li>
+</ul>
+<p>لا يُحتسب إلا الجزء من المباني الواقع داخل الموقع. وتستخدم مساحة الطوابق عدد الطوابق، أو الارتفاع مقسومًا على 3 م. وتقرأ ملاحظة التصميم توازن الأرض المبنية والمفتوحة.</p>
+<p>تلخّص <strong>الأرقام الرئيسية</strong> تحتها الموقع: حالته ومساحته وعدد المباني ضمن 100 م وقطع الطرق والسكك الحديدية ومساحات المياه والخضرة، ونقطة الأصل المترية المستخدمة لإحداثيات CAD (مع موضعه في شبكة JTM داخل الأردن).</p>
+</div>
+<figure class="narrow"><a href="img/panel-metrics.webp"><img src="img/panel-metrics.webp" alt="تبويب المؤشرات: أرقام الكثافة والأرقام الرئيسية." loading="lazy"></a><figcaption>تبويب المؤشرات.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="three-d">6 · النموذج ثلاثي الأبعاد</h2>
+<p>اضغط <span class="ui">نموذج 3D</span> في الأعلى (أو <kbd>3</kbd>؛ ويعيدك <kbd>2</kbd> إلى الخريطة). يبني العرض ثلاثي الأبعاد المباني على التضاريس الحقيقية، مضاءةً ومظلَّلة بالشمس في التاريخ والوقت المختارين.</p>
+<figure><a href="img/app-3d.webp"><img src="img/app-3d.webp" width="1440" height="900" alt="العرض ثلاثي الأبعاد: مبانٍ من الحجر الجيري على سفح عمّان، مع أزرار الواجهات وأدوات الكاميرا وإحصاءات الموقع." loading="lazy"></a><figcaption>النموذج ثلاثي الأبعاد بواجهة الحجر الجيري. داخل الأردن تظهر شارة بموضع الموقع في شبكة JTM.</figcaption></figure>
+<ul>
+<li><strong>التنقل:</strong> السحب بالزر الأيسر للدوران، وبالأيمن للتحريك، والعجلة للتكبير. يعيدك <span class="ui">إعادة ضبط الكاميرا</span> إلى البداية.</li>
+<li><strong>الواجهة:</strong> <span class="ui">حجر جيري</span> (حجر أردني أبيض بملمس)، أو <span class="ui">زجاج</span> (جدار ستارة من الزجاج والخرسانة)، أو <span class="ui">طين</span> (نموذج كتل أبيض)، أو <span class="ui">إطار سلكي</span>.</li>
+<li><strong>الصور:</strong> يحفظ <span class="ui">2× PNG</span> و<span class="ui">4× PNG</span> تصييرًا عالي الدقة للعرض الحالي.</li>
+<li>انقر على مبنى لفحصه أو لتحديد ارتفاعه، كما في الخريطة.</li>
+<li>يعدّ الشريط السفلي مباني الموقع والمحيط ويعطي فرق ارتفاع التضاريس.</li>
+</ul>
+<div class="trio">
+<figure><a href="img/3d-facade-clay.webp"><img src="img/3d-facade-clay.webp" alt="النموذج ثلاثي الأبعاد كنموذج كتل أبيض من الطين." loading="lazy"></a><figcaption>طين.</figcaption></figure>
+<figure><a href="img/3d-facade-textured-modern.webp"><img src="img/3d-facade-textured-modern.webp" alt="النموذج ثلاثي الأبعاد بواجهات من الزجاج والخرسانة." loading="lazy"></a><figcaption>زجاج.</figcaption></figure>
+<figure><a href="img/3d-facade-wireframe.webp"><img src="img/3d-facade-wireframe.webp" alt="النموذج ثلاثي الأبعاد كإطار سلكي." loading="lazy"></a><figcaption>إطار سلكي.</figcaption></figure>
+</div>
+
+<h3 id="views">تبويب المناظر: أوضاع الكاميرا والمناظر المحفوظة</h3>
+<div class="pair side">
+<div>
+<p>يضبط تبويب <span class="ui">المناظر</span> كاميرا العرض ثلاثي الأبعاد:</p>
+<ul>
+<li><strong>دوران حر:</strong> منظور من الجنوب الشرقي؛ اسحب للدوران.</li>
+<li><strong>أكسونومتري:</strong> إسقاط متوازٍ بالزاوية الأيزومترية، بلا نقاط تلاشٍ، فتُقارَن الأطوال على كل محور.</li>
+<li><strong>نقطة واحدة:</strong> منظر أفقي نحو الشمال؛ تبقى الخطوط الشرقية–الغربية أفقية.</li>
+<li><strong>نقطتان:</strong> منظر أفقي من الركن الجنوبي الشرقي؛ تبقى الخطوط العمودية عمودية ويتراجع اتجاها الشارع معًا.</li>
+</ul>
+<p><strong>المناظر المحفوظة:</strong> سمِّ الكاميرا الحالية واضغط <span class="ui">حفظ المنظر</span>. يُحتفظ بما يصل إلى ستة مناظر مع المشروع، لكل منها صورة صغيرة؛ انقر على أحدها للعودة إليه.</p>
+</div>
+<figure class="narrow"><a href="img/panel-views.webp"><img src="img/panel-views.webp" alt="تبويب المناظر: أربعة أوضاع للكاميرا ومنظران محفوظان." loading="lazy"></a><figcaption>أوضاع الكاميرا والمناظر المحفوظة.</figcaption></figure>
+</div>
+<div class="trio">
+<figure><a href="img/3d-axonometric.webp"><img src="img/3d-axonometric.webp" alt="النموذج بإسقاط أكسونومتري." loading="lazy"></a><figcaption>أكسونومتري.</figcaption></figure>
+<figure><a href="img/3d-one-point.webp"><img src="img/3d-one-point.webp" alt="النموذج بمنظور من نقطة واحدة نحو الشمال." loading="lazy"></a><figcaption>نقطة واحدة.</figcaption></figure>
+<figure><a href="img/3d-two-point.webp"><img src="img/3d-two-point.webp" alt="النموذج بمنظور من نقطتين من الجنوب الشرقي." loading="lazy"></a><figcaption>نقطتان.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="section">7 · تبويب المقطع</h2>
+<p>اقطع <strong>مقاطع طولية وعرضية</strong> عبر الأرض والمباني.</p>
+<ol class="steps">
+<li>افتح تبويب <span class="ui">المقطع</span> واضغط <span class="ui">+ ارسم مقطعًا</span>.</li>
+<li>انقر على بداية الخط على الخريطة ثم على نهايته (يلغي <kbd>Esc</kbd> ذلك). الخط الأول هو المقطع A، وهو <strong>مقطع طولي</strong>.</li>
+<li>ارسم خطًا ثانيًا يعبره لإنشاء <strong>مقطع عرضي</strong> (B). حتى أربعة خطوط، من A إلى D.</li>
+<li>انقر على خط أو على حرفه أو على صفه في اللوحة لفتح رسمه تحت الخريطة.</li>
+</ol>
+<figure><a href="img/app-section.webp"><img src="img/app-section.webp" width="1440" height="900" alt="خطّا مقطع A وB يعبران الموقع على الخريطة، ورسم المقطع A تحت الخريطة." loading="lazy"></a><figcaption>خطوط المقطع على الخريطة ورسم المقطع تحتها.</figcaption></figure>
+<p>يعرض <strong>رسم المقطع</strong> الأرض المقطوعة على امتداد الخط بتظليل البوشيه، والمباني المقطوعة بحدود ثقيلة، والمباني التي تبعد حتى 60 م خلف القطع بدرجة أفتح، وامتداد الموقع بلون الطين، والمناسيب بالأمتار فوق سطح البحر، وشريط مقياس، ومعامل المبالغة في التضاريس. يبالغ <span class="ui">التضاريس</span> في ارتفاع الأرض (× 1 أو × 2 أو × 3) بينما تحتفظ المباني بارتفاعها الحقيقي. ينزّل <span class="ui">SVG</span> و<span class="ui">PNG</span> الرسم. وفي اللوحة يجعل <span class="ui">⇅</span> المقطع ينظر في الاتجاه المعاكس، ويزيله <span class="ui">×</span>.</p>
+<figure><a href="img/section-drawer.webp"><img src="img/section-drawer.webp" alt="مقطع طولي عبر سفح عمّان يُظهر مقطع الأرض والمباني المقطوعة والموقع معلَّمًا بلون الطين." loading="lazy"></a><figcaption>رسم المقطع، المبالغة × 2.</figcaption></figure>
+<h4>القطع الأيزومتري</h4>
+<p>مع خطين متقاطعين، يحوّل <span class="ui">قطع أيزومتري</span> العرض إلى 3D ويقطع النموذج على امتداد الخطين، مزيلًا الربع الأقرب إلى الكاميرا. تُملأ الوجوه المقطوعة: الأرض بالبوشيه والمباني بلون الطين. ويزيل <span class="ui">أدر القطع</span> ربعًا آخر.</p>
+<figure><a href="img/app-iso-cut.webp"><img src="img/app-iso-cut.webp" width="1440" height="900" alt="النموذج ثلاثي الأبعاد وقد قُطع منه ربع على امتداد خطي مقطع، ويُظهر الأرض والمباني مقطوعة." loading="lazy"></a><figcaption>قطع أيزومتري على امتداد المقطعين A وB.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="explode">8 · تبويب التفكيك</h2>
+<p>يحوّل تبويب <span class="ui">التفكيك</span> العرض ثلاثي الأبعاد إلى <strong>أكسونومتري مفكَّك</strong>، وهو المخطط الطبقي الكلاسيكي للموقع. يؤدي فتحه إلى التحويل إلى 3D وضبط الكاميرا الأكسونومترية وطيّ لوحة المدخلات لإفساح المكان (يعيدها زر الفتح على حافة الشاشة). ويعيد تركُ التبويب كل شيء كما كان.</p>
+<figure><a href="img/app-explode.webp"><img src="img/app-explode.webp" width="1440" height="900" alt="أكسونومتري مفكَّك للموقع: التضاريس والطرق والخضرة والمباني وساعات الشمس على أربع طبقات مرقَّمة ومسمّاة." loading="lazy"></a><figcaption>طبقات التفكيك: أربع طبقات مرقَّمة.</figcaption></figure>
+<ul>
+<li><strong>طبقات التفكيك:</strong> أربع طبقات مربعة مقطوعة على الموقع ومحيطه: <em>التضاريس</em> (بارزة مع خطوط الكنتور)، و<em>الطرق · الخضرة</em>، و<em>المباني</em> (مباني الموقع أغمق والحدود متقطعة)، و<em>ساعات الشمس</em> (أو الظلال في الوقت المحدد إن لم تُحسب ساعات الشمس).</li>
+<li><strong>تكديس المخططات:</strong> ابنِ كدسك الخاص من <em>الارتفاعات</em> و<em>الظلال</em> و<em>ساعات الشمس</em> و<em>الرياح</em> لموسم ما. استخدم <span class="ui">إضافة</span>، أو اسحب المخططات إلى الصندوق، الأعلى أولًا.</li>
+<li>أوقف طبقات، وأعد ترتيبها بسحب المقبض ⋮⋮، واضبط <span class="ui">المسافة</span> بين الطبقات و<span class="ui">التضاريس</span>. يشغّل <span class="ui">ترقيم الطبقات</span> التسميات أو يطفئها.</li>
+<li><strong>المناظر:</strong> ست خانات تحفظ الكاميرا <em>والكدس</em> معًا. يصيّر <span class="ui">تصدير المناظر بصيغة PNG</span> كل منظر محفوظ بضعف حجم الشاشة.</li>
+</ul>
+<figure><a href="img/app-stack.webp"><img src="img/app-stack.webp" width="1440" height="900" alt="كدس من مخططات التحليل فوق الموقع: الارتفاعات والظلال وساعات الشمس والرياح." loading="lazy"></a><figcaption>تكديس المخططات.</figcaption></figure>
+<p class="note">يتوقف تصدير النموذج ثلاثي الأبعاد ما دامت الطبقات مفكَّكة. أغلق تبويب التفكيك لتصدّر نموذجًا.</p>
+
+<!-- ============================================================ -->
+<h2 id="export">9 · التصدير</h2>
+<p>اضغط <span class="ui">تصدير 2D و 3D</span> في الشريط العلوي (أو <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>E</kbd>). في النافذة تبويبان ومعاينة حية. كل تصدير يقرأ من نموذج الموقع نفسه، فتتفق الرسومات والنماذج والتقرير دائمًا، ويحمل كل منها الإشارات إلى المصادر التي تحتاجها بياناته.</p>
+
+<h3 id="export-2d">رسومات 2D</h3>
+<figure><a href="img/export-2d.webp"><img src="img/export-2d.webp" width="1440" height="900" alt="نافذة التصدير، تبويب رسومات 2D: الصيغة والورق والمقياس وعناصر اللوحة والطبقات، مع معاينة للوحة." loading="lazy"></a><figcaption>تبويب رسومات 2D مع معاينة اللوحة.</figcaption></figure>
+<ol>
+<li><strong>الصيغة:</strong> <span class="ui">SVG</span> بطبقات مسمّاة (Illustrator وInkscape)، أو <span class="ui">PDF</span> متجهي للطباعة، أو <span class="ui">PNG</span> بدقة 150 أو 300 DPI، أو <span class="ui">DXF</span> (AutoCAD R12 بالأمتار، وخطوط الكنتور عند ارتفاعاتها).</li>
+<li><strong>الورق والمقياس:</strong> حجم الورق واتجاهه، ومقياس مثل 1:500 أو 1:1000 (أو <span class="ui">ملاءمة للورق</span>)، والمنطقة (<span class="ui">الموقع + محيط 100 م</span> أو <span class="ui">الموقع المرسوم فقط</span>) ومكان الإشارات إلى المصادر.</li>
+<li><strong>عناصر اللوحة:</strong> الإطار والعنوان، وشريط المقياس، وسهم الشمال.</li>
+<li><strong>الطبقات:</strong> حدّد الطبقات المراد تضمينها، أو <span class="ui">الكل</span> / <span class="ui">لا شيء</span>.</li>
+</ol>
+<p>ثم اضغط <span class="ui">تنزيل</span>. سماكات الخطوط والتهشير بملليمترات الورق الحقيقية عند المقياس المختار.</p>
+
+<h3 id="export-3d">نماذج 3D والطباعة ثلاثية الأبعاد</h3>
+<figure><a href="img/export-3d.webp"><img src="img/export-3d.webp" width="1440" height="900" alt="نافذة التصدير، تبويب نموذج 3D: الصيغ والمنطقة والأرض وما يُضمَّن وخيارات طباعة STL وملخص." loading="lazy"></a><figcaption>تبويب النموذج ثلاثي الأبعاد والطباعة.</figcaption></figure>
+<ul>
+<li><strong>الصيغ:</strong> Rhino <span class="ui">3DM</span> (Rhino 7/8، بطبقات ومبانٍ مصمتة وكنتور ثلاثي الأبعاد)، وSketchUp <span class="ui">SKP</span> (يُفتح في SketchUp 2017–2026 وRhino)، و<span class="ui">OBJ</span> + MTL في ملف zip (مجمَّعة بحسب الطبقة وبألوان)، وglTF <span class="ui">GLB</span> (Blender وUnreal Engine وUnity وTwinmotion وD5 Render)، و<span class="ui">STL</span> للطباعة ثلاثية الأبعاد.</li>
+<li><strong>المنطقة:</strong> الموقع + محيط 100 م، أو الموقع المرسوم فقط. <strong>الأرض:</strong> على التضاريس (3D) أو مستوية (Z = 0).</li>
+<li><strong>التضمين:</strong> المباني وأجزاؤها كأجسام مبثوقة مصمتة، والتضاريس كشبكة مثلثات، والطرق وخطوط الكنتور كخطوط ثلاثية الأبعاد وأشرطة طرق.</li>
+<li><strong>الطباعة ثلاثية الأبعاد (STL):</strong> تغلق <span class="ui">القاعدة المغلقة</span> القاع والجوانب في قاعدة مصمتة جاهزة لبرامج التقطيع مثل PrusaSlicer وCura وBambu Studio. اضبط سماكة القاعدة ومقياس الطباعة (1:1 بالأمتار، أو 1:n بالملليمترات).</li>
+</ul>
+<p>النماذج بـ<strong>أمتار محلية</strong>: يسقط GravityMap الموقع من WGS84 إلى نطاق UTM الخاص به وينقل نقطة الأصل قرب الموقع، فتكون الإحداثيات صغيرة ودقيقة. يسرد الملخص نظام الإحداثيات، وفي الأردن موضع الموقع في الشبكة الوطنية (JTM).</p>
+<p class="tip"><b>Revit:</b> استورد ملف DXF لخطوط 2D، أو اربط ملف 3DM أو SKP بعائلة كتلة أو موقع.</p>
+
+<h3 id="report">تقرير الموقع</h3>
+<div class="pair side">
+<div>
+<p>ينتج تبويب <span class="ui">التقرير</span> (أو <span class="ui">تقرير الموقع (PDF)</span> في نافذة التصدير) ملف <strong>PDF من 7 صفحات بحجم A4</strong>:</p>
+<ol>
+<li>نظرة عامة على الموقع؛</li>
+<li>الأرقام الرئيسية؛</li>
+<li>الشكل والأرضية واستعمالات الأراضي؛</li>
+<li>التضاريس؛</li>
+<li>الشمس والظلال؛</li>
+<li>الرياح؛</li>
+<li>مصادر البيانات والإشارات إليها.</li>
+</ol>
+<p>شغّل الدراسات التي تريدها فيه أولًا (مثلًا احسب ساعات الشمس) ليتضمنها التقرير.</p>
+</div>
+<figure class="narrow"><a href="img/panel-report.webp"><img src="img/panel-report.webp" alt="تبويب التقرير وفيه زر لإنشاء التقرير." loading="lazy"></a><figcaption>تبويب التقرير.</figcaption></figure>
+</div>
+
+<h3 id="which-format">أي صيغة لأي برنامج</h3>
+<div class="tw"><table>
+<thead><tr><th scope="col">البرنامج</th><th scope="col">أفضل تصدير</th></tr></thead>
+<tbody>
+<tr><td>Adobe Illustrator وInkscape وAffinity</td><td>SVG (طبقات مسمّاة) أو PDF</td></tr>
+<tr><td>AutoCAD وBricsCAD وVectorworks</td><td>DXF (بالأمتار)</td></tr>
+<tr><td>Rhino وGrasshopper</td><td>3DM (أو DXF لـ2D)</td></tr>
+<tr><td>SketchUp</td><td>SKP</td></tr>
+<tr><td>Revit وArchiCAD</td><td>DXF للخطوط؛ 3DM أو SKP للكتل</td></tr>
+<tr><td>Blender وUnreal وUnity وTwinmotion وD5</td><td>GLB (أو OBJ)</td></tr>
+<tr><td>برامج تقطيع الطابعات ثلاثية الأبعاد</td><td>STL مع قاعدة مغلقة</td></tr>
+<tr><td>لوحات العرض وWord وPowerPoint</td><td>PNG بدقة 300 DPI، وصور 3D بـ4× PNG، وPDF تقرير الموقع</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="projects">10 · المشاريع والإعدادات</h2>
+<h3>حفظ عملك</h3>
+<p>يحفظ GravityMap <strong>مشروعك الحالي في متصفحك تلقائيًا</strong>. للاحتفاظ به بأمان أو نقله إلى حاسوب آخر أو مشاركته، اضغط <span class="ui">حفظ</span>: ينزّل ملف مشروع بصيغة <code>.opensite.json</code>. يضم حدودك وارتفاعات المباني التي حددتها والنمط والألوان وقائمة الطبقات وإعدادات الشمس والرياح وخطوط المقاطع والمناظر المحفوظة، لكنه لا يضم بيانات الخريطة نفسها، التي تُجلب من جديد عند فتح الملف.</p>
+<div class="pair">
+<figure><a href="img/menu-project.webp"><img src="img/menu-project.webp" alt="قائمة المشروع مفتوحة وفيها ملف المشروع وإعادة ضبط الموقع والنمط." loading="lazy"></a><figcaption>قائمة المشروع.</figcaption></figure>
+<figure><a href="img/modal-project.webp"><img src="img/modal-project.webp" alt="نافذة المشروع: اسم المشروع، وتصدير ملف المشروع واستيراده، واستيراد قطع الأراضي، وعناصر التحكم في الذاكرة المؤقتة والخصوصية." loading="lazy"></a><figcaption><span class="ui">المشروع ← ملف المشروع…</span></figcaption></figure>
+</div>
+<p>يتيح لك <span class="ui">المشروع ← ملف المشروع…</span>:</p>
+<ul>
+<li>إعادة تسمية المشروع؛</li>
+<li>تصدير ملف <code>.opensite.json</code> أو <strong>استيراده</strong> (لفتح مشروع مشارَك)؛</li>
+<li>إضافة قطع أراضٍ من GeoJSON أو DXF؛</li>
+<li>الاطلاع على الذاكرة المؤقتة المحلية لبلاطات الخريطة والبيانات المناخية ومسحها؛</li>
+<li><span class="ui">مسح بياناتي</span>: حذف مشروعك وقوالبك وإعداداتك وذاكراتك المؤقتة من هذا المتصفح (صدّر المشروع أولًا إن أردت الاحتفاظ به)؛</li>
+<li>نسخ معلومات التشخيص لتقرير عن خلل.</li>
+</ul>
+<p>يبدأ <span class="ui">المشروع ← إعادة ضبط الموقع والنمط</span> من جديد.</p>
+
+<h3>اللغة والمظهر والمساعدة</h3>
+<ul>
+<li><strong>اللغة:</strong> <span class="ui">EN</span> أو <span class="ui">DE</span> أو <span class="ui">عربي</span> في الأعلى. تحوّل العربية الواجهة كلها إلى اليمين-إلى-اليسار. وتتبع تسميات الخريطة المكان.</li>
+<li><strong>المظهر:</strong> <span class="ui">داكن</span> أو <span class="ui">فاتح</span>.</li>
+<li><strong>قائمة المساعدة:</strong> هذا الدليل، والجولة، وشاشة الترحيب، وسياسة الخصوصية، و<span class="ui">حول GravityMap</span> (مع اختصارات لوحة المفاتيح والتشخيص).</li>
+<li><strong>قائمة المصادر:</strong> كل مجموعة بيانات مع ترخيصها، وهل الاستعمال التجاري مسموح، والإشارة التي تحتاجها، إضافة إلى <span class="ui">ما نخزّنه</span>.</li>
+</ul>
+<div class="pair">
+<figure><a href="img/menu-help.webp"><img src="img/menu-help.webp" alt="قائمة المساعدة مفتوحة: دليل الاستخدام، وابدأ الجولة، وشاشة الترحيب، والخصوصية، وحول GravityMap." loading="lazy"></a><figcaption>تفتح قائمة المساعدة هذا الدليل.</figcaption></figure>
+<figure><a href="img/modal-about.webp"><img src="img/modal-about.webp" width="1440" height="900" alt="نافذة «حول» مع شرح عمل GravityMap في ثلاث خطوات وجدول بمصادر البيانات وتراخيصها والإشارات المطلوبة." loading="lazy"></a><figcaption><span class="ui">المصادر ← مصادر البيانات والتراخيص</span>.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><a href="img/app-dark.webp"><img src="img/app-dark.webp" alt="GravityMap بالمظهر الداكن." loading="lazy"></a><figcaption>المظهر الداكن.</figcaption></figure>
+<figure><a href="img/app-arabic.webp"><img src="img/app-arabic.webp" alt="GravityMap بالعربية، بتخطيط من اليمين إلى اليسار." loading="lazy"></a><figcaption>العربية، من اليمين إلى اليسار.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="shortcuts">اختصارات لوحة المفاتيح</h2>
+<div class="tw"><table>
+<thead><tr><th scope="col">المفتاح</th><th scope="col">الإجراء</th></tr></thead>
+<tbody>
+<tr><td><kbd>R</kbd></td><td>رسم موقع مستطيل</td></tr>
+<tr><td><kbd>C</kbd></td><td>رسم موقع دائري</td></tr>
+<tr><td><kbd>P</kbd></td><td>رسم موقع مضلع</td></tr>
+<tr><td><kbd>S</kbd></td><td>تحديد زوايا الموقع وتعديلها</td></tr>
+<tr><td><kbd>2</kbd> / <kbd>3</kbd></td><td>التحويل إلى الخريطة ثنائية الأبعاد / العرض ثلاثي الأبعاد</td></tr>
+<tr><td><kbd>N</kbd></td><td>إعادة ضبط الشمال والإمالة</td></tr>
+<tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>E</kbd></td><td>فتح نافذة التصدير</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>إلغاء الرسم أو إغلاق نافذة</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>مسح حدود الموقع</td></tr>
+<tr><td>مفاتيح الأسهم</td><td>التنقل بين تبويبات الدراسة؛ ونقل طبقة أو لوحة لأعلى ولأسفل بمقبض ⋮⋮ الخاص بها</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="data">مصادر البيانات والدقة</h2>
+<p>كل البيانات مجانية ومفتوحة، ويُشار إلى كل مصدر على الخريطة وفي كل تصدير يظهر فيه. القائمة الكاملة مع التراخيص تحت <span class="ui">المصادر ← مصادر البيانات والتراخيص</span>.</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">البيانات</th><th scope="col">المصدر</th><th scope="col">جدير بالمعرفة</th></tr></thead>
+<tbody>
+<tr><td>الخريطة الأساسية</td><td>OpenFreeMap وOpenStreetMap</td><td>تُحدَّث كثيرًا.</td></tr>
+<tr><td>المباني والطرق واستعمالات الأراضي والأماكن</td><td>Overture Maps Foundation</td><td>يظهر الإصدار المستخدم في شريط الحالة. وتتفاوت جودة الارتفاعات بحسب البلد.</td></tr>
+<tr><td>الارتفاع</td><td>AWS Terrain Tiles (SRTM وEU-DEM وUSGS 3DEP…)</td><td>تفصيل بين 1 و30 م تقريبًا بحسب البلد.</td></tr>
+<tr><td>الرياح</td><td>ERA5 عبر Open-Meteo</td><td>دقة نحو 25 كم. واجهة برمجية مجانية للاستعمال غير التجاري.</td></tr>
+<tr><td>الأقمار الصناعية</td><td>Esri World Imagery وSentinel-2 Cloudless (EOX) وRLP DOP20</td><td>صور Esri وسنوات EOX اللاحقة للاستعمال غير التجاري.</td></tr>
+<tr><td>الغطاء الأرضي والنباتي</td><td>ESA WorldCover 2021 وCopernicus Sentinel-2</td><td>خلايا 10 م.</td></tr>
+<tr><td>قطع الأراضي</td><td>RLP ALKIS وLuxembourg PCN وملفاتك الخاصة</td><td>المصادر الرسمية تحتاج إلى وسيط الكادستر.</td></tr>
+</tbody></table></div>
+<p class="warn"><b>اعتمد النتائج كدراسة أولية.</b> صُمّم GravityMap للتحليل المبكر للمواقع والمخططات. تحقق من الارتفاعات والمناسيب والحدود مقابل مسح ميداني قبل البناء عليها، واقرأ التراخيص في <span class="ui">المصادر</span> قبل أي استعمال تجاري: بعض الصور وواجهة الرياح المجانية للاستعمال غير التجاري فقط.</p>
+<p><strong>الخصوصية:</strong> لا يضع GravityMap أي ملفات تعريف ارتباط، ولا فيه تحليلات ولا تتبّع ولا حسابات. تبقى مشاريعك في متصفحك. ولعرض الخرائط يتصل متصفحك بخدمات البيانات المذكورة في <a href="../legal/privacy.ar.html">سياسة الخصوصية</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="faq">أسئلة ومشكلات</h2>
+<h4>زر التحميل رمادي ولا يعمل.</h4>
+<p>ارسم موقعًا أولًا. وإذا كان الموقع أكبر من 9 كم²، فارسم موقعًا أصغر.</p>
+<h4>بعض المباني مفقودة أو ارتفاعها خاطئ.</h4>
+<p>بيانات Overture Maps مبنية على OpenStreetMap ومصادر مفتوحة أخرى، وبعض المناطق غير مكتملة. حدّد الارتفاعات التي تعرفها بـ<a href="#inspect">فاحص المبنى</a>. ويمكن إضافة المباني المفقودة إلى OpenStreetMap لتظهر في إصدار لاحق من Overture.</p>
+<h4>تقول وردة الرياح «Failed to fetch».</h4>
+<p>قد تكون خدمة الرياح مشغولة أو تحدّ من الطلبات. انتظر دقيقة واضغط <span class="ui">تحديث بيانات الرياح ERA5</span>. وتُخزَّن النتائج مؤقتًا بعد أول نجاح.</p>
+<h4>لا تُحمَّل قطع الأراضي الرسمية في ألمانيا أو لوكسمبورغ.</h4>
+<p>لا تسمح هذه الخدمات الحكومية بطلبات من مواقع أخرى (لا CORS). يمكن لنسخة مستضافة ذاتيًا من GravityMap استخدام Cloudflare Worker الصغير المجاني في مجلد <code>proxy/</code> بالمشروع؛ وإلا فاستورد ملف قطع بصيغة GeoJSON أو DXF.</p>
+<h4>العرض ثلاثي الأبعاد فارغ أو بطيء.</h4>
+<p>يحتاج العرض ثلاثي الأبعاد إلى WebGL. فعّل تسريع العتاد في إعدادات متصفحك، وأغلق التبويبات الثقيلة الأخرى، أو جرّب موقعًا أصغر.</p>
+<h4>تقول الصفحة إنها لم تستطع تحميل جزء من التطبيق.</h4>
+<p>ربما حُدّث GravityMap وتبويبك مفتوح. اضغط <span class="ui">إعادة التحميل</span>؛ يبقى مشروعك محفوظًا.</p>
+<h4>كيف أبدأ من الصفر؟</h4>
+<p><span class="ui">المشروع ← إعادة ضبط الموقع والنمط</span>، أو <span class="ui">مسح بياناتي</span> في نافذة المشروع لإزالة كل ما حفظه GravityMap في هذا المتصفح.</p>
+<h4>هل يمكنني استخدام المخرجات تجاريًا؟</h4>
+<p>GravityMap نفسه برخصة MIT. أما بيانات الخرائط فتحتفظ بتراخيصها: بيانات OpenStreetMap وOverture تحتاج إلى إشارة للمصدر (ODbL)، وصور Esri وسنوات Sentinel-2 Cloudless اللاحقة وواجهة Open-Meteo المجانية للاستعمال غير التجاري. انظر <span class="ui">المصادر ← مصادر البيانات والتراخيص</span>.</p>
+<h4>أين أبلّغ عن مشكلة أو أقترح ميزة؟</h4>
+<p>على <a href="https://github.com/MundoSDL/gravitymap" rel="noopener">صفحة GitHub</a> الخاصة بالمشروع. ويضيف <span class="ui">نسخ معلومات التشخيص</span> في نافذة المشروع تفاصيل مفيدة إلى البلاغ.</p>
+
+<p><a href="#content">العودة إلى الأعلى</a></p>
+</main>
+</div>
+
+<footer>GravityMap برنامج حر ومفتوح المصدر برخصة MIT، © 2026 Mundooo. بيانات الخريطة © مساهمو OpenStreetMap، وOverture Maps Foundation، وOpenFreeMap، والمصادر الأخرى المذكورة في التطبيق. تُظهر لقطات الشاشة بيانات خرائط من هذه المصادر.</footer>
+</body>
+</html>

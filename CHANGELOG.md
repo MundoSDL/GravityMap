@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.18.0 — Satellite imagery stays on your device
+
+- Satellite and aerial imagery you have looked at is now kept in this browser, so it shows again at once after a reload, a basemap switch or a change of imagery source, without downloading it again. Imagery you haven't looked at yet loads as before.
+- Kept until you use **Clear my data**, and refreshed after 30 days. At most 4,000 tiles are kept (about 100 MB); older ones are dropped beyond that.
+- Covered by the existing "tiles" row in the **What we store** page (now naming satellite imagery in English, German and Arabic). No new service is contacted.
+
 ## v0.16.1 — Satellite imagery under the 3D buildings
 
 - **Fix:** in the Liberty (3D) map, satellite imagery no longer covers the basemap's own 3D buildings. The imagery now sits below the first extruded building or GravityMap layer, so buildings stand on top of the photo. 2D basemaps are unchanged.

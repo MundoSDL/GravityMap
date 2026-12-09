@@ -16,3 +16,14 @@ playwright/.cache
 # Private agent log (kept local only)
 PROGRESS.md
 docs/research/
+
+# Markdown stays local unless allowed below: agent notes, build plans, handoffs,
+# WORKING_NOW.md and similar files must never be committed.
+*.md
+!/README.md
+!/CHANGELOG.md
+!/docs/
+/docs/*.md
+!/docs/LICENSES.md
+!/docs/ARCHITECTURE.md
+!/docs/ENDPOINTS.md

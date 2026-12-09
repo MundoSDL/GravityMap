@@ -19,6 +19,7 @@ import {
 } from '../data/analysis-loader';
 import { siteModel } from '../data/site-loader';
 import { t, type TranslationKey } from '../i18n/index';
+import { satelliteProvider, satelliteVisible } from '../map/satellite-layers';
 import { terrainResult } from '../data/terrain-loader';
 import { loadWindRoseForLocation } from '../analysis/wind';
 import { exportSiteToDxfBlob } from '../export/dxf';
@@ -931,6 +932,35 @@ export function ExportDialog() {
                   })}
                 </div>
               </div>
+
+              {/* Imagery is on screen only: Esri's terms forbid redistributing its tiles, and no export draws imagery. */}
+              {satelliteVisible.value && (
+                <div
+                  data-testid="export-satellite-note"
+                  style={{
+                    marginTop: '8px',
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    background: 'var(--warn-bg)',
+                    border: '1px solid var(--warn)',
+                    fontSize: '12px',
+                    color: 'var(--warn-text)',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '8px',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <Info size={15} style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <span>
+                    {t(
+                      satelliteProvider.value === 'esri-world'
+                        ? 'exSatelliteNoteEsri'
+                        : 'exSatelliteNote',
+                    )}
+                  </span>
+                </div>
+              )}
 
               {/* SketchUp 2017 Compatibility Note per §6.11 */}
               {is3D && format3d === 'skp' && (

@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="How to use GravityMap: find a place, draw a site, load its context, run sun, shadow, wind, noise and walking studies, style diagrams, work in 3D and export drawings, models and a site report.">
+<title>User guide · GravityMap</title>
+<style>
+@font-face{font-family:Montserrat;font-weight:400;font-display:swap;src:url(../fonts/montserrat-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-weight:500;font-display:swap;src:url(../fonts/montserrat-latin-500-normal.woff2) format('woff2')}
+:root{--bg:#f0f0f0;--card:#fafafa;--fg:#1e1e1e;--mu:#5e5e5e;--ln:rgba(0,0,0,.12);--ac:#a8441f;--clay:#c9572e;--tip:#fbf1ec;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#2b2b2b;--card:#333;--fg:#e6e6e6;--mu:#a6a6a6;--ln:rgba(255,255,255,.14);--ac:#f0a27e;--tip:#3a302b}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.65 Montserrat,'Helvetica Neue',Arial,sans-serif}
+a{color:var(--ac)}
+a:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:6px 10px;z-index:9}
+header.top{border-bottom:1px solid var(--ln);background:var(--bg)}
+header.top .in{max-width:1240px;margin:0 auto;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--fg);text-decoration:none;font-size:16px}
+header.top nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin-inline-start:auto}
+.open{display:inline-block;padding:6px 14px;border-radius:4px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:500}
+.layout{max-width:1240px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px}
+@media (max-width:900px){.layout{grid-template-columns:1fr;gap:0}}
+.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:24px 0 24px;font-size:13px}
+@media (max-width:900px){.toc{position:static;max-height:none;border-bottom:1px solid var(--ln)}}
+.toc h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:0 0 8px;font-weight:500}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{display:block;padding:3px 0;color:var(--fg);text-decoration:none}
+.toc a:hover{color:var(--ac)}
+.toc ol ol{padding-inline-start:12px;border-inline-start:1px solid var(--ln);margin:2px 0 6px}
+.toc ol ol a{color:var(--mu);font-size:12.5px}
+main{min-width:0;max-width:880px;padding:8px 0 40px}
+h1{font-size:30px;font-weight:500;margin:28px 0 6px;line-height:1.2}
+.lede{font-size:16px;color:var(--mu);margin:0 0 18px}
+h2{font-size:22px;font-weight:500;margin:52px 0 10px;padding-top:18px;border-top:1px solid var(--ln);line-height:1.3}
+h3{font-size:17px;font-weight:500;margin:30px 0 8px}
+h4{font-size:14px;font-weight:500;margin:20px 0 4px}
+p{margin:0 0 12px}
+ul,ol{padding-inline-start:22px;margin:0 0 12px}
+li{margin:4px 0}
+strong{font-weight:500}
+figure{margin:16px 0 22px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--ln);border-radius:6px;background:var(--card)}
+figure a{display:block}
+figcaption{font-size:12.5px;color:var(--mu);margin-top:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.pair.side{grid-template-columns:1.55fr 1fr}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:640px){.pair,.pair.side,.trio{grid-template-columns:1fr}}
+.pair figure,.trio figure{margin:0}
+.narrow{max-width:380px}
+.tip,.note,.warn{background:var(--tip);border-inline-start:3px solid var(--clay);padding:10px 14px;border-radius:4px;margin:14px 0;font-size:14px}
+.note{background:var(--card);border-inline-start-color:var(--mu)}
+.tip b,.note b,.warn b{font-weight:500}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding-inline-start:40px;margin:12px 0}
+.steps>li::before{content:counter(s);position:absolute;inset-inline-start:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--clay);color:#fff;font-weight:500;font-size:13px;display:flex;align-items:center;justify-content:center}
+.legend{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+@media (max-width:640px){.legend{grid-template-columns:1fr}}
+.legend li{display:flex;gap:10px;align-items:flex-start;margin:0}
+.legend .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--clay);color:#fff;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.tw{overflow-x:auto;margin:10px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--card)}
+th,td{border:1px solid var(--ln);padding:7px 10px;text-align:start;vertical-align:top}
+th{font-weight:500}
+kbd{font:12px/1 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--ln);border-bottom-width:2px;border-radius:4px;padding:2px 6px;background:var(--card);white-space:nowrap}
+code{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.ui{font-weight:500;white-space:nowrap}
+.mu{color:var(--mu);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0 18px}
+.cards a{display:block;padding:12px 14px;border:1px solid var(--ln);border-radius:6px;background:var(--card);text-decoration:none;color:var(--fg)}
+.cards a:hover{border-color:var(--clay)}
+.cards b{display:block;font-weight:500;margin-bottom:2px}
+.cards span{font-size:12.5px;color:var(--mu)}
+.top-link{font-size:12px;float:inline-end;margin-top:-4px}
+footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px solid var(--ln);font-size:12.5px;color:var(--mu)}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the guide</a>
+<header class="top">
+<div class="in">
+<a class="brand" href="../index.html"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#c9572e" stroke-width="1.5"/><circle cx="10" cy="10" r="5" fill="none" stroke="#e8a07a" stroke-width="1.5"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/></svg>GravityMap · User guide</a>
+<nav aria-label="Other pages"><a href="../legal/privacy.en.html">Privacy</a><a href="../legal/storage.en.html">What we store</a><a href="../legal/terms.en.html">Terms</a><a href="https://github.com/MundoSDL/gravitymap" rel="noopener">Source code</a><a class="open" href="../index.html">Open GravityMap</a></nav>
+</div>
+</header>
+
+<div class="layout">
+<aside class="toc" aria-labelledby="toc-h">
+<h2 id="toc-h">On this page</h2>
+<ol>
+<li><a href="#start">Start here</a>
+  <ol><li><a href="#quick-start">Quick start in six steps</a></li><li><a href="#workspace">The workspace</a></li></ol></li>
+<li><a href="#site">1 · Your site</a>
+  <ol><li><a href="#search">Find a place</a></li><li><a href="#draw">Draw the site</a></li><li><a href="#load">Load the site context</a></li><li><a href="#heights">Building heights</a></li><li><a href="#parcels">Land parcels</a></li><li><a href="#datetime">Date and time</a></li></ol></li>
+<li><a href="#layers">2 · Layers</a>
+  <ol><li><a href="#layer-list">The layer list</a></li><li><a href="#building-diagrams">Building diagrams</a></li><li><a href="#satellite">Satellite and land cover</a></li><li><a href="#places">Facilities, businesses, utilities</a></li></ol></li>
+<li><a href="#analysis">3 · Analysis tab</a>
+  <ol><li><a href="#terrain">Terrain, contours, slope</a></li><li><a href="#sun">Sun and shadows</a></li><li><a href="#wind">Wind rose</a></li><li><a href="#shade">Shade through the day</a></li><li><a href="#facade">Facade sunlight</a></li><li><a href="#sky">Sky view</a></li><li><a href="#noise">Traffic noise</a></li><li><a href="#walkshed">Walkshed</a></li><li><a href="#notes">Design notes</a></li></ol></li>
+<li><a href="#diagrams">4 · Diagrams tab</a></li>
+<li><a href="#metrics">5 · Metrics tab</a></li>
+<li><a href="#three-d">6 · The 3D model</a>
+  <ol><li><a href="#views">Views tab</a></li></ol></li>
+<li><a href="#section">7 · Section tab</a></li>
+<li><a href="#explode">8 · Explode tab</a></li>
+<li><a href="#export">9 · Export</a>
+  <ol><li><a href="#export-2d">2D drawings</a></li><li><a href="#export-3d">3D models and 3D print</a></li><li><a href="#report">Site report</a></li><li><a href="#which-format">Which format for which program</a></li></ol></li>
+<li><a href="#projects">10 · Projects and settings</a></li>
+<li><a href="#shortcuts">Keyboard shortcuts</a></li>
+<li><a href="#data">Data sources and accuracy</a></li>
+<li><a href="#faq">Questions and problems</a></li>
+</ol>
+</aside>
+
+<main id="content">
+<h1>GravityMap user guide</h1>
+<p class="lede">Everything GravityMap can do, step by step, with pictures. GravityMap is a free site-analysis tool for architects, urban designers and students. It runs entirely in your browser on open data: no account, no installation and no cost.</p>
+
+<div class="cards">
+<a href="#quick-start"><b>New here?</b><span>Six steps from a blank map to your first drawing.</span></a>
+<a href="#analysis"><b>Run a study</b><span>Terrain, sun, shadow, wind, noise and walking.</span></a>
+<a href="#three-d"><b>Work in 3D</b><span>Camera views, sections and exploded axonometrics.</span></a>
+<a href="#export"><b>Take it to CAD</b><span>SVG, PDF, DXF, Rhino, SketchUp, STL and a report.</span></a>
+</div>
+
+<p class="note"><b>About the pictures.</b> The screenshots show a 300 × 300 m site on Jabal Amman, Jordan, a steep hillside with about 80 m of height difference. Your own site will look different, but the tools and buttons are the same everywhere in the world. They were taken in GravityMap v0.15.0, so they do not yet show surface temperature or terrain relief in 3D.</p>
+
+<!-- ============================================================ -->
+<h2 id="start">Start here</h2>
+
+<p>The first time you open GravityMap you see a short <strong>welcome screen</strong>. It says what the app is for and what data it uses. Tick <span class="ui">Don't show again</span> if you don't need it next time. You can always reopen it from <span class="ui">Help → Welcome screen</span>. After it, the app offers a <strong>one-minute tour</strong> that points out the main parts of the screen; you can start it again from <span class="ui">Help → Take the tour</span>.</p>
+
+<div class="pair">
+<figure><a href="img/welcome.webp"><img src="img/welcome.webp" width="1440" height="900" alt="The GravityMap welcome screen: a card over the map with what the app is for, what it uses, and a Start button." loading="lazy"></a><figcaption>The welcome screen appears before the app has finished loading.</figcaption></figure>
+<figure><a href="img/tour.webp"><img src="img/tour.webp" width="1440" height="900" alt="The first step of the tour: a card pointing at the search box, with Next and Skip tour buttons." loading="lazy"></a><figcaption>The tour, step 1 of 6.</figcaption></figure>
+</div>
+
+<p><strong>What you need:</strong> a recent desktop browser (Chrome, Edge, Firefox or Safari) with WebGL, and an internet connection to fetch the map data. A mouse helps for drawing and for the 3D view. GravityMap opens on phones and tablets, but drawing and exporting are made for a desktop screen.</p>
+
+<h3 id="quick-start">Quick start in six steps</h3>
+<ol class="steps">
+<li><strong>Find your place.</strong> Type a city, address or landmark in <span class="ui">Find a place</span> and pick a result. The map flies there.</li>
+<li><strong>Draw the site.</strong> Choose <span class="ui">Rectangle</span>, <span class="ui">Circle</span> or <span class="ui">Polygon</span> and draw on the map, or type an exact width and depth and press <span class="ui">Place at map centre</span>.</li>
+<li><strong>Load the context.</strong> Press <span class="ui">Load Site Context</span>. Buildings, streets, water, green space and terrain within 100 m of your site are fetched and drawn.</li>
+<li><strong>Set a date and time.</strong> In <span class="ui">Date · Time</span>, choose a day (for example the winter solstice) and a time. Shadows update at once.</li>
+<li><strong>Study.</strong> Open the <span class="ui">Analysis</span> tab on the right for terrain, sun, wind, noise and walking studies; <span class="ui">Diagrams</span> to change the look; <span class="ui">3D Model</span> at the top to see it in 3D.</li>
+<li><strong>Export.</strong> Press <span class="ui">Export 2D &amp; 3D</span> for drawings and models, and <span class="ui">Save</span> to keep the project as a file.</li>
+</ol>
+
+<h3 id="workspace">The workspace</h3>
+<p>The screen has three columns: <strong>inputs</strong> on the left, the <strong>map or 3D view</strong> in the middle, and <strong>study tabs</strong> on the right, with a bar across the top and a status bar at the bottom.</p>
+
+<figure><a href="img/overview.webp"><img src="img/overview.webp" width="1440" height="900" alt="The GravityMap workspace with numbered markers on its main areas." loading="lazy"></a><figcaption>The parts of the workspace. The numbers match the list below.</figcaption></figure>
+
+<ul class="legend">
+<li><span class="n">1</span><span><strong>Find a place:</strong> search for any city, address or landmark.</span></li>
+<li><span class="n">2</span><span><strong>Site:</strong> drawing tools, exact size, basemap style and <span class="ui">Load Site Context</span>.</span></li>
+<li><span class="n">3</span><span><strong>Date · Time</strong> and, below it, the <strong>Layers</strong> list.</span></li>
+<li><span class="n">4</span><span><strong>Map</strong> (or the 3D view). The card at the top right shows the sun's direction and height.</span></li>
+<li><span class="n">5</span><span><strong>Study tabs:</strong> Diagrams, Analysis, Metrics, Section, Explode, Views, Fabricate and Report.</span></li>
+<li><span class="n">6</span><span><strong>Menus:</strong> Project, Style, Sources and Help.</span></li>
+<li><span class="n">7</span><span><strong>View and app controls:</strong> dark or light theme, <span class="ui">2D Map</span> / <span class="ui">3D Model</span>, language, <span class="ui">Save</span> and <span class="ui">Export 2D &amp; 3D</span>.</span></li>
+<li><span class="n">8</span><span><strong>Status bar:</strong> the current mode, site state, data release, building count, the mix of height sources, and the credits for the data on screen.</span></li>
+</ul>
+
+<p>On the map, drag to pan and scroll (or double-click) to zoom. The <span class="ui">+</span>/<span class="ui">−</span> buttons zoom too, and the compass in the sun card turns the map back to north. A scale bar sits at the bottom left; <span class="ui">Plan</span> and <span class="ui">Satellite</span> at the bottom right switch the background.</p>
+
+<!-- ============================================================ -->
+<h2 id="site">1 · Your site</h2>
+
+<h3 id="search">Find a place</h3>
+<p>Type in the search box at the top left. Suggestions appear as you type; use the arrow keys and <kbd>Enter</kbd>, or click one. Results with the same name show what they are (City, District, Street, Address…) so you can tell them apart. The map flies to the place you chose, and the project takes its name.</p>
+<figure class="narrow"><a href="img/search.webp"><img src="img/search.webp" alt="The search box with a list of suggested places under it." loading="lazy"></a><figcaption>Search suggestions come from OpenStreetMap through Photon, with Nominatim as a fallback.</figcaption></figure>
+<p class="tip"><b>Tip.</b> You don't have to search: you can simply pan and zoom the map to your site.</p>
+
+<h3 id="draw">Draw the site</h3>
+<p>The <span class="ui">Site</span> section holds the boundary tools:</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">Tool</th><th scope="col">Key</th><th scope="col">How to draw</th></tr></thead>
+<tbody>
+<tr><td><span class="ui">Circle</span></td><td><kbd>C</kbd></td><td>Click the centre, move outwards, click again.</td></tr>
+<tr><td><span class="ui">Rectangle</span></td><td><kbd>R</kbd></td><td>Click one corner, then the opposite corner.</td></tr>
+<tr><td><span class="ui">Polygon</span></td><td><kbd>P</kbd></td><td>Click each corner of the plot; click the first point again (or double-click) to close it.</td></tr>
+<tr><td><span class="ui">Edit</span></td><td><kbd>S</kbd></td><td>Select the boundary to drag it or move its corners. Double-click the boundary to start editing it.</td></tr>
+</tbody></table></div>
+<p><kbd>Esc</kbd> cancels a drawing; <kbd>Delete</kbd> or <span class="ui">Clear Boundary</span> removes the site.</p>
+<p><strong>Exact size.</strong> To get a site of a known size, choose <span class="ui">Rectangle</span> or <span class="ui">Circle</span> under <span class="ui">Exact size</span>, type the width and depth (or diameter) in metres and press <span class="ui">Place at map centre</span>. The shape is placed in the middle of the map view. You can then move it with <span class="ui">Edit</span>.</p>
+
+<div class="pair side">
+<figure><a href="img/site-drawn.webp"><img src="img/site-drawn.webp" alt="A 300 by 300 metre square site drawn on the map in clay red, with its area shown on the left." loading="lazy"></a><figcaption>A 300 × 300 m site placed with <span class="ui">Exact size</span>.</figcaption></figure>
+<figure><a href="img/draw-toolbar.webp"><img src="img/draw-toolbar.webp" alt="The Site section: boundary tools, exact size inputs, the site area card and basemap style buttons." loading="lazy"></a><figcaption>The <span class="ui">Site</span> section after drawing.</figcaption></figure>
+</div>
+
+<p>The <span class="ui">Site Area</span> card shows the area in m² and hectares. Sites can be up to <strong>9 km² (900 ha)</strong>; a larger boundary is flagged and can't be loaded.</p>
+<p><strong>Basemap style</strong> changes the background map only: <span class="ui">Positron</span> (light grey, the default), <span class="ui">Bright</span>, <span class="ui">Dark</span>, <span class="ui">Liberty (3D)</span> with 3D buildings in the basemap, and <span class="ui">None / Diagram</span>, a blank sheet for clean diagrams.</p>
+
+<h3 id="load">Load the site context</h3>
+<p>Press <span class="ui">Load Site Context</span>. GravityMap fetches everything within <strong>100 m around your site</strong> and shows the progress step by step:</p>
+<ul>
+<li><strong>Buildings &amp; 3D Footprints:</strong> building outlines with heights, plus building parts such as towers and overhangs (Overture Maps).</li>
+<li><strong>Roads &amp; Railways:</strong> streets, paths and rail lines.</li>
+<li><strong>Water, Green &amp; Land Use:</strong> water, parks, planted ground and what the land is used for.</li>
+<li><strong>Terrain:</strong> ground heights, from which contours and slope are drawn (shown in the Analysis tab).</li>
+</ul>
+
+<figure><a href="img/site-loaded.webp"><img src="img/site-loaded.webp" width="1440" height="900" alt="The site after loading: buildings, streets and contour lines around the square site; the pipeline steps on the left; terrain statistics on the right." loading="lazy"></a><figcaption>After loading: buildings, streets and contours within 100 m of the site, and terrain statistics on the right.</figcaption></figure>
+
+<p>Loading usually takes a few seconds. You can cancel it while it runs. <span class="ui">Reload Site Context</span> fetches again (for example after you change the boundary) and <span class="ui">Reset</span> clears the loaded data, layers and any building heights you changed. Downloaded map data is cached in your browser, so loading the same area again is faster.</p>
+
+<h3 id="heights">Building heights</h3>
+<div class="pair side">
+<div>
+<p>Every building needs a height for shadows, 3D and exports. GravityMap takes the best value it has, in this order:</p>
+<ol>
+<li><strong>Measured</strong> height from the data.</li>
+<li><strong>From floors:</strong> the number of floors times a storey height.</li>
+<li><strong>Class default:</strong> a typical height for the building type (a garage is lower than an office block). Inside Jordan, Greater Amman building types are used.</li>
+<li><strong>9 m default</strong> when nothing else is known.</li>
+</ol>
+<p>The <span class="ui">Building Height Mix</span> bar shows how many buildings got each kind of height. The status bar repeats it. If most heights are defaults, as in this Amman example, treat shadow lengths and floor areas as estimates, and set the heights you know yourself (see <a href="#inspect">Inspect a building</a>).</p>
+</div>
+<figure><a href="img/pipeline.webp"><img src="img/pipeline.webp" alt="The pipeline steps with building, road and green counts, the parcels import button and the building height mix bar." loading="lazy"></a><figcaption>Pipeline steps and the height mix.</figcaption></figure>
+</div>
+
+<h4 id="inspect">Inspect a building and set its height</h4>
+<p>Click a building on the 2D map or in the 3D view. A card opens above the study tabs with its height, where the height came from, floors, use, name and data source. Type your own height and press <span class="ui">Apply</span>; shadows, sections, 3D and exports use it straight away, and it is saved with the project. <span class="ui">Back to data height</span> undoes it. Hovering over a building shows a quick tooltip.</p>
+<div class="pair side">
+<figure><a href="img/app-inspector.webp"><img src="img/app-inspector.webp" alt="A selected building highlighted on the map, with the inspector card on the right." loading="lazy"></a><figcaption>Click a building to inspect it.</figcaption></figure>
+<figure><a href="img/inspector-card.webp"><img src="img/inspector-card.webp" alt="The building inspector card with height, source, floors, use and a field to set your own height." loading="lazy"></a><figcaption>The inspector card.</figcaption></figure>
+</div>
+
+<h3 id="parcels">Land parcels (cadastre)</h3>
+<p>Official plot boundaries are loaded automatically where an open cadastre exists: <strong>Rhineland-Palatinate</strong> (Germany, ALKIS) and <strong>Luxembourg</strong>. These government services don't allow direct browser requests, so they need the optional cadastre proxy (see <a href="#faq">Questions and problems</a>); the panel says so when they can't be reached.</p>
+<p>Anywhere else, use <span class="ui">Import Parcels (.geojson / .dxf / Jordan JTM)</span> to add your own parcel outlines from a GeoJSON or AutoCAD DXF file. WGS84 (EPSG:4326) and Jordan Transverse Mercator (EPSG:28193, as used by the Jordan Department of Lands and Survey) coordinates are detected automatically. Parcels show as the <span class="ui">Plot boundaries</span> layer and go into exports.</p>
+
+<h3 id="datetime">Date and time</h3>
+<div class="pair side">
+<div>
+<p>The date and time drive the shadows, the sun path, sun hours, facade sunlight and the lighting of the 3D view.</p>
+<ul>
+<li>Pick any date, or jump to <span class="ui">Mar 20</span> (spring equinox), <span class="ui">Jun 21</span> (summer solstice), <span class="ui">Sep 22</span> (autumn equinox) or <span class="ui">Dec 21</span> (winter solstice).</li>
+<li>Drag the <span class="ui">Time of Day</span> slider, or press <span class="ui">09:00</span>, <span class="ui">12:00</span>, <span class="ui">15:00</span> or <span class="ui">Solar Noon</span>.</li>
+<li><span class="ui">Play the day</span> animates the shadows from sunrise to sunset. While a day is being worked out, a line shows how much is ready.</li>
+</ul>
+<p>Times are in the <strong>site's own time zone</strong> (for example Asia/Amman), shown at the top right of the section, so 12:00 means noon on site, wherever you are.</p>
+</div>
+<figure><a href="img/date-time.webp"><img src="img/date-time.webp" alt="The Date and Time section with a date field, season buttons, a time slider and time buttons." loading="lazy"></a><figcaption>Date · Time.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="layers">2 · Layers</h2>
+
+<h3 id="layer-list">The layer list</h3>
+<div class="pair side">
+<div>
+<p>Under Date · Time on the left is the list of <strong>every layer the map can draw</strong>, in groups: Sun &amp; shadows, Wind, Buildings, Site context, Satellite &amp; land cover, and Everything else, then groups of places and map-tile layers.</p>
+<ul>
+<li><strong>Show or hide</strong> a layer with the eye button; the group's eye switches the whole group. The group header counts how many are on.</li>
+<li><strong>Reorder</strong> by dragging a row by its ⋮⋮ handle (or the arrow keys on it): the higher row is drawn on top.</li>
+<li><strong>Rename</strong> a layer by typing over its name. The name is used in exports too, for example as the layer name in SVG and DXF.</li>
+<li><strong>Recolour</strong> a layer with its colour chip.</li>
+<li>Each row says what the layer shows. Analysis layers show their key (for example "0 → 8+ hours of sun") when on.</li>
+<li>Rows with a <span class="ui">⚙</span>-style sliders button must first be set up in their Analysis tool; the button takes you there.</li>
+</ul>
+<p>Layer order, names, colours and visibility are saved with the project and used by every 2D export.</p>
+</div>
+<figure><a href="img/layer-list.webp"><img src="img/layer-list.webp" alt="The layer list with groups Sun and shadows, Wind, Buildings and Site context, each with rows of layers, colour chips and eye buttons." loading="lazy"></a><figcaption>The top of the layer list.</figcaption></figure>
+</div>
+
+<h3 id="building-diagrams">Building diagrams</h3>
+<p>The <strong>Buildings</strong> group has four diagrams that colour buildings by what the data says about them. One shows at a time.</p>
+<ul>
+<li><strong>Height bands:</strong> under 6 m, 6–10, 10–15, 15–25, 25–40 and 40 m and over.</li>
+<li><strong>Floors:</strong> 1, 2, 3, 4–5, 6–8, 9 and over.</li>
+<li><strong>Building use:</strong> residential, commercial, industrial, public, education, religious, transport, agricultural and other.</li>
+<li><strong>Building age:</strong> by the year built, where the data gives it (often missing).</li>
+</ul>
+<p>Heights and floors that GravityMap only guessed count as <em>no data</em> and draw light grey, so the diagram never pretends to know more than it does. The row's key says how many buildings have data.</p>
+<div class="pair">
+<figure><a href="img/map-height-bands.webp"><img src="img/map-height-bands.webp" alt="Buildings coloured by height bands; most are grey because their heights are estimates." loading="lazy"></a><figcaption>Height bands: grey buildings have no measured height.</figcaption></figure>
+<figure><a href="img/map-building-use.webp"><img src="img/map-building-use.webp" alt="Buildings coloured by use." loading="lazy"></a><figcaption>Building use.</figcaption></figure>
+</div>
+
+<h3 id="satellite">Satellite imagery and land cover</h3>
+<p>Press <span class="ui">Satellite</span> at the bottom right of the map to put aerial imagery under the drawing (<span class="ui">Plan</span> goes back). While it is on, a <span class="ui">Source</span> list in the Site panel chooses the imagery: Esri World Imagery (sharp, for non-commercial viewing), Sentinel-2 Cloudless by EOX, or, in Rhineland-Palatinate, 20 cm official orthophotos.</p>
+<p>The <strong>Satellite &amp; land cover</strong> group adds two analysis layers:</p>
+<ul>
+<li><strong>Land cover:</strong> what covers the ground in 10 m cells (trees, shrubs, grass, crops, built-up, bare ground, water, wetland…), from ESA WorldCover 2021. Its key lists the share of each class.</li>
+<li><strong>Vegetation (NDVI):</strong> how green the ground is, from the newest Sentinel-2 scene of the last year that is clear over the site. Clouds are left blank. Its key gives the scene date, the mean NDVI and the share of healthy vegetation.</li>
+</ul>
+<div class="trio">
+<figure><a href="img/map-satellite.webp"><img src="img/map-satellite.webp" alt="The site over satellite imagery." loading="lazy"></a><figcaption>Satellite background.</figcaption></figure>
+<figure><a href="img/map-landcover.webp"><img src="img/map-landcover.webp" alt="Land cover classes over the site area." loading="lazy"></a><figcaption>Land cover.</figcaption></figure>
+<figure><a href="img/map-ndvi.webp"><img src="img/map-ndvi.webp" alt="NDVI vegetation index over the site area." loading="lazy"></a><figcaption>Vegetation (NDVI).</figcaption></figure>
+</div>
+<p class="note">These layers are read only the first time you switch them on, and only for the area of your site and its context.</p>
+
+<h3 id="places">Facilities, businesses, utilities and map-tile layers</h3>
+<p>At the bottom of the list are folded groups:</p>
+<ul>
+<li><strong>Facilities</strong> (education, health, culture, worship, sport, public services, transit stops, parking), <strong>Businesses</strong> (food and drink, retail, finance, offices, hotels) and <strong>Utilities &amp; infrastructure</strong> (power lines, pylons, substations, generation, masts, tanks). These come from Overture Maps and are fetched the first time you switch one on.</li>
+<li><strong>Labels, Boundaries, Street network, Water, Green &amp; open space</strong>: finer layers taken from the basemap tiles already loaded (for example footpaths, cycleways, steps, bridges, tram lines, rivers, cemeteries, street names). Nothing new is downloaded.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="analysis">3 · Analysis tab</h2>
+<p>The <span class="ui">Analysis</span> tab on the right holds the studies. Terrain, Sun and Wind are always open; the five tools below them (Shade, Facade sunlight, Sky view, Traffic noise, Walkshed) are folded and load the first time you open them. All of them need a loaded site.</p>
+
+<h3 id="terrain">Terrain, contours and slope</h3>
+<div class="pair side">
+<figure><a href="img/map-terrain.webp"><img src="img/map-terrain.webp" alt="Hillshade, contour lines and slope classes over the site." loading="lazy"></a><figcaption>Hillshade, contours and slope classes on the map.</figcaption></figure>
+<figure><a href="img/panel-terrain.webp"><img src="img/panel-terrain.webp" alt="The terrain panel with layer toggles, contour interval and terrain statistics." loading="lazy"></a><figcaption>The terrain panel.</figcaption></figure>
+</div>
+<ul>
+<li><strong>Hillshade:</strong> the ground lit from the north-west, so hills and valleys read at a glance.</li>
+<li><strong>Contours:</strong> lines of equal height. Choose the <span class="ui">Contour Interval</span>: 0.5, 1, 2, 5 or 10 m. Every fifth line is an <em>index contour</em>, drawn heavier and labelled with its height.</li>
+<li><strong>Slope:</strong> four classes after Horn (1981): flat 0–5°, gentle 5–15°, moderate 15–30°, steep over 30°. Use it to see where the ground is easy to build on.</li>
+<li><strong>Terrain statistics:</strong> lowest, highest and mean elevation above sea level, the relief (ΔZ, the height difference across the site), the mean slope and the share of each slope class.</li>
+</ul>
+<p class="note">Elevation comes from the global AWS Terrain Tiles (SRTM, EU-DEM, USGS 3DEP and others), so detail depends on the country: from about 1 m in parts of the USA and Europe to about 30 m elsewhere. The grid cell is shown next to the statistics.</p>
+
+<h3 id="sun">Sun and shadows</h3>
+<p>The sun study reads the date and time from <a href="#datetime">Date · Time</a>. Its cards show the sun's <strong>altitude</strong> (height above the horizon), its <strong>compass bearing</strong>, the site's <strong>time zone</strong>, and how long a shadow a 10 m building casts right now.</p>
+<div class="pair side">
+<figure><a href="img/map-shadows.webp"><img src="img/map-shadows.webp" alt="Long building shadows falling north-east across the site on 21 December at 15:00." loading="lazy"></a><figcaption>Cast shadows on 21 December at 15:00. Shadows fall on the real terrain.</figcaption></figure>
+<figure><a href="img/panel-sun.webp"><img src="img/panel-sun.webp" alt="The sun study panel with altitude, bearing, time zone, shadow length, map overlay switches and a stereographic sun path diagram." loading="lazy"></a><figcaption>The sun study panel.</figcaption></figure>
+</div>
+<p>Under <span class="ui">Map Overlays</span> you can switch on:</p>
+<ul>
+<li><strong>Building Cast Shadows</strong> at the chosen moment (on by default).</li>
+<li><strong>Daily Sun-Hours Heatmap:</strong> hours of direct sun on the ground over the whole day, on a 2 m grid, from 0 to 8 or more. Press <span class="ui">Compute Sun-Hours Grid</span> the first time, and <span class="ui">Recalculate</span> after changing the date.</li>
+<li><strong>On-Map Stereographic Sun Path:</strong> the sun's track across the sky for the day, drawn over the site, with the hours marked.</li>
+</ul>
+<div class="pair">
+<figure><a href="img/map-sunhours.webp"><img src="img/map-sunhours.webp" alt="A colour heatmap of daily sun hours across the site, dark where buildings shade the ground and warm where it is sunny." loading="lazy"></a><figcaption>Daily sun hours on the ground.</figcaption></figure>
+<figure><a href="img/map-sunpath.webp"><img src="img/map-sunpath.webp" alt="The sun path drawn as an arc of hourly points over the site." loading="lazy"></a><figcaption>The sun path drawn over the site.</figcaption></figure>
+</div>
+<p>The <strong>Stereographic Sun Path</strong> diagram in the panel shows the sun's track on 21 June, the equinox and 21 December, plus the active date, with the sun's current position. <span class="ui">SVG</span> downloads it for your boards.</p>
+
+<h3 id="wind">Wind rose</h3>
+<div class="pair side">
+<div>
+<p>The wind rose shows <strong>where the wind comes from and how strong it is</strong> at the site, from ERA5 climate reanalysis (via Open-Meteo) for a recent full year.</p>
+<ul>
+<li>Each of the 16 petals points to the direction the wind comes <em>from</em>; its length is the share of hours. Colours are speed classes from 0.5 m/s to over 10 m/s.</li>
+<li><span class="ui">Season Filter</span>: Annual, or winter (DJF), spring (MAM), summer (JJA) and autumn (SON).</li>
+<li><strong>Prevailing Wind</strong> and the share of <strong>Calm Hours</strong> (below 0.5 m/s) sit above the rose.</li>
+<li>The rose is also drawn on the map as petals around the site, with the prevailing one in clay. <span class="ui">Show Mini Wind Rose on Map</span> (or the <strong>Prevailing wind</strong> layer) shows or hides it.</li>
+</ul>
+<p class="note">ERA5 has a resolution of about 25 km. It shows the regional wind well but not the gusts and calm spots between buildings. It is not a substitute for local measurements.</p>
+</div>
+<figure class="narrow"><a href="img/panel-wind.webp"><img src="img/panel-wind.webp" alt="The wind rose panel: season filter, prevailing wind west, 1.6 % calm hours, a 16-direction rose and a design note." loading="lazy"></a><figcaption>The wind rose for the year.</figcaption></figure>
+</div>
+<figure><a href="img/map-wind.webp"><img src="img/map-wind.webp" alt="Wind rose petals drawn around the site, pointing to where the wind comes from." loading="lazy"></a><figcaption>The wind rose drawn around the site on the map.</figcaption></figure>
+
+<h3 id="shade">Shade through the day</h3>
+<div class="pair side">
+<figure><a href="img/map-shade-compare.webp"><img src="img/map-shade-compare.webp" alt="Shadows at two times shown together, with the second time as a dashed outline." loading="lazy"></a><figcaption>Comparing shadows at two times: the second is dashed.</figcaption></figure>
+<figure><a href="img/panel-shade.webp"><img src="img/panel-shade.webp" alt="The shade tool: a bar chart of the share of open ground in shade for each hour, and a comparison of two times." loading="lazy"></a><figcaption>Share of open ground in shade, hour by hour.</figcaption></figure>
+</div>
+<p>A bar chart shows, for each whole hour while the sun is up, <strong>how much of the open ground on the site is in building shade</strong>. The current hour is highlighted. Press <span class="ui">Compare with another time</span> and pick a second time: the map draws its shadows as a dashed outline, and the panel splits the ground into in shade only at the first time, only at the second, at both, or at neither. <span class="ui">Stop comparing</span> ends it.</p>
+
+<h3 id="facade">Facade sunlight</h3>
+<div class="pair side">
+<figure><a href="img/map-facade.webp"><img src="img/map-facade.webp" alt="Outer walls of the buildings on the site coloured by how much direct sun they receive." loading="lazy"></a><figcaption>Walls coloured by direct sun over the day.</figcaption></figure>
+<figure><a href="img/panel-facade.webp"><img src="img/panel-facade.webp" alt="A rose of direct sun on walls by the direction they face, with the sunniest direction and totals." loading="lazy"></a><figcaption>The facade sunlight rose.</figcaption></figure>
+</div>
+<p>How much direct sun falls on walls, by the direction they face, on the chosen day, in kWh/m². The rose shows each direction; the panel lists the sunniest direction, the mean on site walls, the wall area and the total. Switch on the <strong>Facade sunlight</strong> layer to colour each outer wall on the map. Clear sky and direct sun only; walls built against a neighbour count only where they rise above it, and shade from buildings across the street is not counted.</p>
+
+<h3 id="sky">Sky view</h3>
+<div class="pair side">
+<figure><a href="img/map-sky.webp"><img src="img/map-sky.webp" alt="Open ground on the site shaded from dark (enclosed) to light (open)." loading="lazy"></a><figcaption>Sky view factor on open ground: dark is enclosed.</figcaption></figure>
+<figure><a href="img/panel-sky.webp"><img src="img/panel-sky.webp" alt="The sky view panel with the mean sky view factor, its range and three bands." loading="lazy"></a><figcaption>Sky view results.</figcaption></figure>
+</div>
+<p>How much of the sky each point of open ground sees, from <strong>0 (none)</strong> to <strong>1 (an open horizon)</strong>, from the loaded buildings. Press <span class="ui">Compute sky view</span>. The result gives the mean and range and splits the ground into enclosed (below 0.4), partly open (0.4–0.7) and open (above 0.7). Low values mean less daylight at street level but also less heat lost at night. Trees are not counted. Switch on the <strong>Sky view factor</strong> layer to see it on the map.</p>
+
+<h3 id="noise">Traffic noise</h3>
+<div class="pair side">
+<figure><a href="img/map-noise.webp"><img src="img/map-noise.webp" alt="Estimated road noise levels on open ground, louder near the main roads." loading="lazy"></a><figcaption>Estimated daytime road noise.</figcaption></figure>
+<figure><a href="img/panel-noise.webp"><img src="img/panel-noise.webp" alt="The traffic noise panel with the mean level, range, loudest source and the share of quiet, moderate and loud ground." loading="lazy"></a><figcaption>The traffic noise panel.</figcaption></figure>
+</div>
+<p>A <strong>first estimate</strong> of daytime road noise on open ground, from the class of each loaded road (motorway, primary, secondary… residential, service, tram). Each road's level falls off by 3 dB per doubling of distance. The panel gives the mean, the range, the loudest source and the share of ground that is quiet (below 55 dB(A)), moderate (55–65) or loud (65 and above), using WHO and EU day-level thresholds. There are no traffic counts, and buildings, barriers and rail are not counted, so use it to compare sides of a site, not as a noise survey.</p>
+
+<h3 id="walkshed">Walkshed</h3>
+<div class="pair side">
+<figure><a href="img/map-walkshed.webp"><img src="img/map-walkshed.webp" alt="Streets coloured by walking time from the middle of the site: 5, 10 and 15 minutes, reaching across central Amman." loading="lazy"></a><figcaption>Streets within a 5, 10 and 15 minute walk.</figcaption></figure>
+<figure><a href="img/panel-walkshed.webp"><img src="img/panel-walkshed.webp" alt="The walkshed panel with street lengths for each walking time and a table of places within reach." loading="lazy"></a><figcaption>Walkshed results and places within reach.</figcaption></figure>
+</div>
+<p>Press <span class="ui">Show walkshed</span> to find the streets and paths you can walk along from the middle of the site in <strong>5, 10 and 15 minutes</strong> at about 5 km/h. Streets in a wider area are fetched and the walk is worked out in your browser. The panel gives the street length within each time and a table of <strong>places within reach</strong>: education, health, culture, worship, sport, public services, transit stops, food and drink, retail and more. <span class="ui">Hide from map</span> takes it off the map.</p>
+<p class="note">Motorways and rail are not walkable. Crossings, slopes and opening hours are not counted. Figures marked ≥ reach the edge of the fetched streets and are at least that.</p>
+
+<h3 id="notes">Design notes</h3>
+<p>Most results end with a <strong>design note</strong>: one plain sentence of advice drawn from the numbers, for example "Wind comes mostly from the W. Shelter entrances and seating on the E side, and open the W face for cross-ventilation." They are starting points for your own judgement, not rules.</p>
+
+<!-- ============================================================ -->
+<h2 id="diagrams">4 · Diagrams tab</h2>
+<p>The <span class="ui">Diagrams</span> tab changes how the whole drawing looks, on screen and in every 2D export.</p>
+<div class="pair side">
+<div>
+<ul>
+<li><strong>Diagram presets:</strong> a preset is a saved set of layers plus their style. Type a name and press <span class="ui">Save as preset</span> to keep the current look, then click its tile to apply it again on any site.</li>
+<li><strong>Style presets:</strong> six ready-made looks: <span class="ui">Soft Context</span> (default), <span class="ui">Mono Line</span>, <span class="ui">Figure-Ground</span>, <span class="ui">Night</span>, <span class="ui">Heights</span> and <span class="ui">Use</span>.</li>
+<li><strong>Diagram Mode (No Basemap):</strong> hides the background map so only your site vectors remain on a plain sheet.</li>
+<li><strong>Solar Color Temp:</strong> tints the light by the sun's height, from warm golden hour to cool midday. <span class="ui">AUTO</span> follows the time.</li>
+<li><strong>Colour palettes:</strong> 24 five-colour palettes, filtered by Arch, Material, Editorial, Nature and Dark.</li>
+<li><strong>Building hatch pattern:</strong> Solid, Diagonal, Cross or Dots.</li>
+<li><strong>Line-weight scale:</strong> line weights and hatches are set in true paper millimetres for the drawing scale you choose.</li>
+<li><strong>Style as a file (JSON):</strong> export a style to share it, or import one.</li>
+</ul>
+<p><span class="ui">Style → Reset style</span> in the top menu goes back to Soft Context.</p>
+</div>
+<figure class="narrow"><a href="img/panel-diagrams.webp"><img src="img/panel-diagrams.webp" alt="The Diagrams tab with preset tiles, style presets, palettes, hatches and line weights." loading="lazy"></a><figcaption>The Diagrams tab.</figcaption></figure>
+</div>
+<div class="trio">
+<figure><a href="img/style-figure-ground.webp"><img src="img/style-figure-ground.webp" alt="The site in the Figure-Ground style: black buildings on white." loading="lazy"></a><figcaption>Figure-Ground.</figcaption></figure>
+<figure><a href="img/style-night.webp"><img src="img/style-night.webp" alt="The site in the Night style on a dark background." loading="lazy"></a><figcaption>Night.</figcaption></figure>
+<figure><a href="img/style-heights.webp"><img src="img/style-heights.webp" alt="The site in the Heights style, buildings shaded by height." loading="lazy"></a><figcaption>Heights.</figcaption></figure>
+<figure><a href="img/style-mono-line.webp"><img src="img/style-mono-line.webp" alt="The site in the Mono Line style: thin black outlines." loading="lazy"></a><figcaption>Mono Line.</figcaption></figure>
+<figure><a href="img/style-use.webp"><img src="img/style-use.webp" alt="The site in the Use style, buildings coloured by use." loading="lazy"></a><figcaption>Use.</figcaption></figure>
+<figure><a href="img/site-loaded-map.webp"><img src="img/site-loaded-map.webp" alt="The site in the default Soft Context style." loading="lazy"></a><figcaption>Soft Context (default).</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="metrics">5 · Metrics tab</h2>
+<div class="pair side">
+<div>
+<p><strong>Density</strong> figures for the drawn site:</p>
+<ul>
+<li>buildings on site, built footprint and estimated floor area (GFA);</li>
+<li><strong>floor area ratio</strong> (FAR), mean and tallest height;</li>
+<li>length of roads and paths;</li>
+<li><strong>site coverage</strong> and the share of open ground.</li>
+</ul>
+<p>Only the parts of buildings inside the site count. Floor area uses the number of floors, or the height divided by 3 m. A design note reads the balance of built and open ground.</p>
+<p><strong>Key figures</strong> below sum up the site: its status, area, number of buildings within 100 m, road and rail segments, water and green areas, and the metric origin used for CAD coordinates (with the Jordan JTM position inside Jordan).</p>
+</div>
+<figure class="narrow"><a href="img/panel-metrics.webp"><img src="img/panel-metrics.webp" alt="The Metrics tab with density figures and key figures." loading="lazy"></a><figcaption>The Metrics tab.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="three-d">6 · The 3D model</h2>
+<p>Press <span class="ui">3D Model</span> at the top (or <kbd>3</kbd>; <kbd>2</kbd> goes back to the map). The 3D view builds the buildings on the real terrain, lit and shadowed by the sun at the chosen date and time.</p>
+<figure><a href="img/app-3d.webp"><img src="img/app-3d.webp" width="1440" height="900" alt="The 3D view: limestone buildings on the Amman hillside, with facade buttons, the camera controls and site statistics." loading="lazy"></a><figcaption>The 3D model with the limestone facade. Inside Jordan, a badge shows the Jordan JTM position.</figcaption></figure>
+<ul>
+<li><strong>Move around:</strong> left-drag to orbit, right-drag to pan, scroll to zoom. <span class="ui">Reset camera</span> goes back to the start.</li>
+<li><strong>Facade:</strong> <span class="ui">Limestone</span> (Jordanian white stone, textured), <span class="ui">Glass</span> (glass and concrete curtain wall), <span class="ui">Clay</span> (white massing model) or <span class="ui">Wireframe</span>.</li>
+<li><strong>Images:</strong> <span class="ui">2× PNG</span> and <span class="ui">4× PNG</span> save a high-resolution render of the current view.</li>
+<li>Click a building to inspect it or set its height, as on the map.</li>
+<li>The bar at the bottom counts site and context buildings and gives the terrain relief.</li>
+</ul>
+<div class="trio">
+<figure><a href="img/3d-facade-clay.webp"><img src="img/3d-facade-clay.webp" alt="The 3D model as a white clay massing model." loading="lazy"></a><figcaption>Clay.</figcaption></figure>
+<figure><a href="img/3d-facade-textured-modern.webp"><img src="img/3d-facade-textured-modern.webp" alt="The 3D model with glass and concrete facades." loading="lazy"></a><figcaption>Glass.</figcaption></figure>
+<figure><a href="img/3d-facade-wireframe.webp"><img src="img/3d-facade-wireframe.webp" alt="The 3D model as a wireframe." loading="lazy"></a><figcaption>Wireframe.</figcaption></figure>
+</div>
+
+<h3 id="views">Views tab: camera presets and saved views</h3>
+<div class="pair side">
+<div>
+<p>The <span class="ui">Views</span> tab sets the 3D camera:</p>
+<ul>
+<li><strong>Free orbit:</strong> perspective from the south-east; drag to orbit.</li>
+<li><strong>Axonometric:</strong> a parallel projection at the isometric angle, with no vanishing points, so lengths along each axis compare.</li>
+<li><strong>One-point:</strong> a level view looking north; east–west lines stay horizontal.</li>
+<li><strong>Two-point:</strong> a level view from the south-east corner; verticals stay vertical and both street directions recede.</li>
+</ul>
+<p><strong>Saved views:</strong> name the current camera and press <span class="ui">Save view</span>. Up to six views are kept with the project, each with a small picture; click one to return to it.</p>
+</div>
+<figure class="narrow"><a href="img/panel-views.webp"><img src="img/panel-views.webp" alt="The Views tab with four camera presets and two saved views." loading="lazy"></a><figcaption>Camera presets and saved views.</figcaption></figure>
+</div>
+<div class="trio">
+<figure><a href="img/3d-axonometric.webp"><img src="img/3d-axonometric.webp" alt="The model in axonometric projection." loading="lazy"></a><figcaption>Axonometric.</figcaption></figure>
+<figure><a href="img/3d-one-point.webp"><img src="img/3d-one-point.webp" alt="The model in one-point perspective looking north." loading="lazy"></a><figcaption>One-point.</figcaption></figure>
+<figure><a href="img/3d-two-point.webp"><img src="img/3d-two-point.webp" alt="The model in two-point perspective from the south-east." loading="lazy"></a><figcaption>Two-point.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="section">7 · Section tab</h2>
+<p>Cut <strong>long and cross sections</strong> through the ground and buildings.</p>
+<ol class="steps">
+<li>Open the <span class="ui">Section</span> tab and press <span class="ui">+ Draw section</span>.</li>
+<li>Click the start of the line on the map, then its end (<kbd>Esc</kbd> cancels). The first line is section A, a <strong>long section</strong>.</li>
+<li>Draw a second line across it for a <strong>cross section</strong> (B). Up to four lines, A to D.</li>
+<li>Click a line, its letter, or its row in the panel to open its drawing under the map.</li>
+</ol>
+<figure><a href="img/app-section.webp"><img src="img/app-section.webp" width="1440" height="900" alt="Two section lines A and B across the site on the map, and the drawing of section A under the map." loading="lazy"></a><figcaption>Section lines on the map and the section drawing under it.</figcaption></figure>
+<p>The <strong>section drawing</strong> shows the ground cut along the line in poché, buildings cut through outlined heavily, buildings up to 60 m behind the cut in a lighter tone, the site's stretch in clay, elevations in metres above sea level, a scale bar and the relief factor. <span class="ui">Relief</span> exaggerates the ground (× 1, × 2 or × 3) while buildings keep their true height. <span class="ui">SVG</span> and <span class="ui">PNG</span> download the drawing. In the panel, <span class="ui">⇅</span> makes a section look the other way and <span class="ui">×</span> removes it.</p>
+<figure><a href="img/section-drawer.webp"><img src="img/section-drawer.webp" alt="A long section through the Amman hillside showing the ground profile, cut buildings and the site marked in clay." loading="lazy"></a><figcaption>The section drawing, relief × 2.</figcaption></figure>
+<h4>Isometric cut</h4>
+<p>With two crossing lines, <span class="ui">Isometric cut</span> switches to 3D and cuts the model along both lines, taking away the quarter nearest the camera. Cut faces are filled: ground in poché, buildings in clay. <span class="ui">Turn the cut</span> removes a different quarter.</p>
+<figure><a href="img/app-iso-cut.webp"><img src="img/app-iso-cut.webp" width="1440" height="900" alt="The 3D model with one quarter cut away along two section lines, showing the ground and buildings in section." loading="lazy"></a><figcaption>An isometric cut along sections A and B.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="explode">8 · Explode tab</h2>
+<p>The <span class="ui">Explode</span> tab turns the 3D view into an <strong>exploded axonometric</strong>, the classic layered site diagram. Opening it switches to 3D, sets the axonometric camera and folds the inputs panel away for room (the <span class="ui">›</span> button on the left brings it back). Leaving the tab puts everything back.</p>
+<figure><a href="img/app-explode.webp"><img src="img/app-explode.webp" width="1440" height="900" alt="An exploded axonometric of the site: terrain, roads and green, buildings and sunlight on four stacked plates, numbered and labelled." loading="lazy"></a><figcaption>Explode layers: four numbered plates.</figcaption></figure>
+<ul>
+<li><strong>Explode layers:</strong> four square plates cut to the site and its context: <em>Terrain</em> (in relief, with contours), <em>Roads · green</em>, <em>Buildings</em> (site buildings darker, the boundary dashed) and <em>Sunlight hours</em> (or the shadows at the set time if sun hours have not been worked out).</li>
+<li><strong>Stack diagrams:</strong> build your own stack from <em>Heights</em>, <em>Shadows</em>, <em>Sunlight hours</em> and <em>Wind</em> for a season. Use <span class="ui">Add</span>, or drag diagrams into the box, top first.</li>
+<li>Switch plates off, reorder them by dragging the ⋮⋮ handle, set the <span class="ui">Gap</span> between plates and the terrain <span class="ui">Relief</span>. <span class="ui">Number the plates</span> turns the labels on or off.</li>
+<li><strong>Views:</strong> six slots keep the camera <em>and</em> the stack. <span class="ui">Export views as PNG</span> renders every saved view at twice the screen size.</li>
+</ul>
+<figure><a href="img/app-stack.webp"><img src="img/app-stack.webp" width="1440" height="900" alt="A stack of analysis diagrams above the site: heights, shadows, sunlight hours and wind." loading="lazy"></a><figcaption>Stack diagrams.</figcaption></figure>
+<p class="note">3D model export is off while the layers are exploded. Close the Explode tab to export a model.</p>
+
+<!-- ============================================================ -->
+<h2 id="export">9 · Export</h2>
+<p>Press <span class="ui">Export 2D &amp; 3D</span> at the top right (or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>E</kbd>). The dialog has two tabs and a live preview. Every export reads from the same site model, so drawings, models and the report always agree, and each carries the credits its data needs.</p>
+
+<h3 id="export-2d">2D drawings</h3>
+<figure><a href="img/export-2d.webp"><img src="img/export-2d.webp" width="1440" height="900" alt="The export dialog, 2D drawings tab: format, paper and scale, sheet elements and layers, with a preview of the sheet." loading="lazy"></a><figcaption>The 2D drawings tab with its sheet preview.</figcaption></figure>
+<ol>
+<li><strong>Format:</strong> <span class="ui">SVG</span> with named layers (Illustrator, Inkscape), vector <span class="ui">PDF</span> for print, <span class="ui">PNG</span> at 150 or 300 DPI, or <span class="ui">DXF</span> (AutoCAD R12, in metres, contours at their heights).</li>
+<li><strong>Paper and scale:</strong> paper size and orientation, a scale such as 1:500 or 1:1000 (or <span class="ui">Fit to paper</span>), the area (<span class="ui">Site + 100 m context</span> or <span class="ui">Drawn site only</span>) and where the credits go.</li>
+<li><strong>Sheet elements:</strong> frame and title, scale bar, north arrow.</li>
+<li><strong>Layers:</strong> tick the layers to include, or <span class="ui">All</span> / <span class="ui">None</span>.</li>
+</ol>
+<p>Then press <span class="ui">Download</span>. Line weights and hatches are in true paper millimetres at the chosen scale.</p>
+
+<h3 id="export-3d">3D models and 3D printing</h3>
+<figure><a href="img/export-3d.webp"><img src="img/export-3d.webp" width="1440" height="900" alt="The export dialog, 3D model tab: formats, area, ground, what to include, STL print options and a summary." loading="lazy"></a><figcaption>The 3D model and print tab.</figcaption></figure>
+<ul>
+<li><strong>Formats:</strong> Rhino <span class="ui">3DM</span> (Rhino 7/8, with layers, solid buildings and 3D contours), SketchUp <span class="ui">SKP</span> (opens in SketchUp 2017–2026 and Rhino), <span class="ui">OBJ</span> + MTL in a .zip (grouped by layer, with colours), glTF <span class="ui">GLB</span> (Blender, Unreal Engine, Unity, Twinmotion, D5 Render) and <span class="ui">STL</span> for 3D printing.</li>
+<li><strong>Area:</strong> site + 100 m context, or the drawn site only. <strong>Ground:</strong> on the terrain (3D) or flat (Z = 0).</li>
+<li><strong>Include:</strong> buildings and parts as extruded solids, the terrain as a triangulated mesh, and roads and contours as 3D lines and road ribbons.</li>
+<li><strong>3D print (STL):</strong> <span class="ui">Closed base plate</span> closes the bottom and sides into a solid plinth, ready for slicers such as PrusaSlicer, Cura and Bambu Studio. Set the plinth thickness and the print scale (1:1 in metres, or 1:n in millimetres).</li>
+</ul>
+<p>Models are in <strong>local metres</strong>: GravityMap projects the site from WGS84 to its UTM zone and moves the origin near the site, so coordinates are small and exact. The summary lists the coordinate system, and in Jordan the national grid (JTM) position.</p>
+<p class="tip"><b>Revit:</b> import the DXF for 2D linework, or link the 3DM or SKP into a mass or site family.</p>
+
+<h3 id="report">Site report</h3>
+<div class="pair side">
+<div>
+<p>The <span class="ui">Report</span> tab (or <span class="ui">Site report (PDF)</span> in the export dialog) makes a <strong>7-page A4 PDF</strong>:</p>
+<ol>
+<li>overview of the site;</li>
+<li>key figures;</li>
+<li>figure-ground and land use;</li>
+<li>terrain;</li>
+<li>sun and shadows;</li>
+<li>wind;</li>
+<li>data sources and credits.</li>
+</ol>
+<p>Run the studies you want in it first (for example compute the sun hours) so the report includes them.</p>
+</div>
+<figure class="narrow"><a href="img/panel-report.webp"><img src="img/panel-report.webp" alt="The Report tab with a button to create the report." loading="lazy"></a><figcaption>The Report tab.</figcaption></figure>
+</div>
+
+<h3 id="which-format">Which format for which program</h3>
+<div class="tw"><table>
+<thead><tr><th scope="col">Program</th><th scope="col">Best export</th></tr></thead>
+<tbody>
+<tr><td>Adobe Illustrator, Inkscape, Affinity</td><td>SVG (named layers) or PDF</td></tr>
+<tr><td>AutoCAD, BricsCAD, Vectorworks</td><td>DXF (metres)</td></tr>
+<tr><td>Rhino, Grasshopper</td><td>3DM (or DXF for 2D)</td></tr>
+<tr><td>SketchUp</td><td>SKP</td></tr>
+<tr><td>Revit, ArchiCAD</td><td>DXF for linework; 3DM or SKP for massing</td></tr>
+<tr><td>Blender, Unreal, Unity, Twinmotion, D5</td><td>GLB (or OBJ)</td></tr>
+<tr><td>3D printer slicers</td><td>STL with a closed base plate</td></tr>
+<tr><td>Presentation boards, Word, PowerPoint</td><td>PNG at 300 DPI, 3D 4× PNG, the site report PDF</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="projects">10 · Projects and settings</h2>
+<h3>Saving your work</h3>
+<p>GravityMap <strong>saves your current project in your browser automatically</strong>. To keep it safely, move it to another computer or share it, press <span class="ui">Save</span>: it downloads a <code>.opensite.json</code> project file. It holds your boundary, building heights you set, the style, colours, layer list, sun and wind settings, section lines and saved views, but not the map data itself, which is fetched again when the file is opened.</p>
+<div class="pair">
+<figure><a href="img/menu-project.webp"><img src="img/menu-project.webp" alt="The Project menu open with Project file and Reset site and style." loading="lazy"></a><figcaption>The Project menu.</figcaption></figure>
+<figure><a href="img/modal-project.webp"><img src="img/modal-project.webp" alt="The project dialog: project name, project file export and import, parcel import, cache and privacy controls." loading="lazy"></a><figcaption><span class="ui">Project → Project file…</span></figcaption></figure>
+</div>
+<p><span class="ui">Project → Project file…</span> lets you:</p>
+<ul>
+<li>rename the project;</li>
+<li>export or <strong>import</strong> a <code>.opensite.json</code> file (opening a shared project);</li>
+<li>add land parcels from GeoJSON or DXF;</li>
+<li>see and clear the local cache of map tiles and climate data;</li>
+<li><span class="ui">Clear my data</span>: delete your project, presets, settings and caches from this browser (export the project first if you want to keep it);</li>
+<li>copy debug information for a bug report.</li>
+</ul>
+<p><span class="ui">Project → Reset site and style</span> starts over.</p>
+
+<h3>Language, theme and help</h3>
+<ul>
+<li><strong>Language:</strong> <span class="ui">EN</span>, <span class="ui">DE</span> or <span class="ui">عربي</span> at the top. Arabic switches the whole interface to right-to-left. Map labels follow the place.</li>
+<li><strong>Theme:</strong> <span class="ui">Dark</span> or <span class="ui">Light</span>.</li>
+<li><strong>Help menu:</strong> this guide, the tour, the welcome screen, the privacy policy and <span class="ui">About GravityMap</span> (with keyboard shortcuts and diagnostics).</li>
+<li><strong>Sources menu:</strong> every dataset with its licence, whether commercial use is allowed and the credit it needs, plus <span class="ui">What we store</span>.</li>
+</ul>
+<div class="pair">
+<figure><a href="img/menu-help.webp"><img src="img/menu-help.webp" alt="The Help menu open: User guide, Take the tour, Welcome screen, Privacy and About GravityMap." loading="lazy"></a><figcaption>The Help menu opens this guide.</figcaption></figure>
+<figure><a href="img/modal-about.webp"><img src="img/modal-about.webp" width="1440" height="900" alt="The About dialog with how GravityMap works in three steps and a table of data sources, licences and required credits." loading="lazy"></a><figcaption><span class="ui">Sources → Data sources and licences</span>.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><a href="img/app-dark.webp"><img src="img/app-dark.webp" alt="GravityMap in the dark theme." loading="lazy"></a><figcaption>Dark theme.</figcaption></figure>
+<figure><a href="img/app-arabic.webp"><img src="img/app-arabic.webp" alt="GravityMap in Arabic, laid out right to left." loading="lazy"></a><figcaption>Arabic, right to left.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="shortcuts">Keyboard shortcuts</h2>
+<div class="tw"><table>
+<thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td><kbd>R</kbd></td><td>Draw a rectangle site</td></tr>
+<tr><td><kbd>C</kbd></td><td>Draw a circle site</td></tr>
+<tr><td><kbd>P</kbd></td><td>Draw a polygon site</td></tr>
+<tr><td><kbd>S</kbd></td><td>Select and edit the site corners</td></tr>
+<tr><td><kbd>2</kbd> / <kbd>3</kbd></td><td>Switch to the 2D map / the 3D view</td></tr>
+<tr><td><kbd>N</kbd></td><td>Reset north and tilt</td></tr>
+<tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>E</kbd></td><td>Open the export dialog</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Cancel drawing or close a dialog</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Clear the site boundary</td></tr>
+<tr><td>Arrow keys</td><td>Move between study tabs; move a layer or plate up and down on its ⋮⋮ handle</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="data">Data sources and accuracy</h2>
+<p>All data is free and open, and each source is credited on the map and in every export it appears in. The full list with licences is under <span class="ui">Sources → Data sources and licences</span>.</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">Data</th><th scope="col">Source</th><th scope="col">Good to know</th></tr></thead>
+<tbody>
+<tr><td>Basemap</td><td>OpenFreeMap, OpenStreetMap</td><td>Updated often.</td></tr>
+<tr><td>Buildings, roads, land use, places</td><td>Overture Maps Foundation</td><td>The release in use is shown in the status bar. Heights vary in quality by country.</td></tr>
+<tr><td>Elevation</td><td>AWS Terrain Tiles (SRTM, EU-DEM, USGS 3DEP…)</td><td>About 1–30 m detail depending on the country.</td></tr>
+<tr><td>Wind</td><td>ERA5 via Open-Meteo</td><td>About 25 km resolution. Free API for non-commercial use.</td></tr>
+<tr><td>Satellite</td><td>Esri World Imagery, Sentinel-2 Cloudless (EOX), RLP DOP20</td><td>Esri and later EOX years are non-commercial.</td></tr>
+<tr><td>Land cover, vegetation</td><td>ESA WorldCover 2021, Copernicus Sentinel-2</td><td>10 m cells.</td></tr>
+<tr><td>Parcels</td><td>RLP ALKIS, Luxembourg PCN, your own files</td><td>Official feeds need the cadastre proxy.</td></tr>
+</tbody></table></div>
+<p class="warn"><b>Use the results as a first study.</b> GravityMap is made for early site analysis and diagrams. Check heights, levels and boundaries against a survey before building on them, and read the licences in <span class="ui">Sources</span> before commercial use: some imagery and the free wind API are for non-commercial use only.</p>
+<p><strong>Privacy:</strong> GravityMap sets no cookies and has no analytics, tracking or accounts. Your projects stay in your browser. To show maps, your browser contacts the data services listed in the <a href="../legal/privacy.en.html">privacy policy</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="faq">Questions and problems</h2>
+<h4>The Load button is greyed out.</h4>
+<p>Draw a site first. If the site is larger than 9 km², draw a smaller one.</p>
+<h4>Some buildings are missing or have the wrong height.</h4>
+<p>Overture Maps is built from OpenStreetMap and other open sources, and some areas are incomplete. Set the heights you know with the <a href="#inspect">building inspector</a>. Missing buildings can be added to OpenStreetMap and appear in a later Overture release.</p>
+<h4>The wind rose says "Failed to fetch".</h4>
+<p>The wind service may be busy or limiting requests. Wait a minute and press <span class="ui">Refresh ERA5 Wind Data</span>. Results are cached after the first success.</p>
+<h4>Official parcels don't load in Germany or Luxembourg.</h4>
+<p>These government services don't allow requests from other websites (no CORS). A self-hosted copy of GravityMap can use the small, free Cloudflare Worker in the project's <code>proxy/</code> folder; otherwise, import a GeoJSON or DXF parcel file.</p>
+<h4>The 3D view is blank or slow.</h4>
+<p>The 3D view needs WebGL. Turn on hardware acceleration in your browser settings, close other heavy tabs, or try a smaller site.</p>
+<h4>The page says it couldn't load part of the app.</h4>
+<p>GravityMap was probably updated while your tab was open. Press <span class="ui">Reload</span>; your project is kept.</p>
+<h4>How do I start again from nothing?</h4>
+<p><span class="ui">Project → Reset site and style</span>, or <span class="ui">Clear my data</span> in the project dialog to remove everything GravityMap saved in this browser.</p>
+<h4>Can I use the exports commercially?</h4>
+<p>GravityMap itself is MIT-licensed. The map data keeps its own licences: OpenStreetMap and Overture data need credit (ODbL), and Esri imagery, later Sentinel-2 Cloudless years and the free Open-Meteo API are non-commercial. See <span class="ui">Sources → Data sources and licences</span>.</p>
+<h4>Where do I report a problem or suggest a feature?</h4>
+<p>On the project's <a href="https://github.com/MundoSDL/gravitymap" rel="noopener">GitHub page</a>. <span class="ui">Copy Debug Info</span> in the project dialog adds useful details to a report.</p>
+
+<p><a href="#content">Back to the top</a></p>
+</main>
+</div>
+
+<footer>GravityMap is free and open source under the MIT License, © 2026 Mundooo. Map data © OpenStreetMap contributors, Overture Maps Foundation, OpenFreeMap and the other sources listed in the app. Screenshots show map data from these sources.</footer>
+</body>
+</html>

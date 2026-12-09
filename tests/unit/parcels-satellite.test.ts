@@ -18,6 +18,7 @@ import {
   SATELLITE_SOURCE_ID,
   satelliteProvider,
   setSatelliteProvider,
+  getSatelliteBeforeLayerId,
   syncSatelliteMapLayer,
 } from '../../src/map/satellite-layers';
 import { ALLOWED_HOSTS, handleProxyRequest } from '../../proxy/src/index';
@@ -92,6 +93,72 @@ describe('Phase 7 — Multi-Provider Satellite Imagery & Cadastral Parcels', () 
     // Restore default provider
     setSatelliteProvider('esri-world');
     expect(satelliteProvider.value).toBe('esri-world');
+  });
+
+  it('keeps satellite imagery below a basemap\'s 3D buildings (Liberty) and GravityMap overlays', () => {
+    type StubLayer = { id: string; type: string };
+    const makeMap = (styleLayers: StubLayer[]) => {
+      const layers = [...styleLayers];
+      const sources = new Map<string, unknown>();
+      return {
+        layers,
+        map: {
+          isStyleLoaded: () => true,
+          getStyle: () => ({ layers }),
+          getSource: (id: string) => sources.get(id),
+          addSource: (id: string, spec: unknown) => sources.set(id, spec),
+          getLayer: (id: string) => layers.find((l) => l.id === id),
+          addLayer: (spec: StubLayer, beforeId?: string) => {
+            const at = beforeId ? layers.findIndex((l) => l.id === beforeId) : -1;
+            layers.splice(at < 0 ? layers.length : at, 0, { id: spec.id, type: spec.type });
+          },
+          moveLayer: (id: string, beforeId?: string) => {
+            const [moved] = layers.splice(layers.findIndex((l) => l.id === id), 1);
+            const at = beforeId ? layers.findIndex((l) => l.id === beforeId) : -1;
+            if (moved) layers.splice(at < 0 ? layers.length : at, 0, moved);
+          },
+          setLayoutProperty: () => undefined,
+        } as unknown as maplibregl.Map,
+      };
+    };
+    const liberty: StubLayer[] = [
+      { id: 'background', type: 'background' },
+      { id: 'landcover', type: 'fill' },
+      { id: 'road_primary', type: 'line' },
+      { id: 'building', type: 'fill' },
+      { id: 'building-3d', type: 'fill-extrusion' },
+      { id: 'place_label', type: 'symbol' },
+    ];
+
+    // No site loaded: the imagery must go below Liberty's extruded buildings, not on top.
+    const bare = makeMap(liberty);
+    expect(getSatelliteBeforeLayerId(bare.map)).toBe('building-3d');
+    syncSatelliteMapLayer(bare.map, true, 'esri-world');
+    const order = bare.layers.map((l) => l.id);
+    expect(order.indexOf(SATELLITE_LAYER_ID)).toBeLessThan(order.indexOf('building-3d'));
+
+    // Site overlays drawn after the labels: the 3D basemap buildings still come first.
+    const withSite = makeMap([
+      ...liberty,
+      { id: 'gravitymap-layer-building-3d', type: 'fill-extrusion' },
+    ]);
+    syncSatelliteMapLayer(withSite.map, true, 'esri-world');
+    const siteOrder = withSite.layers.map((l) => l.id);
+    expect(siteOrder.indexOf(SATELLITE_LAYER_ID)).toBeLessThan(siteOrder.indexOf('building-3d'));
+
+    // An existing satellite layer above the 3D buildings is moved back below them.
+    const stale = makeMap([...liberty, { id: SATELLITE_LAYER_ID, type: 'raster' }]);
+    syncSatelliteMapLayer(stale.map, true, 'esri-world');
+    const staleOrder = stale.layers.map((l) => l.id);
+    expect(staleOrder.indexOf(SATELLITE_LAYER_ID)).toBeLessThan(staleOrder.indexOf('building-3d'));
+
+    // 2D basemap (no extrusions): the overlay order is unchanged (below the first overlay).
+    const positron = makeMap([
+      { id: 'background', type: 'background' },
+      { id: 'place_label', type: 'symbol' },
+      { id: 'gravitymap-layer-road-casing', type: 'line' },
+    ]);
+    expect(getSatelliteBeforeLayerId(positron.map)).toBe('gravitymap-layer-road-casing');
   });
 
   it('detects parcel regions for Amman (jordan-dls), Trier (rlp-alkis), Luxembourg City (lux-cadastre), and generic locations', () => {

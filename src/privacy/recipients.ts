@@ -85,7 +85,11 @@ export const RECIPIENTS: readonly Recipient[] = [
   {
     id: 'planetary',
     name: 'Microsoft Planetary Computer',
-    hosts: ['planetarycomputer.microsoft.com', 'ai4edataeuwest.blob.core.windows.net'],
+    hosts: [
+      'planetarycomputer.microsoft.com',
+      'ai4edataeuwest.blob.core.windows.net',
+      'landsateuwest.blob.core.windows.net',
+    ],
     policyUrl: 'https://privacy.microsoft.com/privacystatement',
     region: 'US',
     onOpen: false,

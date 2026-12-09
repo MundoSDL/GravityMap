@@ -29,6 +29,8 @@ import {
   landCoverVisible,
   ndviData,
   ndviVisible,
+  surfaceTempData,
+  surfaceTempVisible,
   facadeSunVisible,
   noiseMapData,
   noiseMapVisible,
@@ -504,6 +506,11 @@ export function MapView() {
         landCoverVisible.value ? landCoverData.value : null,
       );
       syncRasterOverlay(targetMap, 'ndvi', ndviVisible.value ? ndviData.value : null);
+      syncRasterOverlay(
+        targetMap,
+        'surface-temp',
+        surfaceTempVisible.value ? surfaceTempData.value : null,
+      );
       syncTerrainMapLayers(targetMap, {
         hillshadeVisible: hillshadeVisible.value,
         contoursVisible: contoursVisible.value,
@@ -1115,10 +1122,15 @@ export function MapView() {
       });
     });
 
-    // Satellite layers (v0.13.0): image layers, read in the data worker when their row is on.
+    // Satellite layers (v0.13.0, v0.15.0): image layers, read in the data worker when their row is on.
     const disposeRasterLayersEffect = effect(() => {
       syncRasterOverlay(map, 'land-cover', landCoverVisible.value ? landCoverData.value : null);
       syncRasterOverlay(map, 'ndvi', ndviVisible.value ? ndviData.value : null);
+      syncRasterOverlay(
+        map,
+        'surface-temp',
+        surfaceTempVisible.value ? surfaceTempData.value : null,
+      );
       enforceGravityMapLayerOrder(map);
     });
 

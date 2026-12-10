@@ -85,6 +85,12 @@ Checked 2026-12-09 with `node scripts/check-overture-attributes.mjs --lat <lat> 
 - Roof colours therefore come from imagery. The tiles are Esri World Imagery, `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}` (the satellite layer's own source, already in the CSP and the privacy policy). Checked from the build environment on 2026-12-09: `200 OK`, `image/jpeg`, 256 px, and a cross-origin `fetch()` from a page and from a Web Worker works, so no proxy is needed. Zoom 18 is about 0.5 m per pixel at Amman's latitude.
 - Licence: see the Esri row in `docs/LICENSES.md`. Roof colours tint the buildings on screen and in screenshots of the 3D view; the 3D model exports (OBJ, GLB, 3DM, SKP, STL) do not carry them.
 
+### 2.2e Weather for thermal comfort (v0.23.0)
+Checked 2026-12-10 from the build environment for Amman (31.95, 35.93) and Trier (49.75, 6.64).
+- **Open-Meteo Archive API**, the host already used for the wind rose: `GET https://archive-api.open-meteo.com/v1/archive?latitude=…&longitude=…&start_date=2025-01-01&end_date=2025-12-31&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation,cloud_cover&wind_speed_unit=ms&timezone=auto`. `200 OK` with `Access-Control-Allow-Origin: *`; about 430 kB of JSON for a year. `timezone=auto` returns local clock times for the place's own time zone, so nothing is hard-coded per city. Radiation values are means of the hour before the time stamp; GravityMap averages the stamps either side of a clock hour. Cached in IndexedDB under `gravitymap:climate-v1:` for a year.
+- The same request works anywhere ERA5 covers, which is the whole Earth; GravityMap takes the last full calendar year.
+- **UTCI** is computed in the browser from the published polynomial (no service). See `docs/LICENSES.md`.
+
 ### 2.3 AWS Terrain Tiles (Terrarium)
 - **Important Caveat:** S3 bucket `elevation-tiles-prod` only returns `Access-Control-Allow-Origin: *` on `GET` requests (`Access-Control-Allow-Methods: GET`), not `HEAD` requests. Both MapLibre `raster-dem` and worker `fetch()` use `GET`, so browser CORS works out of the box.
 - Exposed metadata header `x-amz-meta-x-imagery-sources` reports the underlying DEM source per tile (e.g., `eudem/eudem_dem_5deg_n45e005.tif` for Trier).

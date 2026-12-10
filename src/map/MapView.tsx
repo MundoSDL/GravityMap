@@ -36,6 +36,8 @@ import {
   ndviVisible,
   surfaceTempData,
   surfaceTempVisible,
+  thermalComfortData,
+  thermalComfortVisible,
   facadeSunVisible,
   noiseMapData,
   noiseMapVisible,
@@ -351,6 +353,7 @@ function overlayLayerOptions() {
     facadeSun: facadeSunVisible.value ? facadeSunData.value : null,
     skyView: skyViewMapVisible.value ? skyViewMapData.value : null,
     noise: noiseMapVisible.value ? noiseMapData.value : null,
+    thermalComfort: thermalComfortVisible.value ? (thermalComfortData.value?.cells ?? null) : null,
     wind: windMapOverlayVisible.value ? windPetalData.value : null,
   };
 }

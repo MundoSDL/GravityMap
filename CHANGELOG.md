@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.23.0 — Thermal comfort: how the open ground feels, hot day or cold
+
+(v0.20.0 to v0.22.0 are placed 3D models, demolishing or replacing a building, and the Fabricate tab.)
+
+- **A new analysis tool, Thermal comfort,** and a **Thermal comfort** row in the layer list. It shows how comfortable the open ground of the site is for a person standing outside, as the **UTCI** (Universal Thermal Climate Index, Bröde et al. 2012): the temperature the weather feels like once sun, shade, wind and humidity are counted. The map is coloured by the ten official stress classes, from blue (cold stress) through pale green (no thermal stress, 9 to 26 °C) to deep red (extreme heat stress).
+- **It works for any place on Earth.** The weather is looked up from the site's own location (Open-Meteo, ERA5, the last full year, no key) and nothing is written per city. The tool picks the day itself:
+  - **Hot day:** in the place's hottest month, a recorded day hotter than 9 in 10 days of that month, shown at its warmest hour.
+  - **Cold day:** the same for the coldest month, shown at midday.
+  - **Typical day:** the middle value of each hour of a month you choose.
+  - You can change the clock hour. Amman and Trier were the places it was built and checked for: in Amman a hot August afternoon reads about 45 °C in the sun and 38 °C in shade, in Trier about 38 °C and 32 °C.
+- **What differs from cell to cell:** shade from the loaded buildings at the sun's real position for that date and hour, how much sky is visible, the ground (paving, grass, water, tree cover from the base map), and calmer wind in enclosed streets. The sun's heat on a standing person is worked out as a simplified radiation balance (short-wave from sun, sky and reflections; long-wave from sky, ground and walls).
+- **The panel** gives the day used and its weather, the mean and range of UTCI, the share of open ground in the sun, how much cooler (or warmer) the sun makes it than shade, the share of ground in each stress class, a bar chart of the mean UTCI hour by hour through the day, and a design note ("shade is worth about 6 °C here: put trees or canopies where people sit", or "the sun is worth 7 °C: put seating where it reaches").
+- **The layer is in exports:** with the layer on, the 2D exports carry it (SVG, DXF layer `THERMAL_COMFORT`, PDF) like the noise and sky view layers.
+- **Limits, said plainly:** flat ground; walls are not traced one by one; trees count only where the base map marks forest or woods (single street trees are not in the data); wind in the street is a rule of thumb from sky view, not a wind simulation; the ground does not remember earlier heat. Use it to compare places and designs on the site, not as a measurement.
+- The UTCI polynomial has 210 terms, taken from the open pythermalcomfort package (MIT) and checked against it to 1e-11; twelve reference values are in the tests. Credited in `docs/LICENSES.md`. New cache `gravitymap:climate-v1:` (the weather, kept a year or until Clear my data) is on the "What we store" page; no new host is contacted. English, German and Arabic.
+
 ## v0.22.0 — Fabricate: laser-cut model sheets
 
 (v0.19.0 to v0.21.0 are the roof colours, placed 3D models and building edits releases.)

@@ -112,4 +112,11 @@ export const STORAGE_ITEMS: readonly StorageItem[] = [
     prefix: true,
     retention: { kind: 'cache', refreshDays: 365 },
   },
+  {
+    id: 'climate',
+    kind: 'indexedDB',
+    key: 'gravitymap:climate-v1:',
+    prefix: true,
+    retention: { kind: 'cache', refreshDays: 365 },
+  },
 ];

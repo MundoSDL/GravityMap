@@ -30,6 +30,7 @@ export type OverlayLayerId =
   | 'walkshed'
   | 'noise'
   | 'sky-view'
+  | 'thermal-comfort'
   | 'facade-sun'
   | 'shadow-compare'
   | 'shadow'
@@ -68,6 +69,7 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
   'wind',
   'walkshed',
   'noise',
+  'thermal-comfort',
   'sky-view',
   'facade-sun',
   'building-height',
@@ -136,6 +138,7 @@ export const LAYER_SECTION: Record<ListLayerId, LayerSectionId> = {
   walkshed: 'other',
   noise: 'other',
   'sky-view': 'other',
+  'thermal-comfort': 'other',
   contours: 'other',
   slope: 'other',
   relief: 'other',
@@ -328,6 +331,7 @@ const MAP_LAYERS: Record<ListLayerId, readonly string[]> = {
   'building-age': buildingDiagramLayerIds('age'),
   'facade-sun': ['gravitymap-layer-facade-sun'],
   'sky-view': ['gravitymap-layer-sky-view'],
+  'thermal-comfort': ['gravitymap-layer-thermal-comfort'],
   noise: ['gravitymap-layer-noise'],
   walkshed: ['gravitymap-layer-walkshed'],
   wind: ['gravitymap-layer-wind-fill', 'gravitymap-layer-wind-line', 'gravitymap-layer-wind-label'],

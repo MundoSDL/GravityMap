@@ -42,7 +42,7 @@ All libraries and datasets used in GravityMap comply with Rule 2 (Zero Running C
 
 | Font | License | Role |
 |---|---|---|
-| Montserrat 400 and 500, Latin subset (`public/fonts/`, from the GravityMap UI design system) | SIL Open Font License 1.1 | Welcome screen typeface, self-hosted (no font CDN) |
+| Montserrat 400 and 500, Latin subset (`public/fonts/`, from the GravityMap UI design system) | SIL Open Font License 1.1 | Welcome screen typeface, self-hosted (no font CDN); also embedded (static 400 and 500 instances as base64 TTF, `src/report/fonts-data.ts`) in the site report PDF, which the OFL allows |
 
 ## 2. Datasets & Public APIs
 

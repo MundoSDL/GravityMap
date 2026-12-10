@@ -18,7 +18,8 @@ import { tileNameKey } from '../LayerList';
 import { loadStreetsAround, siteModel } from '../../data/site-loader';
 import { localMetersToWgs84 } from '../../geo/projection';
 import { WALKSHED_COLORS } from '../../map/analysis-layers';
-import { currentLocale, t } from '../../i18n/index';
+import { currentLocale, t, translateIn } from '../../i18n/index';
+import { publishReportResult, WALK_RESULT, type WalkPlaceRow } from '../../report/results';
 import { DesignNote } from '../DesignNote';
 import { siteLocal } from './site-local';
 import { toolsWorker } from './tools-worker';
@@ -35,6 +36,28 @@ const placeCountState = signal<'idle' | 'counting' | 'done' | 'failed'>('idle');
 
 /** Categories that are counted along the walk: facilities, then businesses. */
 const COUNTED: readonly TileLayerId[] = [...tileLayersOf('facilities'), ...tileLayersOf('businesses')];
+
+/** Hands the walkshed and its places to the site report (it reads them when it is made). */
+function publishWalk(siteId: string): void {
+  const r = result.value;
+  if (!r || resultFor.value !== siteId) {
+    publishReportResult(WALK_RESULT, siteId, null);
+    return;
+  }
+  const counts = placeCounts.value;
+  let places: WalkPlaceRow[] | null = null;
+  if (counts && placeCountState.value === 'done') {
+    places = [...tileOrder.value.facilities, ...tileOrder.value.businesses]
+      .filter((id) => (counts[id]?.at(-1) ?? 0) > 0)
+      .map((id) => ({
+        id,
+        name: tileNames.value[id] ?? translateIn('en', tileNameKey(id)),
+        color: tileColor(id),
+        counts: counts[id] ?? [],
+      }));
+  }
+  publishReportResult(WALK_RESULT, siteId, { walkshed: r, places, loadedOnly: loadedOnly.value });
+}
 
 async function countPlaces(r: WalkshedResult, model: NonNullable<typeof siteModel.value>) {
   placeCounts.value = null;
@@ -56,9 +79,11 @@ async function countPlaces(r: WalkshedResult, model: NonNullable<typeof siteMode
     if (siteModel.value?.id !== model.id || result.value !== r) return;
     placeCounts.value = counts;
     placeCountState.value = 'done';
+    publishWalk(model.id);
   } catch (err) {
     console.error('Counting places along the walk failed', err);
     placeCountState.value = 'failed';
+    publishWalk(model.id);
   }
 }
 
@@ -87,6 +112,8 @@ async function run(): Promise<void> {
     if (siteModel.value?.id !== model.id) return;
     result.value = r;
     resultFor.value = model.id;
+    placeCounts.value = null;
+    publishWalk(model.id);
     if (r) void countPlaces(r, model);
     else placeCountState.value = 'idle';
     walkshedLines.value = r

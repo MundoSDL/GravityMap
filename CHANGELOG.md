@@ -1,8 +1,20 @@
 # Changelog
 
+## v0.25.0 — A 12-page site report in the look of the app
+
+(v0.24.0 is the traffic volume and zoning release.)
+
+- **The site report grows from 7 to 12 A4 landscape pages** and is drawn in the app's own style: Montserrat, the grey Gamut panels, the clay and apricot marks, and the same map and analysis colours as on screen. Pages: cover and contents, key figures and findings, figure-ground and land use, walkshed and places, terrain, sun path and shadows, sun hours and facade rose, sky view and shade, wind, street noise, sections, sources.
+- **New pages:** walkshed with the places counted along the walk, facade rose, sky view and shade by hour, street noise (a quick estimate) and the sections you drew. Sun hours, shade and the facade rose use the date chosen in the Analysis tab.
+- **A study you did not run still gets its sheet**, marked "Not run" with a hint on how to run it, so the report always has the same 12 sheets. The code also supports leaving such pages out.
+- **"Findings at a glance" is neutral:** numbers only, no advice. The detail pages keep short design notes.
+- **Wind is still one year** (2025) of ERA5 hourly data, said on the page. The report is in English; it uses Montserrat's Latin glyphs, so Arabic text would need another font.
+- **Pluggable pages.** Each page is a small module registered with `registerReportPage`, with its own order, sources and "not run" check; studies hand their results to the report with `publishReportResult`. Sheet codes, the page total, the contents and the sources page follow from the list. Future studies add a page with one file. See `docs/ARCHITECTURE.md`.
+- The Walkshed panel now keeps its result for the report. Montserrat (OFL) is embedded in the PDF, about 75 KB, loaded only when a report is made.
+
 ## v0.24.0 — Traffic volume and zoning layers, for any city
 
-(v0.20.0 to v0.23.0 are in other pull requests, so this takes the next free number.)
+(v0.23.0 is the thermal comfort release.)
 
 - **Traffic volume** (new layer, off by default): every driveable road in and around the site coloured and sized by how many vehicles use it a day: 30,000 or more, 10,000 to 30,000, 3,000 to 10,000, 1,000 to 3,000, under 1,000. Footways, cycleways, paths, rail and tram are left out.
 - **Zoning** (new layer, off by default): the site's surroundings sorted into nine zones (residential, mixed use, commercial, industrial, civic / education / health, green and open space, agricultural, transport, other).

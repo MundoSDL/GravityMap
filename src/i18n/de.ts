@@ -310,7 +310,7 @@ export const DE: TranslationDict = {
   exFooterScale: 'Maßstab:',
   exFooterClip: 'Bereich:',
   exCancel: 'Abbrechen',
-  exReportTitle: '7-seitigen A4-Standortbericht erstellen (PDF)',
+  exReportTitle: 'A4-Standortbericht erstellen (PDF)',
   exReportBusy: 'Bericht wird erstellt…',
   exReportBtn: 'Standortbericht (PDF)',
   exGenerating: '{f} wird erstellt…',
@@ -953,7 +953,7 @@ export const DE: TranslationDict = {
     'Das Gelände bräuchte mehr als {max} Platten, daher steht jede Platte für {step} m Höhe.',
   plannedNote: 'Kommt in einer späteren Version.',
   reportTabBody:
-    'Der Standortbericht ist ein PDF mit Lageplan, Kennzahlen, Gelände-, Sonnen- und Windstudien.',
+    'Der Standortbericht ist ein A4-PDF mit Lageplan, Kennzahlen, Gelände-, Sonnen-, Wind-, Himmelssicht-, Lärm- und Schnittstudien und den Quellen. Eine Seite für eine nicht ausgeführte Studie sagt das.',
   reportOpenBtn: 'Bericht erstellen…',
   statusCounts: '{buildings} Gebäude · {roads} Straßen',
   aboutFreeOpenSource: 'GravityMap ist kostenlos und Open Source unter der MIT-Lizenz.',
@@ -994,7 +994,7 @@ export const DE: TranslationDict = {
     'Laden Sie Overture-Gebäude, Straßen, amtliche ALKIS/PCN-Flurstücke, Höhenlinien, Sonnenverlauf/Schattenwurf und ERA5-Windrosen.',
   step3Title: '3. Gestalten & Exportieren nach CAD, Rhino, SketchUp & PDF',
   step3Desc:
-    'Wählen Sie Architektur-Stile und exportieren Sie maßstabsgetreue SVG, PDF, DXF, Rhino 3DM, SketchUp SKP, STL, OBJ, GLB oder einen 7-seitigen Standortbericht.',
+    'Wählen Sie Architektur-Stile und exportieren Sie maßstabsgetreue SVG, PDF, DXF, Rhino 3DM, SketchUp SKP, STL, OBJ, GLB oder einen Standortbericht.',
   dataSourcesAndLicenses: 'Datenquellen & Offene Lizenzen',
   cacheAndDiagnostics: 'Lokaler Cache & Diagnose',
   clearCacheBtn: 'Kachel- & Klima-Cache leeren',

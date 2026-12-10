@@ -22,7 +22,6 @@ import { countMappedBuildings } from '../model/placed-model';
 import { t, type TranslationKey } from '../i18n/index';
 import { satelliteProvider, satelliteVisible } from '../map/satellite-layers';
 import { terrainResult } from '../data/terrain-loader';
-import { loadWindRoseForLocation } from '../analysis/wind';
 import { exportSiteToDxfBlob } from '../export/dxf';
 import {
   DEFAULT_EXPORT_3D_OPTIONS,
@@ -503,26 +502,7 @@ export function ExportDialog() {
     try {
       const { exportSiteReportPdfBlob } = await import('../export/report-pdf');
 
-      const seasonalWindRoses: Partial<
-        Record<'DJF' | 'MAM' | 'JJA' | 'SON', NonNullable<typeof windRoseResult.value>>
-      > = {};
-      try {
-        const seasons = ['DJF', 'MAM', 'JJA', 'SON'] as const;
-        const results = await Promise.all(
-          seasons.map((s) =>
-            loadWindRoseForLocation(model.origin.lat, model.origin.lon, s),
-          ),
-        );
-        for (let i = 0; i < seasons.length; i += 1) {
-          const sKey = seasons[i]!;
-          const r = results[i];
-          if (r?.windRose) {
-            seasonalWindRoses[sKey] = r.windRose;
-          }
-        }
-      } catch {
-        // Optional fallback if offline and not cached
-      }
+      const { collectReportResults } = await import('./report-input');
 
       const blob = await exportSiteReportPdfBlob({
         model,
@@ -531,8 +511,8 @@ export function ExportDialog() {
         sunAnalysis: sunAnalysisResult.value,
         sunHoursGrid: sunHoursResult.value,
         windRose: windRoseResult.value,
-        seasonalWindRoses,
         analysisDateISO: sunDateIso.value,
+        results: collectReportResults(model.id),
       });
       const sanitized =
         currentProjectName

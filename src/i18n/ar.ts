@@ -306,7 +306,7 @@ export const AR: TranslationDict = {
   exFooterScale: 'المقياس:',
   exFooterClip: 'النطاق:',
   exCancel: 'إلغاء',
-  exReportTitle: 'إنشاء تقرير تحليل موقع من 7 صفحات A4 (PDF)',
+  exReportTitle: 'إنشاء تقرير تحليل موقع بصيغة A4 (PDF)',
   exReportBusy: 'جارٍ إنشاء التقرير…',
   exReportBtn: 'تقرير الموقع (PDF)',
   exGenerating: 'جارٍ إنشاء {f}…',
@@ -945,7 +945,7 @@ export const AR: TranslationDict = {
   fabWarnGroundStep: 'تحتاج الأرض إلى أكثر من {max} لوحًا، لذا يمثّل كل لوح {step} م من الارتفاع.',
   plannedNote: 'قادم في إصدار لاحق.',
   reportTabBody:
-    'تقرير الموقع ملف PDF يضم مخطط الموقع والمؤشرات الرئيسية ودراسات التضاريس والشمس والرياح.',
+    'تقرير الموقع ملف PDF بحجم A4 يضم مخطط الموقع والمؤشرات الرئيسية ودراسات التضاريس والشمس والرياح ومجال الرؤية للسماء والضوضاء والمقاطع والمصادر. تذكر الصفحة الخاصة بدراسة لم تُجرَ ذلك.',
   reportOpenBtn: 'إنشاء التقرير…',
   statusCounts: '{buildings} مبنى · {roads} طريق',
   aboutFreeOpenSource: 'GravityMap مجاني ومفتوح المصدر بموجب رخصة MIT.',
@@ -985,7 +985,7 @@ export const AR: TranslationDict = {
   step2Desc: 'استخرج المباني والطرق وقطع الأراضي وخطوط الكنتور وحركة الشمس والظلال ووردة الرياح.',
   step3Title: '3. نسّق المخطط وصدّره إلى AutoCAD و Rhino و SketchUp و PDF',
   step3Desc:
-    'طبّق أنماط الإظهار المعماري وصدّر ملفات SVG و PDF و DXF و Rhino 3DM و SketchUp SKP و STL أو تقرير موقع من 7 صفحات.',
+    'طبّق أنماط الإظهار المعماري وصدّر ملفات SVG و PDF و DXF و Rhino 3DM و SketchUp SKP و STL أو تقرير موقع.',
   dataSourcesAndLicenses: 'مصادر البيانات والتراخيص المفتوحة',
   cacheAndDiagnostics: 'التخزين المؤقت والتشخيص',
   clearCacheBtn: 'مسح ذاكرة التخزين المؤقت',

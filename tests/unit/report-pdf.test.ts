@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TerrainAnalysisResult } from '../../src/analysis/terrain';
 import { COMPASS_16_LABELS } from '../../src/analysis/wind';
+import { buildReport } from '../../src/report/build';
 import {
   exportSiteReportPdfBlob,
   exportSiteReportPdfBytes,
@@ -216,7 +217,7 @@ function buildSyntheticSiteModel(centerLon = 6.6414, centerLat = 49.7567): SiteM
   };
 }
 
-describe('Phase 7 — 7-Page Architectural Site Report PDF (src/export/report-pdf.ts)', () => {
+describe('Site report PDF (src/export/report-pdf.ts)', () => {
   it('generateSiteReportMetrics accurately computes area, coverage %, GFA, FAR, height mix, and solstice/equinox solar angles', () => {
     const model = buildSyntheticSiteModel(6.6414, 49.7567);
     const metrics = generateSiteReportMetrics({
@@ -285,19 +286,12 @@ describe('Phase 7 — 7-Page Architectural Site Report PDF (src/export/report-pd
     expect(summer.h15.az).toBeGreaterThan(180);
   });
 
-  it('exportSiteReportPdfBytes generates a valid 7-page A4 Landscape PDF with mandatory disclaimer and attributions', async () => {
-    const model = buildSyntheticSiteModel(6.6414, 49.7567);
-
+  function trierInput(model = buildSyntheticSiteModel(6.6414, 49.7567)): SiteReportInput {
     const mockTerrain: TerrainAnalysisResult = {
       terrainGrid: model.terrain!,
       localBounds: { minX: -150, minY: -150, maxX: 150, maxY: 150 },
       slopeValues_deg: new Float32Array(16).fill(4.5),
-      slopeClassDistribution: {
-        flatPct: 68.5,
-        gentlePct: 24.0,
-        moderatePct: 6.5,
-        steepPct: 1.0,
-      },
+      slopeClassDistribution: { flatPct: 68.5, gentlePct: 24.0, moderatePct: 6.5, steepPct: 1.0 },
       contours: [
         {
           type: 'Feature',
@@ -321,7 +315,6 @@ describe('Phase 7 — 7-Page Architectural Site Report PDF (src/export/report-pd
       ],
       slopePolygons: [],
     };
-
     const mockWindRose: WindRoseData = {
       year: 2025,
       season: 'annual',
@@ -334,8 +327,7 @@ describe('Phase 7 — 7-Page Architectural Site Report PDF (src/export/report-pd
         bins: label === 'WSW' ? [4.0, 5.5, 3.2, 1.4, 0.5, 0.1] : [1.2, 1.8, 0.9, 0.3, 0.0, 0.0],
       })),
     };
-
-    const reportInput: SiteReportInput = {
+    return {
       model,
       projectTitle: 'Trier Hauptmarkt Architectural Site Report',
       terrain: mockTerrain,
@@ -347,53 +339,78 @@ describe('Phase 7 — 7-Page Architectural Site Report PDF (src/export/report-pd
         SON: { ...mockWindRose, season: 'SON', prevailingDirection: 'SSW' },
       },
       analysisDateISO: '2026-06-21',
+      offline: true,
     };
+  }
 
+  it('exportSiteReportPdfBytes makes a valid A4 landscape PDF with a sheet for every report page', async () => {
+    const reportInput = trierInput();
     const pdfBytes = await exportSiteReportPdfBytes(reportInput);
     expect(pdfBytes).toBeInstanceOf(Uint8Array);
     expect(pdfBytes.byteLength).toBeGreaterThan(15_000);
 
     const ascii = new TextDecoder('latin1').decode(pdfBytes);
+    expect(ascii.slice(0, 5)).toBe('%PDF-');
 
-    // 1. Starts with %PDF- header
-    expect(ascii.startsWith('%PDF-')).toBe(true);
-
-    // 2. Contains exactly 7 pages (/Count 7 and 7 /Type /Page objects)
-    expect(ascii).toContain('/Count 7');
+    // Twelve sheets; the studies that were not run (walkshed, sections) still have their sheet.
+    expect(ascii.includes('/Count 12')).toBe(true);
     const pageObjectMatches = ascii.match(/\/Type\s*\/Page\b/g) ?? [];
-    expect(pageObjectMatches.length).toBe(7);
+    expect(pageObjectMatches.length).toBe(12);
+    // A4 landscape in points.
+    const box = /\/MediaBox\s*\[([^\]]*)\]/.exec(ascii)?.[1] ?? '';
+    const [, , w, h] = box.trim().split(/\s+/).map(Number);
+    expect(w).toBeCloseTo(841.89, 1);
+    expect(h).toBeCloseTo(595.28, 1);
+    // Montserrat is embedded (the app's font), not a built-in one.
+    expect(ascii.includes('Montserrat')).toBe(true);
 
-    // 3. Embeds mandatory §6.12 disclaimer on every page
-    expect(ascii).toContain('Generated with OpenSite');
-    expect(ascii).toContain(REPORT_DISCLAIMER_TEXT);
-    expect(ascii).toContain('Page 1 of 7');
-    expect(ascii).toContain('Page 7 of 7');
-
-    // 4. Embeds key section headers & dataset attributions
-    expect(ascii).toContain('Trier Hauptmarkt Architectural Site Report');
-    expect(ascii).toContain('OpenFreeMap');
-    expect(ascii).toContain('Overture Maps Foundation');
-    expect(ascii).toContain('AWS Open Data');
-    expect(ascii).toContain('Open-Meteo.com');
-    expect(ascii).toContain('LVermGeoRP');
-
-    // 5. Blob wrapper returns valid application/pdf Blob
     const blob = await exportSiteReportPdfBlob(reportInput);
     expect(blob.type).toBe('application/pdf');
     expect(blob.size).toBe(pdfBytes.byteLength);
   });
 
-  it('includes Jordan Transverse Mercator (EPSG:28193 / JTM) coordinates on Cover and Figures pages for Amman sites', async () => {
-    // Amman Citadel coordinates (31.9539° N, 35.9349° E)
-    const ammanModel = buildSyntheticSiteModel(35.9349, 31.9539);
-    const pdfBytes = await exportSiteReportPdfBytes({
-      model: ammanModel,
-      projectTitle: 'Amman Jabal Al-Qalaa Site Study',
-      analysisDateISO: '2026-06-21',
+  it('puts the disclaimer, the page numbers and the credits on the sheets', async () => {
+    const built = await buildReport(trierInput());
+    expect(built.errors).toEqual([]);
+    expect(built.text).toHaveLength(12);
+    built.text.forEach((lines, i) => {
+      expect(lines).toContain(REPORT_DISCLAIMER_TEXT);
+      expect(lines.some((l) => l.includes(`Page ${i + 1} of 12`))).toBe(true);
+      expect(lines).toContain('Trier Hauptmarkt Architectural Site Report');
     });
+    const all = built.text.flat().join(' | ');
+    expect(all).toContain('OpenFreeMap');
+    expect(all).toContain('Overture Maps Foundation');
+    expect(all).toContain('AWS Open Data');
+    expect(all).toContain('Open-Meteo.com');
+    expect(all).toContain('LVermGeoRP');
+  });
 
-    const ascii = new TextDecoder('latin1').decode(pdfBytes);
-    expect(ascii).toContain('EPSG:28193');
-    expect(ascii).toContain('JTM ');
+  it('draws a "Not run" sheet for a study that has not been run, and can leave it out', async () => {
+    const built = await buildReport(trierInput());
+    const notRun = built.plan.filter((p) => !p.ready).map((p) => p.id);
+    expect(notRun).toEqual(['walkshed', 'sections']);
+    const walkSheet = built.text[built.plan.findIndex((p) => p.id === 'walkshed')]!;
+    expect(walkSheet).toContain('NOT RUN');
+    expect(walkSheet).toContain('The walkshed has not been run.');
+
+    const omitted = await buildReport({ ...trierInput(), missingPages: 'omit' });
+    expect(omitted.plan.map((p) => p.id)).not.toContain('walkshed');
+    expect(omitted.plan).toHaveLength(10);
+    expect(omitted.plan.map((p) => p.sheet)).toEqual(
+      Array.from({ length: 10 }, (_, i) => `A-${String(i + 1).padStart(2, '0')}`),
+    );
+    expect(omitted.text.at(-1)!.some((l) => l.includes('Page 10 of 10'))).toBe(true);
+  });
+
+  it('includes Jordan Transverse Mercator (EPSG:28193 / JTM) coordinates on the sheets for Amman sites', async () => {
+    // Amman Citadel coordinates (31.9539° N, 35.9349° E)
+    const built = await buildReport({
+      ...trierInput(buildSyntheticSiteModel(35.9349, 31.9539)),
+      projectTitle: 'Amman Jabal Al-Qalaa Site Study',
+    });
+    const cover = built.text[0]!.join(' | ');
+    expect(cover).toContain('EPSG:28193');
+    expect(cover).toContain('JTM');
   });
 });

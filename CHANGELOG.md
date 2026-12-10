@@ -9,7 +9,7 @@
   - **Hot day:** in the place's hottest month, a recorded day hotter than 9 in 10 days of that month, shown at its warmest hour.
   - **Cold day:** the same for the coldest month, shown at midday.
   - **Typical day:** the middle value of each hour of a month you choose.
-  - You can change the clock hour. Amman and Trier were the places it was built and checked for: in Amman a hot August afternoon reads about 44 °C in the sun and 39 °C in shade, in Trier about 38 °C and 33 °C.
+  - You can change the clock hour. Amman and Trier were the places it was built and checked for: in Amman a hot August afternoon reads about 45 °C in the sun and 38 °C in shade, in Trier about 38 °C and 32 °C.
 - **What differs from cell to cell:** shade from the loaded buildings at the sun's real position for that date and hour, how much sky is visible, the ground (paving, grass, water, tree cover from the base map), and calmer wind in enclosed streets. The sun's heat on a standing person is worked out as a simplified radiation balance (short-wave from sun, sky and reflections; long-wave from sky, ground and walls).
 - **The panel** gives the day used and its weather, the mean and range of UTCI, the share of open ground in the sun, how much cooler (or warmer) the sun makes it than shade, the share of ground in each stress class, a bar chart of the mean UTCI hour by hour through the day, and a design note ("shade is worth about 6 °C here: put trees or canopies where people sit", or "the sun is worth 7 °C: put seating where it reaches").
 - **The layer is in exports:** with the layer on, the 2D exports carry it (SVG, DXF layer `THERMAL_COMFORT`, PDF) like the noise and sky view layers.

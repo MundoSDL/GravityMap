@@ -5,6 +5,7 @@ import {
   type SunHoursBandProps,
   type SunPathDiagramData,
 } from '../analysis/sun';
+import { UTCI_STOPS } from '../analysis/utci';
 import { solarPosition } from '../data/analysis-loader';
 import type { SiteModel, SunAnalysis } from '../model/types';
 import { basemapStyle } from '../state/project';
@@ -43,6 +44,8 @@ export const SKY_VIEW_SOURCE_ID = 'gravitymap-source-sky-view';
 export const SKY_VIEW_LAYER_ID = 'gravitymap-layer-sky-view';
 export const NOISE_SOURCE_ID = 'gravitymap-source-noise';
 export const NOISE_LAYER_ID = 'gravitymap-layer-noise';
+export const THERMAL_SOURCE_ID = 'gravitymap-source-thermal-comfort';
+export const THERMAL_LAYER_ID = 'gravitymap-layer-thermal-comfort';
 export const WIND_SOURCE_ID = 'gravitymap-source-wind';
 export const WIND_FILL_LAYER_ID = 'gravitymap-layer-wind-fill';
 export const WIND_LINE_LAYER_ID = 'gravitymap-layer-wind-line';
@@ -70,6 +73,8 @@ export const NOISE_STOPS: ReadonlyArray<[number, string]> = [
   [65, '#c9572e'],
   [75, '#7a2e17'],
 ];
+/** Outdoor thermal comfort: UTCI in °C, cold blue through pale green (no stress) to deep red. */
+export const THERMAL_STOPS = UTCI_STOPS;
 const WIND_COLOR = '#7a8fa6';
 
 function ramp(prop: string, stops: ReadonlyArray<[number, string]>): unknown[] {
@@ -103,6 +108,7 @@ export interface SyncAnalysisLayersOptions {
   facadeSun?: GeoJSON.FeatureCollection | null;
   skyView?: GeoJSON.FeatureCollection | null;
   noise?: GeoJSON.FeatureCollection | null;
+  thermalComfort?: GeoJSON.FeatureCollection | null;
   wind?: GeoJSON.FeatureCollection | null;
 }
 
@@ -438,6 +444,7 @@ export function syncAnalysisMapLayers(
     };
     cells(SKY_VIEW_SOURCE_ID, SKY_VIEW_LAYER_ID, options.skyView, SKY_VIEW_STOPS);
     cells(NOISE_SOURCE_ID, NOISE_LAYER_ID, options.noise, NOISE_STOPS);
+    cells(THERMAL_SOURCE_ID, THERMAL_LAYER_ID, options.thermalComfort, THERMAL_STOPS);
 
     upsertGeoJSONSource(map, FACADE_SUN_SOURCE_ID, options.facadeSun?.features ?? []);
     ensureLayer(map, {

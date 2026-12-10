@@ -16,6 +16,14 @@ import {
   skyViewGrid,
   type ValueGrid,
 } from '../analysis/map-overlays';
+import {
+  computeThermalComfort,
+  groundAreasFrom,
+  sunForDate,
+  type ThermalProfilePoint,
+  type ThermalStats,
+} from '../analysis/thermal-comfort';
+import type { HourConditions } from '../analysis/climate';
 import { localMetersToWgs84, wgs84ToLocalMeters } from '../geo/projection';
 import type { RoadProps, SiteModel } from '../model/types';
 
@@ -136,7 +144,62 @@ function countWalkPlaces(
   );
 }
 
+/** What the thermal comfort map needs from a loaded site. */
+export type ThermalSiteInput = Pick<SiteModel, 'boundary' | 'origin'> & {
+  layers: Pick<SiteModel['layers'], 'building' | 'water' | 'green'>;
+};
+
+/** The weather of the scenario day and the hour to map. */
+export interface ThermalRun {
+  dateIso: string;
+  hours: Array<HourConditions | null>;
+  meanTaC: number;
+  hour: number;
+}
+
+export interface ThermalMapResult {
+  cells: GeoJSON.FeatureCollection<GeoJSON.Polygon, { value: number; tmrt: number }>;
+  hour: number;
+  stats: ThermalStats;
+  profile: ThermalProfilePoint[];
+  /** Open ground cells the numbers are drawn from. */
+  count: number;
+}
+
+/** UTCI over the site's open ground for one hour, with the day's profile (v0.23.0). */
+function thermalComfortMap(input: ThermalSiteInput, run: ThermalRun): ThermalMapResult | null {
+  const s = local({ ...input, layers: { ...input.layers, road: [] } });
+  const result = computeThermalComfort(
+    {
+      site: s.site,
+      buildings: s.buildings,
+      areas: groundAreasFrom(input.layers.water, input.layers.green, input.origin),
+    },
+    run.hours,
+    run.meanTaC,
+    sunForDate(run.dateIso, input.origin.lat, input.origin.lon),
+    run.hour,
+  );
+  if (!result) return null;
+  const grid = {
+    step: result.step,
+    cells: result.cells.map((c) => ({ x: c.x, y: c.y, value: c.value })),
+  };
+  const cells = gridToCells(grid, input.origin);
+  cells.features.forEach((f, i) => {
+    (f.properties as unknown as { tmrt: number }).tmrt = Math.round((result.cells[i]?.tmrt ?? 0) * 10) / 10;
+  });
+  return {
+    cells: cells as ThermalMapResult['cells'],
+    hour: result.hour,
+    stats: result.stats,
+    profile: result.profile,
+    count: result.cells.length,
+  };
+}
+
 const api = {
+  thermalComfortMap,
   countWalkPlaces,
   computeSiteSkyView,
   computeShadeProfile,

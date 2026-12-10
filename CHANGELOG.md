@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.24.0 — Traffic volume and zoning layers, for any city
+
+(v0.20.0 to v0.23.0 are in other pull requests, so this takes the next free number.)
+
+- **Traffic volume** (new layer, off by default): every driveable road in and around the site coloured and sized by how many vehicles use it a day: 30,000 or more, 10,000 to 30,000, 3,000 to 10,000, 1,000 to 3,000, under 1,000. Footways, cycleways, paths, rail and tram are left out.
+- **Zoning** (new layer, off by default): the site's surroundings sorted into nine zones (residential, mixed use, commercial, industrial, civic / education / health, green and open space, agricultural, transport, other).
+- **Works in every city from the first day, and says what the data is.** Where nothing official is registered, traffic is a *typical volume for the road class* (not a count) and zoning is the *land use mapped in OpenStreetMap and Overture* (how land is used, not what the law allows). The legend under each row says which one you are looking at. GravityMap never presents an estimate as a count or a mapped use as legal zoning.
+- **Amman and Trier** use these estimates today. Both cities' official sources were researched (details in `docs/ENDPOINTS.md` §2.2f): Trier's data is licensed dl-de/by-2.0 but its map services are not public OGC addresses; no Amman or Trier traffic-count service was found; the build environment could not reach the Amman municipality's host. No official feed is registered for either yet.
+- **One adapter per place, not per feature.** `src/data/regional/` holds a registry of official feeds, each with the box it covers. A feed is an ArcGIS REST layer or a WFS plus a function that maps its own codes to GravityMap's zones or its own counts to vehicles a day, so adding a city (in any country) is one registry entry plus a licence and CORS check; the layers, legend, exports and tests do not change. A site is served by every feed whose box it meets; a feed that fails is named in the legend and the layer falls back to the estimate. Official zoning replaces the mapped land use where it covers the site; an official count sets the band of the road it sits on (within 35 m) and is drawn as a ringed dot.
+- Both layers are rows in the layer list (drag, rename, show and hide), are included in the SVG and DXF exports (traffic by band colour, zoning by zone colour), and read English, German and Arabic. Nothing is downloaded when they are off, and no new outside service is contacted by this release.
+- 27 new unit tests cover the volume bands and their edges, snapping a count to a road, the zone sorting, the ArcGIS and WFS request URLs (including the WFS latitude-first box), mapping and rejecting feed answers, a failing feed, adding a made-up city as one registry entry, and the layers working from road classes and mapped land use around real Amman and Trier coordinates.
+
 ## v0.23.0 — Thermal comfort: how the open ground feels, hot day or cold
 
 (v0.20.0 to v0.22.0 are placed 3D models, demolishing or replacing a building, and the Fabricate tab.)

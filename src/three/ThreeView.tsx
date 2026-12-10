@@ -22,6 +22,9 @@ import {
   siteModel,
 } from '../data/site-loader';
 import { contourInterval, contoursVisible } from '../data/terrain-loader';
+import { RoofColorsToggle } from '../ui/RoofColorsToggle';
+import { mixHex, ROOF_TINT_WEIGHT } from '../analysis/roof-color';
+import { roofColors, roofColorsOn } from '../state/roof-colors';
 import { currentLocale, t, type TranslationKey } from '../i18n/index';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import { wgs84ToLocalMeters } from '../geo/projection';
@@ -849,6 +852,8 @@ export function ThreeView() {
       const vis = layerVisibility.value;
       const showContours = contoursVisible.value;
       const facadeMode = active3DFacadeMode.value;
+      const roofTintOn = roofColorsOn.value;
+      const roofColorById = roofColors.value;
       const preset = activeStylePreset.value;
       const worldGroup = worldGroupRef.current;
 
@@ -1057,8 +1062,15 @@ export function ThreeView() {
                   ? '#fbf7ee'
                   : '#e7e2d5';
 
+          // Roof colours (v0.19.0): the building takes part of the colour read from its roof.
+          const roofHex = roofTintOn ? roofColorById[bData.buildingId] : undefined;
+          const tintedColor =
+            roofHex && facadeMode !== 'wireframe'
+              ? mixHex(baseColor, roofHex, ROOF_TINT_WEIGHT)
+              : baseColor;
+
           const mat = new THREE.MeshStandardMaterial({
-            color: baseColor,
+            color: tintedColor,
             map: isSite ? siteWallMap : contextWallMap,
             roughness: facadeMode === 'textured-modern' ? 0.38 : 0.78,
             metalness: facadeMode === 'textured-modern' ? 0.22 : 0.04,
@@ -1530,6 +1542,9 @@ export function ThreeView() {
                 </button>
               );
             })}
+            <span style={{ padding: '0 8px', fontSize: '11px' }}>
+              <RoofColorsToggle compact />
+            </span>
           </div>
   
           {/* Jordan / JTM Regional Architectural Badge */}

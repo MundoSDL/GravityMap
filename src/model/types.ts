@@ -129,6 +129,23 @@ export interface WindRose {
   prevailingDirection: string;
 }
 
+/**
+ * A 3D model the user placed on the site (v0.20.0), in site-local metres (x east, y north) with
+ * z measured up from the ground under the model. The 2D map, shadows and analysis read the
+ * stepped footprints in `layers.building` (`source.sourceId === 'user-model'`); the 3D view and the
+ * 3D exports use this real mesh instead.
+ */
+export interface UserModelMesh {
+  id: string;
+  name: string;
+  /** x, y, z per vertex. */
+  positions: Float32Array;
+  /** Three vertex indices per triangle. */
+  indices: Uint32Array;
+  /** Points (x, y) under the model; the ground it stands on is the lowest of them. */
+  groundSamples: Array<[number, number]>;
+}
+
 export interface SiteModel {
   id: string;
   createdAt: string;
@@ -142,4 +159,6 @@ export interface SiteModel {
     wind?: WindRose;
   };
   sourcesUsed: string[]; // drives attribution
+  /** Models the user placed on the site (v0.20.0); their footprints are also in `layers.building`. */
+  userModels?: UserModelMesh[];
 }

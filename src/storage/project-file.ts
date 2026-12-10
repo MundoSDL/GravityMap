@@ -56,6 +56,12 @@ import {
   type BuildingEditsRecord,
 } from '../state/building-edits';
 import { applySectionLines, snapshotSectionLines, type SectionLine } from '../state/sections';
+import {
+  placedModels,
+  restoreModelsFromFile,
+  snapshotModelsForFile,
+  type StoredModelEntry,
+} from '../state/placed-models';
 import { clearTileCache } from './tile-cache';
 
 export type StylePresetId = BuiltInPresetId | string;
@@ -93,6 +99,8 @@ export interface OpenSiteProjectFileV1 {
   views?: SavedView[];
   /** Section lines (v0.14.0); optional in older files. */
   sections?: SectionLine[];
+  /** 3D models placed on the site, with their files (v0.20.0); optional in older files. */
+  models?: StoredModelEntry[];
   /** Demolished and drawn buildings (v0.21.0); optional in older files. */
   buildingEdits?: BuildingEditsRecord;
   licenseNote: string;
@@ -155,6 +163,7 @@ export function serializeCurrentProjectToOpenSiteJson(): OpenSiteProjectFileV1 {
     layerList: snapshotLayerList(true),
     views: snapshotSavedViews(),
     sections: snapshotSectionLines(),
+    ...(placedModels.peek().length > 0 ? { models: snapshotModelsForFile() } : {}),
     buildingEdits: snapshotBuildingEdits(),
     licenseNote: OPENSITE_LICENSE_NOTE,
   };
@@ -351,6 +360,8 @@ export function validateAndApplyOpenSiteProjectJson(
   applyLayerList(record.layerList);
   savedViews.value = normalizeSavedViews(record.views);
   applySectionLines(record.sections);
+  // The models and their files, read in the background; they show up as soon as they are read.
+  void restoreModelsFromFile(record.models);
   applyBuildingEditsRecord(record.buildingEdits);
   if (siteModel.value) reapplyBuildingEdits();
 

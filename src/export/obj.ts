@@ -126,11 +126,11 @@ export function generateObjAndMtlStrings(
 
   for (const bldg of geom.buildings) {
     if (bldg.layer === 'building_part') {
-      buildingPartTris.push(...bldg.triangles);
+      for (const tri of bldg.triangles) buildingPartTris.push(tri);
     } else if (bldg.isInSite) {
-      siteBuildingTris.push(...bldg.triangles);
+      for (const tri of bldg.triangles) siteBuildingTris.push(tri);
     } else {
-      contextBuildingTris.push(...bldg.triangles);
+      for (const tri of bldg.triangles) contextBuildingTris.push(tri);
     }
   }
 

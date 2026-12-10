@@ -12,6 +12,29 @@
 - The user guide (English and Arabic) has a new section, "Demolish or replace a building". The interface text is in English, German and Arabic.
 - No new service is contacted and nothing new is stored beyond the project's own data.
 
+## v0.20.0 — Place your own 3D model on the site
+
+(v0.19.0 is the roof colours release.)
+
+- **Your 3D models** in the left panel: **Add a 3D model…** reads a **GLB, glTF (one self-contained file), OBJ or STL** file of up to 50 MB and 500,000 triangles and stands it in the middle of the site. The file is read in your browser and kept there (IndexedDB); it is never uploaded. Up to eight models.
+- **Move, turn, resize.** Drag the round **3D** handle on the 2D map to move a model; **Heading** (degrees clockwise from north), **Scale** (%) and **Raise** (metres off the ground) are in the panel, with **File units** (m, cm, mm, ft, in) and **Up axis** (Y or Z) for files drawn in other conventions. The **Size** line shows the result in metres. The model stands on the lowest ground under it.
+- **It casts shadows and counts in the analysis.** For the map and every analysis (shadows, sun hours, shade through the day, facade sunlight, sky view, traffic noise, sections and the Metrics tab) a placed model is read as a few stacked footprints (up to 24 bands, each with a base and a top), the way the app already reads buildings that float or step. Edges are up to one grid cell (25 cm to 1 m) generous, so shadows err on the safe side. In Metrics it counts as one building, with floor area worked out from its volume. Footprints of a model are not editable as buildings: the building inspector sends you to the panel instead.
+- **3D view:** the model is drawn as itself, with the colours and textures of the file (plain clay in the Clay facade mode, wireframe in Wireframe), standing on the terrain, casting and receiving the sun's shadows, and cut by the isometric section like the rest of the model.
+- **3D exports:** OBJ, STL, GLB, Rhino (.3dm) and SketchUp (.skp) contain the model's own triangles, standing on the ground with its raise (smooth, stepped or flat ground as chosen). 2D drawings show its stepped outline. A model outside the loaded area stays in the list but is not in the analysis or the exports until the site covers it.
+- **Saved with the project:** in this browser, and inside `.opensite.json` (the file grows by the size of each model; older files open as before).
+- The "What we store" page names the saved models (English, German and Arabic), and **Clear my data** removes them. The user guide (English and Arabic) has a new section, "Place your own 3D model". No new service is contacted.
+- Fix: the 3D exports no longer fail on a building layer with more than about 100,000 triangles (a loop replaces a spread in the OBJ and GLB writers).
+
+## v0.19.0 — Roof colours from aerial imagery
+
+(v0.18.0 is the satellite tile cache, PR #26.)
+
+- **Tint buildings with their roof colour** (off by default), a new switch under the basemap picker while Liberty (3D) is chosen, and next to the facade styles in the 3D model view. Switched on, GravityMap reads the colour of each building's roof from Esri World Imagery and mixes 65% of it into the 3D building, so a street of identical grey boxes picks up the real variety of cream, grey, red and brown roofs. A selected building keeps its selection colour, and diagram colours win while a building diagram is shown.
+- **How a colour is read:** the imagery tiles that cover the site's buildings (zoom 18, or coarser for a very large site) are fetched in a Web Worker. Per footprint, the pixels two pixels in from the edge give the median red, green and blue, so a water tank, a solar panel or a car park does not pull the colour. Deep shadow is left out, and a footprint that is mostly shadow gets no colour and keeps the style's own. A site of 180 buildings in Amman took about one second.
+- **Limits, said plainly:** aerial photos are taken slightly off vertical, so the roof of a tall building sits away from its footprint and its colour can come from a neighbour or from shade. The tint is a hint of the real roofs, not a photograph of them. The 3D walls take the same tint: MapLibre extrusions, and the 3D model's walls and roof, have one colour per building.
+- The imagery host (Esri) is already listed in the privacy policy; its entry now also says roof colours. Nothing is requested until the switch is on, and nothing is stored beyond the browser's usual cache. English, German and Arabic.
+- New script `scripts/check-overture-attributes.mjs` counts which building attributes Overture fills in around a place. Around Amman, none of the facade or roof material and colour attributes are filled in at all (0 of 27,580 buildings; storeys 2.7%, building type 10%), and in Trier and Luxembourg they are under 1%. That is why roofs are read from imagery and not from tags. Details in `docs/ENDPOINTS.md` §2.2d.
+
 ## v0.18.1 — Panels never scroll sideways, and map labels follow the layer list
 
 - **Side panels no longer scroll sideways.** A long satellite source name (for example "Esri High-Res Aerial (0.3m)") was widening the left panel. Dropdowns now clip a long name with an ellipsis, and the left panel clips overflow like the right one.

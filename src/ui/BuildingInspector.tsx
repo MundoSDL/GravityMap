@@ -11,6 +11,7 @@ import {
   selectedBuildingId,
   setBuildingHeightOverride,
 } from '../data/site-loader';
+import { userModelIdOf } from '../model/placed-model';
 import type { BuildingUse, HeightSource } from '../model/types';
 import { isUserBuildingId, MAX_NEW_HEIGHT_M } from '../state/building-edits';
 import { t, type TranslationKey } from '../i18n/index';
@@ -179,7 +180,11 @@ export function BuildingHoverTooltip() {
       >
         <span>{t('inspSource')}</span>
         <span class="mono">
-          {isUserBuildingId(props.id) ? t('inspSourceUser') : 'Overture / OSM'}
+          {props.source?.sourceId === 'user-model'
+            ? t('modelSourceYours')
+            : isUserBuildingId(props.id)
+              ? t('inspSourceUser')
+              : 'Overture / OSM'}
         </span>
       </div>
     </div>
@@ -220,6 +225,8 @@ export function BuildingInspectorCard() {
 
   const isOverridden = overrides[props.id] !== undefined;
   const badge = getHeightSourceBadge(props.height_source, isOverridden);
+  // A slab of a model the user placed: edited in "Your 3D models", not by height override.
+  const modelId = userModelIdOf(feature);
 
   const handleApply = (e: Event) => {
     e.preventDefault();
@@ -389,7 +396,21 @@ export function BuildingInspectorCard() {
         </div>
       </div>
 
-      {/* Height Override Form */}
+      {modelId ? (
+        <p
+          data-testid="inspector-user-model-note"
+          style={{
+            margin: 0,
+            paddingTop: '10px',
+            borderTop: '1px solid var(--border-subtle)',
+            color: 'var(--text-secondary)',
+            lineHeight: 1.45,
+          }}
+        >
+          {t('modelInspNote')}
+        </p>
+      ) : (
+      /* Height Override Form */
       <form
         onSubmit={handleApply}
         style={{
@@ -480,6 +501,7 @@ export function BuildingInspectorCard() {
           </button>
         )}
       </form>
+      )}
 
       {!isPlacedModel && (
         <div

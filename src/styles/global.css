@@ -2045,3 +2045,65 @@ code,
 .map-terrain-controls .field-row .field-select {
   grid-column: auto;
 }
+
+/* Your 3D models (v0.20.0) */
+.models-section .field-inline {
+  margin-top: 6px;
+}
+
+.models-error {
+  color: var(--mark-clay);
+}
+
+.models-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.models-controls {
+  margin-top: 4px;
+}
+
+.models-controls .field-row {
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+}
+
+.models-controls .field-row .field-input {
+  min-width: 0;
+}
+
+.models-controls .models-name .field-input {
+  grid-column: 2 / 4;
+}
+
+.models-controls .field-row .field-select {
+  grid-column: 2 / 4;
+}
+
+.gm-model-handle {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--mark-clay, #c9572e);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--mark-clay, #c9572e);
+  font: 500 10px/1 var(--font-ui, 'Montserrat', sans-serif);
+  cursor: grab;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.gm-model-handle.on {
+  background: var(--mark-clay, #c9572e);
+  color: #fff;
+}
+
+.gm-model-handle:active {
+  cursor: grabbing;
+}

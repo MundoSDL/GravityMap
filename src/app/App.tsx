@@ -4,6 +4,7 @@ import type { ComponentType } from 'preact';
 import type { GeocodingResult } from '../data/geocoder';
 import { projectName, flyToLocation, hydrateProjectFromStorage } from '../state/project';
 import { importUserParcelsIntoSite } from '../data/site-loader';
+import { startRoofColorSync } from '../data/roof-color-loader';
 import { t } from '../i18n/index';
 import { version as appVersion } from '../../package.json';
 import { downloadCurrentProjectFile } from '../storage/project-file';
@@ -14,6 +15,8 @@ import { StudyTabs } from '../ui/StudyTabs';
 import { TopMenus } from '../ui/TopMenus';
 import { DateTimePanel } from '../ui/DateTimePanel';
 import { LayerList } from '../ui/LayerList';
+import { ModelsSection } from '../ui/ModelsSection';
+import { startPlacedModelSync } from '../state/placed-models';
 import { applyTheme, setTheme, theme } from '../ui/theme-state';
 import {
   closeExportDialog,
@@ -42,9 +45,11 @@ export function App() {
 
   useEffect(() => {
     void hydrateProjectFromStorage();
+    startPlacedModelSync();
   }, []);
 
   useEffect(() => installExportDialogShortcut(), []);
+  useEffect(() => startRoofColorSync(), []);
   useEffect(() => applyTheme(theme.value), []);
 
   // The first-run tour is offered after the welcome screen and lazy-loaded when first needed.
@@ -235,6 +240,10 @@ export function App() {
           <section class="panel-section">
             <h2 class="section-title">{t('sectionLayers')}</h2>
             <LayerList />
+          </section>
+          <section class="panel-section">
+            <h2 class="section-title">{t('sectionModels')}</h2>
+            <ModelsSection />
           </section>
         </aside>
 

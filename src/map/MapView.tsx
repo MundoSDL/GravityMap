@@ -19,7 +19,10 @@ import { tileLooks, tileOrder } from '../state/tile-layers';
 import { syncPlacesSource, syncTileLayers } from './tile-layers';
 import { ensurePlaceIcons } from './place-icons';
 import { attachPlaceInteractions } from './place-interactions';
+import { buildingDraw } from '../state/building-edits';
+import { attachBuildingDraw } from './building-draw-layers';
 import { attachSectionLayers } from './section-layers';
+import { attachModelMarkers } from './model-markers';
 import { attachMapTerrain } from './map-terrain';
 import { cursorElevation, mapTerrainExaggeration, trueElevation } from '../state/map-terrain';
 import { placesData, watchPlaces } from '../data/places-loader';
@@ -1031,6 +1034,8 @@ export function MapView() {
     const handleDblClick = (e: maplibregl.MapMouseEvent) => {
       const currentBoundary = siteBoundary.value;
       if (!currentBoundary || drawMode.value !== 'static') return;
+      // A double-click finishes the footprint of a new building; it does not unlock the site outline.
+      if (buildingDraw.peek()) return;
 
       const { lng, lat } = e.lngLat;
       if (isPointInsidePolygon(lng, lat, currentBoundary.geometry)) {
@@ -1094,6 +1099,8 @@ export function MapView() {
     const detachBuildingInteractions = attachBuildingInteractions(map);
     const detachPlaceInteractions = attachPlaceInteractions(map);
     const detachSectionLayers = attachSectionLayers(map);
+    const detachModelMarkers = attachModelMarkers(map);
+    const detachBuildingDraw = attachBuildingDraw(map);
     const detachMapTerrain = attachMapTerrain(map);
 
     // Reactive signal effects
@@ -1300,6 +1307,8 @@ export function MapView() {
       disposePlacesWatch();
       detachPlaceInteractions();
       detachSectionLayers();
+      detachModelMarkers();
+      detachBuildingDraw();
       detachMapTerrain();
       setActiveMap(null);
       disposeTerrainLayersEffect();

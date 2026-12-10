@@ -2,6 +2,12 @@ import { computed, effect, signal } from '@preact/signals';
 import { calculateAreaM2, formatArea, type FormattedArea } from '../geo/area';
 import { applyLayerList, layerNames, layerOrder, snapshotLayerList } from './layers';
 import { normalizeSavedViews, savedViews, snapshotSavedViews } from './views';
+import {
+  applyBuildingEditsRecord,
+  demolishedBuildings,
+  newBuildings,
+  snapshotBuildingEdits,
+} from './building-edits';
 import { applySectionLines, clearSections, sectionLines, snapshotSectionLines } from './sections';
 import {
   loadActiveProject,
@@ -55,6 +61,8 @@ effect(() => {
   void layerNames.value;
   void savedViews.value;
   void sectionLines.value;
+  void demolishedBuildings.value;
+  void newBuildings.value;
   if (layerListLoaded) void persistProjectState();
 });
 
@@ -79,6 +87,7 @@ export async function persistProjectState(): Promise<void> {
     layers: snapshotLayerList(),
     views: snapshotSavedViews(),
     sections: snapshotSectionLines(),
+    buildingEdits: snapshotBuildingEdits(),
   };
 
   await saveActiveProject(snapshot);
@@ -171,6 +180,7 @@ export async function hydrateProjectFromStorage(): Promise<StoredProject | null>
   applyLayerList(stored.layers);
   savedViews.value = normalizeSavedViews(stored.views);
   applySectionLines(stored.sections);
+  applyBuildingEditsRecord(stored.buildingEdits);
   layerListLoaded = true;
 
   return stored;

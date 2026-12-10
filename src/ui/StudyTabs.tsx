@@ -7,7 +7,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { t, type TranslationKey } from '../i18n/index';
 import { siteBoundary, siteAreaInfo } from '../state/project';
 import { siteModel, heightSourceStats } from '../data/site-loader';
+import { countMappedBuildings } from '../model/placed-model';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
+import { BuildingEditsCard } from './BuildingEdits';
 import { BuildingInspectorCard } from './BuildingInspector';
 import { StylePanel } from './StylePanel';
 import { DiagramPresets } from './DiagramPresets';
@@ -38,6 +40,7 @@ const loadThermalPanel = () =>
 const loadWalkshedPanel = () => import('./analysis/WalkshedPanel').then((m) => m.WalkshedPanel);
 const loadShadePanel = () =>
   import('./analysis/ShadeComparePanel').then((m) => m.ShadeComparePanel);
+const loadFabricatePanel = () => import('./FabricatePanel').then((m) => m.FabricatePanel);
 
 /** A Phase 10 tool: closed at first; its code loads the first time it is opened. */
 function ToolSection({
@@ -84,9 +87,7 @@ const TAB_LABEL: Record<StudyTabId, TranslationKey> = {
   report: 'tabReport',
 };
 
-const PLANNED_TEXT: Partial<Record<StudyTabId, TranslationKey>> = {
-  fabricate: 'plannedFabricate',
-};
+const PLANNED_TEXT: Partial<Record<StudyTabId, TranslationKey>> = {};
 
 function Row({ label, children }: { label: TranslationKey; children: ComponentChildren }) {
   return (
@@ -120,7 +121,7 @@ function KeyFigures() {
         <>
           <Row label="buildingsCount">
             <span class="mono" style={{ fontWeight: 500 }}>
-              {model.layers.building.length}
+              {countMappedBuildings(model.layers.building)}
             </span>
           </Row>
           <Row label="roadsAndRailCount">
@@ -207,6 +208,7 @@ export function StudyTabs() {
   return (
     <>
       <BuildingInspectorCard />
+      <BuildingEditsCard />
       <div class="study-tabs" role="tablist" aria-label={t('studyTabsLabel')} onKeyDown={onKey}>
         {STUDY_TABS.map((id) => (
           <button
@@ -277,6 +279,14 @@ export function StudyTabs() {
         <Section title="sectionSavedViews">
           <SavedViewsPanel />
         </Section>
+      </TabPanel>
+
+      <TabPanel id="fabricate">
+        <LazyPanel
+          active={active === 'fabricate'}
+          load={loadFabricatePanel}
+          testId="fabricate-panel"
+        />
       </TabPanel>
 
       {PLANNED_TABS.map((id) => (

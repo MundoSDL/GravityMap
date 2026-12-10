@@ -4,6 +4,7 @@
 // exact shapes; `computeSiteMetrics` projects a loaded SiteModel and calls it.
 import * as polygonClippingNamespace from 'polygon-clipping';
 import { wgs84ToLocalMeters } from '../geo/projection';
+import { isUserModelFeature, userModelIdOf } from '../model/placed-model';
 import type { BuildingProps, RoadProps, SiteModel } from '../model/types';
 
 type PolygonClippingModule = typeof polygonClippingNamespace & {
@@ -170,21 +171,73 @@ export interface LocalSite {
   roads: Array<LocalRoad & { class: RoadProps['class'] }>;
 }
 
+/**
+ * One building from the stacked footprints of a placed model: the widest outline (the union of
+ * the slabs), the highest top, and floors worked out from its volume so floor area follows the
+ * shape rather than the height alone.
+ */
+export function userModelToLocalBuilding(
+  slabs: ReadonlyArray<{ polygons: LocalPolygon[]; minH: number; maxH: number }>,
+): LocalBuilding | null {
+  const all: polygonClippingNamespace.Polygon[] = [];
+  let volume = 0;
+  let top = 0;
+  for (const s of slabs) {
+    let area = 0;
+    for (const p of s.polygons) {
+      all.push(p as polygonClippingNamespace.Polygon);
+      area += ringArea(p[0] ?? []) - p.slice(1).reduce((a, h) => a + ringArea(h), 0);
+    }
+    volume += area * Math.max(0, s.maxH - s.minH);
+    top = Math.max(top, s.maxH);
+  }
+  if (all.length === 0) return null;
+  const [first, ...rest] = all;
+  const union = polygonClipping.union(first!, ...rest);
+  const polygons = union as unknown as LocalPolygon[];
+  const footprint = multiPolygonArea(union);
+  if (footprint <= 0) return null;
+  const floors = Math.max(1, volume / footprint / STOREY_HEIGHT_M);
+  return { polygons, height_m: top, floors };
+}
+
 /** A loaded site in local metres. Building parts are left out: their building already counts. */
-export function siteToLocal(model: SiteModel): LocalSite {
+export function siteToLocal(
+  model: SiteModel,
+  options: { mergeUserModels?: boolean } = {},
+): LocalSite {
   const site = toLocalPolygon(model.boundary.geometry.coordinates, model.origin);
   const buildings: LocalBuilding[] = [];
+  // A placed model is cut into stacked footprints. The analysis tools read each as a building of
+  // its own (right for shadows and sky view); the density figures merge them into one building.
+  const modelSlabs = new Map<string, Array<{ polygons: LocalPolygon[]; minH: number; maxH: number }>>();
   for (const f of model.layers.building as Array<
     GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, BuildingProps>
   >) {
     const g = f.geometry;
     if (!g) continue;
+    if (options.mergeUserModels && isUserModelFeature(f)) {
+      const modelId = userModelIdOf(f) ?? 'model';
+      const list = modelSlabs.get(modelId) ?? [];
+      const slabPolys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+      list.push({
+        polygons: slabPolys.map((p) => toLocalPolygon(p, model.origin)),
+        minH: f.properties.min_height_m ?? 0,
+        maxH: f.properties.height_m,
+      });
+      modelSlabs.set(modelId, list);
+      continue;
+    }
     const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
     buildings.push({
       polygons: polys.map((p) => toLocalPolygon(p, model.origin)),
       height_m: f.properties.height_m,
       floors: f.properties.floors,
     });
+  }
+  for (const slabs of modelSlabs.values()) {
+    const building = userModelToLocalBuilding(slabs);
+    if (building) buildings.push(building);
   }
   const roads: LocalSite['roads'] = [];
   for (const f of model.layers.road as Array<
@@ -205,6 +258,6 @@ export function siteToLocal(model: SiteModel): LocalSite {
 
 /** Metrics for a loaded site: buildings are clipped to the drawn boundary. */
 export function computeSiteMetrics(model: SiteModel): SiteMetrics {
-  const { site, buildings, roads } = siteToLocal(model);
+  const { site, buildings, roads } = siteToLocal(model, { mergeUserModels: true });
   return computeMetricsLocal(site, buildings, roads);
 }

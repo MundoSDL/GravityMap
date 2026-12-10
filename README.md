@@ -32,6 +32,7 @@ Built for architecture and urban design students, researchers and practitioners,
 | **Facade sunlight** | A rose of direct sun on walls by the direction they face, in kWh/m² |
 | **Sky view** | How much sky open ground on the site sees, from 0 to 1 |
 | **Wind** | 16-direction wind rose from ERA5 reanalysis, for the year or each season, with the share of calm hours |
+| **Thermal comfort** | How comfortable the open ground feels on a hot, cold or typical day, as UTCI (the temperature it feels like), from sun, shade, sky view, ground, trees, wind and humidity; works for any place, the weather is looked up from the site's own location |
 | **Traffic noise** | A first estimate of road noise on open ground from the class of each road |
 | **Walkshed** | Streets you can reach on foot in 5, 10 and 15 minutes from the middle of the site |
 | **Metrics** | Buildings on site, footprint, floor area, floor area ratio, heights, coverage and open ground |
@@ -129,7 +130,7 @@ Adapters (in Web Workers): fetch, normalize to one schema, stitch tiles, clip to
    ▼
 Site model: WGS84 + local metric UTM coordinates
    │
-   ├── Analysis: terrain, sun, shadow, wind, noise, walkshed, metrics
+   ├── Analysis: terrain, sun, shadow, wind, thermal comfort, noise, walkshed, metrics
    ├── 2D map: MapLibre layers styled by the active diagram style
    ├── 3D view: Three.js scene from the same model
    └── Export: SVG · PDF · PNG · DXF · 3DM · SKP · OBJ · GLB · STL · report
@@ -142,7 +143,7 @@ Every view and export reads from the same site model, so a drawing, a 3D model a
 | `src/data/` | Data sources, adapters, tile decoding and loaders |
 | `src/model/` | The normalized site model and height rules |
 | `src/geo/` | Projections, areas, Jordan support |
-| `src/analysis/` | Terrain, sun, wind, facade, sky view, noise, walkshed, metrics, design notes |
+| `src/analysis/` | Terrain, sun, wind, facade, sky view, thermal comfort (UTCI), noise, walkshed, metrics, design notes |
 | `src/workers/` | Web Workers for data, terrain, analysis and export |
 | `src/map/`, `src/three/` | The 2D map and the 3D view |
 | `src/style/` | Diagram styles, palettes and hatches |
@@ -177,7 +178,8 @@ All free and open. Each one is credited in the app and in every export it appear
 | Basemap | [OpenFreeMap](https://openfreemap.org), OpenMapTiles, [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | ODbL 1.0 |
 | Buildings, roads, land use, water | [Overture Maps Foundation](https://overturemaps.org) | ODbL 1.0 |
 | Elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Terrarium) | Open data (SRTM, EU-DEM, USGS 3DEP and others) |
-| Wind | [Open-Meteo](https://open-meteo.com), ERA5 reanalysis (Copernicus) | CC BY 4.0 |
+| Wind, and the weather for thermal comfort | [Open-Meteo](https://open-meteo.com), ERA5 reanalysis (Copernicus) | CC BY 4.0 |
+| Thermal comfort index | UTCI, Bröde et al. 2012 ([utci.org](https://utci.org)); polynomial as published, checked against the MIT-licensed pythermalcomfort | Published method |
 | Place search | [Photon](https://photon.komoot.io) and [Nominatim](https://nominatim.openstreetmap.org) | ODbL 1.0 |
 | Satellite | [Sentinel-2 Cloudless](https://s2maps.eu) by EOX | CC BY 4.0 (2016); later years CC BY-NC-SA 4.0 |
 | Satellite | [Esri World Imagery](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) | Esri terms; non-commercial viewing |
@@ -193,8 +195,8 @@ Some imagery is free for non-commercial use only. Read [`docs/LICENSES.md`](./do
 Every release is listed in the [changelog](./CHANGELOG.md).
 
 - **Done:** Phases 0 to 8 (map, data, terrain, sun and wind, styles, 3D, exports, report), Phase 9 (workspace redesign) and Phase 10 (analysis tools).
-- **In progress, Phase 11 (compose and 3D):** camera presets, saved views, the Explode tab (v0.12.0), site sections (v0.14.0) and terrain in 3D (v0.16.0) are done. Still to come: placing your own 3D model, and demolishing or replacing a building.
-- **Planned, Phase 12 (output):** laser-cut sheets with numbered parts, a 12-page site report, and places, facilities and infrastructure layers.
+- **In progress, Phase 11 (compose and 3D):** camera presets, saved views, the Explode tab (v0.12.0), site sections (v0.14.0), terrain in 3D (v0.16.0), placing your own 3D model (v0.20.0) and demolishing or replacing a building (v0.21.0) are done.
+- **In progress, Phase 12 (output):** laser-cut sheets with numbered parts, the Fabricate tab (v0.22.0), are done. Still to come: a 12-page site report, and places, facilities and infrastructure layers.
 
 ---
 

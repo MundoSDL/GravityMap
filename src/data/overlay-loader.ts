@@ -36,6 +36,7 @@ import { buildZoning, type ZoningProps } from '../analysis/zoning';
 import { loadRegional } from './regional/registry';
 import type { RegionalOutcome } from './regional/types';
 import { loadLandCover, loadNdvi, loadSurfaceTemp, siteModel } from './site-loader';
+import { computeThermalData, scenarioKey, thermalScenario, type ThermalData } from './thermal-loader';
 import { rasterArea, rasterToDataUrl } from './raster-image';
 import {
   contoursVisible,
@@ -55,6 +56,9 @@ type WallCollection = GeoJSON.FeatureCollection<
 export const noiseMapVisible = signal(false);
 export const skyViewMapVisible = signal(false);
 export const facadeSunVisible = signal(false);
+/** Outdoor thermal comfort (UTCI) for the chosen scenario, v0.23.0. */
+export const thermalComfortVisible = signal(false);
+export const thermalComfortData = signal<ThermalData | null>(null);
 /** The comparison shadows and the walkshed show while they exist; these hide them for a while. */
 export const compareShadowsMapVisible = signal(true);
 export const walkshedMapVisible = signal(true);
@@ -234,6 +238,23 @@ keepFresh(
   async (input) => (await tools()).facadeSunMap(input, sunDateIso.value),
 );
 
+// Thermal comfort: the weather comes from Open-Meteo for the site's place, so the key also holds
+// the scenario; a new scenario works the map out again.
+keepFresh(
+  'thermal-comfort',
+  thermalComfortVisible,
+  thermalComfortData,
+  () => {
+    const key = siteKey();
+    return key ? `${key}|${scenarioKey(thermalScenario.value)}` : null;
+  },
+  async () => {
+    const m = siteModel.peek();
+    if (!m) throw new Error('No site');
+    return computeThermalData(m, thermalScenario.peek(), await tools());
+  },
+);
+
 // Satellite layers (v0.13.0): read in the data worker the first time their row is on, then kept
 // for the site. Keyed on the site alone: buildings and heights don't change them.
 const siteOnlyKey = () => siteId.value;
@@ -382,6 +403,8 @@ export function overlayVisible(id: OverlayLayerId): boolean {
       return skyViewMapVisible.value;
     case 'facade-sun':
       return facadeSunVisible.value;
+    case 'thermal-comfort':
+      return thermalComfortVisible.value;
     case 'land-cover':
       return landCoverVisible.value;
     case 'ndvi':
@@ -441,6 +464,9 @@ export function toggleOverlay(id: OverlayLayerId): void {
       return;
     case 'facade-sun':
       facadeSunVisible.value = !facadeSunVisible.value;
+      return;
+    case 'thermal-comfort':
+      thermalComfortVisible.value = !thermalComfortVisible.value;
       return;
     case 'land-cover':
       landCoverVisible.value = !landCoverVisible.value;

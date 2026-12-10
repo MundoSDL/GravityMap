@@ -5,6 +5,7 @@ import {
   type SunHoursBandProps,
   type SunPathDiagramData,
 } from '../analysis/sun';
+import { UTCI_STOPS } from '../analysis/utci';
 import { solarPosition } from '../data/analysis-loader';
 import { TRAFFIC_BANDS } from '../analysis/traffic';
 import { ZONES, ZONE_COLOR } from '../analysis/zoning';
@@ -45,6 +46,8 @@ export const SKY_VIEW_SOURCE_ID = 'gravitymap-source-sky-view';
 export const SKY_VIEW_LAYER_ID = 'gravitymap-layer-sky-view';
 export const NOISE_SOURCE_ID = 'gravitymap-source-noise';
 export const NOISE_LAYER_ID = 'gravitymap-layer-noise';
+export const THERMAL_SOURCE_ID = 'gravitymap-source-thermal-comfort';
+export const THERMAL_LAYER_ID = 'gravitymap-layer-thermal-comfort';
 export const WIND_SOURCE_ID = 'gravitymap-source-wind';
 export const WIND_FILL_LAYER_ID = 'gravitymap-layer-wind-fill';
 export const WIND_LINE_LAYER_ID = 'gravitymap-layer-wind-line';
@@ -72,6 +75,8 @@ export const NOISE_STOPS: ReadonlyArray<[number, string]> = [
   [65, '#c9572e'],
   [75, '#7a2e17'],
 ];
+/** Outdoor thermal comfort: UTCI in °C, cold blue through pale green (no stress) to deep red. */
+export const THERMAL_STOPS = UTCI_STOPS;
 const WIND_COLOR = '#7a8fa6';
 
 /** v0.24.0: road traffic (estimated by class or counted) and zoning. */
@@ -127,6 +132,7 @@ export interface SyncAnalysisLayersOptions {
   /** v0.24.0: traffic lines and count points, and zoning polygons. */
   traffic?: GeoJSON.FeatureCollection | null;
   zoning?: GeoJSON.FeatureCollection | null;
+  thermalComfort?: GeoJSON.FeatureCollection | null;
   wind?: GeoJSON.FeatureCollection | null;
 }
 
@@ -462,6 +468,7 @@ export function syncAnalysisMapLayers(
     };
     cells(SKY_VIEW_SOURCE_ID, SKY_VIEW_LAYER_ID, options.skyView, SKY_VIEW_STOPS);
     cells(NOISE_SOURCE_ID, NOISE_LAYER_ID, options.noise, NOISE_STOPS);
+    cells(THERMAL_SOURCE_ID, THERMAL_LAYER_ID, options.thermalComfort, THERMAL_STOPS);
 
     // Zoning: official zones are outlined firmly, mapped land use softly.
     upsertGeoJSONSource(map, ZONING_SOURCE_ID, options.zoning?.features ?? []);

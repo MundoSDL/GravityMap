@@ -8,6 +8,8 @@ import { NOISE_QUIET, type NoiseResult } from './noise';
 import type { ShadeProfile } from './shade-profile';
 import type { WalkshedResult } from './walkshed';
 import { SVF_ENCLOSED, SVF_OPEN, type SkyViewResult } from './sky-view';
+import type { ThermalStats } from './thermal-comfort';
+import { UTCI_CATEGORIES, type UtciCategoryId } from './utci';
 
 /** Facade rose note: the sunniest and the dimmest wall directions on the chosen day. */
 export function facadeNote(rose: FacadeRose): DesignNote {
@@ -105,4 +107,53 @@ export function walkNote(r: WalkshedResult): DesignNote {
       km10: ((r.lengthM[1] ?? 0) / 1000).toFixed(1),
     },
   };
+}
+
+/** Translation key for the name of a UTCI thermal stress category. */
+export function thermalCategoryKey(id: UtciCategoryId): TranslationKey {
+  return `thermalCat_${id}` as TranslationKey;
+}
+
+/** Above this share of open ground under heat or cold stress, the note speaks about it. */
+export const THERMAL_SHARE_NOTABLE = 0.4;
+
+/** UTCI above this is heat stress; at or below the cold edge it is cold stress (°C). */
+export const UTCI_HEAT_FROM = 26;
+export const UTCI_COLD_UP_TO = 9;
+
+/** Share of open ground under heat stress, and under cold stress. */
+export function thermalStressShares(stats: ThermalStats): { heat: number; cold: number } {
+  let heat = 0;
+  let cold = 0;
+  for (const c of UTCI_CATEGORIES) {
+    if (c.upTo <= UTCI_COLD_UP_TO) cold += stats.shares[c.id];
+    else if (c.upTo > UTCI_HEAT_FROM) heat += stats.shares[c.id];
+  }
+  return { heat, cold };
+}
+
+/** Thermal comfort note: heat stress and the value of shade, cold stress and the value of sun. */
+export function thermalNote(stats: ThermalStats, hour: number): DesignNote | null {
+  const { heat, cold } = thermalStressShares(stats);
+  const clock = `${hour}:00`;
+  const diff = stats.sunMinusShade;
+  if (heat >= THERMAL_SHARE_NOTABLE && heat >= cold) {
+    const share = Math.round(heat * 100);
+    if (diff !== null && diff > 0.5) {
+      return { key: 'noteThermalHot', params: { share, hour: clock, drop: diff.toFixed(1) } };
+    }
+    return stats.sunlitShare > 0.5
+      ? { key: 'noteThermalHotNoShade', params: { share, hour: clock } }
+      : null;
+  }
+  if (cold >= THERMAL_SHARE_NOTABLE) {
+    const share = Math.round(cold * 100);
+    if (diff !== null && diff > 0.5) {
+      return { key: 'noteThermalCold', params: { share, hour: clock, gain: diff.toFixed(1) } };
+    }
+    return stats.sunlitShare === 0
+      ? { key: 'noteThermalColdNoSun', params: { share, hour: clock } }
+      : null;
+  }
+  return { key: 'noteThermalFine', params: { hour: clock } };
 }

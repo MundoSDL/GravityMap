@@ -17,4 +17,17 @@ describe('analysis tools are lazy-loaded', () => {
       .map(([path]) => path);
     expect(offenders).toEqual([]);
   });
+
+  // v0.22.0: the Fabricate tab's code (the sheet planner and writers) loads when the tab opens.
+  it('no module statically imports the Fabricate panel or its planner', () => {
+    const offenders = Object.entries(sources)
+      .filter(([path]) => !/\/src\/(ui\/FabricatePanel|state\/fabricate)\.tsx?$/.test(path))
+      .filter(([, text]) =>
+        /^\s*import[^;]*from\s+['"][^'"]*\/(FabricatePanel|state\/fabricate|export\/fabricate(-files)?)['"]/m.test(
+          text,
+        ),
+      )
+      .map(([path]) => path);
+    expect(offenders).toEqual([]);
+  });
 });

@@ -96,6 +96,17 @@ export function serializeSiteToSkpBytes(
   // 3a. Buildings (vertical wall quad faces + roof face)
   for (const bldg of geom.buildings) {
     const bldgMat = bldg.isInSite ? matBuildings : matContextBuildings;
+    if (bldg.freeform) {
+      // A model the user placed: its own triangles.
+      for (const tri of bldg.triangles) {
+        builder.addFace([toInches(tri.v0), toInches(tri.v1), toInches(tri.v2)], {
+          material: bldgMat,
+          layer: layerBuildings,
+          autoTriangulate: true,
+        });
+      }
+      continue;
+    }
     const ring = bldg.outerRing2D;
     if (ring.length < 3) continue;
 

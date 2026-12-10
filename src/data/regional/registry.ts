@@ -14,7 +14,7 @@ import type { BBox, KindResult, RegionalKind, RegionalOutcome, RegionalSource } 
 
 // No official feed has been verified yet: each needs a live endpoint check (CORS and licence)
 // that could not be made from the build environment. Amman and Trier (see docs/ENDPOINTS.md
-// §2.2e) use the global estimates until their feeds are added here.
+// §2.2f) use the global estimates until their feeds are added here.
 const BUILT_IN: RegionalSource[] = [];
 
 const extra: RegionalSource[] = [];

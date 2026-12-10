@@ -61,6 +61,7 @@ import { sectionScene } from '../ui/section-tab';
 import { studyTab } from '../ui/workspace-state';
 import { buildIsoCutFaces, isoClipPlanes, quarterOf } from './iso-cut';
 import { BuildingHoverTooltip } from '../ui/BuildingInspector';
+import { buildUserModelsGroup } from './user-models-scene';
 import {
   buildAllSiteBuildingMeshes,
   buildDrapedRoadRibbonMeshes,
@@ -1019,6 +1020,7 @@ export function ThreeView() {
       if (vis.building) {
         const buildingMeshes = buildAllSiteBuildingMeshes(currentModel, {
           flattenZ: false,
+          skipUserModels: true,
         });
         const buildingsGroup = new THREE.Group();
         buildingsGroup.name = 'buildings';
@@ -1106,6 +1108,14 @@ export function ThreeView() {
         }
 
         worldGroup.add(buildingsGroup);
+
+        // Models the user placed on the site: the real mesh, not the stepped footprints.
+        const modelsGroup = buildUserModelsGroup(currentModel, {
+          baseReferenceZ,
+          wireframe: isWireframe,
+          clay: facadeMode === 'clay',
+        });
+        if (modelsGroup) worldGroup.add(modelsGroup);
       }
 
       terrainRectRef.current = terrainData.localBounds;

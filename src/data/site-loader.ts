@@ -15,6 +15,27 @@ import type {
   SiteModel,
 } from '../model/types';
 import { siteBoundary } from '../state/project';
+import {
+  buildingDraw,
+  buildingDrawError,
+  demolishedBuildings,
+  MAX_DEMOLISHED,
+  MAX_NEW_BUILDINGS,
+  MAX_NEW_HEIGHT_M,
+  newBuildings,
+  isUserBuildingId,
+  newUserBuildingId,
+  type DemolishedBuilding,
+  type LonLat,
+  type NewBuilding,
+} from '../state/building-edits';
+import {
+  checkFootprint,
+  demolish,
+  footprintRing,
+  newBuildingFeature,
+  type BuildingFeature,
+} from '../analysis/building-edits';
 import type {
   DataWorkerApi,
   LoadSiteWorkerParams,
@@ -267,7 +288,8 @@ export async function loadSiteForBoundary(
       }
     }
 
-    siteModel.value = result;
+    removedBuildings.clear();
+    siteModel.value = withBuildingEdits(result);
     isLoadingSite.value = false;
     activeJobId = null;
 
@@ -364,6 +386,10 @@ export function clearSiteContext(): void {
   hoveredBuilding.value = null;
   buildingHeightOverrides.value = {};
   originalBuildingHeights.clear();
+  removedBuildings.clear();
+  demolishedBuildings.value = [];
+  newBuildings.value = [];
+  buildingDraw.value = null;
   layerVisibility.value = {
     building: true,
     building_part: true,
@@ -442,6 +468,245 @@ export function setBuildingHeightOverride(
       building_part: updateFeatureList(model.layers.building_part),
     },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Demolish or replace a building (v0.20.0)
+// ---------------------------------------------------------------------------
+
+/** What was taken off the loaded site, by building id: the building first, then its parts. */
+const removedBuildings = new Map<string, BuildingFeature[]>();
+
+function layerFeatures(model: SiteModel, layer: 'building' | 'building_part'): BuildingFeature[] {
+  return model.layers[layer] as BuildingFeature[];
+}
+
+function describeDemolished(feature: BuildingFeature): DemolishedBuilding {
+  const p = feature.properties;
+  return {
+    id: p.id,
+    ...(p.name ? { name: p.name } : {}),
+    ...(p.use ? { use: p.use } : {}),
+    height_m: p.height_m,
+  };
+}
+
+/** Takes one building (and the parts inside it) off a model. Returns the model unchanged if it is not there. */
+function takeOff(model: SiteModel, id: string): SiteModel {
+  const split = demolish(layerFeatures(model, 'building'), layerFeatures(model, 'building_part'), id);
+  if (split.removed.length === 0) return model;
+  removedBuildings.set(id, split.removed);
+  return {
+    ...model,
+    layers: { ...model.layers, building: split.buildings, building_part: split.parts },
+  };
+}
+
+/** A freshly loaded (or re-opened) site with the saved edits applied: demolished buildings gone, new ones in. */
+function withBuildingEdits(model: SiteModel): SiteModel {
+  let next = model;
+  for (const d of demolishedBuildings.peek()) next = takeOff(next, d.id);
+  const added = newBuildings.peek();
+  if (added.length > 0) {
+    const present = new Set(layerFeatures(next, 'building').map((f) => f.properties.id));
+    const features = added.filter((b) => !present.has(b.id)).map(newBuildingFeature);
+    if (features.length > 0) {
+      next = {
+        ...next,
+        layers: { ...next.layers, building: [...layerFeatures(next, 'building'), ...features] },
+      };
+    }
+  }
+  return next;
+}
+
+/**
+ * Puts the saved edits on the loaded site again, for example after a project file is opened. Heights
+ * the user set are applied to the buildings that come back.
+ */
+export function reapplyBuildingEdits(): void {
+  const model = siteModel.peek();
+  if (!model) return;
+  // Start from the site as loaded: put back what is off, and drop what was drawn.
+  let base = model;
+  const drawnIds = new Set(newBuildings.peek().map((b) => b.id));
+  const stale = layerFeatures(base, 'building').filter((f) => isUserBuildingId(f.properties.id));
+  for (const f of stale) drawnIds.add(f.properties.id);
+  if (removedBuildings.size > 0 || drawnIds.size > 0) {
+    const have = new Set([
+      ...layerFeatures(base, 'building').map((f) => f.properties.id),
+      ...layerFeatures(base, 'building_part').map((f) => f.properties.id),
+    ]);
+    const back = [...removedBuildings.values()].flat().filter((f) => !have.has(f.properties.id));
+    base = {
+      ...base,
+      layers: {
+        ...base.layers,
+        building: [
+          ...layerFeatures(base, 'building').filter((f) => !drawnIds.has(f.properties.id)),
+          ...back.filter((f) => f.properties.layer === 'building'),
+        ],
+        building_part: [
+          ...layerFeatures(base, 'building_part'),
+          ...back.filter((f) => f.properties.layer === 'building_part'),
+        ],
+      },
+    };
+    removedBuildings.clear();
+  }
+  siteModel.value = withBuildingEdits(base);
+  for (const [id, h] of Object.entries(buildingHeightOverrides.peek())) {
+    setBuildingHeightOverride(id, h);
+  }
+}
+
+function findBuilding(model: SiteModel, id: string): BuildingFeature | undefined {
+  return (
+    layerFeatures(model, 'building').find((f) => f.properties.id === id) ??
+    layerFeatures(model, 'building_part').find((f) => f.properties.id === id)
+  );
+}
+
+/** Takes a building off the site. It disappears from the map, the 3D view, the analyses and every export. */
+export function demolishBuilding(id: string): boolean {
+  const model = siteModel.peek();
+  if (!model || demolishedBuildings.peek().length >= MAX_DEMOLISHED) return false;
+  const target = findBuilding(model, id);
+  if (!target || newBuildings.peek().some((b) => b.id === id)) return false;
+  // Models placed by the user (source 'user-model') are theirs, not context to demolish.
+  if (target.properties.source.sourceId === 'user-model') return false;
+  const info = describeDemolished(target);
+  siteModel.value = takeOff(model, id);
+  demolishedBuildings.value = [...demolishedBuildings.peek().filter((d) => d.id !== id), info];
+  if (selectedBuildingId.peek() === id) selectedBuildingId.value = null;
+  hoveredBuilding.value = null;
+  return true;
+}
+
+/** Puts a demolished building back, with any height the user had set for it. */
+export function restoreBuilding(id: string): boolean {
+  const list = demolishedBuildings.peek();
+  if (!list.some((d) => d.id === id)) return false;
+  demolishedBuildings.value = list.filter((d) => d.id !== id);
+  const back = removedBuildings.get(id);
+  removedBuildings.delete(id);
+  const model = siteModel.peek();
+  if (!model || !back) return true;
+  siteModel.value = {
+    ...model,
+    layers: {
+      ...model.layers,
+      building: [...layerFeatures(model, 'building'), ...back.filter((f) => f.properties.layer === 'building')],
+      building_part: [
+        ...layerFeatures(model, 'building_part'),
+        ...back.filter((f) => f.properties.layer === 'building_part'),
+      ],
+    },
+  };
+  const overrides = buildingHeightOverrides.peek();
+  for (const f of back) {
+    const h = overrides[f.properties.id];
+    if (h !== undefined) setBuildingHeightOverride(f.properties.id, h);
+  }
+  return true;
+}
+
+function addDrawnBuilding(b: NewBuilding): void {
+  newBuildings.value = [...newBuildings.peek(), b];
+  const model = siteModel.peek();
+  if (!model) return;
+  siteModel.value = {
+    ...model,
+    layers: { ...model.layers, building: [...layerFeatures(model, 'building'), newBuildingFeature(b)] },
+  };
+}
+
+/** Takes a building drawn by the user off the site for good. */
+export function removeNewBuilding(id: string): boolean {
+  const list = newBuildings.peek();
+  const b = list.find((x) => x.id === id);
+  if (!b) return false;
+  newBuildings.value = list.filter((x) => x.id !== id);
+  const model = siteModel.peek();
+  if (model) {
+    siteModel.value = {
+      ...model,
+      layers: { ...model.layers, building: layerFeatures(model, 'building').filter((f) => f.properties.id !== id) },
+    };
+  }
+  if (selectedBuildingId.peek() === id) selectedBuildingId.value = null;
+  hoveredBuilding.value = null;
+  if (buildingHeightOverrides.peek()[id] !== undefined) {
+    const next = { ...buildingHeightOverrides.peek() };
+    delete next[id];
+    buildingHeightOverrides.value = next;
+  }
+  return true;
+}
+
+export interface ReplaceOptions {
+  /** The loaded building that goes, or null to add a building alone. */
+  replaces: string | null;
+  height_m: number;
+  /** Corners of the new footprint; null keeps the footprint of the building that is replaced. */
+  ring: readonly LonLat[] | null;
+}
+
+/**
+ * Adds a new building and, when `replaces` is given, demolishes the one it replaces, as one change.
+ * Returns the new building's id, or null when nothing was changed.
+ */
+export function replaceBuilding(opts: ReplaceOptions): string | null {
+  const model = siteModel.peek();
+  if (!model) return null;
+  const height = Math.round(opts.height_m * 10) / 10;
+  if (!Number.isFinite(height) || height <= 0 || height > MAX_NEW_HEIGHT_M) return null;
+  if (newBuildings.peek().length >= MAX_NEW_BUILDINGS) return null;
+
+  const old = opts.replaces ? findBuilding(model, opts.replaces) : undefined;
+  if (opts.replaces && !old) return null;
+
+  let ring: LonLat[] | null = null;
+  if (opts.ring) {
+    const checked = checkFootprint(opts.ring);
+    if (checked.problem) {
+      buildingDrawError.value = checked.problem;
+      return null;
+    }
+    ring = checked.ring;
+  } else if (old) {
+    ring = footprintRing(old);
+  }
+  if (!ring) return null;
+
+  if (old && opts.replaces && !demolishBuilding(opts.replaces)) return null;
+  const nb: NewBuilding = {
+    id: newUserBuildingId(),
+    ring,
+    height_m: height,
+    use: old?.properties.use ?? 'unknown',
+    ...(old?.properties.name ? { name: old.properties.name } : {}),
+    ...(opts.replaces ? { replaces: opts.replaces } : {}),
+  };
+  addDrawnBuilding(nb);
+  buildingDrawError.value = null;
+  selectedBuildingId.value = nb.id;
+  return nb.id;
+}
+
+/** Called by the map when a footprint is finished: keeps it if it is sound, otherwise says why not. */
+export function finishBuildingDraw(points: readonly LonLat[]): boolean {
+  const req = buildingDraw.peek();
+  if (!req) return false;
+  const checked = checkFootprint(points);
+  if (checked.problem) {
+    buildingDrawError.value = checked.problem;
+    return false;
+  }
+  const id = replaceBuilding({ replaces: req.replaces, height_m: req.height_m, ring: checked.ring });
+  if (id === null) return false;
+  buildingDraw.value = null;
+  return true;
 }
 
 /**

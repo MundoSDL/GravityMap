@@ -53,11 +53,11 @@ const STYLED_LAYER_TO_DXF_LAYER: Record<StyledLayerId, string> = {
   tree: 'GREEN',
 };
 
-function fmtCoord(n: number): string {
+export function fmtCoord(n: number): string {
   return Number((Number.isFinite(n) ? n : 0).toFixed(4)).toString();
 }
 
-function sanitizeDxfAscii(text: string): string {
+export function sanitizeDxfAscii(text: string): string {
   return text
     .replace(/©/g, '(c)')
     .replace(/·/g, '|')

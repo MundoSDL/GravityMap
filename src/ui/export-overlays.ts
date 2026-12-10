@@ -25,6 +25,8 @@ import {
   trafficVisible,
   zoningData,
   zoningVisible,
+  thermalComfortData,
+  thermalComfortVisible,
   skyViewMapData,
   skyViewMapVisible,
   walkshedMapVisible,
@@ -39,6 +41,7 @@ import {
   FACADE_SUN_STOPS,
   NOISE_STOPS,
   SKY_VIEW_STOPS,
+  THERMAL_STOPS,
   WALKSHED_COLORS,
 } from '../map/analysis-layers';
 import { layerNames, layerOrder, type OverlayLayerId } from '../state/layers';
@@ -147,6 +150,16 @@ function overlayFeatures(
         features: each(data.features, (p) => ZONE_COLOR[p.zone]),
         fillOpacity: 0.5,
         strokeWidth_mm: 0.1,
+      };
+    }
+    case 'thermal-comfort': {
+      const data = thermalComfortVisible.value ? thermalComfortData.value?.cells : null;
+      if (!data) return null;
+      return {
+        dxfLayer: 'THERMAL_COMFORT',
+        features: each(data.features, (p) => rampColor(p.value, THERMAL_STOPS)),
+        fillOpacity: 0.62,
+        strokeWidth_mm: 0.05,
       };
     }
     case 'sky-view': {

@@ -303,6 +303,7 @@ export const DEFAULT_NAME: Record<ListLayerId, TranslationKey> = {
   'facade-sun': 'layerFacadeSun',
   'sky-view': 'layerSkyView',
   noise: 'layerNoise',
+  'thermal-comfort': 'layerThermalComfort',
   walkshed: 'layerWalkshed',
   wind: 'layerWind',
   'sun-path': 'layerSunPath',
@@ -335,6 +336,7 @@ export const LAYER_ABOUT: Record<ListLayerId, TranslationKey> = {
   'facade-sun': 'layerAboutFacadeSun',
   'sky-view': 'layerAboutSkyView',
   noise: 'layerAboutNoise',
+  'thermal-comfort': 'layerAboutThermalComfort',
   walkshed: 'layerAboutWalkshed',
   wind: 'layerAboutWind',
   'sun-path': 'layerAboutSunPath',
@@ -358,6 +360,8 @@ const OVERLAY_SWATCH: Record<OverlayLayerId, string> = {
   'facade-sun': 'linear-gradient(90deg, #5a6d8c, #e8a07a, #c9572e, #8f2d12)',
   'sky-view': 'linear-gradient(90deg, #2f3e66, #5878a8, #9ec1df, #dbeaf5)',
   noise: 'linear-gradient(90deg, #d9dfcf, #f0c9a5, #c9572e, #7a2e17)',
+  'thermal-comfort':
+    'linear-gradient(90deg, #4a74bd, #c4dcc9, #e9e5a6, #e08a43, #7d1d12)',
   walkshed: 'linear-gradient(90deg, #c9572e, #e8a07a, #9a7b6c)',
   wind: 'conic-gradient(#7a8fa6 0 70%, #c9572e 70% 85%, #7a8fa6 85%)',
   'sun-path': 'linear-gradient(90deg, #eab308, #f59e0b)',
@@ -376,6 +380,7 @@ const OVERLAY_SWATCH: Record<OverlayLayerId, string> = {
 export const OVERLAY_LEGEND: Partial<Record<OverlayLayerId, TranslationKey>> = {
   noise: 'layerLegendNoise',
   traffic: 'layerLegendTraffic',
+  'thermal-comfort': 'layerLegendThermalComfort',
   'sky-view': 'layerLegendSkyView',
   'facade-sun': 'layerLegendFacadeSun',
   'sun-hours': 'layerLegendSunHours',

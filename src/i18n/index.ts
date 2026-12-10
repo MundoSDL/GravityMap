@@ -746,6 +746,12 @@ const EN = {
   mapTerrainShow: 'Show terrain relief',
   mapTerrainHint: 'Raise the ground to its real height. Tilt the map to see the slopes.',
   mapTerrainExaggeration: 'Exaggeration',
+  roofColorsShow: 'Tint buildings with their roof colour',
+  roofColorsHint:
+    'Reads the colour of each roof from aerial imagery (Esri World Imagery) and mixes some of it into the 3D buildings. Switch it on to fetch the imagery.',
+  roofColorsLoading: 'Reading roofs…',
+  roofColorsFound: '{found} of {total} roofs read',
+  roofColorsError: 'Roof colours unavailable: {message}',
   statusGroundHeight: 'ground {m} m',
   exTerrainStepped: 'Stepped terraces',
   exTerrainStep: 'Step height',

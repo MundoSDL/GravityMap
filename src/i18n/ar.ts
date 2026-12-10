@@ -740,6 +740,12 @@ export const AR: TranslationDict = {
   mapTerrainShow: 'أظهر تضاريس الأرض',
   mapTerrainHint: 'يرفع الأرض إلى ارتفاعها الحقيقي. أمِل الخريطة لترى المنحدرات.',
   mapTerrainExaggeration: 'المبالغة الرأسية',
+  roofColorsShow: 'تلوين المباني بلون أسطحها',
+  roofColorsHint:
+    'يقرأ لون كل سطح من الصور الجوية (Esri World Imagery) ويمزج جزءًا منه في المباني ثلاثية الأبعاد. عند التشغيل تُحمَّل الصور الجوية.',
+  roofColorsLoading: 'جارٍ قراءة الأسطح…',
+  roofColorsFound: 'تمت قراءة {found} من {total} سطحًا',
+  roofColorsError: 'ألوان الأسطح غير متاحة: {message}',
   statusGroundHeight: 'الأرض {m} م',
   exTerrainStepped: 'مدرّجات',
   exTerrainStep: 'ارتفاع الدرجة',

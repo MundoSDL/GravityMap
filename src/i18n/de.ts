@@ -744,6 +744,12 @@ export const DE: TranslationDict = {
   mapTerrainShow: 'Geländerelief zeigen',
   mapTerrainHint: 'Hebt den Boden auf seine echte Höhe. Neigen Sie die Karte, um die Hänge zu sehen.',
   mapTerrainExaggeration: 'Überhöhung',
+  roofColorsShow: 'Gebäude mit der Farbe ihres Dachs einfärben',
+  roofColorsHint:
+    'Liest die Farbe jedes Dachs aus Luftbildern (Esri World Imagery) und mischt einen Teil davon in die 3D-Gebäude. Beim Einschalten werden die Luftbilder geladen.',
+  roofColorsLoading: 'Dächer werden gelesen …',
+  roofColorsFound: '{found} von {total} Dächern gelesen',
+  roofColorsError: 'Dachfarben nicht verfügbar: {message}',
   statusGroundHeight: 'Boden {m} m',
   exTerrainStepped: 'Höhenstufen',
   exTerrainStep: 'Stufenhöhe',

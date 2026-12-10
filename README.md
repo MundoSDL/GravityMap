@@ -102,6 +102,10 @@ Then open http://localhost:5173.
 
 Pushes to `main` build and deploy to GitHub Pages. CI runs the type check, lint, unit tests and build on every pull request.
 
+### Hosting elsewhere (Cloudflare Pages)
+
+The build is a plain static site with relative asset paths, so it also runs from the root of any static host. On Cloudflare Pages, connect the repository and use build command `npm run build`, output directory `dist` and the environment variable `NODE_VERSION=22`; set `VITE_CORS_PROXY_URL` there too if you use the cadastre proxy. [`public/_headers`](./public/_headers) adds long-lived caching for the hashed files; GitHub Pages ignores it. Pull requests then get their own preview address. The proxy only answers origins listed in its `ALLOWED_ORIGIN`, so add the new site's origin there before relying on cadastre lookups from it.
+
 ### Cadastre proxy (optional)
 
 Government cadastre services in Germany and Luxembourg do not allow browser requests from other sites. [`proxy/`](./proxy) is a small Cloudflare Worker, on the free plan, that forwards requests only to those hosts and only for the origins you list. Deploy it with `cd proxy && npx wrangler deploy`. Everything else works without it.

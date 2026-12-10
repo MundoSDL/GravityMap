@@ -2045,3 +2045,94 @@ code,
 .map-terrain-controls .field-row .field-select {
   grid-column: auto;
 }
+
+/* v0.22.0: Fabricate tab (laser-cut sheets) */
+.fabricate-panel .fab-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 150px);
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.fabricate-panel .fab-row .field-select {
+  height: var(--control-h);
+  min-width: 0;
+}
+
+.fab-warnings {
+  margin: 4px 0 8px;
+  padding-inline-start: 18px;
+  color: var(--warn-text);
+}
+
+.fab-warnings:empty {
+  display: none;
+}
+
+.fab-warnings li {
+  margin: 2px 0;
+}
+
+.fab-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+/* The sheet is paper-like in both themes: the cutting colours must read on it. */
+.fab-preview {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.fab-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 0.1 mm lines vanish at preview size, so draw them one screen pixel wide. */
+.fab-preview svg path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1px;
+}
+
+.fab-preview svg #SCORE path {
+  stroke-dasharray: 5 3;
+}
+
+.fab-preview svg #ENGRAVE path {
+  stroke-dasharray: 1.5 2;
+}
+
+.fab-subtitle {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.fab-line-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.fab-line-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fab-downloads {
+  flex-wrap: wrap;
+  gap: 6px;
+}

@@ -759,7 +759,61 @@ export const DE: TranslationDict = {
   tabFabricate: 'Modellbau',
   tabReport: 'Bericht',
   plannedExplode: 'Explodierte Ebenen und Diagramme, gestapelt in einer Axonometrie.',
-  plannedFabricate: 'Laserschnittbögen mit nummerierten Teilen, als SVG und DXF.',
+  fabIntro:
+    'Laserschnittbögen des Standorts: eine Grundplatte, eine Platte für jede Geländestufe und die Gebäude in Schichten. Jedes Teil ist nummeriert und auf Bögen Ihres Materials angeordnet.',
+  fabNeedsSite: 'Laden Sie zuerst einen Standort, dann erstellen Sie hier seine Bögen.',
+  fabModelTitle: 'Modell',
+  fabScale: 'Maßstab',
+  fabExtent: 'Bereich',
+  fabExtentSite: 'Nur Standort',
+  fabExtentContext: 'Standort und Umgebung',
+  fabModelSize: 'Modellgröße {w} × {h} mm',
+  fabMaterialTitle: 'Material',
+  fabSheetSize: 'Bogengröße',
+  fabTerrainThickness: 'Plattenstärke',
+  fabBuildingThickness: 'Gebäudeschicht',
+  fabRelief: 'Geländeüberhöhung',
+  fabPartsTitle: 'Teile',
+  fabPartTerrain: 'Geländeplatten, eine je Stufe',
+  fabPartBuildings: 'Gebäude in Schichten',
+  fabPartGuides: 'Geritzte Platzierungshilfen',
+  fabPartNumbers: 'Gravierte Teilenummern',
+  fabMake: 'Bögen erstellen',
+  fabMaking: 'Bögen werden erstellt …',
+  fabStale:
+    'Einstellungen oder Standort haben sich geändert. Erstellen Sie die Bögen neu, um sie zu aktualisieren.',
+  fabFailed:
+    'Die Bögen konnten nicht erstellt werden. Versuchen Sie einen gröberen Maßstab oder weniger Teile.',
+  fabResultTitle: 'Bögen',
+  fabResultSummary:
+    'Teile: {parts} · Bögen: {sheets} · Geländeplatten: {plates} · Gebäudeteile: {pieces}',
+  fabSheetOf: 'Bogen {n} von {total}',
+  fabPrevSheet: 'Voriger Bogen',
+  fabNextSheet: 'Nächster Bogen',
+  fabPlateStep: 'Eine Geländeplatte steht für {step} m Höhe (Gelände × {relief}).',
+  fabLegendTitle: 'Linienarten in den Dateien',
+  fabLineCut: 'Schneiden: rot, durchgezogen',
+  fabLineScore: 'Ritzen: blau, gestrichelt',
+  fabLineEngrave: 'Gravieren: schwarz, gepunktet, und Text',
+  fabDownloadSvg: 'SVG',
+  fabDownloadDxf: 'DXF',
+  fabDownloadList: 'Teileliste (CSV)',
+  fabZipNote:
+    'Bei mehr als einem Bogen kommen SVG und DXF als ZIP mit einer Datei je Bogen und der Teileliste.',
+  fabKerfNote:
+    'Die Linien folgen der wahren Kante jedes Teils in Originalgröße 1:1. Den Schnittfugenausgleich Ihres Lasers stellen Sie in dessen eigener Software ein.',
+  fabWarnOversize:
+    'Teile, die größer als der Bogen sind: {n}. Jedes liegt auf einem eigenen Bogen. Wählen Sie einen kleineren Maßstab oder einen größeren Bogen.',
+  fabWarnTiny: 'Gebäude, die bei diesem Maßstab zu klein zum Schneiden sind und fehlen: {n}.',
+  fabWarnCapped:
+    'Gebäude höher als {max} Schichten, auf {max} Schichten gekürzt: {n}. Dickere Schichten oder ein gröberer Maßstab lösen das.',
+  fabWarnFlat:
+    'Das Gelände ist flacher als eine Platte dieser Stärke, deshalb hat das Modell keine Geländeplatten. Eine dünnere Platte oder mehr Überhöhung fügt sie hinzu.',
+  fabWarnNoTerrain: 'Für diesen Standort ist kein Gelände geladen, die Grundplatte ist daher eben.',
+  fabWarnMany:
+    'Zu schneidende Gebäudeteile: {n}. Das ist ein langer Auftrag. Ein gröberer Maßstab oder dickere Schichten ergeben weniger.',
+  fabWarnGroundStep:
+    'Das Gelände bräuchte mehr als {max} Platten, daher steht jede Platte für {step} m Höhe.',
   plannedNote: 'Kommt in einer späteren Version.',
   reportTabBody:
     'Der Standortbericht ist ein PDF mit Lageplan, Kennzahlen, Gelände-, Sonnen- und Windstudien.',

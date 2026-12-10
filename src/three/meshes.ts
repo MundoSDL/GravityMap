@@ -6,6 +6,7 @@ import {
 } from '../analysis/terrain';
 import { getEffectiveBuildingHeightForSite } from '../geo/jordan';
 import { wgs84ToLocalMeters } from '../geo/projection';
+import { isUserModelFeature } from '../model/placed-model';
 import type { BuildingProps, RoadProps, SiteModel, TerrainGrid } from '../model/types';
 
 export interface BuildingPickRange {
@@ -786,7 +787,7 @@ export function buildExtrudedBuildingMeshData(
  */
 export function buildAllSiteBuildingMeshes(
   model: SiteModel,
-  options?: { flattenZ?: boolean; clipToSiteBoundary?: boolean },
+  options?: { flattenZ?: boolean; clipToSiteBoundary?: boolean; skipUserModels?: boolean },
 ): ExtractedBuildingMeshData[] {
   const buildingFeatures = (model.layers.building ?? []) as Array<
     GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, BuildingProps>
@@ -795,7 +796,11 @@ export function buildAllSiteBuildingMeshes(
     GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, BuildingProps>
   >;
 
-  const allFeatures = [...buildingFeatures, ...partFeatures];
+  // The 3D view draws a placed model from its real mesh (`skipUserModels`); anything else that
+  // extrudes the site, such as the exploded plates, uses its stepped footprints like any building.
+  const allFeatures = [...buildingFeatures, ...partFeatures].filter(
+    (f) => !(options?.skipUserModels && isUserModelFeature(f)),
+  );
   const meshes: ExtractedBuildingMeshData[] = [];
 
   for (const feat of allFeatures) {

@@ -33,6 +33,7 @@ All libraries and datasets used in GravityMap comply with Rule 2 (Zero Running C
 | `fflate` | MIT | Fast browser ZIP compression for multi-file exports |
 | `lucide-preact` | ISC | UI icons |
 | `vitest` / `@playwright/test` | MIT / Apache-2.0 | Unit and end-to-end testing |
+| `@maplibre/maplibre-gl-style-spec` (dev only, already installed by `maplibre-gl`) | ISC | Unit tests check map style expressions against MapLibre's own parser |
 | `eslint` / `prettier` | MIT | Code linting and formatting |
 
 ---
@@ -58,6 +59,7 @@ All libraries and datasets used in GravityMap comply with Rule 2 (Zero Running C
 | `nominatim-osm` | Nominatim Geocoder | ODbL 1.0 | `Search © OpenStreetMap contributors (via Nominatim)` | Yes (strict 1 req/s, no autocomplete) |
 | `rlp-alkis-parcels` | Rhineland-Palatinate ALKIS WFS | dl-de/by-2-0 | `© GeoBasis-DE / LVermGeoRP (dl-de/by-2-0)` | Yes |
 | `lu-cadastre-parcels` | Luxembourg Cadastre Parcels (PCN) | CC0 1.0 | `Cadastre: ACT Luxembourg (data.public.lu, CC0)` | Yes |
+| `esri-world` | Esri World Imagery (Maxar, Earthstar Geographics) | Esri Master License Agreement (listed in `src/data/sources.ts` as free for academic / non-commercial and OSM-derived viewing) | `Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community` | **No, not confirmed.** Not a permissive licence. The satellite layer already exports as an image; the roof-colour tint (v0.19.0) is on screen and in screenshots of the 3D view, and the 3D model exports (OBJ, GLB, 3DM, SKP, STL) do not carry it. Replace with an open orthophoto before any commercial use. |
 | `eox-sentinel2-2016` | EOX Sentinel-2 Cloudless 2016 | CC BY 4.0 | `EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)` | Yes |
 | `eox-sentinel2-latest` | EOX Sentinel-2 Cloudless 2018+ | CC BY-NC-SA 4.0 | `EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data)` | **No** (use 2016 layer for commercial) |
 

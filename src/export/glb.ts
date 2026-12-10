@@ -39,7 +39,8 @@ export function serializeSiteToGlbBytes(
 
   const bldgTris: Triangle3D[] = [];
   for (const bldg of geom.buildings) {
-    bldgTris.push(...bldg.triangles);
+    // A loop, not a spread: a placed model can have hundreds of thousands of triangles.
+    for (const tri of bldg.triangles) bldgTris.push(tri);
   }
 
   const terrainTris: Triangle3D[] = geom.terrain ? geom.terrain.triangles : [];

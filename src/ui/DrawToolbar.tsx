@@ -1,4 +1,5 @@
 // src/ui/DrawToolbar.tsx
+import { RoofColorsToggle } from './RoofColorsToggle';
 import {
   Circle,
   Square,
@@ -434,6 +435,7 @@ export function DrawToolbar() {
                 ))}
               </select>
             </label>
+            <RoofColorsToggle />
           </div>
         )}
       </div>

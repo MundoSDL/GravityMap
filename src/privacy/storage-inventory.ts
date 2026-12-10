@@ -85,6 +85,13 @@ export const STORAGE_ITEMS: readonly StorageItem[] = [
     retention: { kind: 'until-cleared' },
   },
   {
+    id: 'models',
+    kind: 'indexedDB',
+    key: 'gravitymap:model:',
+    prefix: true,
+    retention: { kind: 'until-cleared' },
+  },
+  {
     id: 'tiles',
     kind: 'indexedDB',
     key: 'gravitymap:tile:',

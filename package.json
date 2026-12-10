@@ -53,6 +53,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@maplibre/maplibre-gl-style-spec": "26.11.0",
     "@playwright/test": "1.64.1",
     "@preact/preset-vite": "2.10.6",
     "@types/d3-contour": "3.0.6",

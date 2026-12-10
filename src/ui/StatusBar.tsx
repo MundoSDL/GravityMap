@@ -4,6 +4,7 @@ import { OVERTURE_LATEST_RELEASE } from '../data/overture';
 import { currentLocale, t, type TranslationKey } from '../i18n';
 import { legalUrl } from '../privacy/legal-links';
 import { heightSourceStats, siteModel } from '../data/site-loader';
+import { countMappedBuildings } from '../model/placed-model';
 import { SATELLITE_PROVIDERS, satelliteProvider, satelliteVisible } from '../map/satellite-layers';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import type { DrawModeId } from '../storage/projects';
@@ -117,7 +118,7 @@ export function StatusBar() {
             </span>
             <span data-testid="status-counts">
               {t('statusCounts', {
-                buildings: siteModel.value.layers.building.length,
+                buildings: countMappedBuildings(siteModel.value.layers.building),
                 roads: siteModel.value.layers.road.length,
               })}
             </span>

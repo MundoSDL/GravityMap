@@ -15,6 +15,7 @@ import type {
 } from '../model/types';
 import { basemapStyle, drawMode } from '../state/project';
 import { sectionDrawing } from '../state/sections';
+import { buildingDraw } from '../state/building-edits';
 import { ensureMapHatchPattern } from '../style/hatches';
 import {
   applySolarLightingToMap,
@@ -31,8 +32,10 @@ import {
 } from '../style/state';
 import type { AttributeColorRule, LayerStyle } from '../style/types';
 import { is3DBasemapStyle } from './basemaps';
+import { roofTintedColor, withRoofColors } from './roof-tint';
 import { BUILDING_DIAGRAMS, buildingDiagramColorExpr } from '../analysis/building-diagrams';
 import { buildingDiagram, buildingDiagramLayerIds } from '../state/building-diagram';
+import { roofColors, roofColorsOn } from '../state/roof-colors';
 import { DEFAULT_LAYER_ORDER, layerOrder, mapZOrder } from '../state/layers';
 
 export const DIAGRAM_BG_LAYER_ID = 'gravitymap-layer-diagram-bg';
@@ -311,6 +314,8 @@ export function syncSiteModelLayers(
   const currentSolarPos = solarPosition.value;
   const currentSunAnalysis = sunAnalysisResult.value;
   const diagram = buildingDiagram.value;
+  const roofTintOn = roofColorsOn.value;
+  const roofColorById = roofColors.value;
 
   if (!isMapStyleReady(map)) return;
 
@@ -361,7 +366,14 @@ export function syncSiteModelLayers(
     ];
 
     for (const key of layerKeys) {
-      const features = model ? (model.layers[key] ?? []) : [];
+      let features = model ? (model.layers[key] ?? []) : [];
+      if (
+        roofTintOn &&
+        (key === 'building' || key === 'building_part') &&
+        Object.keys(roofColorById).length > 0
+      ) {
+        features = withRoofColors(features, roofColorById);
+      }
       upsertGeoJSONSource(map, getSourceId(key), features);
     }
 
@@ -883,8 +895,14 @@ export function syncSiteModelLayers(
             buildingDiagramColorExpr(diagram),
           ] as unknown as maplibregl.DataDrivenPropertyValueSpecification<string>)
         : fallback;
-    const building3DColorExpr = diagram3DColor(buildingFillColorExpr);
-    const part3DColorExpr = diagram3DColor(partFillColorExpr);
+    // Roof colours (v0.19.0): a building with a colour read from imagery takes part of it, so the
+    // massing varies the way the real roofs do. A selected building keeps the selection colour.
+    const roofTinted = (
+      base: maplibregl.DataDrivenPropertyValueSpecification<string>,
+    ): maplibregl.DataDrivenPropertyValueSpecification<string> =>
+      roofTintOn ? roofTintedColor(base, activeSelectedId) : base;
+    const building3DColorExpr = diagram3DColor(roofTinted(buildingFillColorExpr));
+    const part3DColorExpr = diagram3DColor(roofTinted(partFillColorExpr));
 
     // 3D Extruded Buildings for Liberty 3D mode (Issue A fix)
     const extrusionHeightExpr: maplibregl.DataDrivenPropertyValueSpecification<number> =
@@ -1233,6 +1251,8 @@ function resolveBuildingProps(
 function canInteractWithBuildings(): boolean {
   // Clicks draw a section line while the Section tab is drawing one.
   if (sectionDrawing.value) return false;
+  // Clicks draw the corners of a new building while its footprint is being drawn.
+  if (buildingDraw.value) return false;
   const mode = drawMode.value;
   return mode === 'static' || mode === 'select';
 }

@@ -784,6 +784,14 @@ const EN = {
   fabMaking: 'Making the sheets…',
   fabStale: 'The settings or the site changed. Make the sheets again to update them.',
   fabFailed: 'The sheets could not be made. Try a coarser scale or fewer parts.',
+  fabOverlayTitle: 'Laser-cut sheets',
+  fabOverlaySubtitle:
+    'Check the sheets before you cut. Lines are drawn thicker here than they are in the files.',
+  fabShowSheets: 'Show the sheets',
+  fabClose: 'Close the sheets',
+  fabSheetList: 'Sheets',
+  fabSheetNumber: 'Sheet {n}',
+  fabSheetParts: 'Parts: {n}',
   fabResultTitle: 'Sheets',
   fabResultSummary:
     'Parts: {parts} · Sheets: {sheets} · Ground plates: {plates} · Building pieces: {pieces}',

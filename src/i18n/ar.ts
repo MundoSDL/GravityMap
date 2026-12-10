@@ -778,6 +778,13 @@ export const AR: TranslationDict = {
   fabMaking: 'جارٍ إنشاء الألواح…',
   fabStale: 'تغيّرت الإعدادات أو الموقع. أنشئ الألواح من جديد لتحديثها.',
   fabFailed: 'تعذّر إنشاء الألواح. جرّب مقياسًا أصغر أو أجزاءً أقل.',
+  fabOverlayTitle: 'ألواح القص بالليزر',
+  fabOverlaySubtitle: 'راجع الألواح قبل القص. الخطوط هنا أسمك مما هي في الملفات.',
+  fabShowSheets: 'عرض الألواح',
+  fabClose: 'إغلاق الألواح',
+  fabSheetList: 'الألواح',
+  fabSheetNumber: 'اللوح {n}',
+  fabSheetParts: 'الأجزاء: {n}',
   fabResultTitle: 'الألواح',
   fabResultSummary:
     'الأجزاء: {parts} · الألواح: {sheets} · ألواح الأرض: {plates} · قطع المباني: {pieces}',

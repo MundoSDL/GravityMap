@@ -784,6 +784,14 @@ export const DE: TranslationDict = {
     'Einstellungen oder Standort haben sich geändert. Erstellen Sie die Bögen neu, um sie zu aktualisieren.',
   fabFailed:
     'Die Bögen konnten nicht erstellt werden. Versuchen Sie einen gröberen Maßstab oder weniger Teile.',
+  fabOverlayTitle: 'Laserschnittbögen',
+  fabOverlaySubtitle:
+    'Prüfen Sie die Bögen vor dem Schneiden. Die Linien sind hier dicker gezeichnet als in den Dateien.',
+  fabShowSheets: 'Bögen anzeigen',
+  fabClose: 'Bögen schließen',
+  fabSheetList: 'Bögen',
+  fabSheetNumber: 'Bogen {n}',
+  fabSheetParts: 'Teile: {n}',
   fabResultTitle: 'Bögen',
   fabResultSummary:
     'Teile: {parts} · Bögen: {sheets} · Geländeplatten: {plates} · Gebäudeteile: {pieces}',

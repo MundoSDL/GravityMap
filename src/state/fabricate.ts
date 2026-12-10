@@ -34,3 +34,6 @@ export function fabIsStale(
   const a = result.options;
   return (Object.keys(a) as Array<keyof FabOptions>).some((k) => a[k] !== options[k]);
 }
+
+/** True while the sheets popout is open. */
+export const fabOverlayOpen = signal(false);

@@ -3,7 +3,9 @@
 // the parts, then "Make the sheets" plans and nests the parts; the sheets show here and download as
 // SVG or DXF with a parts list. The planning code (src/export/fabricate*.ts) loads with this panel,
 // the first time the tab is opened.
-import { useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Scissors, X } from 'lucide-preact';
 import { siteModel } from '../data/site-loader';
 import { t, type TranslationKey } from '../i18n/index';
 import {
@@ -29,7 +31,15 @@ import {
   sheetsToBlob,
 } from '../export/fabricate-files';
 import { projectName } from '../state/project';
-import { fabIsStale, fabOptions, fabResult, fabSheetIndex, setFabOption } from '../state/fabricate';
+import {
+  fabIsStale,
+  fabOptions,
+  fabOverlayOpen,
+  fabResult,
+  fabSheetIndex,
+  setFabOption,
+  type FabResult,
+} from '../state/fabricate';
 
 function safeName(s: string): string {
   return (
@@ -140,12 +150,206 @@ function LineKey({ kind }: { kind: 'cut' | 'score' | 'engrave' }) {
   );
 }
 
+function Downloads({ result }: { result: FabResult }) {
+  const base = `${safeName(projectName.value)}-fabricate`;
+  const save = (format: 'svg' | 'dxf') => {
+    const out = sheetsToBlob(result.plan, format, base, result.title, result.attribution);
+    download(out.blob, out.filename);
+  };
+  const saveList = () =>
+    download(
+      new Blob([partsCsv(result.plan)], { type: 'text/csv;charset=utf-8' }),
+      `${base}-parts.csv`,
+    );
+  return (
+    <>
+      <div class="field-inline fab-downloads">
+        <button
+          type="button"
+          class="btn-secondary"
+          data-testid="fab-download-svg"
+          onClick={() => save('svg')}
+        >
+          {t('fabDownloadSvg')}
+        </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          data-testid="fab-download-dxf"
+          onClick={() => save('dxf')}
+        >
+          {t('fabDownloadDxf')}
+        </button>
+        <button
+          type="button"
+          class="btn-secondary"
+          data-testid="fab-download-list"
+          onClick={saveList}
+        >
+          {t('fabDownloadList')}
+        </button>
+      </div>
+      {result.plan.sheets.length > 1 && <p class="field-hint">{t('fabZipNote')}</p>}
+      <p class="field-hint">{t('fabKerfNote')}</p>
+    </>
+  );
+}
+
+/**
+ * The sheets in a popout over the workspace, like the export screen: the chosen sheet large on
+ * the left stage, the sheet list, line styles and downloads beside it. Esc, a click outside or the
+ * close button closes it; the arrow keys step through the sheets.
+ */
+function SheetsOverlay({ result }: { result: FabResult }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const plan = result.plan;
+  const count = plan.sheets.length;
+  const index = Math.min(fabSheetIndex.value, Math.max(0, count - 1));
+  const shown = plan.sheets[index];
+  const close = () => (fabOverlayOpen.value = false);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      const i = Math.min(fabSheetIndex.peek(), Math.max(0, count - 1));
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        fabOverlayOpen.value = false;
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        // Logical order: the arrows swap in right-to-left languages.
+        const rtl = document.documentElement.dir === 'rtl';
+        const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+        fabSheetIndex.value = Math.max(0, Math.min(count - 1, i + step));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [count]);
+
+  if (!shown) return null;
+  return createPortal(
+    <div
+      class="fab-overlay-backdrop"
+      data-testid="fab-overlay-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div
+        class="fab-overlay"
+        data-testid="fab-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="fab-overlay-title"
+      >
+        <header class="fab-overlay-head">
+          <Scissors size={22} class="fab-overlay-icon" aria-hidden="true" />
+          <div class="fab-overlay-heading">
+            <h2 id="fab-overlay-title">{t('fabOverlayTitle')}</h2>
+            <p>{t('fabOverlaySubtitle')}</p>
+          </div>
+          <span class="fab-overlay-chip mono" dir="ltr">
+            1:{result.options.scale} · {FAB_SHEETS[result.options.sheet].label}
+          </span>
+          <button
+            type="button"
+            class="btn-icon"
+            data-testid="fab-overlay-close"
+            ref={closeRef}
+            aria-label={t('fabClose')}
+            title={t('fabClose')}
+            onClick={close}
+          >
+            <X size={20} />
+          </button>
+        </header>
+        <div class="fab-overlay-body">
+          <div class="fab-stage">
+            {/* Built by sheetToSvg from numbers and escaped text only. */}
+            <div
+              class="fab-sheet"
+              data-testid="fab-preview"
+              dangerouslySetInnerHTML={{
+                __html: sheetToSvg(shown, plan, result.title, result.attribution),
+              }}
+            />
+            <div class="fab-pager">
+              <button
+                type="button"
+                class="btn-secondary btn-small"
+                data-testid="fab-prev"
+                aria-label={t('fabPrevSheet')}
+                disabled={index === 0}
+                onClick={() => (fabSheetIndex.value = index - 1)}
+              >
+                ‹
+              </button>
+              <span class="mono" data-testid="fab-sheet-of">
+                {t('fabSheetOf', { n: index + 1, total: count })}
+              </span>
+              <button
+                type="button"
+                class="btn-secondary btn-small"
+                data-testid="fab-next"
+                aria-label={t('fabNextSheet')}
+                disabled={index >= count - 1}
+                onClick={() => (fabSheetIndex.value = index + 1)}
+              >
+                ›
+              </button>
+            </div>
+          </div>
+          <aside class="fab-side">
+            <p class="field-hint" data-testid="fab-overlay-summary">
+              {t('fabResultSummary', {
+                parts: plan.summary.partCount,
+                sheets: plan.summary.sheetCount,
+                plates: plan.summary.groundPlates,
+                pieces: plan.summary.buildingPieces,
+              })}
+            </p>
+            <h3 class="fab-subtitle">{t('fabSheetList')}</h3>
+            <ul class="fab-sheet-list" data-testid="fab-sheet-list">
+              {plan.sheets.map((s, i) => (
+                <li key={s.index}>
+                  <button
+                    type="button"
+                    class={i === index ? 'fab-sheet-item on' : 'fab-sheet-item'}
+                    aria-current={i === index ? 'true' : undefined}
+                    data-testid={`fab-sheet-item-${s.index}`}
+                    onClick={() => (fabSheetIndex.value = i)}
+                  >
+                    <span>{t('fabSheetNumber', { n: s.index })}</span>
+                    <span class="mono">{t('fabSheetParts', { n: s.placed.length })}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <h3 class="fab-subtitle">{t('fabLegendTitle')}</h3>
+            <ul class="fab-line-keys">
+              <LineKey kind="cut" />
+              <LineKey kind="score" />
+              <LineKey kind="engrave" />
+            </ul>
+            <Downloads result={result} />
+          </aside>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 export function FabricatePanel() {
   const model = siteModel.value;
   const opts = fabOptions.value;
   const result = fabResult.value;
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const hasSite = Boolean(model);
+  useEffect(() => {
+    if (!hasSite) fabOverlayOpen.value = false;
+  }, [hasSite]);
 
   if (!model) {
     return (
@@ -181,6 +385,7 @@ export function FabricatePanel() {
         attribution: input.attribution,
       };
       fabSheetIndex.value = 0;
+      fabOverlayOpen.value = true;
     } catch (err) {
       console.error('Fabricate failed', err);
       setFailed(true);
@@ -190,30 +395,7 @@ export function FabricatePanel() {
   };
 
   const plan = result?.plan;
-  const sheetCount = plan?.sheets.length ?? 0;
-  const index = Math.min(fabSheetIndex.value, Math.max(0, sheetCount - 1));
-  const shown = plan?.sheets[index];
-  const base = safeName(projectName.value);
   const warn = plan?.warnings;
-
-  const save = (format: 'svg' | 'dxf') => {
-    if (!result) return;
-    const out = sheetsToBlob(
-      result.plan,
-      format,
-      `${base}-fabricate`,
-      result.title,
-      result.attribution,
-    );
-    download(out.blob, out.filename);
-  };
-  const saveList = () => {
-    if (!result) return;
-    download(
-      new Blob([partsCsv(result.plan)], { type: 'text/csv;charset=utf-8' }),
-      `${base}-fabricate-parts.csv`,
-    );
-  };
 
   return (
     <div class="fabricate-panel" data-testid="fabricate-panel-body">
@@ -345,7 +527,7 @@ export function FabricatePanel() {
         )}
       </section>
 
-      {plan && shown && warn && (
+      {result && plan && warn && (
         <section class="panel-section" data-testid="fab-result">
           <h2 class="section-title">{t('fabResultTitle')}</h2>
           <p class="field-hint" data-testid="fab-summary">
@@ -369,75 +551,20 @@ export function FabricatePanel() {
             )}
             {warn.many && <li>{t('fabWarnMany', { n: plan.summary.buildingPieces })}</li>}
           </ul>
-          <div class="fab-pager">
+          <div class="field-inline">
             <button
               type="button"
-              class="btn-secondary btn-small"
-              data-testid="fab-prev"
-              aria-label={t('fabPrevSheet')}
-              disabled={index === 0}
-              onClick={() => (fabSheetIndex.value = index - 1)}
+              class="btn-primary"
+              data-testid="fab-show-sheets"
+              onClick={() => (fabOverlayOpen.value = true)}
             >
-              ‹
-            </button>
-            <span class="mono" data-testid="fab-sheet-of">
-              {t('fabSheetOf', { n: index + 1, total: sheetCount })}
-            </span>
-            <button
-              type="button"
-              class="btn-secondary btn-small"
-              data-testid="fab-next"
-              aria-label={t('fabNextSheet')}
-              disabled={index >= sheetCount - 1}
-              onClick={() => (fabSheetIndex.value = index + 1)}
-            >
-              ›
+              {t('fabShowSheets')}
             </button>
           </div>
-          {/* Built by sheetToSvg from numbers and escaped text only. */}
-          <div
-            class="fab-preview"
-            data-testid="fab-preview"
-            dangerouslySetInnerHTML={{
-              __html: sheetToSvg(shown, plan, result.title, result.attribution),
-            }}
-          />
-          <h3 class="fab-subtitle">{t('fabLegendTitle')}</h3>
-          <ul class="fab-line-keys">
-            <LineKey kind="cut" />
-            <LineKey kind="score" />
-            <LineKey kind="engrave" />
-          </ul>
-          <div class="field-inline fab-downloads">
-            <button
-              type="button"
-              class="btn-secondary"
-              data-testid="fab-download-svg"
-              onClick={() => save('svg')}
-            >
-              {t('fabDownloadSvg')}
-            </button>
-            <button
-              type="button"
-              class="btn-secondary"
-              data-testid="fab-download-dxf"
-              onClick={() => save('dxf')}
-            >
-              {t('fabDownloadDxf')}
-            </button>
-            <button
-              type="button"
-              class="btn-secondary"
-              data-testid="fab-download-list"
-              onClick={saveList}
-            >
-              {t('fabDownloadList')}
-            </button>
-          </div>
-          {sheetCount > 1 && <p class="field-hint">{t('fabZipNote')}</p>}
-          <p class="field-hint">{t('fabKerfNote')}</p>
+          <Downloads result={result} />
         </section>
       )}
+      {fabOverlayOpen.value && result && <SheetsOverlay result={result} />}
     </div>
   );
 }

@@ -56,7 +56,7 @@ Most results come with a **design note**: a sentence of plain advice, such as wh
 | 2D drawings | SVG with named layers (Illustrator, Inkscape), vector PDF, PNG at 150 or 300 dpi, DXF in metres with contour heights |
 | 3D models | Rhino `.3dm`, SketchUp `.skp` (2017 to 2026), OBJ + MTL, glTF `.glb`, STL with an optional solid base for 3D printing; ground smooth, stepped in terraces, or flat |
 | Images | 2× and 4× PNG renders from the 3D view, through the chosen camera |
-| Report | A 7-page A4 site report in PDF: overview, key figures, figure-ground and land use, terrain, sun and shadows, wind, data sources |
+| Report | A 12-page A4 landscape site report in PDF (Montserrat, app colours): cover, key figures, figure-ground, walkshed, terrain, sun and shadows, sun hours, sky view, wind, noise, sections, sources; unrun studies show a "Not run" page |
 
 Every drawing and report carries a scale bar, north arrow and the attribution its data needs.
 

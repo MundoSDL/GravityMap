@@ -36,3 +36,13 @@ Project saved to IndexedDB, exportable as a .gravitymap.json / .opensite.json fi
 2. **Local Metric Coordinate Frame:** Features are stored in WGS84 (`EPSG:4326`) and projected via `proj4` to the site centroid's UTM zone (`EPSG:326xx` / `327xx`), offset by the integer-rounded centroid origin so all CAD/3D coordinates are small, accurate meters.
 3. **Off-Main-Thread Processing:** Heavy vector decoding, polygon stitching (`polygon-clipping`), DEM raster processing, shadow sweeping, and file serialization run in dedicated Web Workers via `comlink`.
 4. **Zero-Cost & Open Data:** All libraries use permissive open-source licenses (MIT, BSD, ISC, Apache-2.0), and every dataset is tracked in `src/data/sources.ts` with mandatory attribution in both the UI and exports.
+
+## Site report pages (`src/report/`)
+
+The site report PDF is a list of pages, not one long function. Each page is a module in `src/report/pages/` that calls `registerReportPage({ id, order, title, sources?, availability?, prepare?, render })` when it is imported; `pages/index.ts` imports the built-ins, so adding a page means one new file and one import line.
+
+- **Order and sheet codes.** Pages are sorted by `order` (the built-ins use 100, 200 … 1200; use a number in between to slot a new page in). Sheet codes `A-01…A-nn`, the page total, the contents list on the cover and the "Used on pages" column of the sources page all come from the resulting plan, so none of them is hard-coded.
+- **Studies that are not run.** `availability(ctx)` returns `null` when the page can be drawn, or `{ reason, hint }` when its input is missing; the page then becomes a "Not run" sheet that says how to run it (`missingPages: 'omit'` drops such pages instead). `prepare(ctx)` is async and may compute or fetch; if it throws, the page also becomes a "Not run" sheet. An error inside `render` is caught per page and never loses the others.
+- **Results from studies.** A panel publishes what it computed with `publishReportResult(KEY, siteId, value)` (`src/report/results.ts`); `src/ui/report-input.ts` collects them when the report is made, and a page reads them with `ctx.result(KEY)`. Keys are typed (`resultKey<T>(name)`). Nothing is stored in the project file.
+- **Look.** Colours and geometry are in `style.ts` (the app's design tokens and analysis colour ramps), drawing helpers in `draw.ts`, `maps.ts` and `charts.ts`, the page header and mandatory footer in `frame.ts`. All text goes through `txt()` in `font.ts`, which uses the embedded Montserrat and replaces characters the font lacks.
+- **Tests.** `tests/unit/report-pages.test.ts` renders a full sample site (`tests/unit/fixtures/report-site.ts`); `buildReport()` returns the page text, so tests assert on words and not on PDF bytes.

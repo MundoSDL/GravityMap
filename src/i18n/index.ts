@@ -292,7 +292,7 @@ const EN = {
   exFooterScale: 'Scale:',
   exFooterClip: 'Area:',
   exCancel: 'Cancel',
-  exReportTitle: 'Make a 7-page A4 site analysis report (PDF)',
+  exReportTitle: 'Make an A4 site analysis report (PDF)',
   exReportBusy: 'Making the report…',
   exReportBtn: 'Site report (PDF)',
   exGenerating: 'Making {f}…',
@@ -770,7 +770,7 @@ const EN = {
   plannedFabricate: 'Laser-cut sheets with numbered parts, as SVG and DXF.',
   plannedNote: 'Coming in a later version.',
   reportTabBody:
-    'The site report is a PDF with the site plan, key figures, terrain, sun and wind studies.',
+    'The site report is an A4 PDF with the site plan, key figures, terrain, sun, wind, sky view, noise, sections and sources. A page for a study you have not run says so.',
   reportOpenBtn: 'Create the report…',
   statusCounts: '{buildings} buildings · {roads} roads',
   aboutFreeOpenSource: 'GravityMap is free and open source under the MIT License.',
@@ -811,7 +811,7 @@ const EN = {
     'Fetch Overture buildings, roads, official cadastre parcels, AWS Terrarium contours, solar cast shadows, and ERA5 wind roses.',
   step3Title: '3. Style & Export to CAD, Rhino, SketchUp & PDF',
   step3Desc:
-    'Apply architectural diagram presets and export true-to-scale SVG, PDF, DXF, Rhino 3DM, SketchUp SKP, STL, OBJ, GLB, or a 7-page Site Report.',
+    'Apply architectural diagram presets and export true-to-scale SVG, PDF, DXF, Rhino 3DM, SketchUp SKP, STL, OBJ, GLB, or a Site Report.',
   dataSourcesAndLicenses: 'Data Sources & Open Licenses',
   cacheAndDiagnostics: 'Local Cache & Diagnostics',
   clearCacheBtn: 'Clear Tile & Climate Cache',

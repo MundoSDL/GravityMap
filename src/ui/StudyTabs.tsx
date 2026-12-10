@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { t, type TranslationKey } from '../i18n/index';
 import { siteBoundary, siteAreaInfo } from '../state/project';
 import { siteModel, heightSourceStats } from '../data/site-loader';
+import { countMappedBuildings } from '../model/placed-model';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
 import { BuildingInspectorCard } from './BuildingInspector';
 import { StylePanel } from './StylePanel';
@@ -118,7 +119,7 @@ function KeyFigures() {
         <>
           <Row label="buildingsCount">
             <span class="mono" style={{ fontWeight: 500 }}>
-              {model.layers.building.length}
+              {countMappedBuildings(model.layers.building)}
             </span>
           </Row>
           <Row label="roadsAndRailCount">

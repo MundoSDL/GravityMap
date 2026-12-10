@@ -125,6 +125,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       projectLegacy: 'A project saved by an older version. Read once and replaced.',
       presets: 'Style presets you saved.',
       tiles: 'Downloaded buildings, roads and terrain tiles, so they load faster next time.',
+      models: 'The 3D models you placed on the site (the files and where they stand).',
       parcels: 'Downloaded land parcels.',
       wind: 'Downloaded weather and wind data.',
     },
@@ -259,6 +260,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       presets: 'Von Ihnen gespeicherte Stilvorlagen.',
       tiles:
         'Heruntergeladene Gebäude-, Straßen- und Geländekacheln, damit sie beim nächsten Mal schneller laden.',
+      models: 'Die 3D-Modelle, die Sie auf dem Standort platziert haben (die Dateien und ihre Lage).',
       parcels: 'Heruntergeladene Flurstücke.',
       wind: 'Heruntergeladene Wetter- und Winddaten.',
     },
@@ -385,6 +387,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       projectLegacy: 'مشروع حفظه إصدار أقدم. يُقرأ مرة واحدة ثم يُستبدل.',
       presets: 'الأنماط التي حفظتها.',
       tiles: 'بلاطات المباني والطرق والتضاريس التي نُزّلت، لتُحمَّل أسرع في المرة القادمة.',
+      models: 'نماذج ثلاثية الأبعاد التي وضعتها على الموقع (الملفات ومواضعها).',
       parcels: 'قطع الأراضي التي نُزّلت.',
       wind: 'بيانات الطقس والرياح التي نُزّلت.',
     },

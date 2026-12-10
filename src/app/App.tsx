@@ -14,6 +14,8 @@ import { StudyTabs } from '../ui/StudyTabs';
 import { TopMenus } from '../ui/TopMenus';
 import { DateTimePanel } from '../ui/DateTimePanel';
 import { LayerList } from '../ui/LayerList';
+import { ModelsSection } from '../ui/ModelsSection';
+import { startPlacedModelSync } from '../state/placed-models';
 import { applyTheme, setTheme, theme } from '../ui/theme-state';
 import {
   closeExportDialog,
@@ -42,6 +44,7 @@ export function App() {
 
   useEffect(() => {
     void hydrateProjectFromStorage();
+    startPlacedModelSync();
   }, []);
 
   useEffect(() => installExportDialogShortcut(), []);
@@ -235,6 +238,10 @@ export function App() {
           <section class="panel-section">
             <h2 class="section-title">{t('sectionLayers')}</h2>
             <LayerList />
+          </section>
+          <section class="panel-section">
+            <h2 class="section-title">{t('sectionModels')}</h2>
+            <ModelsSection />
           </section>
         </aside>
 

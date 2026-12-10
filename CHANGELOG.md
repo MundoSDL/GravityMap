@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.20.0 — Place your own 3D model on the site
+
+(v0.19.0 is the roof colours release.)
+
+- **Your 3D models** in the left panel: **Add a 3D model…** reads a **GLB, glTF (one self-contained file), OBJ or STL** file of up to 50 MB and 500,000 triangles and stands it in the middle of the site. The file is read in your browser and kept there (IndexedDB); it is never uploaded. Up to eight models.
+- **Move, turn, resize.** Drag the round **3D** handle on the 2D map to move a model; **Heading** (degrees clockwise from north), **Scale** (%) and **Raise** (metres off the ground) are in the panel, with **File units** (m, cm, mm, ft, in) and **Up axis** (Y or Z) for files drawn in other conventions. The **Size** line shows the result in metres. The model stands on the lowest ground under it.
+- **It casts shadows and counts in the analysis.** For the map and every analysis (shadows, sun hours, shade through the day, facade sunlight, sky view, traffic noise, sections and the Metrics tab) a placed model is read as a few stacked footprints (up to 24 bands, each with a base and a top), the way the app already reads buildings that float or step. Edges are up to one grid cell (25 cm to 1 m) generous, so shadows err on the safe side. In Metrics it counts as one building, with floor area worked out from its volume. Footprints of a model are not editable as buildings: the building inspector sends you to the panel instead.
+- **3D view:** the model is drawn as itself, with the colours and textures of the file (plain clay in the Clay facade mode, wireframe in Wireframe), standing on the terrain, casting and receiving the sun's shadows, and cut by the isometric section like the rest of the model.
+- **3D exports:** OBJ, STL, GLB, Rhino (.3dm) and SketchUp (.skp) contain the model's own triangles, standing on the ground with its raise (smooth, stepped or flat ground as chosen). 2D drawings show its stepped outline. A model outside the loaded area stays in the list but is not in the analysis or the exports until the site covers it.
+- **Saved with the project:** in this browser, and inside `.opensite.json` (the file grows by the size of each model; older files open as before).
+- The "What we store" page names the saved models (English, German and Arabic), and **Clear my data** removes them. The user guide (English and Arabic) has a new section, "Place your own 3D model". No new service is contacted.
+- Fix: the 3D exports no longer fail on a building layer with more than about 100,000 triangles (a loop replaces a spread in the OBJ and GLB writers).
+
 ## v0.18.1 — Panels never scroll sideways, and map labels follow the layer list
 
 - **Side panels no longer scroll sideways.** A long satellite source name (for example "Esri High-Res Aerial (0.3m)") was widening the left panel. Dropdowns now clip a long name with an ellipsis, and the left panel clips overflow like the right one.

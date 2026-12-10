@@ -106,7 +106,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px soli
 <li><a href="#diagrams">4 · تبويب المخططات</a></li>
 <li><a href="#metrics">5 · تبويب المؤشرات</a></li>
 <li><a href="#three-d">6 · النموذج ثلاثي الأبعاد</a>
-  <ol><li><a href="#views">تبويب المناظر</a></li></ol></li>
+  <ol><li><a href="#own-model">ضع نموذجك ثلاثي الأبعاد</a></li><li><a href="#views">تبويب المناظر</a></li></ol></li>
 <li><a href="#section">7 · تبويب المقطع</a></li>
 <li><a href="#explode">8 · تبويب التفكيك</a></li>
 <li><a href="#export">9 · التصدير</a>
@@ -459,6 +459,17 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px soli
 <figure><a href="img/ar/3d-facade-textured-modern.webp"><img src="img/ar/3d-facade-textured-modern.webp" alt="النموذج ثلاثي الأبعاد بواجهات من الزجاج والخرسانة." loading="lazy"></a><figcaption>زجاج.</figcaption></figure>
 <figure><a href="img/ar/3d-facade-wireframe.webp"><img src="img/ar/3d-facade-wireframe.webp" alt="النموذج ثلاثي الأبعاد كإطار سلكي." loading="lazy"></a><figcaption>إطار سلكي.</figcaption></figure>
 </div>
+
+<h3 id="own-model">ضع نموذجك ثلاثي الأبعاد</h3>
+<p>لاختبار تصميمك على الموقع أضف النموذج الذي أعددته. في اللوحة اليسرى وتحت <span class="ui">نماذجك ثلاثية الأبعاد</span> اضغط <span class="ui">إضافة نموذج ثلاثي الأبعاد…</span> واختر ملف <strong>GLB</strong> أو <strong>glTF</strong> (ملف واحد مكتفٍ بذاته) أو <strong>OBJ</strong> أو <strong>STL</strong> حتى 50 ميغابايت و500,000 مثلث. يُقرأ الملف في متصفحك ويبقى فيه، ولا يُرفع إلى أي مكان.</p>
+<ul>
+<li><strong>تحريكه:</strong> اسحب المقبض الدائري <span class="ui">3D</span> على الخريطة. يدير <span class="ui">الاتجاه</span> النموذج (بالدرجات مع عقارب الساعة من الشمال)، ويغيّر <span class="ui">المقياس</span> حجمه، ويرفعه <span class="ui">الرفع</span> عن الأرض.</li>
+<li><strong>الوحدات والمحور:</strong> راجع سطر <span class="ui">الحجم</span>. إذا بدا النموذج أكبر بألف مرة أو مستلقيًا على جنبه فغيّر <span class="ui">وحدة الملف</span> (كثيرًا ما تستخدم ملفات OBJ وSTL المليمتر) أو <span class="ui">محور الأعلى</span>.</li>
+<li><strong>الظلال والتحليل:</strong> يُلقي النموذج ظلالًا على الخريطة وفي العرض ثلاثي الأبعاد، ويدخل في ساعات الشمس والتظليل وشمس الواجهات ورؤية السماء وضجيج الطرق والمؤشرات والمقاطع. تستخدم الخريطة والتحليل مخططًا متدرجًا للنموذج يزيد عنه بمقدار خلية شبكة (من 25 سم إلى 1 م) عند الحواف؛ أما العرض ثلاثي الأبعاد والتصدير فيستخدمان النموذج نفسه.</li>
+<li><strong>التصدير:</strong> النموذج موجود في تصديرات OBJ وSTL وGLB وRhino وSketchUp قائمًا على الأرض. ويظهر في الرسومات ثنائية الأبعاد كمخططه المتدرج.</li>
+<li>يبقى المبنى المرسوم على الخريطة في مكان نموذجك ظاهرًا، فيتداخل الاثنان. ضع النموذج بجانبه أو على قطعة أرض فارغة.</li>
+</ul>
+<p class="note">تُحفظ النماذج مع المشروع في هذا المتصفح وداخل ملف <code>.opensite.json</code>، فيكبر الملف بحجم كل نموذج.</p>
 
 <h3 id="views">تبويب المناظر: أوضاع الكاميرا والمناظر المحفوظة</h3>
 <div class="pair side">

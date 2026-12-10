@@ -36,6 +36,10 @@ import {
   facadeSunVisible,
   noiseMapData,
   noiseMapVisible,
+  trafficData,
+  trafficVisible,
+  zoningData,
+  zoningVisible,
   skyViewMapData,
   skyViewMapVisible,
   walkshedMapVisible,
@@ -348,6 +352,8 @@ function overlayLayerOptions() {
     facadeSun: facadeSunVisible.value ? facadeSunData.value : null,
     skyView: skyViewMapVisible.value ? skyViewMapData.value : null,
     noise: noiseMapVisible.value ? noiseMapData.value : null,
+    traffic: trafficVisible.value ? trafficData.value : null,
+    zoning: zoningVisible.value ? zoningData.value : null,
     wind: windMapOverlayVisible.value ? windPetalData.value : null,
   };
 }

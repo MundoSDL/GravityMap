@@ -6,6 +6,8 @@ import {
   type SunPathDiagramData,
 } from '../analysis/sun';
 import { solarPosition } from '../data/analysis-loader';
+import { TRAFFIC_BANDS } from '../analysis/traffic';
+import { ZONES, ZONE_COLOR } from '../analysis/zoning';
 import type { SiteModel, SunAnalysis } from '../model/types';
 import { basemapStyle } from '../state/project';
 import {
@@ -72,6 +74,25 @@ export const NOISE_STOPS: ReadonlyArray<[number, string]> = [
 ];
 const WIND_COLOR = '#7a8fa6';
 
+/** v0.24.0: road traffic (estimated by class or counted) and zoning. */
+export const TRAFFIC_SOURCE_ID = 'gravitymap-source-traffic';
+export const TRAFFIC_LAYER_ID = 'gravitymap-layer-traffic-line';
+export const TRAFFIC_COUNT_LAYER_ID = 'gravitymap-layer-traffic-count';
+export const ZONING_SOURCE_ID = 'gravitymap-source-zoning';
+export const ZONING_FILL_LAYER_ID = 'gravitymap-layer-zoning-fill';
+export const ZONING_LINE_LAYER_ID = 'gravitymap-layer-zoning-line';
+
+/** MapLibre `match` over the traffic band, giving each band's colour or width. */
+function byBand(values: ReadonlyArray<string | number>): unknown[] {
+  return ['match', ['get', 'band'], 0, values[0], 1, values[1], 2, values[2], 3, values[3], values[4]];
+}
+function byZone(): unknown[] {
+  const out: unknown[] = ['match', ['get', 'zone']];
+  for (const z of ZONES) out.push(z.id, z.color);
+  out.push(ZONE_COLOR.other);
+  return out;
+}
+
 function ramp(prop: string, stops: ReadonlyArray<[number, string]>): unknown[] {
   return ['interpolate', ['linear'], ['get', prop], ...stops.flat()];
 }
@@ -103,6 +124,9 @@ export interface SyncAnalysisLayersOptions {
   facadeSun?: GeoJSON.FeatureCollection | null;
   skyView?: GeoJSON.FeatureCollection | null;
   noise?: GeoJSON.FeatureCollection | null;
+  /** v0.24.0: traffic lines and count points, and zoning polygons. */
+  traffic?: GeoJSON.FeatureCollection | null;
+  zoning?: GeoJSON.FeatureCollection | null;
   wind?: GeoJSON.FeatureCollection | null;
 }
 
@@ -438,6 +462,67 @@ export function syncAnalysisMapLayers(
     };
     cells(SKY_VIEW_SOURCE_ID, SKY_VIEW_LAYER_ID, options.skyView, SKY_VIEW_STOPS);
     cells(NOISE_SOURCE_ID, NOISE_LAYER_ID, options.noise, NOISE_STOPS);
+
+    // Zoning: official zones are outlined firmly, mapped land use softly.
+    upsertGeoJSONSource(map, ZONING_SOURCE_ID, options.zoning?.features ?? []);
+    ensureLayer(map, {
+      id: ZONING_FILL_LAYER_ID,
+      type: 'fill',
+      source: ZONING_SOURCE_ID,
+      layout: { visibility: options.zoning ? 'visible' : 'none' },
+      paint: {
+        'fill-color': byZone() as unknown as string,
+        'fill-opacity': ['case', ['get', 'official'], 0.6, 0.5],
+      },
+    });
+    ensureLayer(map, {
+      id: ZONING_LINE_LAYER_ID,
+      type: 'line',
+      source: ZONING_SOURCE_ID,
+      layout: { visibility: options.zoning ? 'visible' : 'none' },
+      paint: {
+        'line-color': '#6b6358',
+        'line-width': ['case', ['get', 'official'], 1.2, 0.5],
+        'line-opacity': ['case', ['get', 'official'], 0.8, 0.45],
+      },
+    });
+    setLayerVisibility(map, ZONING_FILL_LAYER_ID, !!options.zoning);
+    setLayerVisibility(map, ZONING_LINE_LAYER_ID, !!options.zoning);
+
+    // Traffic: line width and colour follow the volume band; a counted road is a little stronger
+    // than an estimated one, and each counting point gets a ringed dot.
+    upsertGeoJSONSource(map, TRAFFIC_SOURCE_ID, options.traffic?.features ?? []);
+    ensureLayer(map, {
+      id: TRAFFIC_LAYER_ID,
+      type: 'line',
+      source: TRAFFIC_SOURCE_ID,
+      filter: ['==', ['get', 'kind'], 'road'],
+      layout: {
+        visibility: options.traffic ? 'visible' : 'none',
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-color': byBand(TRAFFIC_BANDS.map((b) => b.color)) as unknown as string,
+        'line-width': byBand(TRAFFIC_BANDS.map((b) => b.width)) as unknown as number,
+        'line-opacity': ['case', ['get', 'counted'], 0.95, 0.75],
+      },
+    });
+    ensureLayer(map, {
+      id: TRAFFIC_COUNT_LAYER_ID,
+      type: 'circle',
+      source: TRAFFIC_SOURCE_ID,
+      filter: ['==', ['get', 'kind'], 'count'],
+      layout: { visibility: options.traffic ? 'visible' : 'none' },
+      paint: {
+        'circle-radius': 5,
+        'circle-color': '#ffffff',
+        'circle-stroke-color': byBand(TRAFFIC_BANDS.map((b) => b.color)) as unknown as string,
+        'circle-stroke-width': 3,
+      },
+    });
+    setLayerVisibility(map, TRAFFIC_LAYER_ID, !!options.traffic);
+    setLayerVisibility(map, TRAFFIC_COUNT_LAYER_ID, !!options.traffic);
 
     upsertGeoJSONSource(map, FACADE_SUN_SOURCE_ID, options.facadeSun?.features ?? []);
     ensureLayer(map, {

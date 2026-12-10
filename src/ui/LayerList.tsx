@@ -10,6 +10,8 @@ import {
   landCoverData,
   ndviData,
   surfaceTempData,
+  trafficData,
+  zoningData,
   overlayBusy,
   overlayFailed,
   overlayNeedsTool,
@@ -47,6 +49,12 @@ import {
   SURFACE_TEMP_SWATCH,
   SurfaceTempLegend,
 } from './SatelliteLegend';
+import {
+  TRAFFIC_SWATCH,
+  TrafficLegend,
+  ZONING_SWATCH,
+  ZoningLegend,
+} from './TrafficZoningLegend';
 import type { SiteModel } from '../model/types';
 import {
   TILE_GROUPS,
@@ -286,6 +294,8 @@ export const DEFAULT_NAME: Record<ListLayerId, TranslationKey> = {
   'land-cover': 'layerLandCover',
   ndvi: 'layerNdvi',
   'surface-temp': 'layerSurfaceTemp',
+  traffic: 'layerTraffic',
+  zoning: 'layerZoning',
   'building-height': 'layerBuildingHeight',
   'building-floors': 'layerBuildingFloors',
   'building-use': 'layerBuildingUse',
@@ -316,6 +326,8 @@ export const LAYER_ABOUT: Record<ListLayerId, TranslationKey> = {
   'land-cover': 'layerAboutLandCover',
   ndvi: 'layerAboutNdvi',
   'surface-temp': 'layerAboutSurfaceTemp',
+  traffic: 'layerAboutTraffic',
+  zoning: 'layerAboutZoning',
   'building-height': 'layerAboutBuildingHeight',
   'building-floors': 'layerAboutBuildingFloors',
   'building-use': 'layerAboutBuildingUse',
@@ -352,6 +364,8 @@ const OVERLAY_SWATCH: Record<OverlayLayerId, string> = {
   'land-cover': LAND_COVER_SWATCH,
   ndvi: NDVI_SWATCH,
   'surface-temp': SURFACE_TEMP_SWATCH,
+  traffic: TRAFFIC_SWATCH,
+  zoning: ZONING_SWATCH,
   'building-height': diagramSwatch('height'),
   'building-floors': diagramSwatch('floors'),
   'building-use': diagramSwatch('use'),
@@ -361,6 +375,7 @@ const OVERLAY_SWATCH: Record<OverlayLayerId, string> = {
 /** What the colours of an overlay mean, shown under its row while it is on. */
 export const OVERLAY_LEGEND: Partial<Record<OverlayLayerId, TranslationKey>> = {
   noise: 'layerLegendNoise',
+  traffic: 'layerLegendTraffic',
   'sky-view': 'layerLegendSkyView',
   'facade-sun': 'layerLegendFacadeSun',
   'sun-hours': 'layerLegendSunHours',
@@ -545,6 +560,10 @@ function SectionGroup({ section }: { section: LayerSectionId }) {
                     <NdviLegend />
                   ) : id === 'surface-temp' && visible && surfaceTempData.value ? (
                     <SurfaceTempLegend />
+                  ) : id === 'traffic' && visible && trafficData.value ? (
+                    <TrafficLegend />
+                  ) : id === 'zoning' && visible && zoningData.value ? (
+                    <ZoningLegend />
                   ) : legend ? (
                     <span class="layer-note layer-legend" data-testid={`layer-legend-${id}`}>
                       <span

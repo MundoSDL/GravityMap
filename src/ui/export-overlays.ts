@@ -21,12 +21,18 @@ import {
   surfaceTempVisible,
   noiseMapData,
   noiseMapVisible,
+  trafficData,
+  trafficVisible,
+  zoningData,
+  zoningVisible,
   skyViewMapData,
   skyViewMapVisible,
   walkshedMapVisible,
   windPetalData,
 } from '../data/overlay-loader';
 import { siteModel } from '../data/site-loader';
+import { TRAFFIC_BANDS } from '../analysis/traffic';
+import { ZONE_COLOR } from '../analysis/zoning';
 import { rampColor, type ExportOverlay, type OverlayGeometry } from '../export/overlays';
 import { t } from '../i18n/index';
 import {
@@ -121,6 +127,26 @@ function overlayFeatures(
         features: each(data.features, (p) => rampColor(p.value, NOISE_STOPS)),
         fillOpacity: 0.62,
         strokeWidth_mm: 0.05,
+      };
+    }
+    case 'traffic': {
+      const data = trafficVisible.value ? trafficData.value : null;
+      if (!data) return null;
+      return {
+        dxfLayer: 'TRAFFIC',
+        features: each(data.features, (p) => TRAFFIC_BANDS[p.band]?.color ?? '#9aa39a'),
+        fillOpacity: 1,
+        strokeWidth_mm: 0.5,
+      };
+    }
+    case 'zoning': {
+      const data = zoningVisible.value ? zoningData.value : null;
+      if (!data) return null;
+      return {
+        dxfLayer: 'ZONING',
+        features: each(data.features, (p) => ZONE_COLOR[p.zone]),
+        fillOpacity: 0.5,
+        strokeWidth_mm: 0.1,
       };
     }
     case 'sky-view': {

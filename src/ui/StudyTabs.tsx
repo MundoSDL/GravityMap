@@ -9,6 +9,7 @@ import { siteBoundary, siteAreaInfo } from '../state/project';
 import { siteModel, heightSourceStats } from '../data/site-loader';
 import { countMappedBuildings } from '../model/placed-model';
 import { formatJtmCoords, isLocationInJordan } from '../geo/jordan';
+import { BuildingEditsCard } from './BuildingEdits';
 import { BuildingInspectorCard } from './BuildingInspector';
 import { StylePanel } from './StylePanel';
 import { DiagramPresets } from './DiagramPresets';
@@ -206,6 +207,7 @@ export function StudyTabs() {
   return (
     <>
       <BuildingInspectorCard />
+      <BuildingEditsCard />
       <div class="study-tabs" role="tablist" aria-label={t('studyTabsLabel')} onKeyDown={onKey}>
         {STUDY_TABS.map((id) => (
           <button

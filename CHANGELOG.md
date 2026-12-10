@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.21.0 — Demolish or replace a building
+
+(v0.19.0 is the roof colours release and v0.20.0 is placing your own 3D model.)
+
+- **Demolish a building:** select it (on the 2D map or in the 3D view) and press **Demolish** in its card. It leaves the map, the 3D view, the shadows, every analysis, the metrics, the report and all 2D and 3D exports. The building's parts go with it.
+- **Replace a building:** **Replace…** asks for the new height, then either **Draw new footprint** (click the corners on the 2D map; double-click, Enter or a click on the first corner finishes; Backspace takes back a corner; Esc cancels) or **Keep this footprint** to rebuild on the same outline. The old building is demolished and the new one takes its place, as one step. An outline with fewer than three corners, under 4 m², or that crosses itself is refused with a message and can be corrected.
+- **New buildings** are drawn like any other, take the use and name of the building they replace, can be given another height in their card, and can be removed again.
+- **Site changes** card (right panel): lists the demolished buildings, each with **Restore** (it comes back with any height you had set), and the new buildings, each with **Remove**.
+- Edits are saved with the project (this browser and the `.opensite.json` file) and applied again when the site context is reloaded. **Reset** and clearing the site data also clear them.
+- The user guide (English and Arabic) has a new section, "Demolish or replace a building". The interface text is in English, German and Arabic.
+- No new service is contacted and nothing new is stored beyond the project's own data.
+
 ## v0.20.0 — Place your own 3D model on the site
 
 (v0.19.0 is the roof colours release.)

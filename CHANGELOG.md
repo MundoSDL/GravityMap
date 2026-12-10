@@ -2,7 +2,7 @@
 
 ## v0.25.0 — A 12-page site report in the look of the app
 
-(v0.20.0 to v0.24.0 are other open PRs: placed models, building edits, Fabricate, thermal comfort, traffic and zoning. The one that merges later renumbers.)
+(v0.24.0 is the traffic volume and zoning release.)
 
 - **The site report grows from 7 to 12 A4 landscape pages** and is drawn in the app's own style: Montserrat, the grey Gamut panels, the clay and apricot marks, and the same map and analysis colours as on screen. Pages: cover and contents, key figures and findings, figure-ground and land use, walkshed and places, terrain, sun path and shadows, sun hours and facade rose, sky view and shade, wind, street noise, sections, sources.
 - **New pages:** walkshed with the places counted along the walk, facade rose, sky view and shade by hour, street noise (a quick estimate) and the sections you drew. Sun hours, shade and the facade rose use the date chosen in the Analysis tab.
@@ -14,7 +14,7 @@
 
 ## v0.24.0 — Traffic volume and zoning layers, for any city
 
-(v0.20.0 to v0.23.0 are in other pull requests, so this takes the next free number.)
+(v0.23.0 is the thermal comfort release.)
 
 - **Traffic volume** (new layer, off by default): every driveable road in and around the site coloured and sized by how many vehicles use it a day: 30,000 or more, 10,000 to 30,000, 3,000 to 10,000, 1,000 to 3,000, under 1,000. Footways, cycleways, paths, rail and tram are left out.
 - **Zoning** (new layer, off by default): the site's surroundings sorted into nine zones (residential, mixed use, commercial, industrial, civic / education / health, green and open space, agricultural, transport, other).

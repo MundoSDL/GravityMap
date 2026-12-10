@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.22.0 — Fabricate: laser-cut model sheets
+
+(v0.19.0 to v0.21.0 are the roof colours, placed 3D models and building edits releases.)
+
+- **The Fabricate tab is built.** It turns the loaded site into a physical model for a laser cutter: a **base plate**, one **plate for every level of the ground** stacked like a card model, and the **buildings cut in layers**. Every part is **numbered** and nested onto sheets of your material.
+- **Settings:** scale (1:500, 1:1000, 1:2000, 1:5000), the area (site only, or site and context), the sheet size (A4, A3, 600 × 400 mm, 900 × 600 mm), the thickness of the ground plates and of the building layers (1.5 to 6 mm), and a ground exaggeration (× 1 to × 3). The panel shows the model size and how much height one plate stands for before you make anything.
+- **The sheets open in a popout over the workspace**, like the export screen: the chosen sheet large on the left, the sheet list, the line styles and the downloads beside it. Step through the sheets with the arrow keys or the list; Esc, a click outside or the close button closes it. **Show the sheets** in the panel opens it again.
+- **Cut, score and engrave differ in colour and in line style:** cut is red and solid, score is blue and dashed, engrave is black and dotted, with text. The popout's legend shows them.
+  - Cut goes through the material: each plate's outline, and each building layer.
+  - Score is a light placement guide: the outline of the plate that goes on top, the site boundary, and the footprints of the buildings that stand on that plate. Each footprint carries the building's number.
+  - Engrave is the part numbers (a building of several layers reads 12-1, 12-2…), and a small **name plate** with the project name, the scale, a scale bar and a north arrow.
+- **Downloads:** **SVG** and **DXF** at cutting size (1 unit = 1 mm; the DXF is in millimetres on layers CUT, SCORE, ENGRAVE and SHEET, with dashed and dotted line types), and a **parts list** (CSV) with each part's size, thickness, layers and sheet. With more than one sheet, SVG and DXF come as a zip with one file per sheet and the parts list. Each sheet's caption carries the project name, the scale and the data attribution.
+- **Warnings** say when a part is bigger than the sheet (it gets a sheet of its own), when buildings are too small to cut at the chosen scale, when the ground is flatter than one plate, and when the cutting job is long.
+- Lines follow the true edge of each part: add your cutter's kerf offset in its own software. Roads and water are not drawn on the plates yet.
+- The planner loads only when the tab is first opened. It runs in your browser and contacts no service. English, German and Arabic.
+- Tests check that the base plate is cut at the true size for the scale, one plate per thickness-worth of height, building layers add up to the height, parts never overlap or leave the sheet, the SVG and DXF agree and parse (including the line styles), and the zip and parts list.
+
 ## v0.21.0 — Demolish or replace a building
 
 (v0.19.0 is the roof colours release and v0.20.0 is placing your own 3D model.)

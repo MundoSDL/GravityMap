@@ -2046,6 +2046,242 @@ code,
   grid-column: auto;
 }
 
+/* v0.22.0: Fabricate tab (laser-cut sheets) */
+.fabricate-panel .fab-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 150px);
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.fabricate-panel .fab-row .field-select {
+  height: var(--control-h);
+  min-width: 0;
+}
+
+.fab-warnings {
+  margin: 4px 0 8px;
+  padding-inline-start: 18px;
+  color: var(--warn-text);
+}
+
+.fab-warnings:empty {
+  display: none;
+}
+
+.fab-warnings li {
+  margin: 2px 0;
+}
+
+.fab-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+/* The sheets popout, after the export screen. */
+.fab-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.fab-overlay {
+  display: flex;
+  flex-direction: column;
+  width: 95vw;
+  max-width: 1240px;
+  height: 90vh;
+  max-height: 880px;
+  overflow: hidden;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+}
+
+.fab-overlay-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.fab-overlay-icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.fab-overlay-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.fab-overlay-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.fab-overlay-heading p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.fab-overlay-chip {
+  padding: 3px 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+}
+
+.fab-overlay-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  flex: 1;
+  min-height: 0;
+}
+
+.fab-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  background: var(--bg-canvas);
+}
+
+/* The sheet is paper-like in both themes: the cutting colours must read on it. */
+.fab-sheet {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.fab-sheet svg {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* 0.1 mm lines vanish at screen size, so draw them one screen pixel wide. */
+.fab-sheet svg path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1px;
+}
+
+.fab-sheet svg #SCORE path {
+  stroke-dasharray: 6 4;
+}
+
+.fab-sheet svg #ENGRAVE path {
+  stroke-dasharray: 2 3;
+}
+
+.fab-side {
+  min-width: 0;
+  padding: 16px 20px;
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--border-subtle);
+}
+
+.fab-sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  margin: 0 0 8px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.fab-sheet-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  color: inherit;
+  text-align: start;
+  background: var(--field);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.fab-sheet-item:hover {
+  background: var(--hover);
+}
+
+.fab-sheet-item.on {
+  border-color: var(--border-strong);
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .fab-overlay-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    overflow-y: auto;
+  }
+
+  .fab-side {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+.fab-subtitle {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.fab-line-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.fab-line-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fab-downloads {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 /* Your 3D models (v0.20.0) */
 .models-section .field-inline {
   margin-top: 6px;

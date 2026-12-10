@@ -16,8 +16,8 @@ export const STUDY_TABS = [
 
 export type StudyTabId = (typeof STUDY_TABS)[number];
 
-/** Tabs whose tools are not built yet; they show what is coming instead. */
-export const PLANNED_TABS: readonly StudyTabId[] = ['fabricate'];
+/** Tabs whose tools are not built yet; they show what is coming instead. All eight are built. */
+export const PLANNED_TABS: readonly StudyTabId[] = [];
 
 export const studyTab = signal<StudyTabId>('analysis');
 

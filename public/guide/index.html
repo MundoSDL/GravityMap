@@ -106,7 +106,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px soli
 <li><a href="#diagrams">4 · Diagrams tab</a></li>
 <li><a href="#metrics">5 · Metrics tab</a></li>
 <li><a href="#three-d">6 · The 3D model</a>
-  <ol><li><a href="#views">Views tab</a></li></ol></li>
+  <ol><li><a href="#own-model">Place your own 3D model</a></li><li><a href="#views">Views tab</a></li></ol></li>
 <li><a href="#section">7 · Section tab</a></li>
 <li><a href="#explode">8 · Explode tab</a></li>
 <li><a href="#export">9 · Export</a>
@@ -234,6 +234,10 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px soli
 <figure><a href="img/app-inspector.webp"><img src="img/app-inspector.webp" alt="A selected building highlighted on the map, with the inspector card on the right." loading="lazy"></a><figcaption>Click a building to inspect it.</figcaption></figure>
 <figure><a href="img/inspector-card.webp"><img src="img/inspector-card.webp" alt="The building inspector card with height, source, floors, use and a field to set your own height." loading="lazy"></a><figcaption>The inspector card.</figcaption></figure>
 </div>
+
+<h4 id="demolish">Demolish or replace a building</h4>
+<p>Select a building, then press <span class="ui">Demolish</span> in its card to take it off the site. It disappears from the map and the 3D view, and it is left out of the shadows, every analysis, the metrics and all exports. A building's parts go with it. <span class="ui">Replace…</span> opens a field for the new height; choose <span class="ui">Draw new footprint</span> to click the corners of the new building on the 2D map (double-click, press Enter, or click the first corner to finish; Backspace takes back a corner; Esc cancels), or <span class="ui">Keep this footprint</span> to rebuild on the same outline at the new height. The new building is drawn like any other, can be given a different height in its own card, and can be removed again.</p>
+<p>A <span class="ui">Site changes</span> card lists what was demolished, with a <span class="ui">Restore</span> button for each, and the new buildings you drew. Both lists are saved with the project and in the project file, and they are applied again when you reload the site context.</p>
 
 <h3 id="parcels">Land parcels (cadastre)</h3>
 <p>Official plot boundaries are loaded automatically where an open cadastre exists: <strong>Rhineland-Palatinate</strong> (Germany, ALKIS) and <strong>Luxembourg</strong>. These government services don't allow direct browser requests, so they need the optional cadastre proxy (see <a href="#faq">Questions and problems</a>); the panel says so when they can't be reached.</p>
@@ -459,6 +463,17 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px soli
 <figure><a href="img/3d-facade-textured-modern.webp"><img src="img/3d-facade-textured-modern.webp" alt="The 3D model with glass and concrete facades." loading="lazy"></a><figcaption>Glass.</figcaption></figure>
 <figure><a href="img/3d-facade-wireframe.webp"><img src="img/3d-facade-wireframe.webp" alt="The 3D model as a wireframe." loading="lazy"></a><figcaption>Wireframe.</figcaption></figure>
 </div>
+
+<h3 id="own-model">Place your own 3D model</h3>
+<p>To test a design on the site, add the model you made. In the left panel, under <span class="ui">Your 3D models</span>, press <span class="ui">Add a 3D model…</span> and choose a <strong>GLB</strong>, <strong>glTF</strong> (one self-contained file), <strong>OBJ</strong> or <strong>STL</strong> file of up to 50 MB and 500,000 triangles. The file is read in your browser and kept there; it is never uploaded.</p>
+<ul>
+<li><strong>Move it:</strong> drag the round <span class="ui">3D</span> handle on the map. <span class="ui">Heading</span> turns the model (degrees clockwise from north), <span class="ui">Scale</span> resizes it and <span class="ui">Raise</span> lifts it off the ground.</li>
+<li><strong>Units and axis:</strong> check the <span class="ui">Size</span> line. If the model is a thousand times too large or lies on its side, change <span class="ui">File units</span> (OBJ and STL files often use millimetres) or <span class="ui">Up axis</span>.</li>
+<li><strong>Shadows and analysis:</strong> the model casts shadows on the map and in the 3D view, and counts in sun hours, shade, facade sunlight, sky view, traffic noise, metrics and sections. The map and the analysis use a stepped outline of the model, up to a grid cell (25 cm to 1 m) generous at the edges; the 3D view and the 3D exports use the model itself.</li>
+<li><strong>Exports:</strong> the model is in the OBJ, STL, GLB, Rhino and SketchUp exports, standing on the ground. It appears in 2D drawings as its stepped outline.</li>
+<li>A mapped building that stands where your model goes stays on the map, so the two overlap. Place the model beside it, or on an empty plot.</li>
+</ul>
+<p class="note">Models are saved with the project in this browser and inside the <code>.opensite.json</code> file, so the file grows by the size of each model.</p>
 
 <h3 id="views">Views tab: camera presets and saved views</h3>
 <div class="pair side">

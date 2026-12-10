@@ -30,6 +30,7 @@ export type OverlayLayerId =
   | 'walkshed'
   | 'noise'
   | 'sky-view'
+  | 'thermal-comfort'
   | 'facade-sun'
   | 'shadow-compare'
   | 'shadow'
@@ -40,6 +41,8 @@ export type OverlayLayerId =
   | 'land-cover'
   | 'ndvi'
   | 'surface-temp'
+  | 'traffic'
+  | 'zoning'
   | BuildingDiagramLayerId;
 
 export type ListLayerId = ContextLayerId | OverlayLayerId;
@@ -68,6 +71,7 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
   'wind',
   'walkshed',
   'noise',
+  'thermal-comfort',
   'sky-view',
   'facade-sun',
   'building-height',
@@ -77,6 +81,7 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
   'building',
   'shadow-compare',
   'shadow',
+  'traffic',
   'road',
   'rail',
   'parcel',
@@ -88,6 +93,7 @@ export const DEFAULT_LAYER_ORDER: readonly ListLayerId[] = [
   'surface-temp',
   'ndvi',
   'land-cover',
+  'zoning',
   'landuse',
   'relief',
 ];
@@ -130,12 +136,15 @@ export const LAYER_SECTION: Record<ListLayerId, LayerSectionId> = {
   water: 'site',
   green: 'site',
   landuse: 'site',
+  zoning: 'site',
+  traffic: 'other',
   'land-cover': 'satellite',
   ndvi: 'satellite',
   'surface-temp': 'satellite',
   walkshed: 'other',
   noise: 'other',
   'sky-view': 'other',
+  'thermal-comfort': 'other',
   contours: 'other',
   slope: 'other',
   relief: 'other',
@@ -328,7 +337,10 @@ const MAP_LAYERS: Record<ListLayerId, readonly string[]> = {
   'building-age': buildingDiagramLayerIds('age'),
   'facade-sun': ['gravitymap-layer-facade-sun'],
   'sky-view': ['gravitymap-layer-sky-view'],
+  'thermal-comfort': ['gravitymap-layer-thermal-comfort'],
   noise: ['gravitymap-layer-noise'],
+  traffic: ['gravitymap-layer-traffic-line', 'gravitymap-layer-traffic-count'],
+  zoning: ['gravitymap-layer-zoning-fill', 'gravitymap-layer-zoning-line'],
   walkshed: ['gravitymap-layer-walkshed'],
   wind: ['gravitymap-layer-wind-fill', 'gravitymap-layer-wind-line', 'gravitymap-layer-wind-label'],
   'sun-path': ['gravitymap-layer-sunpath-lines', 'gravitymap-layer-sunpath-markers'],

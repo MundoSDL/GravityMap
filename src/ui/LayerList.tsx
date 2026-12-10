@@ -10,6 +10,8 @@ import {
   landCoverData,
   ndviData,
   surfaceTempData,
+  trafficData,
+  zoningData,
   overlayBusy,
   overlayFailed,
   overlayNeedsTool,
@@ -47,6 +49,12 @@ import {
   SURFACE_TEMP_SWATCH,
   SurfaceTempLegend,
 } from './SatelliteLegend';
+import {
+  TRAFFIC_SWATCH,
+  TrafficLegend,
+  ZONING_SWATCH,
+  ZoningLegend,
+} from './TrafficZoningLegend';
 import type { SiteModel } from '../model/types';
 import {
   TILE_GROUPS,
@@ -286,6 +294,8 @@ export const DEFAULT_NAME: Record<ListLayerId, TranslationKey> = {
   'land-cover': 'layerLandCover',
   ndvi: 'layerNdvi',
   'surface-temp': 'layerSurfaceTemp',
+  traffic: 'layerTraffic',
+  zoning: 'layerZoning',
   'building-height': 'layerBuildingHeight',
   'building-floors': 'layerBuildingFloors',
   'building-use': 'layerBuildingUse',
@@ -293,6 +303,7 @@ export const DEFAULT_NAME: Record<ListLayerId, TranslationKey> = {
   'facade-sun': 'layerFacadeSun',
   'sky-view': 'layerSkyView',
   noise: 'layerNoise',
+  'thermal-comfort': 'layerThermalComfort',
   walkshed: 'layerWalkshed',
   wind: 'layerWind',
   'sun-path': 'layerSunPath',
@@ -316,6 +327,8 @@ export const LAYER_ABOUT: Record<ListLayerId, TranslationKey> = {
   'land-cover': 'layerAboutLandCover',
   ndvi: 'layerAboutNdvi',
   'surface-temp': 'layerAboutSurfaceTemp',
+  traffic: 'layerAboutTraffic',
+  zoning: 'layerAboutZoning',
   'building-height': 'layerAboutBuildingHeight',
   'building-floors': 'layerAboutBuildingFloors',
   'building-use': 'layerAboutBuildingUse',
@@ -323,6 +336,7 @@ export const LAYER_ABOUT: Record<ListLayerId, TranslationKey> = {
   'facade-sun': 'layerAboutFacadeSun',
   'sky-view': 'layerAboutSkyView',
   noise: 'layerAboutNoise',
+  'thermal-comfort': 'layerAboutThermalComfort',
   walkshed: 'layerAboutWalkshed',
   wind: 'layerAboutWind',
   'sun-path': 'layerAboutSunPath',
@@ -346,12 +360,16 @@ const OVERLAY_SWATCH: Record<OverlayLayerId, string> = {
   'facade-sun': 'linear-gradient(90deg, #5a6d8c, #e8a07a, #c9572e, #8f2d12)',
   'sky-view': 'linear-gradient(90deg, #2f3e66, #5878a8, #9ec1df, #dbeaf5)',
   noise: 'linear-gradient(90deg, #d9dfcf, #f0c9a5, #c9572e, #7a2e17)',
+  'thermal-comfort':
+    'linear-gradient(90deg, #4a74bd, #c4dcc9, #e9e5a6, #e08a43, #7d1d12)',
   walkshed: 'linear-gradient(90deg, #c9572e, #e8a07a, #9a7b6c)',
   wind: 'conic-gradient(#7a8fa6 0 70%, #c9572e 70% 85%, #7a8fa6 85%)',
   'sun-path': 'linear-gradient(90deg, #eab308, #f59e0b)',
   'land-cover': LAND_COVER_SWATCH,
   ndvi: NDVI_SWATCH,
   'surface-temp': SURFACE_TEMP_SWATCH,
+  traffic: TRAFFIC_SWATCH,
+  zoning: ZONING_SWATCH,
   'building-height': diagramSwatch('height'),
   'building-floors': diagramSwatch('floors'),
   'building-use': diagramSwatch('use'),
@@ -361,6 +379,8 @@ const OVERLAY_SWATCH: Record<OverlayLayerId, string> = {
 /** What the colours of an overlay mean, shown under its row while it is on. */
 export const OVERLAY_LEGEND: Partial<Record<OverlayLayerId, TranslationKey>> = {
   noise: 'layerLegendNoise',
+  traffic: 'layerLegendTraffic',
+  'thermal-comfort': 'layerLegendThermalComfort',
   'sky-view': 'layerLegendSkyView',
   'facade-sun': 'layerLegendFacadeSun',
   'sun-hours': 'layerLegendSunHours',
@@ -545,6 +565,10 @@ function SectionGroup({ section }: { section: LayerSectionId }) {
                     <NdviLegend />
                   ) : id === 'surface-temp' && visible && surfaceTempData.value ? (
                     <SurfaceTempLegend />
+                  ) : id === 'traffic' && visible && trafficData.value ? (
+                    <TrafficLegend />
+                  ) : id === 'zoning' && visible && zoningData.value ? (
+                    <ZoningLegend />
                   ) : legend ? (
                     <span class="layer-note layer-legend" data-testid={`layer-legend-${id}`}>
                       <span

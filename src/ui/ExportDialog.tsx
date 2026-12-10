@@ -18,6 +18,7 @@ import {
   windRoseResult,
 } from '../data/analysis-loader';
 import { siteModel } from '../data/site-loader';
+import { countMappedBuildings } from '../model/placed-model';
 import { t, type TranslationKey } from '../i18n/index';
 import { satelliteProvider, satelliteVisible } from '../map/satellite-layers';
 import { terrainResult } from '../data/terrain-loader';
@@ -536,7 +537,8 @@ export function ExportDialog() {
   const is3D = mode === '3d';
 
   // Metrics for 3D summary card
-  const buildingCount = model?.layers.building?.length ?? 0;
+  const buildingCount =
+    countMappedBuildings(model?.layers.building ?? []) + (model?.userModels?.length ?? 0);
   const buildingPartCount = model?.layers.building_part?.length ?? 0;
   const roadCount = (model?.layers.road?.length ?? 0) + (model?.layers.rail?.length ?? 0);
   const contourCount = model?.layers.contour?.length ?? 0;

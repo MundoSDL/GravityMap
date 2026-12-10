@@ -54,7 +54,8 @@ All libraries and datasets used in GravityMap comply with Rule 2 (Zero Running C
 | `overture-base` | Overture Maps (`base` theme) | ODbL 1.0 | `© OpenStreetMap contributors, Overture Maps Foundation` | Yes (keep attribution) |
 | `overture-places` | Overture Maps (`places` theme) | CDLA-Permissive-2.0 | `© Overture Maps Foundation (CDLA-Permissive-2.0)` | Yes |
 | `aws-terrarium` | AWS Terrain Tiles (Terrarium PNG) | Multiple Open Data (SRTM, EU-DEM, USGS 3DEP) | `Terrain Tiles: Mapzen / AWS Open Data, sources incl. SRTM, EU-DEM, USGS 3DEP` | Yes |
-| `open-meteo` | Open-Meteo Historical Weather API | CC BY 4.0 (data); API free for non-commercial | `Weather data by Open-Meteo.com (CC BY 4.0)` | **No** (free API tier is non-commercial; see commercial switches below) |
+| `open-meteo` | Open-Meteo Historical Weather API (wind rose, and since v0.23.0 the hourly weather for thermal comfort) | CC BY 4.0 (data); API free for non-commercial | `Weather data by Open-Meteo.com (CC BY 4.0)` | **No** (free API tier is non-commercial; see commercial switches below) |
+| `utci` | Universal Thermal Climate Index (Bröde et al. 2012, *Int. J. Biometeorol.* 56, 481–494; utci.org) | Published scientific method; polynomial coefficients as in the MIT-licensed pythermalcomfort (checked against it) | `UTCI: Bröde et al. (2012)` | Yes |
 | `photon-osm` | Photon Geocoder (Komoot) | ODbL 1.0 | `Search © OpenStreetMap contributors (via Photon)` | Yes (low-volume fair use) |
 | `nominatim-osm` | Nominatim Geocoder | ODbL 1.0 | `Search © OpenStreetMap contributors (via Nominatim)` | Yes (strict 1 req/s, no autocomplete) |
 | `rlp-alkis-parcels` | Rhineland-Palatinate ALKIS WFS | dl-de/by-2-0 | `© GeoBasis-DE / LVermGeoRP (dl-de/by-2-0)` | Yes |

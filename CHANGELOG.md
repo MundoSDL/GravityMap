@@ -12,6 +12,76 @@
 - **Pluggable pages.** Each page is a small module registered with `registerReportPage`, with its own order, sources and "not run" check; studies hand their results to the report with `publishReportResult`. Sheet codes, the page total, the contents and the sources page follow from the list. Future studies add a page with one file. See `docs/ARCHITECTURE.md`.
 - The Walkshed panel now keeps its result for the report. Montserrat (OFL) is embedded in the PDF, about 75 KB, loaded only when a report is made.
 
+## v0.24.0 — Traffic volume and zoning layers, for any city
+
+(v0.20.0 to v0.23.0 are in other pull requests, so this takes the next free number.)
+
+- **Traffic volume** (new layer, off by default): every driveable road in and around the site coloured and sized by how many vehicles use it a day: 30,000 or more, 10,000 to 30,000, 3,000 to 10,000, 1,000 to 3,000, under 1,000. Footways, cycleways, paths, rail and tram are left out.
+- **Zoning** (new layer, off by default): the site's surroundings sorted into nine zones (residential, mixed use, commercial, industrial, civic / education / health, green and open space, agricultural, transport, other).
+- **Works in every city from the first day, and says what the data is.** Where nothing official is registered, traffic is a *typical volume for the road class* (not a count) and zoning is the *land use mapped in OpenStreetMap and Overture* (how land is used, not what the law allows). The legend under each row says which one you are looking at. GravityMap never presents an estimate as a count or a mapped use as legal zoning.
+- **Amman and Trier** use these estimates today. Both cities' official sources were researched (details in `docs/ENDPOINTS.md` §2.2f): Trier's data is licensed dl-de/by-2.0 but its map services are not public OGC addresses; no Amman or Trier traffic-count service was found; the build environment could not reach the Amman municipality's host. No official feed is registered for either yet.
+- **One adapter per place, not per feature.** `src/data/regional/` holds a registry of official feeds, each with the box it covers. A feed is an ArcGIS REST layer or a WFS plus a function that maps its own codes to GravityMap's zones or its own counts to vehicles a day, so adding a city (in any country) is one registry entry plus a licence and CORS check; the layers, legend, exports and tests do not change. A site is served by every feed whose box it meets; a feed that fails is named in the legend and the layer falls back to the estimate. Official zoning replaces the mapped land use where it covers the site; an official count sets the band of the road it sits on (within 35 m) and is drawn as a ringed dot.
+- Both layers are rows in the layer list (drag, rename, show and hide), are included in the SVG and DXF exports (traffic by band colour, zoning by zone colour), and read English, German and Arabic. Nothing is downloaded when they are off, and no new outside service is contacted by this release.
+- 27 new unit tests cover the volume bands and their edges, snapping a count to a road, the zone sorting, the ArcGIS and WFS request URLs (including the WFS latitude-first box), mapping and rejecting feed answers, a failing feed, adding a made-up city as one registry entry, and the layers working from road classes and mapped land use around real Amman and Trier coordinates.
+
+## v0.23.0 — Thermal comfort: how the open ground feels, hot day or cold
+
+(v0.20.0 to v0.22.0 are placed 3D models, demolishing or replacing a building, and the Fabricate tab.)
+
+- **A new analysis tool, Thermal comfort,** and a **Thermal comfort** row in the layer list. It shows how comfortable the open ground of the site is for a person standing outside, as the **UTCI** (Universal Thermal Climate Index, Bröde et al. 2012): the temperature the weather feels like once sun, shade, wind and humidity are counted. The map is coloured by the ten official stress classes, from blue (cold stress) through pale green (no thermal stress, 9 to 26 °C) to deep red (extreme heat stress).
+- **It works for any place on Earth.** The weather is looked up from the site's own location (Open-Meteo, ERA5, the last full year, no key) and nothing is written per city. The tool picks the day itself:
+  - **Hot day:** in the place's hottest month, a recorded day hotter than 9 in 10 days of that month, shown at its warmest hour.
+  - **Cold day:** the same for the coldest month, shown at midday.
+  - **Typical day:** the middle value of each hour of a month you choose.
+  - You can change the clock hour. Amman and Trier were the places it was built and checked for: in Amman a hot August afternoon reads about 45 °C in the sun and 38 °C in shade, in Trier about 38 °C and 32 °C.
+- **What differs from cell to cell:** shade from the loaded buildings at the sun's real position for that date and hour, how much sky is visible, the ground (paving, grass, water, tree cover from the base map), and calmer wind in enclosed streets. The sun's heat on a standing person is worked out as a simplified radiation balance (short-wave from sun, sky and reflections; long-wave from sky, ground and walls).
+- **The panel** gives the day used and its weather, the mean and range of UTCI, the share of open ground in the sun, how much cooler (or warmer) the sun makes it than shade, the share of ground in each stress class, a bar chart of the mean UTCI hour by hour through the day, and a design note ("shade is worth about 6 °C here: put trees or canopies where people sit", or "the sun is worth 7 °C: put seating where it reaches").
+- **The layer is in exports:** with the layer on, the 2D exports carry it (SVG, DXF layer `THERMAL_COMFORT`, PDF) like the noise and sky view layers.
+- **Limits, said plainly:** flat ground; walls are not traced one by one; trees count only where the base map marks forest or woods (single street trees are not in the data); wind in the street is a rule of thumb from sky view, not a wind simulation; the ground does not remember earlier heat. Use it to compare places and designs on the site, not as a measurement.
+- The UTCI polynomial has 210 terms, taken from the open pythermalcomfort package (MIT) and checked against it to 1e-11; twelve reference values are in the tests. Credited in `docs/LICENSES.md`. New cache `gravitymap:climate-v1:` (the weather, kept a year or until Clear my data) is on the "What we store" page; no new host is contacted. English, German and Arabic.
+
+## v0.22.0 — Fabricate: laser-cut model sheets
+
+(v0.19.0 to v0.21.0 are the roof colours, placed 3D models and building edits releases.)
+
+- **The Fabricate tab is built.** It turns the loaded site into a physical model for a laser cutter: a **base plate**, one **plate for every level of the ground** stacked like a card model, and the **buildings cut in layers**. Every part is **numbered** and nested onto sheets of your material.
+- **Settings:** scale (1:500, 1:1000, 1:2000, 1:5000), the area (site only, or site and context), the sheet size (A4, A3, 600 × 400 mm, 900 × 600 mm), the thickness of the ground plates and of the building layers (1.5 to 6 mm), and a ground exaggeration (× 1 to × 3). The panel shows the model size and how much height one plate stands for before you make anything.
+- **The sheets open in a popout over the workspace**, like the export screen: the chosen sheet large on the left, the sheet list, the line styles and the downloads beside it. Step through the sheets with the arrow keys or the list; Esc, a click outside or the close button closes it. **Show the sheets** in the panel opens it again.
+- **Cut, score and engrave differ in colour and in line style:** cut is red and solid, score is blue and dashed, engrave is black and dotted, with text. The popout's legend shows them.
+  - Cut goes through the material: each plate's outline, and each building layer.
+  - Score is a light placement guide: the outline of the plate that goes on top, the site boundary, and the footprints of the buildings that stand on that plate. Each footprint carries the building's number.
+  - Engrave is the part numbers (a building of several layers reads 12-1, 12-2…), and a small **name plate** with the project name, the scale, a scale bar and a north arrow.
+- **Downloads:** **SVG** and **DXF** at cutting size (1 unit = 1 mm; the DXF is in millimetres on layers CUT, SCORE, ENGRAVE and SHEET, with dashed and dotted line types), and a **parts list** (CSV) with each part's size, thickness, layers and sheet. With more than one sheet, SVG and DXF come as a zip with one file per sheet and the parts list. Each sheet's caption carries the project name, the scale and the data attribution.
+- **Warnings** say when a part is bigger than the sheet (it gets a sheet of its own), when buildings are too small to cut at the chosen scale, when the ground is flatter than one plate, and when the cutting job is long.
+- Lines follow the true edge of each part: add your cutter's kerf offset in its own software. Roads and water are not drawn on the plates yet.
+- The planner loads only when the tab is first opened. It runs in your browser and contacts no service. English, German and Arabic.
+- Tests check that the base plate is cut at the true size for the scale, one plate per thickness-worth of height, building layers add up to the height, parts never overlap or leave the sheet, the SVG and DXF agree and parse (including the line styles), and the zip and parts list.
+
+## v0.21.0 — Demolish or replace a building
+
+(v0.19.0 is the roof colours release and v0.20.0 is placing your own 3D model.)
+
+- **Demolish a building:** select it (on the 2D map or in the 3D view) and press **Demolish** in its card. It leaves the map, the 3D view, the shadows, every analysis, the metrics, the report and all 2D and 3D exports. The building's parts go with it.
+- **Replace a building:** **Replace…** asks for the new height, then either **Draw new footprint** (click the corners on the 2D map; double-click, Enter or a click on the first corner finishes; Backspace takes back a corner; Esc cancels) or **Keep this footprint** to rebuild on the same outline. The old building is demolished and the new one takes its place, as one step. An outline with fewer than three corners, under 4 m², or that crosses itself is refused with a message and can be corrected.
+- **New buildings** are drawn like any other, take the use and name of the building they replace, can be given another height in their card, and can be removed again.
+- **Site changes** card (right panel): lists the demolished buildings, each with **Restore** (it comes back with any height you had set), and the new buildings, each with **Remove**.
+- Edits are saved with the project (this browser and the `.opensite.json` file) and applied again when the site context is reloaded. **Reset** and clearing the site data also clear them.
+- The user guide (English and Arabic) has a new section, "Demolish or replace a building". The interface text is in English, German and Arabic.
+- No new service is contacted and nothing new is stored beyond the project's own data.
+
+## v0.20.0 — Place your own 3D model on the site
+
+(v0.19.0 is the roof colours release.)
+
+- **Your 3D models** in the left panel: **Add a 3D model…** reads a **GLB, glTF (one self-contained file), OBJ or STL** file of up to 50 MB and 500,000 triangles and stands it in the middle of the site. The file is read in your browser and kept there (IndexedDB); it is never uploaded. Up to eight models.
+- **Move, turn, resize.** Drag the round **3D** handle on the 2D map to move a model; **Heading** (degrees clockwise from north), **Scale** (%) and **Raise** (metres off the ground) are in the panel, with **File units** (m, cm, mm, ft, in) and **Up axis** (Y or Z) for files drawn in other conventions. The **Size** line shows the result in metres. The model stands on the lowest ground under it.
+- **It casts shadows and counts in the analysis.** For the map and every analysis (shadows, sun hours, shade through the day, facade sunlight, sky view, traffic noise, sections and the Metrics tab) a placed model is read as a few stacked footprints (up to 24 bands, each with a base and a top), the way the app already reads buildings that float or step. Edges are up to one grid cell (25 cm to 1 m) generous, so shadows err on the safe side. In Metrics it counts as one building, with floor area worked out from its volume. Footprints of a model are not editable as buildings: the building inspector sends you to the panel instead.
+- **3D view:** the model is drawn as itself, with the colours and textures of the file (plain clay in the Clay facade mode, wireframe in Wireframe), standing on the terrain, casting and receiving the sun's shadows, and cut by the isometric section like the rest of the model.
+- **3D exports:** OBJ, STL, GLB, Rhino (.3dm) and SketchUp (.skp) contain the model's own triangles, standing on the ground with its raise (smooth, stepped or flat ground as chosen). 2D drawings show its stepped outline. A model outside the loaded area stays in the list but is not in the analysis or the exports until the site covers it.
+- **Saved with the project:** in this browser, and inside `.opensite.json` (the file grows by the size of each model; older files open as before).
+- The "What we store" page names the saved models (English, German and Arabic), and **Clear my data** removes them. The user guide (English and Arabic) has a new section, "Place your own 3D model". No new service is contacted.
+- Fix: the 3D exports no longer fail on a building layer with more than about 100,000 triangles (a loop replaces a spread in the OBJ and GLB writers).
+
 ## v0.19.0 — Roof colours from aerial imagery
 
 (v0.18.0 is the satellite tile cache, PR #26.)

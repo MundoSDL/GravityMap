@@ -85,6 +85,13 @@ export const STORAGE_ITEMS: readonly StorageItem[] = [
     retention: { kind: 'until-cleared' },
   },
   {
+    id: 'models',
+    kind: 'indexedDB',
+    key: 'gravitymap:model:',
+    prefix: true,
+    retention: { kind: 'until-cleared' },
+  },
+  {
     id: 'tiles',
     kind: 'indexedDB',
     key: 'gravitymap:tile:',
@@ -102,6 +109,13 @@ export const STORAGE_ITEMS: readonly StorageItem[] = [
     id: 'wind',
     kind: 'indexedDB',
     key: 'gravitymap:wind-v1:',
+    prefix: true,
+    retention: { kind: 'cache', refreshDays: 365 },
+  },
+  {
+    id: 'climate',
+    kind: 'indexedDB',
+    key: 'gravitymap:climate-v1:',
     prefix: true,
     retention: { kind: 'cache', refreshDays: 365 },
   },

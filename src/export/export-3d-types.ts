@@ -3,7 +3,14 @@ import earcut from 'earcut';
 import { bboxToLocalBounds, computeBufferedLocalBounds } from '../analysis/terrain';
 import { wgs84ToLocalMeters, type UtmOrigin } from '../geo/projection';
 import { featureIntersectsSite } from '../geo/site-buffer';
-import type { BuildingProps, RoadProps, SiteModel, TerrainGrid } from '../model/types';
+import { isUserModelFeature, userModelIdOf } from '../model/placed-model';
+import type {
+  BuildingProps,
+  RoadProps,
+  SiteModel,
+  TerrainGrid,
+  UserModelMesh,
+} from '../model/types';
 import { getCombinedAttribution } from './types';
 
 export { getCombinedAttribution };
@@ -108,6 +115,8 @@ export interface ExtrudedBuildingMesh {
   /** Flat array of 0-based triangle vertex indices (length = 3 * numTriangles) */
   indices: number[];
   triangles: Triangle3D[];
+  /** True for a model the user placed: its triangles are the shape; `outerRing2D` is only its outline. */
+  freeform?: boolean;
 }
 
 export interface TerrainMeshData {
@@ -800,6 +809,88 @@ export function buildSteppedTerrain(
   };
 }
 
+/** Convex outline (x, y) of a point set: the monotone chain. */
+function convexHull2D(points: Array<[number, number]>): Array<[number, number]> {
+  const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (pts.length < 3) return pts;
+  const cross = (o: [number, number], a: [number, number], b: [number, number]): number =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower: Array<[number, number]> = [];
+  for (const p of pts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2]!, lower[lower.length - 1]!, p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper: Array<[number, number]> = [];
+  for (let i = pts.length - 1; i >= 0; i -= 1) {
+    const p = pts[i]!;
+    while (upper.length >= 2 && cross(upper[upper.length - 2]!, upper[upper.length - 1]!, p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
+
+/**
+ * A model the user placed, as one export mesh: standing on the lowest ground under it (read the
+ * same way as the rest of the export, smooth, terraced or flat) with its raise already in.
+ */
+function userModelToBuildingMesh(
+  um: UserModelMesh,
+  model: SiteModel,
+  options: Export3DOptions,
+  isInSite: boolean,
+): ExtrudedBuildingMesh | null {
+  const vertexCount = Math.floor(um.positions.length / 3);
+  if (vertexCount < 3 || um.indices.length < 3) return null;
+  let ground = Infinity;
+  for (const [x, y] of um.groundSamples) {
+    ground = Math.min(
+      ground,
+      sampleRelativeTerrainElevation(x, y, model.terrain, model.origin, terrainShapeOf(options)),
+    );
+  }
+  if (!Number.isFinite(ground)) ground = 0;
+  const round = (v: number): number => Math.round(v * 1000) / 1000;
+  const outlineStride = Math.max(1, Math.ceil(vertexCount / 50_000));
+
+  const vertices: Vec3[] = new Array<Vec3>(vertexCount);
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  const outline: Array<[number, number]> = [];
+  for (let i = 0; i < vertexCount; i += 1) {
+    const v: Vec3 = {
+      x: round(um.positions[i * 3]!),
+      y: round(um.positions[i * 3 + 1]!),
+      z: round(um.positions[i * 3 + 2]! + ground),
+    };
+    vertices[i] = v;
+    if (v.z < minZ) minZ = v.z;
+    if (v.z > maxZ) maxZ = v.z;
+    if (i % outlineStride === 0) outline.push([v.x, v.y]);
+  }
+  const indices: number[] = Array.from(um.indices);
+  const triangles: Triangle3D[] = [];
+  for (let t = 0; t + 2 < indices.length; t += 3) {
+    const v0 = vertices[indices[t]!];
+    const v1 = vertices[indices[t + 1]!];
+    const v2 = vertices[indices[t + 2]!];
+    if (!v0 || !v1 || !v2) return null;
+    triangles.push({ v0, v1, v2, normal: computeTriangleUnitNormal(v0, v1, v2) });
+  }
+  return {
+    id: `user-model:${um.id}:${um.name}`,
+    layer: 'building',
+    isInSite,
+    baseZ: minZ,
+    topZ: maxZ,
+    outerRing2D: convexHull2D(outline),
+    holes2D: [],
+    vertices,
+    indices,
+    triangles,
+    freeform: true,
+  };
+}
+
 /**
  * Extracts all 3D metric geometry (buildings, terrain, roads, contours, water, green, site boundary)
  * from a `SiteModel` according to `Export3DOptions`.
@@ -846,6 +937,8 @@ export function extractSite3DGeometry(
     let bldgCounter = 0;
     for (const feature of bldgFeatures) {
       if (!feature?.geometry) continue;
+      // A placed model is exported as its real mesh (below), not as stepped footprints.
+      if (isUserModelFeature(feature)) continue;
       if (
         options.clipMode === 'boundary' &&
         !featureIntersectsSite(feature, model.boundary)
@@ -932,6 +1025,23 @@ export function extractSite3DGeometry(
           triangles: extruded.triangles,
         });
       }
+    }
+  }
+
+  // 1b. Models the user placed on the site, as their real meshes.
+  if (options.includeBuildings && model.userModels) {
+    const inSiteModels = new Set<string>();
+    for (const f of model.layers.building ?? []) {
+      const id = userModelIdOf(f);
+      if (id && featureIntersectsSite(f, model.boundary)) inSiteModels.add(id);
+    }
+    for (const um of model.userModels) {
+      const isInSite = inSiteModels.has(um.id);
+      if (options.clipMode === 'boundary' && !isInSite) continue;
+      const mesh = userModelToBuildingMesh(um, model, options, isInSite);
+      if (!mesh) continue;
+      for (const v of mesh.vertices) expandBounds(v.x, v.y);
+      buildings.push(mesh);
     }
   }
 

@@ -31,7 +31,12 @@ import {
   windRoseResult,
   toggleWindMapOverlay,
 } from './analysis-loader';
+import { buildTraffic, type TrafficProps } from '../analysis/traffic';
+import { buildZoning, type ZoningProps } from '../analysis/zoning';
+import { loadRegional } from './regional/registry';
+import type { RegionalOutcome } from './regional/types';
 import { loadLandCover, loadNdvi, loadSurfaceTemp, siteModel } from './site-loader';
+import { computeThermalData, scenarioKey, thermalScenario, type ThermalData } from './thermal-loader';
 import { rasterArea, rasterToDataUrl } from './raster-image';
 import {
   contoursVisible,
@@ -51,6 +56,9 @@ type WallCollection = GeoJSON.FeatureCollection<
 export const noiseMapVisible = signal(false);
 export const skyViewMapVisible = signal(false);
 export const facadeSunVisible = signal(false);
+/** Outdoor thermal comfort (UTCI) for the chosen scenario, v0.23.0. */
+export const thermalComfortVisible = signal(false);
+export const thermalComfortData = signal<ThermalData | null>(null);
 /** The comparison shadows and the walkshed show while they exist; these hide them for a while. */
 export const compareShadowsMapVisible = signal(true);
 export const walkshedMapVisible = signal(true);
@@ -68,6 +76,36 @@ export const ndviData = signal<NdviData | null>(null);
 export type SurfaceTempData = Awaited<ReturnType<typeof loadSurfaceTemp>> & { url: string };
 export const surfaceTempData = signal<SurfaceTempData | null>(null);
 export const skyViewMapData = signal<CellCollection | null>(null);
+
+/**
+ * Traffic and zoning (v0.24.0). Each is worked out from the loaded site, with official data from
+ * the place's own feed (`src/data/regional/`) where one covers it; `overlayBasis` says which.
+ */
+export const trafficVisible = signal(false);
+export const zoningVisible = signal(false);
+export const trafficData = signal<GeoJSON.FeatureCollection<GeoJSON.Geometry, TrafficProps> | null>(
+  null,
+);
+export const zoningData = signal<GeoJSON.FeatureCollection<
+  GeoJSON.Polygon | GeoJSON.MultiPolygon,
+  ZoningProps
+> | null>(null);
+
+/** Where the data of the traffic and zoning layers came from, for their legends. */
+export interface OverlayBasis {
+  /** Official feeds that answered (names and licence keys). */
+  official: ReadonlyArray<{ id: string; name: string; dataSourceId: string }>;
+  /** Official feeds that were asked and failed; the layer fell back to the estimate. */
+  failed: ReadonlyArray<{ id: string; name: string }>;
+}
+export const overlayBasis = signal<Partial<Record<'traffic' | 'zoning', OverlayBasis>>>({});
+
+function setBasis(id: 'traffic' | 'zoning', outcome: RegionalOutcome<'traffic' | 'zoning'>): void {
+  overlayBasis.value = {
+    ...overlayBasis.peek(),
+    [id]: { official: outcome.used, failed: outcome.failed },
+  };
+}
 export const facadeSunData = signal<WallCollection | null>(null);
 
 /** Overlays being worked out now. */
@@ -200,6 +238,23 @@ keepFresh(
   async (input) => (await tools()).facadeSunMap(input, sunDateIso.value),
 );
 
+// Thermal comfort: the weather comes from Open-Meteo for the site's place, so the key also holds
+// the scenario; a new scenario works the map out again.
+keepFresh(
+  'thermal-comfort',
+  thermalComfortVisible,
+  thermalComfortData,
+  () => {
+    const key = siteKey();
+    return key ? `${key}|${scenarioKey(thermalScenario.value)}` : null;
+  },
+  async () => {
+    const m = siteModel.peek();
+    if (!m) throw new Error('No site');
+    return computeThermalData(m, thermalScenario.peek(), await tools());
+  },
+);
+
 // Satellite layers (v0.13.0): read in the data worker the first time their row is on, then kept
 // for the site. Keyed on the site alone: buildings and heights don't change them.
 const siteOnlyKey = () => siteId.value;
@@ -221,6 +276,27 @@ keepFresh('surface-temp', surfaceTempVisible, surfaceTempData, siteOnlyKey, asyn
   if (!m) throw new Error('No site');
   const result = await loadSurfaceTemp(rasterArea(m));
   return { ...result, url: rasterToDataUrl(result.image) };
+});
+
+keepFresh('traffic', trafficVisible, trafficData, siteOnlyKey, async () => {
+  const m = siteModel.peek();
+  if (!m) throw new Error('No site');
+  const outcome = await loadRegional('traffic', rasterArea(m));
+  setBasis('traffic', outcome);
+  return buildTraffic(m.layers.road as unknown as Parameters<typeof buildTraffic>[0], outcome.items);
+});
+keepFresh('zoning', zoningVisible, zoningData, siteOnlyKey, async () => {
+  const m = siteModel.peek();
+  if (!m) throw new Error('No site');
+  const outcome = await loadRegional('zoning', rasterArea(m));
+  setBasis('zoning', outcome);
+  return buildZoning(
+    {
+      landuse: m.layers.landuse as unknown as Parameters<typeof buildZoning>[0]['landuse'],
+      green: m.layers.green as unknown as Parameters<typeof buildZoning>[0]['green'],
+    },
+    outcome.items,
+  );
 });
 
 // The site's shape alone, so the petals aren't rebuilt when only analysis results change.
@@ -327,12 +403,18 @@ export function overlayVisible(id: OverlayLayerId): boolean {
       return skyViewMapVisible.value;
     case 'facade-sun':
       return facadeSunVisible.value;
+    case 'thermal-comfort':
+      return thermalComfortVisible.value;
     case 'land-cover':
       return landCoverVisible.value;
     case 'ndvi':
       return ndviVisible.value;
     case 'surface-temp':
       return surfaceTempVisible.value;
+    case 'traffic':
+      return trafficVisible.value;
+    case 'zoning':
+      return zoningVisible.value;
     default:
       return buildingDiagram.value === DIAGRAM_OF_LAYER[id as BuildingDiagramLayerId];
   }
@@ -383,6 +465,9 @@ export function toggleOverlay(id: OverlayLayerId): void {
     case 'facade-sun':
       facadeSunVisible.value = !facadeSunVisible.value;
       return;
+    case 'thermal-comfort':
+      thermalComfortVisible.value = !thermalComfortVisible.value;
+      return;
     case 'land-cover':
       landCoverVisible.value = !landCoverVisible.value;
       return;
@@ -391,6 +476,12 @@ export function toggleOverlay(id: OverlayLayerId): void {
       return;
     case 'surface-temp':
       surfaceTempVisible.value = !surfaceTempVisible.value;
+      return;
+    case 'traffic':
+      trafficVisible.value = !trafficVisible.value;
+      return;
+    case 'zoning':
+      zoningVisible.value = !zoningVisible.value;
       return;
     default:
       toggleBuildingDiagram(DIAGRAM_OF_LAYER[id as BuildingDiagramLayerId]);

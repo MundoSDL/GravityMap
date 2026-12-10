@@ -15,6 +15,7 @@ import type {
 } from '../model/types';
 import { basemapStyle, drawMode } from '../state/project';
 import { sectionDrawing } from '../state/sections';
+import { buildingDraw } from '../state/building-edits';
 import { ensureMapHatchPattern } from '../style/hatches';
 import {
   applySolarLightingToMap,
@@ -1233,6 +1234,8 @@ function resolveBuildingProps(
 function canInteractWithBuildings(): boolean {
   // Clicks draw a section line while the Section tab is drawing one.
   if (sectionDrawing.value) return false;
+  // Clicks draw the corners of a new building while its footprint is being drawn.
+  if (buildingDraw.value) return false;
   const mode = drawMode.value;
   return mode === 'static' || mode === 'select';
 }

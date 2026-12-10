@@ -14,6 +14,7 @@ import {
   type WindSeason,
 } from '../analysis/wind';
 import type { BuildingProps, SunAnalysis, WindRose } from '../model/types';
+import { buildingEditsSignature } from '../state/building-edits';
 import { buildingHeightOverrides, siteModel } from './site-loader';
 import { identityToken, precomputeOrder, ShadowDayCache } from './shadow-cache';
 import type {
@@ -697,7 +698,7 @@ effect(() => {
     buildingHeightOverrides.value,
   )
     .map(([k, v]) => `${k}:${v}`)
-    .join(',')}`;
+    .join(',')}:${buildingEditsSignature.value}`;
 
   const siteChanged = model.id !== lastProcessedSiteId;
   const buildingsChanged = buildingSignature !== lastBuildingSignature;

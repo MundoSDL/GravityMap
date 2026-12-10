@@ -20,6 +20,8 @@ export interface StoredProject {
   views?: unknown[];
   /** Section lines (v0.14.0); checked with normalizeSectionLines when read. */
   sections?: unknown[];
+  /** Demolished and drawn buildings (v0.21.0); checked with normalizeBuildingEdits when read. */
+  buildingEdits?: unknown;
 }
 
 export const ACTIVE_PROJECT_KEY = 'gravitymap:active-project';

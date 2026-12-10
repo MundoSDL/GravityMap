@@ -1,15 +1,20 @@
 // src/ui/BuildingInspector.tsx
 import { useEffect, useState } from 'preact/hooks';
-import { Building2, RotateCcw, Check, X } from 'lucide-preact';
+import { Building2, Check, PencilRuler, Replace, RotateCcw, Trash2, X } from 'lucide-preact';
 import {
   buildingHeightOverrides,
+  demolishBuilding,
   hoveredBuilding,
+  removeNewBuilding,
+  replaceBuilding,
   selectedBuildingFeature,
   selectedBuildingId,
   setBuildingHeightOverride,
 } from '../data/site-loader';
 import type { BuildingUse, HeightSource } from '../model/types';
+import { isUserBuildingId, MAX_NEW_HEIGHT_M } from '../state/building-edits';
 import { t, type TranslationKey } from '../i18n/index';
+import { startBuildingDraw } from './building-edits-actions';
 
 export const USE_LABEL: Record<BuildingUse, TranslationKey> = {
   residential: 'useResidential',
@@ -173,7 +178,9 @@ export function BuildingHoverTooltip() {
         }}
       >
         <span>{t('inspSource')}</span>
-        <span class="mono">Overture / OSM</span>
+        <span class="mono">
+          {isUserBuildingId(props.id) ? t('inspSourceUser') : 'Overture / OSM'}
+        </span>
       </div>
     </div>
   );
@@ -191,11 +198,21 @@ export function BuildingInspectorCard() {
     props ? String(props.height_m) : '9',
   );
 
+  const [replaceOpen, setReplaceOpen] = useState(false);
+  const [replaceHeight, setReplaceHeight] = useState<string>(
+    props ? String(props.height_m) : '9',
+  );
+
   useEffect(() => {
     if (props) {
       setHeightInput(String(props.height_m));
     }
   }, [props?.id, props?.height_m]);
+
+  useEffect(() => {
+    setReplaceOpen(false);
+    if (props) setReplaceHeight(String(props.height_m));
+  }, [props?.id]);
 
   if (!feature || !props) {
     return null;
@@ -215,6 +232,29 @@ export function BuildingInspectorCard() {
   const handleReset = () => {
     setBuildingHeightOverride(props.id, null);
   };
+
+  const isDrawn = isUserBuildingId(props.id);
+  // Models the user placed are theirs to manage in their own list, not context to demolish.
+  const isPlacedModel = props.source.sourceId === 'user-model';
+  const newHeight = Number.parseFloat(replaceHeight);
+  const newHeightOk =
+    Number.isFinite(newHeight) && newHeight > 0 && newHeight <= MAX_NEW_HEIGHT_M;
+
+  const actionButton = (primary: boolean) => ({
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '5px',
+    flex: 1,
+    padding: '6px 8px',
+    borderRadius: '4px',
+    border: primary ? 'none' : '1px solid var(--border-strong)',
+    background: primary ? 'var(--accent)' : 'var(--bg-surface)',
+    color: primary ? '#ffffff' : 'var(--text-primary)',
+    fontSize: '12px',
+    fontWeight: 500,
+    cursor: 'pointer',
+  });
 
   return (
     <div
@@ -250,7 +290,7 @@ export function BuildingInspectorCard() {
           }}
         >
           <Building2 size={14} />
-          <span>{t('inspSelected')}</span>
+          <span>{isDrawn ? t('inspSelectedNew') : t('inspSelected')}</span>
         </span>
         <button
           type="button"
@@ -440,6 +480,121 @@ export function BuildingInspectorCard() {
           </button>
         )}
       </form>
+
+      {!isPlacedModel && (
+        <div
+          data-testid="building-change-actions"
+          style={{
+            marginTop: '10px',
+            paddingTop: '10px',
+            borderTop: '1px solid var(--border-subtle)',
+          }}
+        >
+          {isDrawn ? (
+            <button
+              type="button"
+              data-testid="remove-new-building-btn"
+              onClick={() => removeNewBuilding(props.id)}
+              style={{ ...actionButton(false), width: '100%' }}
+            >
+              <Trash2 size={13} />
+              <span>{t('inspRemoveNew')}</span>
+            </button>
+          ) : (
+            <>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <button
+                  type="button"
+                  data-testid="demolish-building-btn"
+                  onClick={() => demolishBuilding(props.id)}
+                  style={actionButton(false)}
+                >
+                  <Trash2 size={13} />
+                  <span>{t('inspDemolish')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="replace-building-btn"
+                  aria-expanded={replaceOpen}
+                  onClick={() => setReplaceOpen(!replaceOpen)}
+                  style={actionButton(false)}
+                >
+                  <Replace size={13} />
+                  <span>{t('inspReplace')}</span>
+                </button>
+              </div>
+              {replaceOpen && (
+                <div data-testid="replace-form" style={{ marginTop: '10px' }}>
+                  <label
+                    htmlFor="replace-height-input"
+                    style={{
+                      display: 'block',
+                      fontSize: '11px',
+                      fontWeight: 500,
+                      color: 'var(--text-secondary)',
+                      marginBottom: '6px',
+                    }}
+                  >
+                    {t('replaceHeightLabel')}
+                  </label>
+                  <input
+                    id="replace-height-input"
+                    data-testid="replace-height-input"
+                    type="number"
+                    step="0.1"
+                    min="1"
+                    max={MAX_NEW_HEIGHT_M}
+                    value={replaceHeight}
+                    onInput={(e) => setReplaceHeight((e.currentTarget as HTMLInputElement).value)}
+                    class="mono"
+                    style={{
+                      width: '100%',
+                      boxSizing: 'border-box',
+                      padding: '6px 8px',
+                      marginBottom: '6px',
+                      borderRadius: '4px',
+                      border: '1px solid var(--border-strong)',
+                      background: 'var(--bg-surface)',
+                      color: 'var(--text-primary)',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      type="button"
+                      data-testid="replace-draw-btn"
+                      disabled={!newHeightOk}
+                      onClick={() =>
+                        startBuildingDraw({
+                          replaces: props.id,
+                          height_m: newHeight,
+                          use: props.use ?? 'unknown',
+                          ...(props.name ? { name: props.name } : {}),
+                        })
+                      }
+                      style={actionButton(true)}
+                    >
+                      <PencilRuler size={13} />
+                      <span>{t('replaceDraw')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="replace-same-btn"
+                      disabled={!newHeightOk}
+                      onClick={() =>
+                        replaceBuilding({ replaces: props.id, height_m: newHeight, ring: null })
+                      }
+                      style={actionButton(false)}
+                    >
+                      <span>{t('replaceSame')}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

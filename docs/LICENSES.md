@@ -71,3 +71,11 @@ If GravityMap is ever deployed commercially (charging users or showing advertise
 1. **Open-Meteo API:** Switch to a paid Open-Meteo commercial API key or read ERA5 open data files directly.
 2. **EOX Imagery:** Default to `eox-sentinel2-2016` (CC BY 4.0) instead of 2018–2025 layers (CC BY-NC-SA 4.0).
 3. **Photon / Nominatim:** Self-host a Photon instance rather than relying on public community instances.
+
+## 4. Esri World Imagery: on screen only (checked 2026-12-09)
+
+Esri's terms summary (April 2025) allows offline use only through Esri Content Packages and forbids systematically harvesting or redistributing basemap tiles and downloading or self-hosting Esri content. Product terms (November 2026) bar exporting volumes of basemap tiles. So GravityMap:
+- shows Esri imagery on the map only; no export contains basemap imagery, and the export dialog says so;
+- keeps Esri tiles in memory for the open tab only, never in IndexedDB (`src/map/satellite-tile-cache.ts`);
+- stores EOX and RLP imagery on the device (open licences).
+Sources: https://www.esri.com/content/dam/arcgisonline/docs/tou_summary.pdf and https://www.esri.com/content/dam/esrisites/en-us/media/legal/product-specific-terms-of-use/e300.pdf. Not legal advice; re-check before any commercial deployment.

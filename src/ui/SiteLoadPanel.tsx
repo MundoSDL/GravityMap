@@ -142,7 +142,11 @@ export function SiteLoadPanel() {
           >
             <label
               htmlFor="satellite-provider-select"
-              style={{ color: 'var(--text-secondary)', fontWeight: 500 }}
+              style={{
+                color: 'var(--text-secondary)',
+                fontWeight: 500,
+                flexShrink: 0,
+              }}
             >
               {t('siteLoadSourceLabel')}
             </label>
@@ -156,8 +160,14 @@ export function SiteLoadPanel() {
                     .value as SatelliteProviderId,
                 )
               }
+              title={
+                SATELLITE_PROVIDERS[satelliteProvider.value].label
+              }
               style={{
                 flex: 1,
+                minWidth: 0,
+                maxWidth: '100%',
+                textOverflow: 'ellipsis',
                 padding: '3px 6px',
                 borderRadius: '4px',
                 border: '1px solid var(--border-strong)',

@@ -10,6 +10,19 @@
 - The imagery host (Esri) is already listed in the privacy policy; its entry now also says roof colours. Nothing is requested until the switch is on, and nothing is stored beyond the browser's usual cache. English, German and Arabic.
 - New script `scripts/check-overture-attributes.mjs` counts which building attributes Overture fills in around a place. Around Amman, none of the facade or roof material and colour attributes are filled in at all (0 of 27,580 buildings; storeys 2.7%, building type 10%), and in Trier and Luxembourg they are under 1%. That is why roofs are read from imagery and not from tags. Details in `docs/ENDPOINTS.md` §2.2d.
 
+## v0.18.1 — Panels never scroll sideways, and map labels follow the layer list
+
+- **Side panels no longer scroll sideways.** A long satellite source name (for example "Esri High-Res Aerial (0.3m)") was widening the left panel. Dropdowns now clip a long name with an ellipsis, and the left panel clips overflow like the right one.
+- **Landmarks, shops and stops no longer show on the map by themselves.** Liberty and Bright draw their own point-of-interest labels outside the layer list, so switching layers off did nothing to them. They are now hidden, and the **Facilities** and **Businesses** rows draw those places when you switch them on. Street, water and place names from the basemap are unchanged.
+
+## v0.18.0 — Satellite imagery loads faster
+
+- Satellite and aerial imagery you have looked at is reused instead of downloaded again, also after switching basemap or imagery source.
+- **EOX Sentinel-2 and the Rhineland-Palatinate orthophotos** are kept in this browser, so they also load at once after a reload. Kept until you use **Clear my data**, refreshed after 30 days, at most 4,000 tiles (about 100 MB).
+- **Esri imagery is never stored.** Esri's terms don't allow harvesting or self-hosting its tiles, so they are only held in memory while the tab is open.
+- The **export dialog** now says, while imagery is on, that satellite imagery is shown on the map only and is not in exported files (for Esri, because its terms don't allow redistributing it). No export has ever included the imagery.
+- The "What we store" page names the stored imagery (English, German and Arabic). No new service is contacted.
+
 ## v0.17.1 — Satellite imagery under the 3D buildings
 
 - **Fix:** in the Liberty (3D) map, satellite imagery no longer covers the basemap's own 3D buildings. The imagery now sits below the first extruded building or GravityMap layer, so buildings stand on top of the photo. 2D basemaps are unchanged.

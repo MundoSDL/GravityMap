@@ -1,14 +1,102 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo.svg" alt="GravityMap logo: three concentric rings in clay red and apricot" width="96" height="96">
+</picture>
+
 # GravityMap
 
-**Site analysis and CAD export for architects, in the browser. Free, open source, no account.**
+**Site analysis for architects, in your browser.**<br>
+Draw a site anywhere in the world and get the buildings, terrain, sun, shadows and wind around it, then take it into your CAD or 3D tool.
 
-[Open GravityMap](https://gravity-map.com/) · [User guide](https://gravity-map.com/guide/) · [Changelog](./CHANGELOG.md) · [Architecture](./docs/ARCHITECTURE.md) · [Data licences](./docs/LICENSES.md)
+Free, open source, no account, nothing to install.
 
-Draw a site anywhere in the world. GravityMap loads the buildings, streets, water, green space and terrain around it, runs sun, shadow, wind, noise and walking studies, and exports drawings, 3D models and a site report you can take into Illustrator, AutoCAD, Rhino, SketchUp or a 3D printer.
+[![Open GravityMap](https://img.shields.io/badge/Open%20GravityMap-gravity--map.com-c9572e?style=for-the-badge)](https://gravity-map.com/)
+[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-1e1e1e?style=for-the-badge)](./LICENSE)
 
-It runs entirely in your browser on open data. There are no API keys, no paid services and no server of our own, so it costs nothing to run or to use.
+[Try it](https://gravity-map.com/) · [User guide](https://gravity-map.com/guide/) · [Changelog](./CHANGELOG.md) · [Architecture](./docs/ARCHITECTURE.md) · [Data licences](./docs/LICENSES.md)
 
-Built for architecture and urban design students, researchers and practitioners, with extra support for **Europe** (Germany, Luxembourg) and **Jordan**.
+</div>
+
+<br>
+
+<p align="center">
+  <img src="docs/images/amman-3d.webp" alt="GravityMap showing a 3D model of Jabal Amman, Jordan, with buildings on the real terrain" width="100%">
+  <br>
+  <sub>A 300 m site on Jabal Amman, Amman, in the 3D view.</sub>
+</p>
+
+## Hello, and welcome
+
+Starting a design on a new site usually means a day of collecting maps, heights, sun angles and wind data before the first sketch. GravityMap does that part for you. Search for a place, draw your site, and a few minutes later you have the surroundings as clean vector drawings, a 3D context model and a set of studies you can read at a glance.
+
+It runs entirely in your browser on open data. There are no API keys, no paid services and no server of our own, so it costs nothing to use and nothing to run. Your projects never leave your computer.
+
+It is built for architecture and urban design students, researchers and practitioners, with extra support for **Europe** (Germany, Luxembourg) and **Jordan**. The pictures on this page show two of those places: Jabal Amman in Amman, and the old town of Trier.
+
+## Try it in a minute
+
+1. **Open [gravity-map.com](https://gravity-map.com/)** and search for a city, an address or a landmark.
+2. **Draw your site** as a circle, a rectangle or a polygon, or type its size in metres.
+3. **Press "Load site context".** Buildings, streets, water, green space and terrain within 100 m of the site arrive in a few seconds.
+4. **Study it.** Turn on shadows, sun hours, wind, walking distances and more, and move the date and time.
+5. **Take it with you.** Export SVG, PDF, DXF, Rhino, SketchUp, OBJ, glTF or STL files, or a 12-page site report.
+
+New here? A one-minute tour starts on your first visit, and the [user guide](https://gravity-map.com/guide/) shows every tool with pictures.
+
+## A look around
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/trier-figure-ground.webp" alt="A figure-ground diagram of Trier's old town, buildings in black on white">
+      <br><b>Figure-ground diagrams</b><br>
+      <sub>Six diagram styles and 24 palettes. The old town of Trier.</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/images/trier-night.webp" alt="The Night diagram style in the dark theme, showing the same part of Trier">
+      <br><b>Dark theme and the Night style</b><br>
+      <sub>The whole app comes in light and dark. Also in German and Arabic (right to left).</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/amman-shadows.webp" alt="Building shadows on Jabal Amman on 21 December at 15:00">
+      <br><b>Sun and shadow</b><br>
+      <sub>Shadows for any date and time, with a sun path, sun hours and shade through the day. Amman, 21 December, 15:00.</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/images/trier-shadows.webp" alt="Long winter shadows across Trier's old town on 21 December at 15:00">
+      <br><b>Dense old towns too</b><br>
+      <sub>The same study in Trier, where the streets stay in shade on a winter afternoon.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/amman-wind.webp" alt="A wind rose drawn over the site on Jabal Amman">
+      <br><b>Wind</b><br>
+      <sub>A 16-direction wind rose from ERA5 data, for the year or each season.</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/images/amman-section.webp" alt="A long section cut through the slope of Jabal Amman, drawn from the map">
+      <br><b>Terrain and sections</b><br>
+      <sub>Contours, slope and long sections through the ground and the buildings.</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/amman-export.webp" alt="The export dialog with SVG, PDF, PNG, DXF, 3DM, SKP, OBJ, STL and GLB formats and a live sheet preview" width="100%">
+  <br>
+  <sub>Drawings and models for Illustrator, AutoCAD, Rhino, SketchUp and 3D printers, with a live preview of the sheet.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/site-report.webp" alt="Four pages of the 12-page site report: cover, terrain, sun hours and wind" width="100%">
+  <br>
+  <sub>The 12-page A4 site report, made in one click: cover, key figures, terrain, sun, shade, wind, noise and sources.</sub>
+</p>
 
 ---
 

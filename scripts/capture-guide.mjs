@@ -3,7 +3,7 @@
 //
 //   npm run dev -- --port 5199 --strictPort &          (the script needs the dev server: it reads
 //                                                      the app's state modules to move the map)
-//   node scripts/capture-guide.mjs --locale ar --out public/guide/img/ar [--only name1,name2]
+//   node scripts/capture-guide.mjs --locale ar --out public/guide/img/ar [--only name1,name2] [--site lon,lat]
 //
 // It needs network access to OpenFreeMap tiles, Photon (search), Overture and the Microsoft
 // Planetary Computer, because the pictures show real data for a site on Jabal Amman, Amman.
@@ -31,7 +31,10 @@ const ONLY = args.only ? new Set(args.only.split(',')) : null;
 const EXE = process.env.PW_CHROMIUM ?? undefined; // set to a Chromium path if Playwright's own is missing
 
 // The site the guide shows: 300 m square on Jabal Amman (Mu'adh Bin Jabal St / Rainbow St).
-const SITE = { lon: 35.9225, lat: 31.9517 };
+// Another place can be passed as --site lon,lat (for example 6.641,49.7565 for Trier).
+const SITE = args.site
+  ? Object.fromEntries(args.site.split(',').map((v, i) => [i ? 'lat' : 'lon', Number(v)]))
+  : { lon: 35.9225, lat: 31.9517 };
 const MAP_ZOOM = 15.4;
 const MAP_W = 500; // CSS px, the map picture frame
 const MAP_H = 515;

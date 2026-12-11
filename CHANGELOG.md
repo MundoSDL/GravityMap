@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.27.3 — "GravityMap couldn't load" no longer appears by mistake
+
+- **Welcome screen.** The "couldn't load, reload the page" message appeared when *any* script on the page failed, including scripts that are not part of GravityMap (a browser extension, a tag the page policy blocks). Reloading could not clear it. Now only GravityMap's own files count, the message never replaces a running app, and Reload fetches the failed files afresh first so a bad copy in the browser cache is replaced.
+- **Hosting.** A missing file under `/assets` used to answer with the start page, marked as cacheable for a year. A missing file now answers 404 (`not_found_handling` is `none`); the app has no page paths of its own.
+
 ## v0.27.2 — The map opens on central Amman
 
 - **New start view.** On a first visit (no saved project yet) the map now opens on central Amman, between Jabal Amman and Al-Balad at zoom 15.4, instead of Trier. Projects you saved keep their own view, and search or "my location" work as before.

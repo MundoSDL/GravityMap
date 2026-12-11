@@ -20,9 +20,13 @@
         if (th !== 'dark' && th !== 'light') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         d.setAttribute('data-gmw-theme', th);
         window.gmWelcomeFailed = false;
+        // Only the app's own files (./assets/) count, not scripts that extensions or tags add.
+        window.gmWelcomeUrls = [];
+        var own = new URL('assets/', document.baseURI).href;
         addEventListener('error', function (e) {
-          var el = e.target;
-          if (el && (el.tagName === 'SCRIPT' || (el.tagName === 'LINK' && el.rel === 'modulepreload'))) {
+          var el = e.target, u = el && (el.src || el.href);
+          if (typeof u === 'string' && u.indexOf(own) === 0 && (el.tagName === 'SCRIPT' || (el.tagName === 'LINK' && el.rel === 'modulepreload'))) {
+            window.gmWelcomeUrls.push(u);
             window.gmWelcomeFailed = true;
             if (window.gmWelcome) window.gmWelcome.fail();
           }
@@ -196,7 +200,12 @@
           document.getElementById('gmw-p').hidden = false; show();
         }
         go.addEventListener('click', start);
-        document.getElementById('gmw-r').addEventListener('click', function () { location.reload(); });
+        document.getElementById('gmw-r').addEventListener('click', function () {
+          // Fetch failed files afresh first, to replace a bad cached copy.
+          var us = window.gmWelcomeUrls || [], once = 0, go2 = function () { if (!once++) location.reload(); };
+          Promise.all(us.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); })).then(go2, go2);
+          setTimeout(go2, 5000);
+        });
         w.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' || (e.key === 'Enter' && e.target.tagName !== 'BUTTON')) { e.preventDefault(); start(); }
           else if (e.key === 'Tab') {
@@ -207,8 +216,8 @@
           }
         });
         window.gmWelcome = {
-          ready: function () { ready = true; if (waiting) { show(); close(); } },
-          fail: function () { root.removeAttribute('data-gmw'); w.hidden = false; setInert(true); document.getElementById('gmw-e').hidden = false; document.getElementById('gmw-p').hidden = true; go.disabled = true; },
+          ready: function () { ready = true; window.gmWelcomeFailed = false; if (waiting) { show(); close(); } },
+          fail: function () { if (ready) return; root.removeAttribute('data-gmw'); w.hidden = false; setInert(true); document.getElementById('gmw-e').hidden = false; document.getElementById('gmw-p').hidden = true; go.disabled = true; },
           open: function () {
             var s = null; try { s = localStorage.getItem('gm.welcome'); } catch (e) {}
             cb.checked = s === 'hide'; go.disabled = false; document.getElementById('gmw-p').hidden = true;

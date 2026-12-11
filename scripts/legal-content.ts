@@ -70,7 +70,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'Who receives data',
-        body: '{recipients}<p>Each service decides how long it keeps its server logs; see its own policy.</p><p>Links to donation pages (Help → About) are plain links: your browser contacts those sites only if you click one.</p>',
+        body: '{recipients}<p>Each service decides how long it keeps its server logs; see its own policy.</p><p>Links to donation pages (Donate menu, welcome screen, Help → About) are plain links: your browser contacts those sites only if you click one.</p>',
       },
       {
         h: 'Transfers outside the EU',
@@ -207,7 +207,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'Empfänger',
-        body: '{recipients}<p>Wie lange ein Dienst seine Server-Protokolle aufbewahrt, regelt seine eigene Datenschutzerklärung.</p><p>Links zu Spendenseiten (Hilfe → Über GravityMap) sind einfache Links: Ihr Browser kontaktiert diese Seiten nur, wenn Sie einen anklicken.</p>',
+        body: '{recipients}<p>Wie lange ein Dienst seine Server-Protokolle aufbewahrt, regelt seine eigene Datenschutzerklärung.</p><p>Links zu Spendenseiten (Menü „Spenden“, Willkommensbildschirm, Hilfe → Über GravityMap) sind einfache Links: Ihr Browser kontaktiert diese Seiten nur, wenn Sie einen anklicken.</p>',
       },
       {
         h: 'Übermittlung in Drittländer',
@@ -343,7 +343,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'من يتلقى البيانات',
-        body: '{recipients}<p>تحدد كل خدمة مدة احتفاظها بسجلات خوادمها، راجع سياستها الخاصة.</p><p>روابط صفحات التبرع (المساعدة ← حول GravityMap) روابط عادية: لا يتصل متصفحك بتلك المواقع إلا إذا نقرت على أحدها.</p>',
+        body: '{recipients}<p>تحدد كل خدمة مدة احتفاظها بسجلات خوادمها، راجع سياستها الخاصة.</p><p>روابط صفحات التبرع (قائمة «تبرّع» وشاشة الترحيب والمساعدة ← حول GravityMap) روابط عادية: لا يتصل متصفحك بتلك المواقع إلا إذا نقرت على أحدها.</p>',
       },
       {
         h: 'النقل خارج الاتحاد الأوروبي',

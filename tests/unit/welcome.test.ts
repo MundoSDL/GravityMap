@@ -23,8 +23,9 @@ describe('welcome screen (index.html)', () => {
     expect(end).toBeGreaterThan(start);
   });
 
-  it('stays under 5 KB gzipped', () => {
-    expect(gzipSync(strToU8(welcome)).length).toBeLessThanOrEqual(5 * 1024);
+  it('stays under 5.5 KB gzipped', () => {
+    // 5 KB until the donation line and its German and Arabic text were added (v0.26.2).
+    expect(gzipSync(strToU8(welcome)).length).toBeLessThanOrEqual(5.5 * 1024);
   });
 
   it('is labelled as a modal dialog with Start focused first', () => {
@@ -46,7 +47,9 @@ describe('welcome screen (index.html)', () => {
 
   it('loads no images or video and no third-party fonts', () => {
     expect(welcome).not.toMatch(/<img|<video|<picture/);
-    expect(welcome).not.toMatch(/https?:\/\//);
+    // The one outside address is the plain Donate link, which loads nothing until it is clicked.
+    const withoutDonateLink = welcome.replace(/<a data-k="supa"[^>]*>/, '');
+    expect(withoutDonateLink).not.toMatch(/https?:\/\//);
   });
 
   it('wraps every storage access in try/catch', () => {

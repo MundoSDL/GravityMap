@@ -964,7 +964,7 @@ export const DE: TranslationDict = {
     'GravityMap ist kostenlos, ohne Werbung und ohne Konto. Wenn es Ihnen bei der Arbeit hilft, können Sie die Weiterentwicklung unterstützen. Spenden sind freiwillig und schalten nichts frei. Die Links öffnen eine andere Seite in einem neuen Tab.',
   supportKofi: 'Auf Ko-fi unterstützen',
   supportGithub: 'Auf GitHub sponsern',
-  menuSupport: 'GravityMap unterstützen',
+  menuDonate: 'Spenden',
   languageLabel: 'Sprache',
 
   // Left panel sections

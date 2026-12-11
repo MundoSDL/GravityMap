@@ -3,13 +3,14 @@
 // Minimal CORS proxy (Cloudflare Worker) for official cadastral WFS endpoints.
 // Hardening rules:
 // - Only exact, explicitly configured browser origins may use it (no `*`, no wildcard suffixes).
-// - Only HTTPS requests to the hosts in ALLOWED_HOSTS are forwarded.
+// - Only HTTPS requests to the hosts in ALLOWED_HOSTS are forwarded; redirects are followed
+//   by hand (at most MAX_REDIRECTS) and every hop must pass the same check.
 // - Only `Content-Type` is passed through from upstream.
 // - Only 2xx responses are cached.
 // - Upstream requests time out after UPSTREAM_TIMEOUT_MS and bodies are capped at MAX_BODY_BYTES.
 
 export interface ProxyEnv {
-  /** Comma-separated list of exact origins, e.g. `https://mundosdl.github.io`. */
+  /** Comma-separated list of exact origins, e.g. `https://gravity-map.com`. */
   ALLOWED_ORIGIN?: string;
   /** Set to `"true"` to additionally allow `http://localhost:<port>` / `http://127.0.0.1:<port>` (dev only). */
   ALLOW_LOCALHOST?: string;
@@ -30,6 +31,9 @@ export const ALLOWED_HOSTS: ReadonlySet<string> = new Set([
   'wmts1.geoportail.lu',
   'inspire.cadastre.lu',
 ]);
+
+/** At most this many upstream redirects are followed, each one checked against the allow-list. */
+export const MAX_REDIRECTS = 3;
 
 const CACHE_TTL_S = 86400;
 /** Upper bound for the whole upstream request, body included. */
@@ -59,6 +63,17 @@ export function resolveAllowedOrigin(req: Request, env?: ProxyEnv): string | nul
     return reqOrigin;
   }
   return null;
+}
+
+/** True for an HTTPS URL on an allowed host, with no credentials and no port other than 443. */
+export function isAllowedTarget(url: URL): boolean {
+  return (
+    url.protocol === 'https:' &&
+    url.username === '' &&
+    url.password === '' &&
+    (url.port === '' || url.port === '443') &&
+    ALLOWED_HOSTS.has(url.hostname)
+  );
 }
 
 function corsHeaders(origin: string): Record<string, string> {
@@ -136,18 +151,14 @@ export async function handleProxyRequest(req: Request, env?: ProxyEnv): Promise<
     return textResponse('invalid target url', 400, allowedOrigin);
   }
 
-  if (
-    parsedTarget.protocol !== 'https:' ||
-    parsedTarget.username !== '' ||
-    parsedTarget.password !== '' ||
-    (parsedTarget.port !== '' && parsedTarget.port !== '443') ||
-    !ALLOWED_HOSTS.has(parsedTarget.hostname)
-  ) {
+  if (!isAllowedTarget(parsedTarget)) {
     return textResponse('forbidden target host or protocol', 403, allowedOrigin);
   }
 
   const fetchInit: CloudflareRequestInit = {
     method: 'GET',
+    // Redirects are followed by hand below so every hop is checked against the allow-list.
+    redirect: 'manual',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     headers: {
       Accept: req.headers.get('Accept') ?? 'application/xml, application/json, text/xml, */*',
@@ -162,7 +173,22 @@ export async function handleProxyRequest(req: Request, env?: ProxyEnv): Promise<
 
   let upstream: Response;
   try {
-    upstream = await fetch(parsedTarget.toString(), fetchInit);
+    let hopUrl = parsedTarget;
+    upstream = await fetch(hopUrl.toString(), fetchInit);
+    for (let hops = 0; upstream.status >= 300 && upstream.status < 400; hops++) {
+      const location = upstream.headers.get('Location');
+      let next: URL | null = null;
+      try {
+        next = location ? new URL(location, hopUrl) : null;
+      } catch {
+        next = null;
+      }
+      if (!next || hops >= MAX_REDIRECTS || !isAllowedTarget(next)) {
+        return textResponse('upstream redirect refused', 502, allowedOrigin);
+      }
+      hopUrl = next;
+      upstream = await fetch(hopUrl.toString(), fetchInit);
+    }
   } catch (err) {
     // DOMException is not an `Error` subclass in every runtime, so check the name only.
     const name = (err as { name?: unknown } | null)?.name;

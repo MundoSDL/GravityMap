@@ -6,6 +6,7 @@ import { clearSiteContext } from '../data/site-loader';
 import { resetStyleToDefault } from '../style/state';
 import { resetLayerList } from '../state/layers';
 import { legalUrl } from '../privacy/legal-links';
+import { activeSupportLinks } from '../support/links';
 import { openAboutModal, openProjectModal } from './ProjectAndHelpModals';
 import { startTour } from './tour/tour-state';
 import { openStudyTab } from './workspace-state';
@@ -16,6 +17,8 @@ interface MenuItem {
   /** Runs the item; or `href` opens a page in a new tab. */
   run?: () => void;
   href?: () => string;
+  /** Opens a page on another site: adds `noreferrer` to the link. */
+  external?: boolean;
 }
 
 interface MenuDef {
@@ -89,6 +92,22 @@ const MENUS: MenuDef[] = [
       { label: 'menuAbout', testId: 'open-about-modal-btn', run: openAboutModal },
     ],
   },
+  // Donations: its own menu next to Help, hidden when no support link is set.
+  ...(activeSupportLinks().length > 0
+    ? [
+        {
+          id: 'donate',
+          testId: 'menu-donate',
+          label: 'menuDonate' as const,
+          items: activeSupportLinks().map((l): MenuItem => ({
+            label: l.label,
+            testId: `menu-donate-${l.id}`,
+            href: () => l.url,
+            external: true,
+          })),
+        },
+      ]
+    : []),
 ];
 
 function Menu({
@@ -169,7 +188,7 @@ function Menu({
                 data-testid={item.testId}
                 href={item.href()}
                 target="_blank"
-                rel="noopener"
+                rel={item.external ? 'noopener noreferrer' : 'noopener'}
                 onClick={() => close(false)}
               >
                 {t(item.label)}

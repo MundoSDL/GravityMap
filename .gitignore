@@ -13,12 +13,11 @@ blob-report
 playwright/.cache
 *.tsbuildinfo
 
-# Private agent log (kept local only)
+# Local notes (kept out of the repository)
 PROGRESS.md
 docs/research/
 
-# Markdown stays local unless allowed below: agent notes, build plans, handoffs,
-# WORKING_NOW.md and similar files must never be committed.
+# Markdown stays local unless allowed below: working notes and plans are not part of the site.
 *.md
 !/README.md
 !/CHANGELOG.md
@@ -27,3 +26,5 @@ docs/research/
 !/docs/LICENSES.md
 !/docs/ARCHITECTURE.md
 !/docs/ENDPOINTS.md
+!/docs/DEVELOPMENT.md
+!/docs/DATA_SOURCES.md

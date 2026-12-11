@@ -2,7 +2,7 @@
 /**
  * GravityMap Geocoding Service
  *
- * Implements Rule 5 & Section 4.5 of OPENSITE_BUILD_PLAN.md:
+ * Search strategy:
  * - Photon (Komoot) as primary search-as-you-type provider (fast, OSM-based).
  * - Nominatim as fallback on explicit Enter (strictly 1 req/s, no autocomplete, cached).
  * - In-memory cache keyed by `${source}:${normalizedQuery}` to minimize remote network hits.
@@ -89,7 +89,7 @@ export function clearGeocoderCache(): void {
   cache.clear();
 }
 
-// Nominatim rate limiting state (Rule 5: at most 1 request per second)
+// Nominatim rate limiting state (usage policy: at most 1 request per second)
 let lastNominatimCallMs = 0;
 
 /** Reset the Nominatim rate limiter (for unit tests) */
@@ -282,7 +282,7 @@ export async function searchPhoton(
 
 /**
  * Search locations via OSM Nominatim API.
- * Policy compliance (Rule 5): strictly max 1 req/sec, no autocomplete, only on explicit Enter/fallback.
+ * Nominatim usage policy: strictly max 1 req/sec, no autocomplete, only on explicit Enter/fallback.
  */
 export async function searchNominatim(
   query: string,

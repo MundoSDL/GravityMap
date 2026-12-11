@@ -10,7 +10,7 @@ export type PageId = 'privacy' | 'storage' | 'terms';
 export const OPERATOR = 'Mundooo';
 /** Contact for privacy requests. Empty until the operator supplies one. */
 export const CONTACT_EMAIL = '';
-export const LAST_UPDATED = '2026-12-02';
+export const LAST_UPDATED = '2026-12-11';
 export const REPO_URL = 'https://github.com/MundoSDL/gravitymap';
 
 export interface Section {
@@ -66,11 +66,11 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'What is processed, why, and on what legal basis',
-        body: '<ul><li><strong>Data stored on your device:</strong> your current project, style presets, settings and caches of downloaded map data. It never leaves your browser. The full list is on <a href="{storage}">What we store</a>. Storing it is strictly necessary for the service you ask for, so no consent banner is needed (ePrivacy Directive Art. 5(3)).</li><li><strong>IP address and request details</strong> (time, browser, requested address): every web request reveals them to the server that answers it. Legal basis: providing the service you asked for (GDPR Art. 6(1)(b)) and our legitimate interest in running the site reliably and securely (Art. 6(1)(f)).</li><li><strong>Search text:</strong> when you search for a place, the text is sent to Photon and Nominatim.</li><li><strong>Location of your site:</strong> requests for map tiles, buildings, terrain, weather, imagery and parcels show which area you are studying.</li></ul><p>Only the map tiles for the opening view (OpenFreeMap) and the site itself (GitHub Pages) are loaded before you do anything. Every other service is contacted only when you search, draw or load data.</p>',
+        body: '<ul><li><strong>Data stored on your device:</strong> your current project, style presets, settings and caches of downloaded map data. It never leaves your browser. The full list is on <a href="{storage}">What we store</a>. Storing it is strictly necessary for the service you ask for, so no consent banner is needed (ePrivacy Directive Art. 5(3)).</li><li><strong>IP address and request details</strong> (time, browser, requested address): every web request reveals them to the server that answers it. Legal basis: providing the service you asked for (GDPR Art. 6(1)(b)) and our legitimate interest in running the site reliably and securely (Art. 6(1)(f)).</li><li><strong>Search text:</strong> when you search for a place, the text is sent to Photon and Nominatim.</li><li><strong>Location of your site:</strong> requests for map tiles, buildings, terrain, weather, imagery and parcels show which area you are studying.</li></ul><p>Only the map tiles for the opening view (OpenFreeMap) and the site itself (Cloudflare Pages) are loaded before you do anything. Every other service is contacted only when you search, draw or load data.</p>',
       },
       {
         h: 'Who receives data',
-        body: '{recipients}<p>Each service decides how long it keeps its server logs; see its own policy.</p>',
+        body: '{recipients}<p>Each service decides how long it keeps its server logs; see its own policy.</p><p>Links to donation pages (Donate menu, welcome screen, Help → About) are plain links: your browser contacts those sites only if you click one.</p>',
       },
       {
         h: 'Transfers outside the EU',
@@ -144,7 +144,11 @@ export const CONTENT: Record<Lang, LangContent> = {
     terms: [
       {
         h: 'Free and open source',
-        body: '<p>GravityMap is free to use and open source under the <a href="{repo}/blob/main/LICENSE">MIT License</a>. It is run by {op}. You need no account.</p>',
+        body: '<p>GravityMap is free to use and open source under the <a href="{repo}/blob/main/LICENSE">GNU Affero General Public License v3.0</a> (AGPL-3.0). The <a href="{repo}">source code</a> is public. It is run by {op}. You need no account.</p><p>The licence covers the code, not the brand. The name GravityMap, its logo and the gravity-map.com address are reserved by {op}; see the <a href="{repo}/blob/main/NOTICE">NOTICE</a> file. Drawings, models and reports you make with GravityMap belong to you.</p>',
+      },
+      {
+        h: 'Voluntary support',
+        body: '<p>GravityMap links to outside pages where you can support it with a donation. Donations are voluntary, are not payment for a service, and give no extra features, priority or rights. Those sites have their own terms and privacy policies.</p>',
       },
       {
         h: 'No warranty',
@@ -199,11 +203,11 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'Welche Daten, wozu und auf welcher Rechtsgrundlage',
-        body: '<ul><li><strong>Auf Ihrem Gerät gespeicherte Daten:</strong> Ihr aktuelles Projekt, Stilvorlagen, Einstellungen und Zwischenspeicher heruntergeladener Kartendaten. Sie verlassen Ihren Browser nie. Die vollständige Liste steht unter <a href="{storage}">Was wir speichern</a>. Die Speicherung ist für den von Ihnen gewünschten Dienst unbedingt erforderlich, daher ist keine Einwilligung nötig (§ 25 Abs. 2 TDDDG, Art. 5 Abs. 3 ePrivacy-Richtlinie).</li><li><strong>IP-Adresse und Anfragedaten</strong> (Zeit, Browser, abgerufene Adresse): Jede Anfrage übermittelt sie an den antwortenden Server. Rechtsgrundlage: Erbringung des gewünschten Dienstes (Art. 6 Abs. 1 lit. b DSGVO) und unser berechtigtes Interesse an einem zuverlässigen und sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</li><li><strong>Suchtext:</strong> Wenn Sie nach einem Ort suchen, geht der Text an Photon und Nominatim.</li><li><strong>Lage Ihres Standorts:</strong> Anfragen nach Kacheln, Gebäuden, Gelände, Wetter, Luftbildern und Flurstücken zeigen, welchen Bereich Sie untersuchen.</li></ul><p>Vor Ihrer ersten Aktion werden nur die Website selbst (GitHub Pages) und die Kartenkacheln der Startansicht (OpenFreeMap) geladen. Alle anderen Dienste werden erst kontaktiert, wenn Sie suchen, zeichnen oder Daten laden.</p>',
+        body: '<ul><li><strong>Auf Ihrem Gerät gespeicherte Daten:</strong> Ihr aktuelles Projekt, Stilvorlagen, Einstellungen und Zwischenspeicher heruntergeladener Kartendaten. Sie verlassen Ihren Browser nie. Die vollständige Liste steht unter <a href="{storage}">Was wir speichern</a>. Die Speicherung ist für den von Ihnen gewünschten Dienst unbedingt erforderlich, daher ist keine Einwilligung nötig (§ 25 Abs. 2 TDDDG, Art. 5 Abs. 3 ePrivacy-Richtlinie).</li><li><strong>IP-Adresse und Anfragedaten</strong> (Zeit, Browser, abgerufene Adresse): Jede Anfrage übermittelt sie an den antwortenden Server. Rechtsgrundlage: Erbringung des gewünschten Dienstes (Art. 6 Abs. 1 lit. b DSGVO) und unser berechtigtes Interesse an einem zuverlässigen und sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</li><li><strong>Suchtext:</strong> Wenn Sie nach einem Ort suchen, geht der Text an Photon und Nominatim.</li><li><strong>Lage Ihres Standorts:</strong> Anfragen nach Kacheln, Gebäuden, Gelände, Wetter, Luftbildern und Flurstücken zeigen, welchen Bereich Sie untersuchen.</li></ul><p>Vor Ihrer ersten Aktion werden nur die Website selbst (Cloudflare Pages) und die Kartenkacheln der Startansicht (OpenFreeMap) geladen. Alle anderen Dienste werden erst kontaktiert, wenn Sie suchen, zeichnen oder Daten laden.</p>',
       },
       {
         h: 'Empfänger',
-        body: '{recipients}<p>Wie lange ein Dienst seine Server-Protokolle aufbewahrt, regelt seine eigene Datenschutzerklärung.</p>',
+        body: '{recipients}<p>Wie lange ein Dienst seine Server-Protokolle aufbewahrt, regelt seine eigene Datenschutzerklärung.</p><p>Links zu Spendenseiten (Menü „Spenden“, Willkommensbildschirm, Hilfe → Über GravityMap) sind einfache Links: Ihr Browser kontaktiert diese Seiten nur, wenn Sie einen anklicken.</p>',
       },
       {
         h: 'Übermittlung in Drittländer',
@@ -280,7 +284,11 @@ export const CONTENT: Record<Lang, LangContent> = {
     terms: [
       {
         h: 'Kostenlos und Open Source',
-        body: '<p>GravityMap ist kostenlos und Open Source unter der <a href="{repo}/blob/main/LICENSE">MIT-Lizenz</a>. Betreiber ist {op}. Ein Konto ist nicht nötig.</p>',
+        body: '<p>GravityMap ist kostenlos und Open Source unter der <a href="{repo}/blob/main/LICENSE">GNU Affero General Public License v3.0</a> (AGPL-3.0). Der <a href="{repo}">Quellcode</a> ist öffentlich. Betreiber ist {op}. Ein Konto ist nicht nötig.</p><p>Die Lizenz gilt für den Code, nicht für die Marke. Der Name GravityMap, das Logo und die Adresse gravity-map.com sind für {op} vorbehalten; siehe die Datei <a href="{repo}/blob/main/NOTICE">NOTICE</a>. Zeichnungen, Modelle und Berichte, die Sie mit GravityMap erstellen, gehören Ihnen.</p>',
+      },
+      {
+        h: 'Freiwillige Unterstützung',
+        body: '<p>GravityMap verlinkt auf externe Seiten, auf denen Sie das Projekt mit einer Spende unterstützen können. Spenden sind freiwillig, kein Entgelt für eine Leistung und geben keine zusätzlichen Funktionen, Vorrang oder Rechte. Diese Seiten haben eigene Nutzungsbedingungen und Datenschutzerklärungen.</p>',
       },
       {
         h: 'Keine Gewährleistung',
@@ -331,11 +339,11 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'ما الذي يُعالَج ولماذا وعلى أي أساس قانوني',
-        body: '<ul><li><strong>البيانات المخزّنة على جهازك:</strong> مشروعك الحالي وأنماطك المحفوظة وإعداداتك ونسخ مؤقتة من بيانات الخرائط التي نُزّلت. لا تغادر متصفحك أبدًا. القائمة الكاملة في صفحة <a href="{storage}">ما الذي نخزّنه</a>. تخزينها ضروري حتمًا للخدمة التي تطلبها، لذا لا حاجة إلى طلب موافقة (المادة 5(3) من توجيه الخصوصية الإلكترونية).</li><li><strong>عنوان IP وتفاصيل الطلب</strong> (الوقت والمتصفح والعنوان المطلوب): كل طلب على الويب يكشفها للخادم الذي يجيب عنه. الأساس القانوني: تقديم الخدمة التي طلبتها (المادة 6(1)(ب) من GDPR) ومصلحتنا المشروعة في تشغيل الموقع بموثوقية وأمان (المادة 6(1)(و)).</li><li><strong>نص البحث:</strong> عند البحث عن مكان يُرسَل النص إلى Photon وNominatim.</li><li><strong>موقع المشروع:</strong> طلبات بلاطات الخرائط والمباني والتضاريس والطقس والصور الجوية وقطع الأراضي تكشف المنطقة التي تدرسها.</li></ul><p>قبل أن تقوم بأي إجراء، لا يُحمَّل إلا الموقع نفسه (GitHub Pages) وبلاطات خريطة العرض الافتتاحي (OpenFreeMap). أما بقية الخدمات فلا يُتصل بها إلا عند البحث أو الرسم أو تحميل البيانات.</p>',
+        body: '<ul><li><strong>البيانات المخزّنة على جهازك:</strong> مشروعك الحالي وأنماطك المحفوظة وإعداداتك ونسخ مؤقتة من بيانات الخرائط التي نُزّلت. لا تغادر متصفحك أبدًا. القائمة الكاملة في صفحة <a href="{storage}">ما الذي نخزّنه</a>. تخزينها ضروري حتمًا للخدمة التي تطلبها، لذا لا حاجة إلى طلب موافقة (المادة 5(3) من توجيه الخصوصية الإلكترونية).</li><li><strong>عنوان IP وتفاصيل الطلب</strong> (الوقت والمتصفح والعنوان المطلوب): كل طلب على الويب يكشفها للخادم الذي يجيب عنه. الأساس القانوني: تقديم الخدمة التي طلبتها (المادة 6(1)(ب) من GDPR) ومصلحتنا المشروعة في تشغيل الموقع بموثوقية وأمان (المادة 6(1)(و)).</li><li><strong>نص البحث:</strong> عند البحث عن مكان يُرسَل النص إلى Photon وNominatim.</li><li><strong>موقع المشروع:</strong> طلبات بلاطات الخرائط والمباني والتضاريس والطقس والصور الجوية وقطع الأراضي تكشف المنطقة التي تدرسها.</li></ul><p>قبل أن تقوم بأي إجراء، لا يُحمَّل إلا الموقع نفسه (Cloudflare Pages) وبلاطات خريطة العرض الافتتاحي (OpenFreeMap). أما بقية الخدمات فلا يُتصل بها إلا عند البحث أو الرسم أو تحميل البيانات.</p>',
       },
       {
         h: 'من يتلقى البيانات',
-        body: '{recipients}<p>تحدد كل خدمة مدة احتفاظها بسجلات خوادمها، راجع سياستها الخاصة.</p>',
+        body: '{recipients}<p>تحدد كل خدمة مدة احتفاظها بسجلات خوادمها، راجع سياستها الخاصة.</p><p>روابط صفحات التبرع (قائمة «تبرّع» وشاشة الترحيب والمساعدة ← حول GravityMap) روابط عادية: لا يتصل متصفحك بتلك المواقع إلا إذا نقرت على أحدها.</p>',
       },
       {
         h: 'النقل خارج الاتحاد الأوروبي',
@@ -408,7 +416,11 @@ export const CONTENT: Record<Lang, LangContent> = {
     terms: [
       {
         h: 'مجاني ومفتوح المصدر',
-        body: '<p>GravityMap مجاني ومفتوح المصدر بموجب <a href="{repo}/blob/main/LICENSE">رخصة MIT</a>، ويديره {op}. لا تحتاج إلى حساب.</p>',
+        body: '<p>GravityMap مجاني ومفتوح المصدر بموجب <a href="{repo}/blob/main/LICENSE">رخصة GNU Affero العامة الإصدار 3.0</a> (AGPL-3.0). و<a href="{repo}">الشيفرة المصدرية</a> متاحة للعموم. ويديره {op}. لا تحتاج إلى حساب.</p><p>تشمل الرخصة الشيفرة وليس العلامة. فاسم GravityMap وشعاره وعنوان gravity-map.com محفوظة لـ{op}؛ راجع ملف <a href="{repo}/blob/main/NOTICE">NOTICE</a>. أما الرسومات والنماذج والتقارير التي تنشئها بـGravityMap فهي ملك لك.</p>',
+      },
+      {
+        h: 'الدعم الطوعي',
+        body: '<p>يضع GravityMap روابط إلى صفحات خارجية يمكنك من خلالها دعمه بتبرع. التبرعات طوعية، وليست مقابل خدمة، ولا تمنح ميزات إضافية أو أولوية أو حقوقًا. لهذه المواقع شروطها وسياسات خصوصيتها الخاصة.</p>',
       },
       {
         h: 'بلا ضمان',

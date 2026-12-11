@@ -200,7 +200,7 @@ export function sampleTerrainElevationAtLocalXY(
 /**
  * Builds a 3D triangulated terrain mesh in local metric CAD coordinates (`+X` East, `+Y` North, `+Z` Up),
  * with elevations shifted relative to `terrain.minElevation_m` so the lowest point on the site sits at `Z = 0 m`,
- * plus a solid `-2.5 m` architectural perimeter skirt per `OPENSITE_BUILD_PLAN.md` §6.6 step 6.
+ * plus a solid `-2.5 m` architectural perimeter skirt as a model-base convention.
  */
 export function buildTerrainMeshData(
   terrain: TerrainGrid | undefined,
@@ -453,7 +453,7 @@ export function buildTerrainMeshData(
  * watertight 3D mesh (walls + roof cap + floor cap) in local metric CAD coordinates
  * (`+X` East, `+Y` North, `+Z` Up).
  *
- * Key architectural rules (`OPENSITE_BUILD_PLAN.md` §6.6 step 7 & §6.10):
+ * Key architectural rules:
  * - Samples terrain elevation at every footprint vertex and uses the **minimum** vertex terrain
  *   elevation (`minVertexTerrainZ - baseReferenceZ + min_height_m`) so buildings sit solidly on
  *   sloped hills (like Trier Petrisberg or Amman's Jabal Amman) without floating corners.

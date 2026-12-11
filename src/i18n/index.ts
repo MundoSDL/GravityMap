@@ -956,7 +956,15 @@ const EN = {
     'The site report is an A4 PDF with the site plan, key figures, terrain, sun, wind, sky view, noise, sections and sources. A page for a study you have not run says so.',
   reportOpenBtn: 'Create the report…',
   statusCounts: '{buildings} buildings · {roads} roads',
-  aboutFreeOpenSource: 'GravityMap is free and open source under the MIT License.',
+  aboutFreeOpenSource:
+    'GravityMap is free and open source under the GNU AGPL-3.0. The GravityMap name and logo are reserved.',
+  aboutSourceCode: 'Source code',
+  aboutLicenceLink: 'Licence',
+  supportBody:
+    'GravityMap is free, with no ads and no account. If it helps your work, you can support its development. Donations are voluntary and unlock nothing. The links open another site in a new tab.',
+  supportKofi: 'Support on Ko-fi',
+  supportGithub: 'Sponsor on GitHub',
+  menuDonate: 'Donate',
   languageLabel: 'Language',
 
   // Left panel sections

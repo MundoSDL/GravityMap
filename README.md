@@ -73,7 +73,7 @@ Every drawing and report carries a scale bar, north arrow and the attribution it
 - **No cookies, no analytics, no tracking.** Your projects stay in your browser's storage.
 - **Clear my data** (Project settings, or the "What we store" page) removes everything GravityMap has saved.
 - The privacy policy, "What we store" page and terms of use are in English, German and Arabic, and list every outside service the app contacts.
-- **Zero cost** is a hard rule: every library is MIT, BSD, ISC, Apache-2.0 or similar, and every data source is free to use without a key.
+- **Zero cost** is a hard rule: every library is MIT, BSD, ISC, Apache-2.0 or similar (all compatible with the AGPL-3.0), and every data source is free to use without a key.
 
 ---
 
@@ -220,4 +220,10 @@ GravityMap is free and stays free. If it helps your work, the donation links are
 
 ## Licence
 
-GravityMap is released under the [MIT License](./LICENSE), © 2026 Mundooo. Map data and other third-party content keep their own licences; see [`docs/LICENSES.md`](./docs/LICENSES.md).
+GravityMap is free software under the [GNU Affero General Public License v3.0](./LICENSE) (AGPL-3.0), © 2026 Mundooo. You can use, study, change and share it, including commercially, as long as your version stays open under the same licence. The AGPL also covers running it as a website: if you host a modified copy for other people, you must offer them its source.
+
+The licence covers the code, not the brand. The name GravityMap, its logo and the gravity-map.com address are reserved; a fork needs its own name and logo. See [`NOTICE`](./NOTICE). Drawings, models and reports you make with GravityMap belong to you.
+
+Versions up to 0.26.0 were released under the MIT License and stay available under it. Map data and other third-party content keep their own licences; see [`docs/LICENSES.md`](./docs/LICENSES.md).
+
+By sending a contribution you license it under the AGPL-3.0 and allow the copyright holder to also license it under other terms.

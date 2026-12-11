@@ -1,11 +1,19 @@
 # Changelog
 
-## v0.26.2 — Ko-fi link and a Donate menu
+## v0.27.1 — Ko-fi link and a Donate menu
 
 - The Ko-fi page (<https://ko-fi.com/mundooo>) is now set in `src/support/links.ts`, so "Support on Ko-fi" shows next to "Sponsor on GitHub" in Help → About.
 - **A Donate menu next to Help** in the top bar lists the Ko-fi and GitHub Sponsors pages. It replaces the "Support GravityMap" entry that was inside Help.
 - **The welcome screen** gains one quiet line: free, no ads, and if you like it a donation helps keep it alive, with a Donate link to Ko-fi. It is plain text and a link, with no popup and no extra request.
 - The privacy page names where the donation links are. English, German and Arabic throughout.
+
+## v0.27.0 — AGPL-3.0 licence and brand notice
+
+- **New licence: GNU AGPL-3.0** (`LICENSE`, `package.json`), replacing MIT from this version on. GravityMap stays free and open source. If someone runs a modified copy as a website, they must offer its source to their users. Versions up to 0.26.0 stay available under the MIT License.
+- **`NOTICE` file** reserves the GravityMap name, logo and the gravity-map.com address (AGPL-3.0 section 7), asks forks to keep the copyright and attribution notices, and sets the contribution terms. Files you make with GravityMap belong to you.
+- **Help → About** says "free and open source under the GNU AGPL-3.0" and gains "Source code" and "Licence" links (the AGPL asks for an easy way to reach the source). Translated into German and Arabic.
+- **Terms of use** (English, German, Arabic) name the new licence and the reserved brand. README licence section and `docs/LICENSES.md` updated.
+- Every runtime library is MIT, BSD, ISC, Apache-2.0, CC0 or similar, so all stay compatible with the AGPL-3.0. Map data licences are unchanged.
 
 ## v0.26.1 — Security hardening before the code is public
 

@@ -1,0 +1,46 @@
+GravityMap
+Copyright (c) 2026 Mundooo
+
+Licence
+-------
+GravityMap is free software: you can redistribute it and modify it under the terms of
+the GNU Affero General Public License, version 3 only, as published by the Free Software
+Foundation. The full text is in the LICENSE file. The program is distributed WITHOUT ANY
+WARRANTY, without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE.
+
+If you run a modified version of GravityMap so that other people can use it over a network,
+section 13 of the licence requires you to offer those users the source code of your
+modified version.
+
+Additional terms (AGPL-3.0, section 7)
+---------------------------------------
+Under section 7(e) of the licence, no right is granted to use the trade names, trademarks
+or service marks of the copyright holder. In particular, the following are reserved:
+
+  - the name "GravityMap" and the GravityMap logo and icon;
+  - the domain name gravity-map.com and its subdomains;
+  - the name "Mundooo".
+
+Under section 7(b), you must keep the copyright notices, this NOTICE file and the
+attribution texts for map data that GravityMap shows and adds to exports.
+
+What this means in plain words
+------------------------------
+  - You may use, study, change and share the code, including for commercial work, as long
+    as your version is also released under the AGPL-3.0 with its source.
+  - If you publish a changed version (a fork), give it your own name and logo, and do not
+    suggest that it is GravityMap or that it is endorsed by the GravityMap project.
+    Saying that it is "based on GravityMap" is fine.
+  - Drawings, models, reports and other files you make with GravityMap belong to you.
+    The licence applies to the program, not to what you create with it.
+  - Map data and other third-party content keep their own licences. See docs/LICENSES.md.
+
+Versions released before the licence change (up to and including 0.26.0) were published
+under the MIT License. Copies of those versions stay available under the MIT License.
+
+Contributions
+-------------
+By submitting a contribution you confirm that you have the right to do so, license it under
+the AGPL-3.0, and allow the copyright holder to also license it under other terms (for
+example a commercial licence).

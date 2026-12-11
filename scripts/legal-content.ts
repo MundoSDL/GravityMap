@@ -10,7 +10,7 @@ export type PageId = 'privacy' | 'storage' | 'terms';
 export const OPERATOR = 'Mundooo';
 /** Contact for privacy requests. Empty until the operator supplies one. */
 export const CONTACT_EMAIL = '';
-export const LAST_UPDATED = '2026-12-02';
+export const LAST_UPDATED = '2026-12-11';
 export const REPO_URL = 'https://github.com/MundoSDL/gravitymap';
 
 export interface Section {
@@ -144,7 +144,7 @@ export const CONTENT: Record<Lang, LangContent> = {
     terms: [
       {
         h: 'Free and open source',
-        body: '<p>GravityMap is free to use and open source under the <a href="{repo}/blob/main/LICENSE">MIT License</a>. It is run by {op}. You need no account.</p>',
+        body: '<p>GravityMap is free to use and open source under the <a href="{repo}/blob/main/LICENSE">GNU Affero General Public License v3.0</a> (AGPL-3.0). The <a href="{repo}">source code</a> is public. It is run by {op}. You need no account.</p><p>The licence covers the code, not the brand. The name GravityMap, its logo and the gravity-map.com address are reserved by {op}; see the <a href="{repo}/blob/main/NOTICE">NOTICE</a> file. Drawings, models and reports you make with GravityMap belong to you.</p>',
       },
       {
         h: 'Voluntary support',
@@ -284,7 +284,7 @@ export const CONTENT: Record<Lang, LangContent> = {
     terms: [
       {
         h: 'Kostenlos und Open Source',
-        body: '<p>GravityMap ist kostenlos und Open Source unter der <a href="{repo}/blob/main/LICENSE">MIT-Lizenz</a>. Betreiber ist {op}. Ein Konto ist nicht nötig.</p>',
+        body: '<p>GravityMap ist kostenlos und Open Source unter der <a href="{repo}/blob/main/LICENSE">GNU Affero General Public License v3.0</a> (AGPL-3.0). Der <a href="{repo}">Quellcode</a> ist öffentlich. Betreiber ist {op}. Ein Konto ist nicht nötig.</p><p>Die Lizenz gilt für den Code, nicht für die Marke. Der Name GravityMap, das Logo und die Adresse gravity-map.com sind für {op} vorbehalten; siehe die Datei <a href="{repo}/blob/main/NOTICE">NOTICE</a>. Zeichnungen, Modelle und Berichte, die Sie mit GravityMap erstellen, gehören Ihnen.</p>',
       },
       {
         h: 'Freiwillige Unterstützung',
@@ -416,7 +416,7 @@ export const CONTENT: Record<Lang, LangContent> = {
     terms: [
       {
         h: 'مجاني ومفتوح المصدر',
-        body: '<p>GravityMap مجاني ومفتوح المصدر بموجب <a href="{repo}/blob/main/LICENSE">رخصة MIT</a>، ويديره {op}. لا تحتاج إلى حساب.</p>',
+        body: '<p>GravityMap مجاني ومفتوح المصدر بموجب <a href="{repo}/blob/main/LICENSE">رخصة GNU Affero العامة الإصدار 3.0</a> (AGPL-3.0). و<a href="{repo}">الشيفرة المصدرية</a> متاحة للعموم. ويديره {op}. لا تحتاج إلى حساب.</p><p>تشمل الرخصة الشيفرة وليس العلامة. فاسم GravityMap وشعاره وعنوان gravity-map.com محفوظة لـ{op}؛ راجع ملف <a href="{repo}/blob/main/NOTICE">NOTICE</a>. أما الرسومات والنماذج والتقارير التي تنشئها بـGravityMap فهي ملك لك.</p>',
       },
       {
         h: 'الدعم الطوعي',

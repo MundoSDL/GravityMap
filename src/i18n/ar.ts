@@ -948,7 +948,10 @@ export const AR: TranslationDict = {
     'تقرير الموقع ملف PDF بحجم A4 يضم مخطط الموقع والمؤشرات الرئيسية ودراسات التضاريس والشمس والرياح ومجال الرؤية للسماء والضوضاء والمقاطع والمصادر. تذكر الصفحة الخاصة بدراسة لم تُجرَ ذلك.',
   reportOpenBtn: 'إنشاء التقرير…',
   statusCounts: '{buildings} مبنى · {roads} طريق',
-  aboutFreeOpenSource: 'GravityMap مجاني ومفتوح المصدر بموجب رخصة MIT.',
+  aboutFreeOpenSource:
+    'GravityMap مجاني ومفتوح المصدر بموجب رخصة GNU AGPL-3.0. اسم GravityMap وشعاره محفوظان.',
+  aboutSourceCode: 'الشيفرة المصدرية',
+  aboutLicenceLink: 'الرخصة',
   supportBody:
     'GravityMap مجاني، بلا إعلانات وبلا حساب. إذا ساعدك في عملك يمكنك دعم تطويره. التبرعات طوعية ولا تفتح أي ميزة. تفتح الروابط موقعًا آخر في تبويب جديد.',
   supportKofi: 'ادعم عبر Ko-fi',

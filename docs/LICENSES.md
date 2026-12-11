@@ -1,5 +1,7 @@
 # GravityMap — Licenses & Attribution Reference
 
+**GravityMap's own code** is licensed under the GNU AGPL-3.0 (from v0.27.0; earlier versions were MIT). The name, logo and gravity-map.com are reserved; see `NOTICE`. The tables below cover what GravityMap uses.
+
 All libraries and datasets used in GravityMap are free to run (no paid services) and use permissive open-source or open-data licences.
 
 ---

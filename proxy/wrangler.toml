@@ -6,6 +6,6 @@ compatibility_date = "2026-11-01"
 
 [vars]
 # Comma-separated exact origins allowed to call the proxy. Never use "*".
-ALLOWED_ORIGIN = "https://gravity-map.com,https://mundosdl.github.io"
+ALLOWED_ORIGIN = "https://gravity-map.com"
 # Keep "false" in production; set "true" only for a separate dev deployment.
 ALLOW_LOCALHOST = "false"

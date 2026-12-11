@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers (ignored by GitHub Pages, which cannot send custom headers).
+# Cloudflare Pages response headers (a host that cannot send custom headers ignores this file).
 # The Content-Security-Policy stays in the <meta> tag that vite.config.ts injects at build time,
 # so both hosts enforce the same policy; do not add a second one here.
 /*

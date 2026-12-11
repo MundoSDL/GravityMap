@@ -1,6 +1,6 @@
 {
   // Cloudflare Workers (static assets) config for gravity-map.com.
-  // The site is the built `dist` folder; unknown paths fall back to index.html like on GitHub Pages' single page.
+  // The site is the built `dist` folder; unknown paths fall back to index.html so the single-page app handles its own paths.
   // The cadastre proxy has its own config in proxy/wrangler.toml and is deployed separately.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gravitymap",

@@ -8,6 +8,14 @@
 - **Terms of use** (English, German, Arabic) name the new licence and the reserved brand. README licence section and `docs/LICENSES.md` updated.
 - Every runtime library is MIT, BSD, ISC, Apache-2.0, CC0 or similar, so all stay compatible with the AGPL-3.0. Map data licences are unchanged.
 
+## v0.26.1 — Security hardening before the code is public
+
+- **Cadastre proxy follows redirects only to allowed hosts.** Before, an upstream answer that redirected elsewhere was followed without checking the new address. Now each hop (at most three) must be an HTTPS address on the same allow-list, with no credentials and no odd port; anything else answers 502. Tests cover it. It takes effect when the proxy is deployed again.
+- **Dependencies:** the lockfile moves to patched versions of `dompurify` (via jsPDF), `cross-spawn` and `minimatch`. `npm audit --omit=dev` now reports no known vulnerabilities; the 13 moderate findings left are in build and lint tools only and do not ship with the site.
+- **Response headers:** `public/_headers` adds `X-Frame-Options: SAMEORIGIN` (no embedding by other sites) and a `Permissions-Policy` that turns off camera, microphone, location, payment and USB.
+- **CI** runs with a read-only `GITHUB_TOKEN`.
+- Comments, docs and the changelog no longer point at planning notes that are not part of the repository.
+
 ## v0.26.0 — Support GravityMap
 
 - **A way to support the project.** Help → About now has a short note that GravityMap is free, with no ads and no account, and links to donation pages. Help → Support GravityMap opens it. Donations are voluntary and unlock nothing.
@@ -165,7 +173,6 @@
 - Colours run from the coolest to the hottest ground in the area, so differences show in any season; the key gives both ends in °C, the scene's date and time (UTC) and the mean. It says plainly that this is the ground surface on one day, not the air temperature.
 - Read in the data worker the first time the row is switched on, fetching only the part of the scene that covers the site and its context. Exports to SVG, PDF and PNG as an image with the Landsat credit; DXF leaves it out like the other satellite layers.
 - One new storage host, listed in the privacy policy: Planetary Computer's copy of Landsat on Azure, with the same free, anonymous access token as land cover.
-- Also in docs: research on the plan's "not planned" list (traffic volumes, zoning) in `docs/SITE_CONTEXT_PLAN.md`.
 - This is v0.15.0 because v0.14.0 is the Site sections PR (#21).
 
 ## v0.14.0 — Site sections
@@ -286,7 +293,6 @@
 - An overlay that cannot be worked out says so on its row, with a button to try again, instead of staying blank.
 - SVG, PDF, PNG and DXF exports include the overlays that are on: facade sunlight, traffic noise, sky view, wind petals, walking catchment, sun path and shadows at a second time. Each is its own Inkscape layer or DXF layer, coloured as on the map, and the DXF info block lists what each colour range means.
 - The export dialog reads shadows, sun hours, slope and the overlays each time it opens. Before, it kept what was on when it first opened.
-- `docs/SITE_CONTEXT_PLAN.md`: plan and free data sources for the remaining site-context layers (detailed streets, water and green types, facilities, businesses, utilities, land cover, canopy height, population, NDVI, flood hazard).
 
 ## v0.7.0 — Phase 11: camera presets and saved views
 
@@ -495,7 +501,7 @@ First release under Semantic Versioning: a release with new features raises the 
 
 ## v0.2.0 — plan
 
-Covers all work on Phases 9–12 of `OPENSITE_BUILD_PLAN.md`. Each delivered change raises the last number (0.2.1, 0.2.2, …) and gets its own entry here.
+Covers the work of build phases 9–12. Each delivered change raises the last number (0.2.1, 0.2.2, …) and gets its own entry here.
 
 - Planned Phases 9–12: workspace redesign, analysis, compose and 3D, output.
 - Planned privacy and legal pages (GDPR), a storage notice and "Clear my data" (Phase 9).

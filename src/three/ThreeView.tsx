@@ -155,7 +155,7 @@ function disposeObject3D(root: THREE.Object3D): void {
 }
 
 /**
- * Interactive Three.js 3D Architectural Site Model Viewport (`OPENSITE_BUILD_PLAN.md` §6.10).
+ * Interactive Three.js 3D Architectural Site Model Viewport.
  *
  * Features:
  * - Extruded 3D buildings sitting on the 3D Terrarium DEM terrain mesh (`worldGroup.rotation.x = -Math.PI / 2`
@@ -1365,8 +1365,7 @@ export function ThreeView() {
   }
 
   /**
-   * Renders the Three.js scene at `2×` or `4×` resolution and triggers a PNG download
-   * (`OPENSITE_BUILD_PLAN.md` §6.10).
+   * Renders the Three.js scene at `2×` or `4×` resolution and triggers a PNG download.
    */
   const handleExportScreenshot = (scaleMultiplier: 2 | 4) => {
     const renderer = rendererRef.current;

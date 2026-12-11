@@ -21,4 +21,7 @@ interface GmWelcome {
 
 interface Window {
   gmWelcome?: GmWelcome;
+  /** Set by the first script in index.html when one of the app's own files fails to load. */
+  gmWelcomeFailed?: boolean;
+  gmWelcomeUrls?: string[];
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.27.0 — AGPL-3.0 licence and brand notice
+
+- **New licence: GNU AGPL-3.0** (`LICENSE`, `package.json`), replacing MIT from this version on. GravityMap stays free and open source. If someone runs a modified copy as a website, they must offer its source to their users. Versions up to 0.26.0 stay available under the MIT License.
+- **`NOTICE` file** reserves the GravityMap name, logo and the gravity-map.com address (AGPL-3.0 section 7), asks forks to keep the copyright and attribution notices, and sets the contribution terms. Files you make with GravityMap belong to you.
+- **Help → About** says "free and open source under the GNU AGPL-3.0" and gains "Source code" and "Licence" links (the AGPL asks for an easy way to reach the source). Translated into German and Arabic.
+- **Terms of use** (English, German, Arabic) name the new licence and the reserved brand. README licence section and `docs/LICENSES.md` updated.
+- Every runtime library is MIT, BSD, ISC, Apache-2.0, CC0 or similar, so all stay compatible with the AGPL-3.0. Map data licences are unchanged.
+
 ## v0.26.1 — Security hardening before the code is public
 
 - **Cadastre proxy follows redirects only to allowed hosts.** Before, an upstream answer that redirected elsewhere was followed without checking the new address. Now each hop (at most three) must be an HTTPS address on the same allow-list, with no credentials and no odd port; anything else answers 502. Tests cover it. It takes effect when the proxy is deployed again.

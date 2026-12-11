@@ -15,6 +15,10 @@ export interface SupportLink {
   url: string;
 }
 
+/** Public source code and licence of GravityMap (the AGPL asks us to offer the source to users). */
+export const SOURCE_URL = 'https://github.com/MundoSDL/gravitymap';
+export const LICENCE_URL = `${SOURCE_URL}/blob/main/LICENSE`;
+
 export const SUPPORT_LINKS: readonly SupportLink[] = [
   { id: 'kofi', label: 'supportKofi', url: '' },
   { id: 'github', label: 'supportGithub', url: 'https://github.com/sponsors/MundoSDL' },

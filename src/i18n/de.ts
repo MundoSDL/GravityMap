@@ -956,7 +956,10 @@ export const DE: TranslationDict = {
     'Der Standortbericht ist ein A4-PDF mit Lageplan, Kennzahlen, Gelände-, Sonnen-, Wind-, Himmelssicht-, Lärm- und Schnittstudien und den Quellen. Eine Seite für eine nicht ausgeführte Studie sagt das.',
   reportOpenBtn: 'Bericht erstellen…',
   statusCounts: '{buildings} Gebäude · {roads} Straßen',
-  aboutFreeOpenSource: 'GravityMap ist kostenlos und Open Source unter der MIT-Lizenz.',
+  aboutFreeOpenSource:
+    'GravityMap ist kostenlos und Open Source unter der GNU AGPL-3.0. Name und Logo von GravityMap sind vorbehalten.',
+  aboutSourceCode: 'Quellcode',
+  aboutLicenceLink: 'Lizenz',
   supportBody:
     'GravityMap ist kostenlos, ohne Werbung und ohne Konto. Wenn es Ihnen bei der Arbeit hilft, können Sie die Weiterentwicklung unterstützen. Spenden sind freiwillig und schalten nichts frei. Die Links öffnen eine andere Seite in einem neuen Tab.',
   supportKofi: 'Auf Ko-fi unterstützen',

@@ -21,7 +21,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { showAppNotice } from './app-notice';
 import { clearMyData } from '../privacy/clear-data';
 import { legalUrl } from '../privacy/legal-links';
-import { activeSupportLinks } from '../support/links';
+import { activeSupportLinks, LICENCE_URL, SOURCE_URL } from '../support/links';
 import { startTour } from './tour/tour-state';
 import { getUniqueDataSources } from '../data/sources';
 import {
@@ -832,6 +832,30 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
               >
                 {t('aboutFreeOpenSource')}
               </p>
+
+              <nav
+                data-testid="about-source"
+                aria-label={t('aboutSourceCode')}
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '4px 14px',
+                  fontSize: '11px',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <a
+                  href={SOURCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="about-source-link"
+                >
+                  {t('aboutSourceCode')}
+                </a>
+                <a href={LICENCE_URL} target="_blank" rel="noopener noreferrer">
+                  {t('aboutLicenceLink')}
+                </a>
+              </nav>
 
               {supportLinks.length > 0 && (
                 <div

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 20 20" role="img" aria-label="GravityMap">
+  <circle cx="10" cy="10" r="8.5" fill="none" stroke="#c9572e" stroke-width="1.5"/>
+  <circle cx="10" cy="10" r="5" fill="none" stroke="#e8a07a" stroke-width="1.5"/>
+  <circle cx="10" cy="10" r="1.8" fill="#e6e6e6"/>
+</svg>

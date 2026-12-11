@@ -1,14 +1,102 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo.svg" alt="GravityMap logo: three concentric rings in clay red and apricot" width="96" height="96">
+</picture>
+
 # GravityMap
 
-**Site analysis and CAD export for architects, in the browser. Free, open source, no account.**
+**Site analysis for architects, in your browser.**<br>
+Draw a site anywhere in the world and get the buildings, terrain, sun, shadows and wind around it, then take it into your CAD or 3D tool.
 
-[Open GravityMap](https://gravity-map.com/) · [User guide](https://gravity-map.com/guide/) · [Changelog](./CHANGELOG.md) · [Architecture](./docs/ARCHITECTURE.md) · [Data licences](./docs/LICENSES.md)
+Free, open source, no account, nothing to install.
 
-Draw a site anywhere in the world. GravityMap loads the buildings, streets, water, green space and terrain around it, runs sun, shadow, wind, noise and walking studies, and exports drawings, 3D models and a site report you can take into Illustrator, AutoCAD, Rhino, SketchUp or a 3D printer.
+[![Open GravityMap](https://img.shields.io/badge/Open%20GravityMap-gravity--map.com-c9572e?style=for-the-badge)](https://gravity-map.com/)
+[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-1e1e1e?style=for-the-badge)](./LICENSE)
 
-It runs entirely in your browser on open data. There are no API keys, no paid services and no server of our own, so it costs nothing to run or to use.
+[Try it](https://gravity-map.com/) · [User guide](https://gravity-map.com/guide/) · [Changelog](./CHANGELOG.md) · [Developer guide](./docs/DEVELOPMENT.md) · [Data licences](./docs/LICENSES.md)
 
-Built for architecture and urban design students, researchers and practitioners, with extra support for **Europe** (Germany, Luxembourg) and **Jordan**.
+</div>
+
+<br>
+
+<p align="center">
+  <img src="docs/images/amman-3d.webp" alt="GravityMap showing a 3D model of Jabal Amman, Jordan, with buildings on the real terrain" width="100%">
+  <br>
+  <sub>A 300 m site on Jabal Amman, Amman, in the 3D view.</sub>
+</p>
+
+## Hello, and welcome
+
+Starting a design on a new site usually means a day of collecting maps, heights, sun angles and wind data before the first sketch. GravityMap does that part for you. Search for a place, draw your site, and a few minutes later you have the surroundings as clean vector drawings, a 3D context model and a set of studies you can read at a glance.
+
+It runs entirely in your browser on open data. There are no API keys, no paid services and no server of our own, so it costs nothing to use and nothing to run. Your projects never leave your computer.
+
+It is built for architecture and urban design students, researchers and practitioners, with extra support for **Europe** (Germany, Luxembourg) and **Jordan**. The pictures on this page show two of those places: Jabal Amman in Amman, and the old town of Trier.
+
+## Try it in a minute
+
+1. **Open [gravity-map.com](https://gravity-map.com/)** and search for a city, an address or a landmark.
+2. **Draw your site** as a circle, a rectangle or a polygon, or type its size in metres.
+3. **Press "Load site context".** Buildings, streets, water, green space and terrain within 100 m of the site arrive in a few seconds.
+4. **Study it.** Turn on shadows, sun hours, wind, walking distances and more, and move the date and time.
+5. **Take it with you.** Export SVG, PDF, DXF, Rhino, SketchUp, OBJ, glTF or STL files, or a 12-page site report.
+
+New here? A one-minute tour starts on your first visit, and the [user guide](https://gravity-map.com/guide/) shows every tool with pictures.
+
+## A look around
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/trier-figure-ground.webp" alt="A figure-ground diagram of Trier's old town, buildings in black on white">
+      <br><b>Figure-ground diagrams</b><br>
+      <sub>Six diagram styles and 24 palettes. The old town of Trier.</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/images/trier-night.webp" alt="The Night diagram style in the dark theme, showing the same part of Trier">
+      <br><b>Dark theme and the Night style</b><br>
+      <sub>The whole app comes in light and dark. Also in German and Arabic (right to left).</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/amman-shadows.webp" alt="Building shadows on Jabal Amman on 21 December at 15:00">
+      <br><b>Sun and shadow</b><br>
+      <sub>Shadows for any date and time, with a sun path, sun hours and shade through the day. Amman, 21 December, 15:00.</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/images/trier-shadows.webp" alt="Long winter shadows across Trier's old town on 21 December at 15:00">
+      <br><b>Dense old towns too</b><br>
+      <sub>The same study in Trier, where the streets stay in shade on a winter afternoon.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/amman-wind.webp" alt="A wind rose drawn over the site on Jabal Amman">
+      <br><b>Wind</b><br>
+      <sub>A 16-direction wind rose from ERA5 data, for the year or each season.</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/images/amman-section.webp" alt="A long section cut through the slope of Jabal Amman, drawn from the map">
+      <br><b>Terrain and sections</b><br>
+      <sub>Contours, slope and long sections through the ground and the buildings.</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/amman-export.webp" alt="The export dialog with SVG, PDF, PNG, DXF, 3DM, SKP, OBJ, STL and GLB formats and a live sheet preview" width="100%">
+  <br>
+  <sub>Drawings and models for Illustrator, AutoCAD, Rhino, SketchUp and 3D printers, with a live preview of the sheet.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/site-report.webp" alt="Four pages of the 12-page site report: cover, terrain, sun hours and wind" width="100%">
+  <br>
+  <sub>The 12-page A4 site report, made in one click: cover, key figures, terrain, sun, shade, wind, noise and sources.</sub>
+</p>
 
 ---
 
@@ -77,140 +165,24 @@ Every drawing and report carries a scale bar, north arrow and the attribution it
 
 ---
 
-## Run it locally
+## Run it yourself
 
-You need [Node.js](https://nodejs.org) 22.
+GravityMap is open source. To try it on your own machine you need [Node.js](https://nodejs.org) 22:
 
 ```bash
+git clone https://github.com/MundoSDL/GravityMap.git
+cd GravityMap
 npm install
 npm run dev
 ```
 
-Then open http://localhost:5173.
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Type-check and build the production site into `dist/` |
-| `npm run preview` | Serve the production build |
-| `npm run typecheck` | Check types (TypeScript strict) |
-| `npm run lint` | Run ESLint |
-| `npm test` | Run the unit tests (Vitest) |
-| `npm run test:e2e` | Run the browser tests (Playwright) |
-| `npm run legal` | Rebuild the privacy and legal pages in `public/legal/` |
-| `npm run check:overture` | Check for a newer Overture Maps release |
-
-Pushes to `main` are built and published at <https://gravity-map.com> by Cloudflare (connected to this repository). CI runs the type check, lint, unit tests and build on every pull request.
-
-### Hosting (Cloudflare)
-
-The build is a plain static site with relative asset paths, so it runs from the root of any static host. On Cloudflare the settings are: build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION=22`, plus `VITE_CORS_PROXY_URL` if the cadastre proxy is used. [`public/_headers`](./public/_headers) adds long-lived caching for the hashed files and `nosniff`; [`wrangler.jsonc`](./wrangler.jsonc) names the Worker `gravitymap`, serves `dist` as a single-page site and enables previews. Pull requests get their own preview address. The proxy only answers origins listed in its `ALLOWED_ORIGIN`, so a new site address must be added there before cadastre lookups work from it.
-
-### Preview branch
-
-Pull requests can target the `preview` branch instead of `main`. Cloudflare builds `preview` to its own stable address (behind Cloudflare Access), so several changes can be tried together. When they look right, open a pull request from `preview` into `main` and merge it with a merge commit (not a squash), so the two branches stay in step. CI runs on both branches.
-
-### Cadastre proxy (optional)
-
-Government cadastre services in Germany and Luxembourg do not allow browser requests from other sites. [`proxy/`](./proxy) is a small Cloudflare Worker, on the free plan, that forwards requests only to those hosts and only for the origins you list. Deploy it with `cd proxy && npx wrangler deploy`. Everything else works without it.
+Then open http://localhost:5173. The [developer guide](./docs/DEVELOPMENT.md) covers building, testing, hosting and contributing, and the [architecture notes](./docs/ARCHITECTURE.md) explain how the code fits together.
 
 ---
 
-## Tech stack
+## Where the data comes from
 
-- **App:** Vite, Preact with `@preact/signals`, TypeScript in strict mode
-- **Map and 3D:** MapLibre GL JS 6, Terra Draw, Three.js
-- **Geometry and analysis:** Web Workers through Comlink, Turf, proj4, polygon-clipping, d3-contour, SunCalc
-- **Export:** rhino3dm (WASM), openskp, jsPDF with svg2pdf.js, fflate
-
-Heavy work (tile decoding, stitching, shadows, terrain, exports) runs in Web Workers, so the map stays responsive. Large features such as the 3D view, the report and each analysis tool load only when first used.
-
----
-
-## How it fits together
-
-```
-Draw a site
-   │
-   ▼
-Adapters (in Web Workers): fetch, normalize to one schema, stitch tiles, clip to site + 100 m
-   │
-   ▼
-Site model: WGS84 + local metric UTM coordinates
-   │
-   ├── Analysis: terrain, sun, shadow, wind, thermal comfort, noise, walkshed, metrics
-   ├── 2D map: MapLibre layers styled by the active diagram style
-   ├── 3D view: Three.js scene from the same model
-   └── Export: SVG · PDF · PNG · DXF · 3DM · SKP · OBJ · GLB · STL · report
-```
-
-Every view and export reads from the same site model, so a drawing, a 3D model and the report always agree. See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
-
-| Folder | Contents |
-|---|---|
-| `src/data/` | Data sources, adapters, tile decoding and loaders |
-| `src/model/` | The normalized site model and height rules |
-| `src/geo/` | Projections, areas, Jordan support |
-| `src/analysis/` | Terrain, sun, wind, facade, sky view, thermal comfort (UTCI), noise, walkshed, metrics, design notes |
-| `src/workers/` | Web Workers for data, terrain, analysis and export |
-| `src/map/`, `src/three/` | The 2D map and the 3D view |
-| `src/style/` | Diagram styles, palettes and hatches |
-| `src/export/` | All 2D, 3D and report exporters |
-| `src/ui/`, `src/i18n/` | Panels and dialogs, and the English, German and Arabic text |
-| `proxy/` | The optional cadastre proxy |
-| `tests/` | Unit tests (`unit/`) and browser tests (`e2e/`) |
-
----
-
-## Adding a data source
-
-A new source, such as a national cadastre or another open dataset, is added as an adapter:
-
-1. **Check the endpoint first.** Confirm it is free, needs no key, allows browser requests (or add its host to the proxy), and record what you found in [`docs/ENDPOINTS.md`](./docs/ENDPOINTS.md).
-2. **Write the adapter** in `src/data/adapters/`. It turns the provider's data into the shared types in `src/model/types.ts`; see `overture-buildings.ts` or `parcels.ts` for examples.
-3. **Register the source** in `src/data/sources.ts` with its licence, attribution text and URL, so it is credited in the app and in every export. Add it to [`docs/LICENSES.md`](./docs/LICENSES.md).
-4. **Allow its origin** in `src/data/csp-origins.ts`, or the production Content Security Policy will block it.
-5. **List it in the privacy policy** in `scripts/legal-content.ts`, then run `npm run legal`.
-6. **Add a unit test** with a small recorded fixture. Tests never touch the network.
-
-`tests/unit/sources.test.ts`, `csp-origins.test.ts` and `privacy.test.ts` fail if step 3, 4 or 5 is missing.
-
----
-
-## Data sources
-
-All free and open. Each one is credited in the app and in every export it appears in.
-
-| Data | Source | Licence |
-|---|---|---|
-| Basemap | [OpenFreeMap](https://openfreemap.org), OpenMapTiles, [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | ODbL 1.0 |
-| Buildings, roads, land use, water | [Overture Maps Foundation](https://overturemaps.org) | ODbL 1.0 |
-| Elevation | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Terrarium) | Open data (SRTM, EU-DEM, USGS 3DEP and others) |
-| Wind, and the weather for thermal comfort | [Open-Meteo](https://open-meteo.com), ERA5 reanalysis (Copernicus) | CC BY 4.0 |
-| Thermal comfort index | UTCI, Bröde et al. 2012 ([utci.org](https://utci.org)); polynomial as published, checked against the MIT-licensed pythermalcomfort | Published method |
-| Place search | [Photon](https://photon.komoot.io) and [Nominatim](https://nominatim.openstreetmap.org) | ODbL 1.0 |
-| Satellite | [Sentinel-2 Cloudless](https://s2maps.eu) by EOX | CC BY 4.0 (2016); later years CC BY-NC-SA 4.0 |
-| Satellite | [Esri World Imagery](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) | Esri terms; non-commercial viewing |
-| Parcels, orthophotos (Germany) | [Rhineland-Palatinate LVermGeo](https://lvermgeo.rlp.de) ALKIS and DOP20 | dl-de/by-2-0 |
-| Parcels (Luxembourg) | [Luxembourg cadastre](https://data.public.lu) (PCN) | CC0 1.0 |
-
-Some imagery is free for non-commercial use only. Read [`docs/LICENSES.md`](./docs/LICENSES.md) before any commercial use.
-
----
-
-## Roadmap
-
-Every release is listed in the [changelog](./CHANGELOG.md).
-
-- **Done:** Phases 0 to 8 (map, data, terrain, sun and wind, styles, 3D, exports, report), Phase 9 (workspace redesign) and Phase 10 (analysis tools).
-- **In progress, Phase 11 (compose and 3D):** camera presets, saved views, the Explode tab (v0.12.0), site sections (v0.14.0), terrain in 3D (v0.16.0), placing your own 3D model (v0.20.0) and demolishing or replacing a building (v0.21.0) are done.
-- **In progress, Phase 12 (output):** laser-cut sheets with numbered parts, the Fabricate tab (v0.22.0), are done. Still to come: a 12-page site report, and places, facilities and infrastructure layers.
-
----
-
-## Contributing
-
-The house rules: no paid services, permissive licences only, strict TypeScript, heavy work in workers, small commits, and run `npm run typecheck`, `npm run lint` and `npm test` before each commit. Versions follow [Semantic Versioning](https://semver.org/), and each release adds an entry to [`CHANGELOG.md`](./CHANGELOG.md).
+Buildings, roads and land use come from [Overture Maps](https://overturemaps.org), the basemap from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors via OpenFreeMap, elevation from AWS Terrain Tiles, and weather from Open-Meteo (ERA5). All of it is free and needs no key. Every source and its licence is listed in [Data sources](./docs/DATA_SOURCES.md), and each one is credited in the app and in every export. Some satellite imagery is free for non-commercial use only; read [`docs/LICENSES.md`](./docs/LICENSES.md) before any commercial use.
 
 ---
 

@@ -953,7 +953,7 @@ export const AR: TranslationDict = {
     'GravityMap مجاني، بلا إعلانات وبلا حساب. إذا ساعدك في عملك يمكنك دعم تطويره. التبرعات طوعية ولا تفتح أي ميزة. تفتح الروابط موقعًا آخر في تبويب جديد.',
   supportKofi: 'ادعم عبر Ko-fi',
   supportGithub: 'ادعم عبر GitHub Sponsors',
-  menuSupport: 'ادعم GravityMap',
+  menuDonate: 'تبرّع',
   languageLabel: 'اللغة',
 
   // Left panel sections

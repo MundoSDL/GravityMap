@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.26.2 — Ko-fi link and a Donate menu
+
+- The Ko-fi page (<https://ko-fi.com/mundooo>) is now set in `src/support/links.ts`, so "Support on Ko-fi" shows next to "Sponsor on GitHub" in Help → About.
+- **A Donate menu next to Help** in the top bar lists the Ko-fi and GitHub Sponsors pages. It replaces the "Support GravityMap" entry that was inside Help.
+- **The welcome screen** gains one quiet line: free, no ads, and if you like it a donation helps keep it alive, with a Donate link to Ko-fi. It is plain text and a link, with no popup and no extra request.
+- The privacy page names where the donation links are. English, German and Arabic throughout.
+
 ## v0.26.1 — Security hardening before the code is public
 
 - **Cadastre proxy follows redirects only to allowed hosts.** Before, an upstream answer that redirected elsewhere was followed without checking the new address. Now each hop (at most three) must be an HTTPS address on the same allow-list, with no credentials and no odd port; anything else answers 502. Tests cover it. It takes effect when the proxy is deployed again.

@@ -11,12 +11,12 @@ import type { TranslationKey } from '../i18n/index';
 export interface SupportLink {
   id: 'kofi' | 'github';
   label: TranslationKey;
-  /** Empty until the page exists; the link is then hidden. */
+  /** A link with an empty address is hidden. */
   url: string;
 }
 
 export const SUPPORT_LINKS: readonly SupportLink[] = [
-  { id: 'kofi', label: 'supportKofi', url: '' },
+  { id: 'kofi', label: 'supportKofi', url: 'https://ko-fi.com/mundooo' },
   { id: 'github', label: 'supportGithub', url: 'https://github.com/sponsors/MundoSDL' },
 ];
 

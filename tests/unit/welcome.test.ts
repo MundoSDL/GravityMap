@@ -58,4 +58,14 @@ describe('welcome screen (index.html)', () => {
       expect(line).toMatch(/try \{/);
     }
   });
+
+  it('counts only the app\'s own ./assets/ files as a failed load', () => {
+    const early = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '';
+    expect(early).toContain("new URL('assets/', document.baseURI)");
+    expect(early).toContain('u.indexOf(own) === 0');
+  });
+
+  it('does not show the failure message once the app has started', () => {
+    expect(html).toMatch(/fail: function \(\) \{ if \(ready\) return;/);
+  });
 });

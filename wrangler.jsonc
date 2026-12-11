@@ -1,13 +1,14 @@
 {
   // Cloudflare Workers (static assets) config for gravity-map.com.
-  // The site is the built `dist` folder; unknown paths fall back to index.html so the single-page app handles its own paths.
+  // The site is the built `dist` folder. The app has no page paths of its own, so an unknown path answers 404
+  // (a fallback to index.html would also answer a missing /assets file, and the browser would keep that for a year).
   // The cadastre proxy has its own config in proxy/wrangler.toml and is deployed separately.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gravitymap",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "none"
   },
   // Lets `wrangler preview` (run by Cloudflare's build for pull-request branches) create preview versions.
   "previews": {}

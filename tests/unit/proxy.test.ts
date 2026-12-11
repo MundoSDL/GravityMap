@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   handleProxyRequest,
   limitBodySize,
+  MAX_REDIRECTS,
   MAX_BODY_BYTES,
   resolveAllowedOrigin,
 } from '../../proxy/src/index';
@@ -102,6 +103,39 @@ describe('CORS proxy upstream handling', () => {
     const init = fetchMock.mock.calls[0]?.[1] as
       { cf?: { cacheTtlByStatus?: Record<string, number> } } | undefined;
     expect(init?.cf?.cacheTtlByStatus).toEqual({ '200-299': 86400, '300-599': -1 });
+  });
+
+  it('follows a redirect only to another allowed host and refuses the rest', async () => {
+    const redirect = (to: string) => new Response(null, { status: 302, headers: { Location: to } });
+    const ok = vi.fn()
+      .mockResolvedValueOnce(redirect('https://geo4.service24.rlp.de/wfs/next'))
+      .mockResolvedValueOnce(new Response('<xml/>', { status: 200 }));
+    vi.stubGlobal('fetch', ok);
+    const good = await handleProxyRequest(req('https://mundosdl.github.io'), PROD_ENV);
+    expect(good.status).toBe(200);
+    expect(ok.mock.calls[1]?.[0]).toBe('https://geo4.service24.rlp.de/wfs/next');
+    expect((ok.mock.calls[0]?.[1] as RequestInit).redirect).toBe('manual');
+
+    for (const to of [
+      'https://evil.example/steal',
+      'http://geo5.service24.rlp.de/wfs',
+      'https://user:pw@geo5.service24.rlp.de/wfs',
+      'https://169.254.169.254/latest/meta-data',
+    ]) {
+      vi.stubGlobal('fetch', vi.fn(async () => redirect(to)));
+      const res = await handleProxyRequest(req('https://mundosdl.github.io'), PROD_ENV);
+      expect(res.status).toBe(502);
+    }
+  });
+
+  it('gives up on a redirect loop after MAX_REDIRECTS hops', async () => {
+    const fetchMock = vi.fn(
+      async () => new Response(null, { status: 301, headers: { Location: TARGET } }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await handleProxyRequest(req('https://mundosdl.github.io'), PROD_ENV);
+    expect(res.status).toBe(502);
+    expect(fetchMock).toHaveBeenCalledTimes(MAX_REDIRECTS + 1);
   });
 
   it('does not let caches keep upstream errors', async () => {

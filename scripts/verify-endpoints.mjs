@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // scripts/verify-endpoints.mjs
-// Verifies all external endpoints from Section 4 of OPENSITE_BUILD_PLAN.md (Rule 3)
+// Verifies all external endpoints used by the app (see docs/ENDPOINTS.md)
 
 const ORIGIN = 'http://localhost:5173';
 const USER_AGENT = 'GravityMap/0.1.0 (https://github.com/gravitymap; open-source architectural site analysis)';

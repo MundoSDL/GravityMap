@@ -1,6 +1,6 @@
 # GravityMap — Licenses & Attribution Reference
 
-All libraries and datasets used in GravityMap comply with Rule 2 (Zero Running Cost) and Rule 4 (Permissive Open-Source & Open-Data Licensing).
+All libraries and datasets used in GravityMap are free to run (no paid services) and use permissive open-source or open-data licences.
 
 ---
 

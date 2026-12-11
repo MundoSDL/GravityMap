@@ -304,7 +304,7 @@ The house rules: no paid services, permissive licences only, strict TypeScript, 
 
 ## Support
 
-GravityMap is free and stays free. If it helps your work, the donation links are in the app under Help → About. Donations are voluntary and unlock nothing. The links are set in `src/support/links.ts`.
+GravityMap is free and stays free. If it helps your work, the donation links are in the app's Donate menu, on the welcome screen and under Help → About. Donations are voluntary and unlock nothing. The links are set in `src/support/links.ts`.
 
 ## Licence
 

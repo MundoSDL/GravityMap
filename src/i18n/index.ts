@@ -964,7 +964,7 @@ const EN = {
     'GravityMap is free, with no ads and no account. If it helps your work, you can support its development. Donations are voluntary and unlock nothing. The links open another site in a new tab.',
   supportKofi: 'Support on Ko-fi',
   supportGithub: 'Sponsor on GitHub',
-  menuSupport: 'Support GravityMap',
+  menuDonate: 'Donate',
   languageLabel: 'Language',
 
   // Left panel sections

@@ -23,5 +23,5 @@
       "react-dom": ["./node_modules/preact/compat/"]
     }
   },
-  "include": ["src", "tests", "proxy/src"]
+  "include": ["src", "tests", "proxy/src", "worker"]
 }

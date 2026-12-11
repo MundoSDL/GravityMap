@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://gravity-map.com/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://gravity-map.com/guide/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gravity-map.com/guide/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gravity-map.com/guide/ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gravity-map.com/guide/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gravity-map.com/guide/ar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gravity-map.com/guide/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gravity-map.com/guide/ar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gravity-map.com/guide/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url><loc>https://gravity-map.com/legal/privacy.en</loc><priority>0.3</priority></url>
+  <url><loc>https://gravity-map.com/legal/privacy.de</loc><priority>0.2</priority></url>
+  <url><loc>https://gravity-map.com/legal/privacy.ar</loc><priority>0.2</priority></url>
+  <url><loc>https://gravity-map.com/legal/terms.en</loc><priority>0.3</priority></url>
+  <url><loc>https://gravity-map.com/legal/terms.de</loc><priority>0.2</priority></url>
+  <url><loc>https://gravity-map.com/legal/terms.ar</loc><priority>0.2</priority></url>
+  <url><loc>https://gravity-map.com/legal/storage.en</loc><priority>0.2</priority></url>
+  <url><loc>https://gravity-map.com/legal/storage.de</loc><priority>0.2</priority></url>
+  <url><loc>https://gravity-map.com/legal/storage.ar</loc><priority>0.2</priority></url>
+</urlset>

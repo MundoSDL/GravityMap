@@ -1,7 +1,7 @@
 {
   "name": "gravitymap",
   "private": true,
-  "version": "0.27.3",
+  "version": "0.28.0",
   "description": "Free, open-source browser-based architectural site analysis and CAD/3D export tool",
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "legal": "node --experimental-strip-types --no-warnings scripts/build-legal.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests proxy/src",
+    "lint": "eslint src tests proxy/src worker",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.{ts,tsx}\"",
     "test": "vitest run",
     "test:watch": "vitest",

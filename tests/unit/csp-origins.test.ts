@@ -22,7 +22,7 @@ const SOURCES: Record<string, string> = Object.fromEntries(
  * Files that only hold attribution, licence and documentation links (rendered as
  * hyperlinks or written into export metadata), never fetched by the app.
  */
-const LINK_ONLY_FILES = new Set(['data/sources.ts', 'privacy/recipients.ts']);
+const LINK_ONLY_FILES = new Set(['data/sources.ts', 'privacy/recipients.ts', 'support/links.ts']);
 
 /** Origins that appear in `src/` but are not fetched at runtime. */
 const NOT_FETCHED: Record<string, string> = {

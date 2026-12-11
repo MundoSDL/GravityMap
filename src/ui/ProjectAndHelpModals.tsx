@@ -21,6 +21,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { showAppNotice } from './app-notice';
 import { clearMyData } from '../privacy/clear-data';
 import { legalUrl } from '../privacy/legal-links';
+import { activeSupportLinks } from '../support/links';
 import { startTour } from './tour/tour-state';
 import { getUniqueDataSources } from '../data/sources';
 import {
@@ -39,6 +40,8 @@ import {
   estimateAppCacheStats,
   validateAndApplyOpenSiteProjectJson,
 } from '../storage/project-file';
+
+const supportLinks = activeSupportLinks();
 
 export const isAboutModalOpen = signal<boolean>(false);
 export const isProjectModalOpen = signal<boolean>(false);
@@ -829,6 +832,28 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
               >
                 {t('aboutFreeOpenSource')}
               </p>
+
+              {supportLinks.length > 0 && (
+                <div
+                  data-testid="about-support"
+                  style={{ fontSize: '11px', color: 'var(--text-secondary)' }}
+                >
+                  <p style={{ margin: '0 0 4px' }}>{t('supportBody')}</p>
+                  <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
+                    {supportLinks.map((l) => (
+                      <a
+                        key={l.id}
+                        href={l.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid={`about-support-${l.id}`}
+                      >
+                        {t(l.label)}
+                      </a>
+                    ))}
+                  </nav>
+                </div>
+              )}
 
               <div
                 data-testid="about-legal"

@@ -1,0 +1,26 @@
+// src/support/links.ts
+/**
+ * Pages where people can support GravityMap with a voluntary donation.
+ *
+ * These are plain outbound links (opened in a new tab, `noopener noreferrer`). There are no
+ * embedded widgets, scripts or images, so the browser contacts these sites only when someone
+ * clicks. A link with an empty `url` is not shown. Donations give no extra features or rights.
+ */
+import type { TranslationKey } from '../i18n/index';
+
+export interface SupportLink {
+  id: 'kofi' | 'github';
+  label: TranslationKey;
+  /** Empty until the page exists; the link is then hidden. */
+  url: string;
+}
+
+export const SUPPORT_LINKS: readonly SupportLink[] = [
+  { id: 'kofi', label: 'supportKofi', url: '' },
+  { id: 'github', label: 'supportGithub', url: 'https://github.com/sponsors/MundoSDL' },
+];
+
+/** The links that are set up, in display order. */
+export function activeSupportLinks(links: readonly SupportLink[] = SUPPORT_LINKS): SupportLink[] {
+  return links.filter((l) => l.url.startsWith('https://'));
+}

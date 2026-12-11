@@ -6,6 +6,7 @@ import { clearSiteContext } from '../data/site-loader';
 import { resetStyleToDefault } from '../style/state';
 import { resetLayerList } from '../state/layers';
 import { legalUrl } from '../privacy/legal-links';
+import { activeSupportLinks } from '../support/links';
 import { openAboutModal, openProjectModal } from './ProjectAndHelpModals';
 import { startTour } from './tour/tour-state';
 import { openStudyTab } from './workspace-state';
@@ -87,6 +88,9 @@ const MENUS: MenuDef[] = [
         href: () => legalUrl('privacy', currentLocale.value),
       },
       { label: 'menuAbout', testId: 'open-about-modal-btn', run: openAboutModal },
+      ...(activeSupportLinks().length > 0
+        ? [{ label: 'menuSupport' as const, testId: 'menu-support', run: openAboutModal }]
+        : []),
     ],
   },
 ];

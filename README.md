@@ -106,6 +106,10 @@ Pushes to `main` are built and published at <https://gravity-map.com> by Cloudfl
 
 The build is a plain static site with relative asset paths, so it runs from the root of any static host. On Cloudflare Pages the settings are: build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION=22`, plus `VITE_CORS_PROXY_URL` if the cadastre proxy is used. [`public/_headers`](./public/_headers) adds long-lived caching for the hashed files and `nosniff`; GitHub Pages ignores it. [`wrangler.jsonc`](./wrangler.jsonc) names the Worker `gravitymap`, serves `dist` as a single-page site and enables previews. Pull requests get their own preview address. The proxy only answers origins listed in its `ALLOWED_ORIGIN`, so a new site address must be added there before cadastre lookups work from it.
 
+### Preview branch
+
+Pull requests can target the `preview` branch instead of `main`. Cloudflare builds `preview` to its own stable address (behind Cloudflare Access), so several changes can be tried together. When they look right, open a pull request from `preview` into `main` and merge it with a merge commit (not a squash), so the two branches stay in step. CI runs on both branches.
+
 ### Cadastre proxy (optional)
 
 Government cadastre services in Germany and Luxembourg do not allow browser requests from other sites. [`proxy/`](./proxy) is a small Cloudflare Worker, on the free plan, that forwards requests only to those hosts and only for the origins you list. Deploy it with `cd proxy && npx wrangler deploy`. Everything else works without it.

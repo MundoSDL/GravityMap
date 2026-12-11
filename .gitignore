@@ -21,6 +21,7 @@ docs/research/
 *.md
 !/README.md
 !/CHANGELOG.md
+!/public/index.md
 !/docs/
 /docs/*.md
 !/docs/LICENSES.md

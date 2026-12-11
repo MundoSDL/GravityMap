@@ -31,7 +31,7 @@ export function inlineScriptHashes(html: string): string[] {
   const hashes: string[] = [];
   for (const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
     const attrs = m[1] ?? '';
-    if (/\ssrc=/.test(attrs) || /type=["']?(application\/json|module)/.test(attrs)) continue;
+    if (/\ssrc=/.test(attrs) || /type=["']?(application\/(ld\+)?json|module)/.test(attrs)) continue;
     hashes.push(`'sha256-${createHash('sha256').update(m[2], 'utf8').digest('base64')}'`);
   }
   return hashes;

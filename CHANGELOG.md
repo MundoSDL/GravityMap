@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.28.0 — Easier to find in Google and AI search
+
+- **Crawler files.** `robots.txt` welcomes search engines and AI answer crawlers (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Claude-User) and refuses AI *training* crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot and similar), with a Content Signal line (`search=yes, ai-input=yes, ai-train=no`) and the sitemap address. `sitemap.xml` lists the app, the user guide (English and Arabic) and the legal pages. `llms.txt` is a short plain-text description of GravityMap for AI tools.
+- **Home page tags.** A clearer title and description, a canonical address, link previews for chat apps and social networks (a 1200 × 630 picture of 3D Amman with its shadows), schema.org `WebApplication` data, and a favicon. The page policy is unchanged: the structured data is a data block, not a script. People without JavaScript, and crawlers that do not run it, now see a plain-text description with links to the guide.
+- **User guide.** Canonical and language links tie the English and Arabic guide pages together.
+- **Plain-text home page for AI tools.** A tiny Worker answers only `/`: a request that asks for `text/markdown` gets `index.md`, everything else gets the normal page, and both carry `Link` headers pointing at `llms.txt`, the guide and the Markdown copy. Every other file is still served straight from the static assets.
+
 ## v0.27.3 — "GravityMap couldn't load" no longer appears by mistake
 
 - **Welcome screen.** The "couldn't load, reload the page" message appeared when *any* script on the page failed, including scripts that are not part of GravityMap (a browser extension, a tag the page policy blocks). Reloading could not clear it. Now only GravityMap's own files count, the message never replaces a running app, and Reload fetches the failed files afresh first so a bad copy in the browser cache is replaced.

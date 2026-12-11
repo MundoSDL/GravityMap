@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.27.2 — The map opens on central Amman
+
+- **New start view.** On a first visit (no saved project yet) the map now opens on central Amman, between Jabal Amman and Al-Balad at zoom 15.4, instead of Trier. Projects you saved keep their own view, and search or "my location" work as before.
+
 ## v0.27.0 — AGPL-3.0 licence and brand notice
 
 - **New licence: GNU AGPL-3.0** (`LICENSE`, `package.json`), replacing MIT from this version on. GravityMap stays free and open source. If someone runs a modified copy as a website, they must offer its source to their users. Versions up to 0.26.0 stay available under the MIT License.

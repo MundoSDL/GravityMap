@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.26.0 — Support GravityMap
+
+- **A way to support the project.** Help → About now has a short note that GravityMap is free, with no ads and no account, and links to donation pages. Help → Support GravityMap opens it. Donations are voluntary and unlock nothing.
+- **Plain links only.** The links open the donation site in a new tab (`noopener noreferrer`). Nothing is embedded or loaded from those sites, so the Content-Security-Policy does not change and your browser contacts them only if you click. A link with no address set is hidden; the Ko-fi page is added when it exists.
+- **Terms and privacy pages** (English, German, Arabic) gain a "Voluntary support" section and one line saying the donation links are plain links.
+- The note and the menu entry are translated into German and Arabic.
+
 ## v0.25.1 — Hosted at gravity-map.com on Cloudflare Pages
 
 - **New address:** the site runs at <https://gravity-map.com>, built from `main` by Cloudflare. The GitHub Pages deploy workflow is removed and the README links point to the new address.

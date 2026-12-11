@@ -70,7 +70,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'Who receives data',
-        body: '{recipients}<p>Each service decides how long it keeps its server logs; see its own policy.</p>',
+        body: '{recipients}<p>Each service decides how long it keeps its server logs; see its own policy.</p><p>Links to donation pages (Help → About) are plain links: your browser contacts those sites only if you click one.</p>',
       },
       {
         h: 'Transfers outside the EU',
@@ -147,6 +147,10 @@ export const CONTENT: Record<Lang, LangContent> = {
         body: '<p>GravityMap is free to use and open source under the <a href="{repo}/blob/main/LICENSE">MIT License</a>. It is run by {op}. You need no account.</p>',
       },
       {
+        h: 'Voluntary support',
+        body: '<p>GravityMap links to outside pages where you can support it with a donation. Donations are voluntary, are not payment for a service, and give no extra features, priority or rights. Those sites have their own terms and privacy policies.</p>',
+      },
+      {
         h: 'No warranty',
         body: '<p>GravityMap is provided “as is”, without warranty of any kind. It may contain errors, and the outside data services may be unavailable or change.</p>',
       },
@@ -203,7 +207,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'Empfänger',
-        body: '{recipients}<p>Wie lange ein Dienst seine Server-Protokolle aufbewahrt, regelt seine eigene Datenschutzerklärung.</p>',
+        body: '{recipients}<p>Wie lange ein Dienst seine Server-Protokolle aufbewahrt, regelt seine eigene Datenschutzerklärung.</p><p>Links zu Spendenseiten (Hilfe → Über GravityMap) sind einfache Links: Ihr Browser kontaktiert diese Seiten nur, wenn Sie einen anklicken.</p>',
       },
       {
         h: 'Übermittlung in Drittländer',
@@ -283,6 +287,10 @@ export const CONTENT: Record<Lang, LangContent> = {
         body: '<p>GravityMap ist kostenlos und Open Source unter der <a href="{repo}/blob/main/LICENSE">MIT-Lizenz</a>. Betreiber ist {op}. Ein Konto ist nicht nötig.</p>',
       },
       {
+        h: 'Freiwillige Unterstützung',
+        body: '<p>GravityMap verlinkt auf externe Seiten, auf denen Sie das Projekt mit einer Spende unterstützen können. Spenden sind freiwillig, kein Entgelt für eine Leistung und geben keine zusätzlichen Funktionen, Vorrang oder Rechte. Diese Seiten haben eigene Nutzungsbedingungen und Datenschutzerklärungen.</p>',
+      },
+      {
         h: 'Keine Gewährleistung',
         body: '<p>GravityMap wird „wie besehen“ und ohne jede Gewährleistung bereitgestellt. Es kann Fehler enthalten, und die externen Datendienste können ausfallen oder sich ändern.</p>',
       },
@@ -335,7 +343,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'من يتلقى البيانات',
-        body: '{recipients}<p>تحدد كل خدمة مدة احتفاظها بسجلات خوادمها، راجع سياستها الخاصة.</p>',
+        body: '{recipients}<p>تحدد كل خدمة مدة احتفاظها بسجلات خوادمها، راجع سياستها الخاصة.</p><p>روابط صفحات التبرع (المساعدة ← حول GravityMap) روابط عادية: لا يتصل متصفحك بتلك المواقع إلا إذا نقرت على أحدها.</p>',
       },
       {
         h: 'النقل خارج الاتحاد الأوروبي',
@@ -409,6 +417,10 @@ export const CONTENT: Record<Lang, LangContent> = {
       {
         h: 'مجاني ومفتوح المصدر',
         body: '<p>GravityMap مجاني ومفتوح المصدر بموجب <a href="{repo}/blob/main/LICENSE">رخصة MIT</a>، ويديره {op}. لا تحتاج إلى حساب.</p>',
+      },
+      {
+        h: 'الدعم الطوعي',
+        body: '<p>يضع GravityMap روابط إلى صفحات خارجية يمكنك من خلالها دعمه بتبرع. التبرعات طوعية، وليست مقابل خدمة، ولا تمنح ميزات إضافية أو أولوية أو حقوقًا. لهذه المواقع شروطها وسياسات خصوصيتها الخاصة.</p>',
       },
       {
         h: 'بلا ضمان',

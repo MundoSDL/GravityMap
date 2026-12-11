@@ -214,6 +214,10 @@ The house rules: no paid services, permissive licences only, strict TypeScript, 
 
 ---
 
+## Support
+
+GravityMap is free and stays free. If it helps your work, the donation links are in the app under Help → About. Donations are voluntary and unlock nothing. The links are set in `src/support/links.ts`.
+
 ## Licence
 
 GravityMap is released under the [MIT License](./LICENSE), © 2026 Mundooo. Map data and other third-party content keep their own licences; see [`docs/LICENSES.md`](./docs/LICENSES.md).

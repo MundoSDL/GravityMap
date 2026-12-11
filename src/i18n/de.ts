@@ -957,6 +957,11 @@ export const DE: TranslationDict = {
   reportOpenBtn: 'Bericht erstellen…',
   statusCounts: '{buildings} Gebäude · {roads} Straßen',
   aboutFreeOpenSource: 'GravityMap ist kostenlos und Open Source unter der MIT-Lizenz.',
+  supportBody:
+    'GravityMap ist kostenlos, ohne Werbung und ohne Konto. Wenn es Ihnen bei der Arbeit hilft, können Sie die Weiterentwicklung unterstützen. Spenden sind freiwillig und schalten nichts frei. Die Links öffnen eine andere Seite in einem neuen Tab.',
+  supportKofi: 'Auf Ko-fi unterstützen',
+  supportGithub: 'Auf GitHub sponsern',
+  menuSupport: 'GravityMap unterstützen',
   languageLabel: 'Sprache',
 
   // Left panel sections

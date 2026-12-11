@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.27.2 — The map opens on central Amman
+
+- **New start view.** On a first visit (no saved project yet) the map now opens on central Amman, between Jabal Amman and Al-Balad at zoom 15.4, instead of Trier. Projects you saved keep their own view, and search or "my location" work as before.
+
 ## v0.27.1 — Ko-fi link and a Donate menu
 
 - The Ko-fi page (<https://ko-fi.com/mundooo>) is now set in `src/support/links.ts`, so "Support on Ko-fi" shows next to "Sponsor on GitHub" in Help → About.

@@ -38,10 +38,10 @@ export const projectName = signal<string>('Untitled Site');
 export const siteBoundary = signal<GeoJSON.Feature<GeoJSON.Polygon> | null>(null);
 export const drawMode = signal<DrawModeId>('static');
 export const basemapStyle = signal<BasemapStyleId>('positron');
+/** Where the map opens on a first visit: central Amman (Jabal Amman and Al-Balad). */
+export const DEFAULT_VIEWPORT = { lon: 35.9225, lat: 31.9517, zoom: 15.4 } as const;
 export const mapViewport = signal<{ lon: number; lat: number; zoom: number }>({
-  lon: 6.6414,
-  lat: 49.7567,
-  zoom: 15.5,
+  ...DEFAULT_VIEWPORT,
 });
 export const cursorCoords = signal<{ lon: number; lat: number } | null>(null);
 export const scaleBarInfo = signal<ScaleBarInfo>({

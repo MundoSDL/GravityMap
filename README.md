@@ -2,7 +2,7 @@
 
 **Site analysis and CAD export for architects, in the browser. Free, open source, no account.**
 
-[Open GravityMap](https://mundosdl.github.io/gravitymap/) · [User guide](https://mundosdl.github.io/gravitymap/guide/index.html) · [Changelog](./CHANGELOG.md) · [Architecture](./docs/ARCHITECTURE.md) · [Data licences](./docs/LICENSES.md)
+[Open GravityMap](https://gravity-map.com/) · [User guide](https://gravity-map.com/guide/) · [Changelog](./CHANGELOG.md) · [Architecture](./docs/ARCHITECTURE.md) · [Data licences](./docs/LICENSES.md)
 
 Draw a site anywhere in the world. GravityMap loads the buildings, streets, water, green space and terrain around it, runs sun, shadow, wind, noise and walking studies, and exports drawings, 3D models and a site report you can take into Illustrator, AutoCAD, Rhino, SketchUp or a 3D printer.
 
@@ -100,11 +100,11 @@ Then open http://localhost:5173.
 | `npm run legal` | Rebuild the privacy and legal pages in `public/legal/` |
 | `npm run check:overture` | Check for a newer Overture Maps release |
 
-Pushes to `main` build and deploy to GitHub Pages. CI runs the type check, lint, unit tests and build on every pull request.
+Pushes to `main` are built and published at <https://gravity-map.com> by Cloudflare Pages (connected to this repository). The GitHub Pages workflow still deploys the same build until it is switched off. CI runs the type check, lint, unit tests and build on every pull request.
 
-### Hosting elsewhere (Cloudflare Pages)
+### Hosting (Cloudflare Pages)
 
-The build is a plain static site with relative asset paths, so it also runs from the root of any static host. On Cloudflare Pages, connect the repository and use build command `npm run build`, output directory `dist` and the environment variable `NODE_VERSION=22`; set `VITE_CORS_PROXY_URL` there too if you use the cadastre proxy. [`public/_headers`](./public/_headers) adds long-lived caching for the hashed files; GitHub Pages ignores it. Pull requests then get their own preview address. The proxy only answers origins listed in its `ALLOWED_ORIGIN`, so add the new site's origin there before relying on cadastre lookups from it.
+The build is a plain static site with relative asset paths, so it runs from the root of any static host. On Cloudflare Pages the settings are: build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION=22`, plus `VITE_CORS_PROXY_URL` if the cadastre proxy is used. [`public/_headers`](./public/_headers) adds long-lived caching for the hashed files and `nosniff`; GitHub Pages ignores it. Pull requests get their own preview address. The proxy only answers origins listed in its `ALLOWED_ORIGIN`, so a new site address must be added there before cadastre lookups work from it.
 
 ### Cadastre proxy (optional)
 

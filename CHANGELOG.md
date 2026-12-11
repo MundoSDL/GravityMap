@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.25.1 — Hosted at gravity-map.com on Cloudflare Pages
+
+- **New address:** the site now also runs at <https://gravity-map.com>, built from `main` by Cloudflare Pages. The README links point there.
+- **Privacy page names the real host.** The English, German and Arabic privacy pages now list Cloudflare Pages (Cloudflare, Inc., USA) as the host that sees your address when the site opens, instead of GitHub Pages.
+- **Faster repeat visits:** a new `public/_headers` file lets Cloudflare cache the hashed script, style and font files for a year and sends `X-Content-Type-Options: nosniff`. The Content-Security-Policy stays in the page itself, so every host enforces the same policy.
+- The cadastre proxy's `ALLOWED_ORIGIN` now lists `https://gravity-map.com` next to the old address; it takes effect when the proxy is deployed again.
+
 ## v0.25.0 — A 12-page site report in the look of the app
 
 (v0.24.0 is the traffic volume and zoning release.)

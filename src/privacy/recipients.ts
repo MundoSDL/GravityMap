@@ -23,10 +23,9 @@ export interface Recipient {
 export const RECIPIENTS: readonly Recipient[] = [
   {
     id: 'hosting',
-    name: 'GitHub Pages (GitHub, Inc.)',
-    hosts: ['github.io'],
-    policyUrl:
-      'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+    name: 'Cloudflare Pages (Cloudflare, Inc.)',
+    hosts: ['gravity-map.com'],
+    policyUrl: 'https://www.cloudflare.com/privacypolicy/',
     region: 'US',
     onOpen: true,
   },

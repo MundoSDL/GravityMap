@@ -22,9 +22,9 @@ Free, open source, no account, nothing to install.
 <br>
 
 <p align="center">
-  <img src="docs/images/amman-3d.webp" alt="GravityMap showing a 3D model of Jabal Amman, Jordan, with buildings on the real terrain" width="100%">
+  <img src="docs/images/hero-amman-shadows-3d.webp" alt="A 3D model of Jabal Amman, Jordan, on its real terrain, with long winter shadows cast by every building" width="100%">
   <br>
-  <sub>A 300 m site on Jabal Amman, Amman, in the 3D view.</sub>
+  <sub>Jabal Amman, Amman, as a 3D model on its real terrain, with the shadows of 21 December at 15:00.</sub>
 </p>
 
 ## Hello, and welcome

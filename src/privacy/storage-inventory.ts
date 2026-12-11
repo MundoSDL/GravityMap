@@ -8,7 +8,7 @@
  * - `tests/unit/privacy.test.ts` fails if code uses a storage key that is not listed here.
  *
  * IndexedDB entries live in the `idb-keyval` default database (`keyval-store`, object store
- * `keyval`). On a shared origin such as GitHub Pages other sites may use that database too, so
+ * `keyval`). On a shared origin such as github.io other sites may use that database too, so
  * GravityMap only ever deletes its own `gravitymap:` keys.
  */
 

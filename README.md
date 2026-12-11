@@ -2,7 +2,7 @@
 
 **Site analysis and CAD export for architects, in the browser. Free, open source, no account.**
 
-[Open GravityMap](https://mundosdl.github.io/gravitymap/) · [User guide](https://mundosdl.github.io/gravitymap/guide/index.html) · [Changelog](./CHANGELOG.md) · [Architecture](./docs/ARCHITECTURE.md) · [Data licences](./docs/LICENSES.md)
+[Open GravityMap](https://gravity-map.com/) · [User guide](https://gravity-map.com/guide/) · [Changelog](./CHANGELOG.md) · [Architecture](./docs/ARCHITECTURE.md) · [Data licences](./docs/LICENSES.md)
 
 Draw a site anywhere in the world. GravityMap loads the buildings, streets, water, green space and terrain around it, runs sun, shadow, wind, noise and walking studies, and exports drawings, 3D models and a site report you can take into Illustrator, AutoCAD, Rhino, SketchUp or a 3D printer.
 
@@ -100,7 +100,15 @@ Then open http://localhost:5173.
 | `npm run legal` | Rebuild the privacy and legal pages in `public/legal/` |
 | `npm run check:overture` | Check for a newer Overture Maps release |
 
-Pushes to `main` build and deploy to GitHub Pages. CI runs the type check, lint, unit tests and build on every pull request.
+Pushes to `main` are built and published at <https://gravity-map.com> by Cloudflare (connected to this repository). CI runs the type check, lint, unit tests and build on every pull request.
+
+### Hosting (Cloudflare)
+
+The build is a plain static site with relative asset paths, so it runs from the root of any static host. On Cloudflare the settings are: build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION=22`, plus `VITE_CORS_PROXY_URL` if the cadastre proxy is used. [`public/_headers`](./public/_headers) adds long-lived caching for the hashed files and `nosniff`; [`wrangler.jsonc`](./wrangler.jsonc) names the Worker `gravitymap`, serves `dist` as a single-page site and enables previews. Pull requests get their own preview address. The proxy only answers origins listed in its `ALLOWED_ORIGIN`, so a new site address must be added there before cadastre lookups work from it.
+
+### Preview branch
+
+Pull requests can target the `preview` branch instead of `main`. Cloudflare builds `preview` to its own stable address (behind Cloudflare Access), so several changes can be tried together. When they look right, open a pull request from `preview` into `main` and merge it with a merge commit (not a squash), so the two branches stay in step. CI runs on both branches.
 
 ### Cadastre proxy (optional)
 

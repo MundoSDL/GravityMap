@@ -9,7 +9,7 @@
 // - Upstream requests time out after UPSTREAM_TIMEOUT_MS and bodies are capped at MAX_BODY_BYTES.
 
 export interface ProxyEnv {
-  /** Comma-separated list of exact origins, e.g. `https://mundosdl.github.io`. */
+  /** Comma-separated list of exact origins, e.g. `https://gravity-map.com`. */
   ALLOWED_ORIGIN?: string;
   /** Set to `"true"` to additionally allow `http://localhost:<port>` / `http://127.0.0.1:<port>` (dev only). */
   ALLOW_LOCALHOST?: string;

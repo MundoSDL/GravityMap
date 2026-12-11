@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.25.1 — Hosted at gravity-map.com on Cloudflare Pages
+
+- **New address:** the site runs at <https://gravity-map.com>, built from `main` by Cloudflare. The GitHub Pages deploy workflow is removed and the README links point to the new address.
+- **Privacy page names the real host.** The English, German and Arabic privacy pages now list Cloudflare Pages (Cloudflare, Inc., USA) as the host that sees your address when the site opens, instead of GitHub Pages.
+- **Faster repeat visits:** a new `public/_headers` file lets Cloudflare cache the hashed script, style and font files for a year and sends `X-Content-Type-Options: nosniff`. The Content-Security-Policy stays in the page itself, so every host enforces the same policy.
+- **Pull-request previews:** a new `wrangler.jsonc` tells Cloudflare to serve `dist` as a single-page site and lets its build make a preview for every pull-request branch. The live site is served as before.
+- **A `preview` branch for trying changes together:** CI now also runs on pushes to, and pull requests into, a branch named `preview`. Cloudflare builds that branch to a stable preview address, so several pull requests can be merged into `preview` and tried together before `preview` is merged into `main`.
+- The cadastre proxy's `ALLOWED_ORIGIN` now lists `https://gravity-map.com` (the old GitHub Pages address is dropped); it takes effect when the proxy is deployed again.
+
 ## v0.25.0 — A 12-page site report in the look of the app
 
 (v0.24.0 is the traffic volume and zoning release.)

@@ -39,7 +39,7 @@ export function inlineScriptHashes(html: string): string[] {
 
 /**
  * Injects a Content-Security-Policy <meta> into the production build only
- * (GitHub Pages cannot send response headers; dev is left alone so HMR keeps working).
+ * (the CSP lives in the page so every static host enforces it; dev is left alone so HMR keeps working).
  * Runs last, so the hashes cover the inline scripts exactly as they ship.
  */
 function contentSecurityPolicy(proxyUrl: string | undefined): Plugin {

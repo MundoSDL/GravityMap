@@ -13,7 +13,7 @@ Draw a site anywhere in the world and get the buildings, terrain, sun, shadows a
 Free, open source, no account, nothing to install.
 
 [![Open GravityMap](https://img.shields.io/badge/Open%20GravityMap-gravity--map.com-c9572e?style=for-the-badge)](https://gravity-map.com/)
-[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-1e1e1e?style=for-the-badge)](./LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-1e1e1e?style=for-the-badge)](./LICENSE)
 
 [Try it](https://gravity-map.com/) · [User guide](https://gravity-map.com/guide/) · [Changelog](./CHANGELOG.md) · [Developer guide](./docs/DEVELOPMENT.md) · [Data licences](./docs/LICENSES.md)
 

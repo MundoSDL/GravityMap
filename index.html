@@ -4,11 +4,86 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>GravityMap: Free Architectural Site Analysis in Your Browser</title>
     <meta
       name="description"
-      content="GravityMap — Free, open-source architectural site analysis, 2D diagrams, 3D site models, solar/wind analysis, and CAD exports."
+      content="Free, open-source site analysis for architects. Draw a site anywhere, study sun, shadows, wind and terrain, and export to CAD, Rhino and SketchUp."
     />
-    <title>GravityMap — Architectural Site Analysis</title>
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://gravity-map.com/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Link previews (Open Graph and X/Twitter). The picture is public/og/gravitymap-social.jpg. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GravityMap" />
+    <meta property="og:url" content="https://gravity-map.com/" />
+    <meta property="og:title" content="GravityMap: Free Architectural Site Analysis in Your Browser" />
+    <meta
+      property="og:description"
+      content="Draw a site anywhere in the world and get its buildings, terrain, sun, shadows and wind, then take it into your CAD or 3D tool. Free, open source, no account."
+    />
+    <meta property="og:image" content="https://gravity-map.com/og/gravitymap-social.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A 3D model of Jabal Amman, Jordan, on its real terrain, with long winter shadows cast by every building"
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GravityMap: Free Architectural Site Analysis in Your Browser" />
+    <meta
+      name="twitter:description"
+      content="Draw a site anywhere in the world and get its buildings, terrain, sun, shadows and wind, then take it into your CAD or 3D tool. Free, open source, no account."
+    />
+    <meta name="twitter:image" content="https://gravity-map.com/og/gravitymap-social.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="A 3D model of Jabal Amman, Jordan, on its real terrain, with long winter shadows cast by every building"
+    />
+    <!-- Structured data for search engines. A data block, never run, so the page policy does not need a hash for it. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "GravityMap",
+        "url": "https://gravity-map.com/",
+        "description": "Free, open-source site analysis for architects and urban designers. Draw a site anywhere in the world and get its buildings, terrain, sun, shadows and wind from open data, then export drawings and 3D models.",
+        "applicationCategory": "DesignApplication",
+        "applicationSubCategory": "Architectural site analysis",
+        "operatingSystem": "Any (runs in a web browser)",
+        "browserRequirements": "Requires JavaScript and WebGL",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "inLanguage": ["en", "de", "ar"],
+        "image": "https://gravity-map.com/og/gravitymap-social.jpg",
+        "screenshot": "https://gravity-map.com/og/gravitymap-social.jpg",
+        "sameAs": ["https://github.com/MundoSDL/GravityMap"],
+        "featureList": [
+          "Site context from open data: buildings, roads, water, green space and terrain",
+          "Sun, shadow, sun hours, sky view and facade sunlight studies",
+          "Wind rose from ERA5 reanalysis and thermal comfort (UTCI)",
+          "Traffic noise estimate and walking distances",
+          "2D diagrams in six styles and interactive 3D on real terrain",
+          "Export to SVG, PDF, DXF, Rhino 3DM, SketchUp, OBJ, glTF and STL, plus a 12-page site report"
+        ]
+      }
+    </script>
+    <noscript>
+      <style>
+        #gmw, #app { display: none !important; }
+        html, body { height: auto !important; overflow: auto !important; }
+        body { margin: 0; font: 400 16px/1.6 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1e1e1e; background: #f0f0f0; }
+        .nojs { max-width: 720px; margin: 0 auto; padding: 32px 20px; }
+        .nojs p, .nojs li { font-size: 15px; margin: 0 0 12px; }
+        .nojs h1 { font-size: 26px; margin: 0 0 14px; }
+        .nojs h2 { font-size: 19px; margin: 22px 0 10px; }
+        .nojs a { color: #a8441f; }
+      </style>
+    </noscript>
     <!-- Welcome screen (Phase 9). Plain HTML and CSS so it shows before any JavaScript runs. -->
     <script>
       // Runs before the first paint: hide the welcome screen for returning users, set its
@@ -229,5 +304,37 @@
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Plain text for search engines, AI crawlers and browsers without JavaScript. Shown only when scripts are off. -->
+    <noscript>
+      <main class="nojs">
+        <h1>GravityMap: free architectural site analysis in your browser</h1>
+        <p>
+          GravityMap is a free, open-source web app that turns any place in the world into a site study for architects,
+          urban designers and students. Draw a site as a circle, rectangle or polygon and load the buildings, roads,
+          water, green space and terrain around it from open data. No account, no installation, no cost. Your projects
+          stay in your browser.
+        </p>
+        <h2>What you can do with it</h2>
+        <ul>
+          <li>Study sun, building shadows, sun hours, shade through the day, sky view and facade sunlight for any date and time.</li>
+          <li>Read the wind from a 16-direction wind rose built on ERA5 reanalysis data, and check thermal comfort (UTCI).</li>
+          <li>Map terrain with hillshade, contours and slope, estimate traffic noise, and see what is within a 5, 10 or 15 minute walk.</li>
+          <li>Style 2D diagrams (figure-ground, night, heights, use) and work in 3D on the real terrain.</li>
+          <li>Export SVG, PDF, DXF, Rhino 3DM, SketchUp, OBJ, glTF and STL files, or a 12-page A4 site report.</li>
+        </ul>
+        <p>
+          Works worldwide, with extra support for Germany, Luxembourg and Jordan (for example Amman and Trier).
+          Available in English, German and Arabic. Data from OpenStreetMap, Overture Maps, OpenFreeMap, Open-Meteo and AWS Terrain Tiles.
+        </p>
+        <p>
+          GravityMap needs JavaScript and WebGL to run the map. Turn JavaScript on and reload this page to open it.
+        </p>
+        <p>
+          <a href="guide/">User guide</a> · <a href="guide/ar">دليل الاستخدام (العربية)</a> ·
+          <a href="legal/privacy.en.html">Privacy</a> · <a href="legal/terms.en.html">Terms</a> ·
+          <a href="https://github.com/MundoSDL/GravityMap">Source code (AGPL-3.0)</a>
+        </p>
+      </main>
+    </noscript>
   </body>
 </html>

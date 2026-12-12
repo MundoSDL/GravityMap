@@ -91,7 +91,7 @@
       (function () {
         // REL: the release whose news the "What's new" tab shows. Change it, and the news block
         // below, for each release that has something to tell.
-        var REL = '0.29.0';
+        var REL = '1.0.0';
         var d = document.documentElement, s = null, th = null;
         try { s = localStorage.getItem('gm.welcome'); th = localStorage.getItem('gm.theme'); } catch (e) {}
         // gm.welcome is "hide" or "show", then "@" and the release whose news was last shown.
@@ -196,8 +196,8 @@
         <!-- What's new. One block per release: change the version, title, text, bullets and picture
              (and their German and Arabic text in gmw-i18n, keys n*), and REL in the first script. -->
         <div id="gmw-pn" role="tabpanel" aria-labelledby="gmw-tn" hidden>
-          <p class="m nv"><span data-k="nv">Version</span> <bdi>0.29</bdi></p>
-          <h1 data-k="nt">Sketch notes on the map</h1>
+          <p class="m nv"><span data-k="nv">Version</span> <bdi>1.0.0</bdi></p>
+          <h1 data-k="nt">GravityMap 1.0 is here</h1>
           <svg class="ill" viewBox="0 0 400 170" aria-hidden="true" focusable="false">
             <rect width="400" height="170" fill="#e6e4df" />
             <g fill="#cfcac0"><rect x="20" y="18" width="70" height="40" /><rect x="110" y="18" width="60" height="40" /><rect x="20" y="110" width="80" height="44" /><rect x="300" y="14" width="80" height="50" /><rect x="310" y="116" width="70" height="40" /></g>
@@ -209,11 +209,11 @@
             <path d="M60 150 L180 128 L250 118" fill="none" stroke="#c9572e" stroke-width="2.4" stroke-dasharray="7 5" stroke-linecap="round" /><path d="M236 108 L252 118 L238 128" fill="none" stroke="#c9572e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
             <path d="M312 90 q10 -18 22 -4 t22 2 q8 12 -4 22 t-22 6" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" />
           </svg>
-          <p class="m" data-k="nd">Draw access arrows, sightlines and zoning boundaries straight onto the map, with colours and labels. They save with your project and appear in exports and the site report.</p>
+          <p class="m" data-k="nd">The headline feature is Sketch notes: draw access arrows, sightlines and zoning boundaries straight onto the map, with colours and labels. They save with your project and appear in the 3D view, your exports and the site report.</p>
           <ul class="nb">
-            <li data-k="nb1">Access arrows and dashed sightlines</li>
-            <li data-k="nb2">Coloured zones, freehand lines and labels</li>
-            <li data-k="nb3">Saved in the project file and in your exports</li>
+            <li data-k="nb1">Sketch notes: access arrows, dashed sightlines, zones and freehand lines</li>
+            <li data-k="nb2">Shown in 3D, in drawings and in the site report</li>
+            <li data-k="nb3">Saved in your project file</li>
           </ul>
           <div class="a">
             <button id="gmw-try" type="button" data-k="ntry">Try it</button>
@@ -259,11 +259,11 @@
           "nv": "Version",
           "ntry": "Ausprobieren",
           "nok": "Verstanden",
-          "nt": "Skizzennotizen auf der Karte",
-          "nd": "Zeichnen Sie Zugangspfeile, Sichtlinien und Zonengrenzen direkt auf die Karte, mit Farben und Beschriftungen. Sie werden mit Ihrem Projekt gespeichert und erscheinen in Exporten und im Standortbericht.",
-          "nb1": "Zugangspfeile und gestrichelte Sichtlinien",
-          "nb2": "Farbige Zonen, Freihandlinien und Beschriftungen",
-          "nb3": "Im Projekt gespeichert und in Ihren Exporten"
+          "nt": "GravityMap 1.0 ist da",
+          "nd": "Das Highlight sind die Skizzennotizen: Zeichnen Sie Zugangspfeile, Sichtlinien und Zonengrenzen direkt auf die Karte, mit Farben und Beschriftungen. Sie werden mit Ihrem Projekt gespeichert und erscheinen in der 3D-Ansicht, in Exporten und im Standortbericht.",
+          "nb1": "Skizzennotizen: Zugangspfeile, gestrichelte Sichtlinien, Zonen und Freihandlinien",
+          "nb2": "In 3D, in Zeichnungen und im Standortbericht",
+          "nb3": "Im Projekt gespeichert"
         },
         "ar": {
           "t": "تحليل المواقع في متصفحك",
@@ -289,11 +289,11 @@
           "nv": "الإصدار",
           "ntry": "جرّبها",
           "nok": "حسنًا",
-          "nt": "ملاحظات الرسم على الخريطة",
-          "nd": "ارسم أسهم الوصول وخطوط الرؤية وحدود التقسيم مباشرة على الخريطة، بألوان وتسميات. تُحفظ مع مشروعك وتظهر في التصدير وتقرير الموقع.",
-          "nb1": "أسهم وصول وخطوط رؤية متقطعة",
-          "nb2": "مناطق ملوّنة وخطوط حرة وتسميات",
-          "nb3": "تُحفظ في ملف المشروع وفي تصديراتك"
+          "nt": "الإصدار 1.0 من GravityMap متاح الآن",
+          "nd": "الميزة الأبرز هي ملاحظات الرسم: ارسم أسهم الوصول وخطوط الرؤية وحدود التقسيم مباشرة على الخريطة، بألوان وتسميات. تُحفظ مع مشروعك وتظهر في العرض ثلاثي الأبعاد وفي التصدير وتقرير الموقع.",
+          "nb1": "ملاحظات الرسم: أسهم وصول وخطوط رؤية متقطعة ومناطق وخطوط حرة",
+          "nb2": "تظهر في 3D وفي الرسومات وتقرير الموقع",
+          "nb3": "تُحفظ في ملف المشروع"
         },
         "en": {
           "l": "Loading GravityMap… {n}%"
@@ -311,7 +311,7 @@
         for (var i = 0; i < prefs.length; i++) { var p = String(prefs[i]).slice(0, 2).toLowerCase(); if (p === 'de' || p === 'ar' || p === 'en') { lang = p; break; } }
         var tr = all[lang] || {};
         var pw = document.getElementById('gmw-pw'), pn = document.getElementById('gmw-pn'), tw = document.getElementById('gmw-tw'), tn = document.getElementById('gmw-tn');
-        var dot = document.getElementById('gmw-dot'), tryBtn = document.getElementById('gmw-try'), after = null, autoNews = !!window.gmNewsAuto;
+        var dot = document.getElementById('gmw-dot'), tryBtn = document.getElementById('gmw-try'), after = null, autoNews = !!window.gmNewsAuto, newsSeen = false;
         if (lang !== 'en') {
           var ks = w.querySelectorAll('[data-k]');
           for (var j = 0; j < ks.length; j++) if (tr[ks[j].getAttribute('data-k')]) ks[j].textContent = tr[ks[j].getAttribute('data-k')];
@@ -325,7 +325,10 @@
           pw.hidden = news; pn.hidden = !news;
           tw.setAttribute('aria-selected', String(!news)); tn.setAttribute('aria-selected', String(news));
           tw.tabIndex = news ? -1 : 0; tn.tabIndex = news ? 0 : -1;
-          if (news) dot.hidden = true;
+          if (news) {
+            dot.hidden = true;
+            if (!newsSeen) { newsSeen = true; window.gmNewsFresh = false; dispatchEvent(new CustomEvent('gm:news-seen')); }
+          }
           if (focus) (news ? tryBtn : go).focus();
         }
         tw.addEventListener('click', function () { select('welcome', false); });
@@ -351,7 +354,11 @@
         }
         function setInert(v) { if (app) { if (v) app.setAttribute('inert', ''); else app.removeAttribute('inert'); } }
         function close() {
-          try { localStorage.setItem('gm.welcome', (cb.checked ? 'hide' : 'show') + '@' + window.gmRel); } catch (e) {}
+          // The release is written only when its news was actually shown; otherwise the next visit still offers it.
+          var prev = '';
+          try { prev = (localStorage.getItem('gm.welcome') || '').split('@')[1] || ''; } catch (e) {}
+          var mark = newsSeen ? window.gmRel : prev;
+          try { localStorage.setItem('gm.welcome', (cb.checked ? 'hide' : 'show') + (mark ? '@' + mark : '')); } catch (e) {}
           w.hidden = true; open = false; waiting = false; setInert(false);
           // The one-off What's new for returning visitors is not a first visit: no tour offer.
           var first = root.getAttribute('data-gmw') !== 'off' && !autoNews, go2 = after;

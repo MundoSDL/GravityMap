@@ -29,6 +29,7 @@ const EN = {
   menuWhatWeStore: 'What we store',
   menuWelcome: 'Welcome screen',
   menuWhatsNew: 'What\'s new',
+  menuNew: 'New',
   menuAbout: 'About GravityMap',
   menuGuide: 'User guide (English)',
   themeLabel: 'Theme',

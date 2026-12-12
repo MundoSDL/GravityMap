@@ -15,7 +15,8 @@ import {
 } from '../geom';
 import { drawBaseMap, drawMapBox, drawMapEdge, drawNorthArrow, drawScaleBar } from '../maps';
 import { registerReportPage } from '../registry';
-import { SKETCHES_RESULT } from '../results';
+import { SKETCHES_RESULT, SKETCH_LABEL_IMAGES } from '../results';
+import { needsTextImage, renderTextImage } from '../text-image';
 import type { SketchReportItem } from '../sketch-items';
 import { C } from '../style';
 import { BODY, GAP, mapTitle, num, withOpacity } from './shared';
@@ -41,6 +42,17 @@ registerReportPage({
   title: 'Site notes',
   sources: ['overture-buildings'],
   optional: true,
+  // Labels in a script the report font lacks (Arabic …) are drawn by the browser into pictures.
+  prepare(ctx) {
+    const byLabel: Record<string, { dataUrl: string; aspect: number }> = {};
+    for (const it of ctx.result(SKETCHES_RESULT)?.items ?? []) {
+      const label = it.label.trim();
+      if (!label || byLabel[label] || !needsTextImage(label)) continue;
+      const img = renderTextImage(label, C.fg);
+      if (img) byLabel[label] = img;
+    }
+    ctx.setResult(SKETCH_LABEL_IMAGES, { byLabel });
+  },
   availability: (ctx) =>
     (ctx.result(SKETCHES_RESULT)?.items.length ?? 0) > 0
       ? true
@@ -49,8 +61,13 @@ registerReportPage({
           hint: 'Use Sketch notes in the left panel to draw access arrows, sightlines or zones. Then make the report again.',
         },
   render(ctx, doc) {
-    // The report font is Latin only, so a label in another script falls back to the kind's name.
-    const items = ctx.result(SKETCHES_RESULT)!.items.map((it) => ({ ...it, label: sanitizePdfText(it.label).trim() }));
+    // The report font is Latin only. A label in another script is placed as a picture; when no
+    // picture could be made, it falls back to the kind's name.
+    const pictures = ctx.result(SKETCH_LABEL_IMAGES)?.byLabel ?? {};
+    const items = ctx.result(SKETCHES_RESULT)!.items.map((it) => {
+      const picture = pictures[it.label.trim()];
+      return { ...it, picture, label: picture ? it.label.trim() : sanitizePdfText(it.label).trim() };
+    });
     const { model } = ctx;
     const leftW = 178;
     const base = contextBounds(model);
@@ -113,11 +130,19 @@ registerReportPage({
       txt(doc, String(n), p.x + 2, y - 0.25, { size: 4.2, color: '#ffffff', weight: 'medium', align: 'center' });
       const size = sizeText(it);
       const sw = textWidth(doc, size, { size: 6 });
-      txt(doc, it.label || KIND_NAME[it.kind], p.x + 6, y, {
-        size: 6.4,
-        weight: it.label ? 'medium' : 'normal',
-        maxWidth: p.w - 8 - sw,
-      });
+      if (it.picture) {
+        // About the height of 6.4 pt text; squeezed to fit when the label is long.
+        const h = 3.4;
+        const maxW = p.w - 8 - sw;
+        const w = Math.min(h * it.picture.aspect, maxW);
+        doc.addImage(it.picture.dataUrl, 'PNG', p.x + 6, y - 2.5, w, w < h * it.picture.aspect ? w / it.picture.aspect : h);
+      } else {
+        txt(doc, it.label || KIND_NAME[it.kind], p.x + 6, y, {
+          size: 6.4,
+          weight: it.label ? 'medium' : 'normal',
+          maxWidth: p.w - 8 - sw,
+        });
+      }
       txt(doc, size, p.x + p.w, y, { size: 6, color: C.muted, align: 'right' });
       if (it.label) txt(doc, KIND_NAME[it.kind], p.x + 6, y + 2.7, { size: 4.8, color: C.muted });
       y += it.label ? 6.4 : 5.2;

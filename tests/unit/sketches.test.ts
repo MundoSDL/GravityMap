@@ -316,3 +316,16 @@ describe('the site report', () => {
     expect(sheet.some((l) => l.includes('Sightline'))).toBe(true);
   });
 });
+
+describe('labels in other scripts on the report', () => {
+  it('asks for a picture only when the report font would drop letters', async () => {
+    const { needsTextImage, renderTextImage } = await import('../../src/report/text-image');
+    expect(needsTextImage('Main entrance')).toBe(false);
+    expect(needsTextImage('Zufahrt für Lieferwagen – Süd')).toBe(false);
+    expect(needsTextImage('المدخل الرئيسي')).toBe(true);
+    expect(needsTextImage('Eingang مدخل')).toBe(true);
+    expect(needsTextImage('  ')).toBe(false);
+    // jsdom has no canvas drawing: the caller falls back to the kind's name.
+    expect(renderTextImage('المدخل')).toBeNull();
+  });
+});

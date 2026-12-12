@@ -129,7 +129,7 @@ Most results come with a **design note**: a sentence of plain advice, such as wh
 
 ### Sketch notes
 - Draw access arrows, dashed sightlines, freehand lines and zoning zones straight onto the 2D map, each with a colour and a label.
-- Saved with the project, drawn in the SVG, PDF, PNG and DXF exports, and on their own "Site notes" sheet in the site report.
+- Saved with the project, laid on the ground in the 3D view, drawn in the SVG, PDF, PNG and DXF exports, and on their own "Site notes" sheet in the site report (Arabic labels included).
 
 ### Diagrams
 - Six diagram styles (Mono Line, Figure-Ground, Soft Context, Night, Heights, Use) and 24 five-colour palettes.

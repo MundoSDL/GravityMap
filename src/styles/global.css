@@ -255,6 +255,28 @@ a:hover {
   color: var(--fg);
 }
 
+/* "New" cues for a release the visitor has not read about: a dot on the menu, a tag on the item. */
+.menu-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 5px;
+  border-radius: 50%;
+  background: #d9480f;
+  vertical-align: super;
+}
+
+.menu-new {
+  margin-inline-start: 8px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #d9480f;
+  color: #fff;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
 .menu-list {
   position: absolute;
   top: calc(100% + 4px);

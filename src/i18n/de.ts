@@ -23,6 +23,7 @@ export const DE: TranslationDict = {
   menuWhatWeStore: 'Was wir speichern',
   menuWelcome: 'Willkommensbildschirm',
   menuWhatsNew: 'Neu in dieser Version',
+  menuNew: 'Neu',
   menuAbout: 'Über GravityMap',
   menuGuide: 'Benutzerhandbuch (Englisch)',
   themeLabel: 'Darstellung',

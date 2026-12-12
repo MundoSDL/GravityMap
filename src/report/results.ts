@@ -74,3 +74,9 @@ export const SECTIONS_RESULT = resultKey<SectionsReportData>('sections');
 
 /** Sketch notes drawn on the map (published by the report collector). */
 export const SKETCHES_RESULT = resultKey<SketchesReportData>('sketches');
+
+/** Pictures of sketch labels that the report font cannot draw (Arabic and other scripts), by label. */
+export interface SketchLabelImages {
+  byLabel: Record<string, { dataUrl: string; aspect: number }>;
+}
+export const SKETCH_LABEL_IMAGES = resultKey<SketchLabelImages>('sketch-label-images');

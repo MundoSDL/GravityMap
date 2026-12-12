@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { gzipSync, strToU8 } from 'fflate';
 import html from '../../index.html?raw';
 import packageJson from '../../package.json';
@@ -86,7 +86,7 @@ describe('welcome screen (index.html)', () => {
       const [major, minor] = [Number(rel![1]), Number(rel![2])];
       const [pm, pn] = packageJson.version.split('.').map(Number) as [number, number];
       expect(major * 1000 + minor).toBeLessThanOrEqual(pm * 1000 + pn);
-      expect(welcome).toContain(`<bdi>${major}.${minor}</bdi>`);
+      expect(welcome).toContain(`<bdi>${rel![1]}.${rel![2]}.${rel![3]}</bdi>`);
     });
 
     it('keeps its text in the language blocks and loads nothing from outside', () => {
@@ -102,8 +102,51 @@ describe('welcome screen (index.html)', () => {
     });
 
     it('stores the last release seen inside gm.welcome and says so in the data pages', () => {
-      expect(html).toContain("(cb.checked ? 'hide' : 'show') + '@' + window.gmRel");
+      expect(html).toContain("(mark ? '@' + mark : '')");
       expect(html).toContain("window.gmNewsStart = fresh && !!s");
+    });
+
+    // Runs the real first script of index.html (it decides, before the first paint, who sees what).
+    describe('who sees the news (first script)', () => {
+      const script = /<script>\s*\/\/ Runs before the first paint[\s\S]*?<\/script>/.exec(html)![0]
+        .replace(/^<script>/, '')
+        .replace(/<\/script>$/, '');
+      const rel = /var REL = '([^']+)'/.exec(script)![1]!;
+      const visit = (stored: string | null) => {
+        localStorage.clear();
+        if (stored !== null) localStorage.setItem('gm.welcome', stored);
+        document.documentElement.removeAttribute('data-gmw');
+        const w = window as unknown as Record<string, unknown>;
+        vi.stubGlobal('matchMedia', () => ({ matches: false }));
+        new Function(script)();
+        return {
+          off: document.documentElement.getAttribute('data-gmw') === 'off',
+          auto: w.gmNewsAuto,
+          start: w.gmNewsStart,
+          fresh: w.gmNewsFresh,
+        };
+      };
+
+      it('shows the screen on What\'s new to a visitor who hid it before this release', () => {
+        for (const old of ['hide', 'hide@0.28.0', 'hide@', 'hide@garbage']) {
+          expect(visit(old), old).toMatchObject({ off: false, auto: true, start: true, fresh: true });
+        }
+      });
+
+      it('opens a visitor who never ticked "don\'t show again" on What\'s new, with no auto flag', () => {
+        for (const old of ['show', 'show@0.28.0']) {
+          expect(visit(old), old).toMatchObject({ off: false, auto: false, start: true, fresh: true });
+        }
+      });
+
+      it('shows the plain welcome to a first visit', () => {
+        expect(visit(null)).toMatchObject({ off: false, auto: false, start: false, fresh: true });
+      });
+
+      it('stays out of the way once this release has been seen', () => {
+        expect(visit(`hide@${rel}`)).toMatchObject({ off: true, auto: false, start: false, fresh: false });
+        expect(visit(`show@${rel}`)).toMatchObject({ off: false, start: false, fresh: false });
+      });
     });
   });
 });

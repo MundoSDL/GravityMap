@@ -24,4 +24,6 @@ interface Window {
   /** Set by the first script in index.html when one of the app's own files fails to load. */
   gmWelcomeFailed?: boolean;
   gmWelcomeUrls?: string[];
+  /** True until the visitor has seen the news of this release (index.html). */
+  gmNewsFresh?: boolean;
 }

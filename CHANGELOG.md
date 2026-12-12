@@ -1,13 +1,17 @@
 # Changelog
 
-## v0.29.0 — Sketch notes, and a What's new tab on the welcome screen
+## v1.0.0 — GravityMap 1.0: Sketch notes
+
+GravityMap reaches 1.0, with Sketch notes as the release feature.
 
 - **Sketch notes.** A new "Sketch notes" section in the left panel (under Site) lets you draw straight on the 2D map: **access arrows** (solid), **sightlines** (dashed arrows), **freehand** lines and **zones** (filled outlines for zoning boundaries and areas). Click to place points; double-click, Enter or Finish ends a path, Backspace takes a point back, Esc cancels. Freehand is a held-down stroke, thinned to a few points. Pick a sketch on the map or in the list to give it a label, change its colour (seven colours), turn an arrow round, drag its corner handles, or delete it (button or Delete key). Sketches work in any city, are limited to 150, and can be hidden with "Show on the map".
 - **Saved with the project.** Sketches are kept in the browser with the rest of the project and written to the project file (`sketches`, optional, so older files open as before).
+- **In the 3D view.** Sketches lie on the terrain in their colours: ribbons for arrows, dashed ribbons for sightlines, a translucent fill and outline for zones. They follow the ground, are clipped with the rest in the Section tab's isometric cut, and are hidden while the Explode tab shows its plates. (Labels are shown on the 2D map and in the report, not in 3D.)
 - **In the 2D exports.** SVG, DXF, PDF and PNG carry the sketches as their own layers (zones, access arrows, sightlines, freehand lines, labels), in the colours they have on the map.
-- **In the site report.** A "Site notes" sheet (before the sources) shows the sketches over the site plan, numbered, with a list of what each one is and its length or area. The sheet is left out when nothing was sketched, so reports without sketches are unchanged. The report font is Latin only, so a label in another script falls back to the sketch's type name there.
-- **What's new tab.** The welcome screen has two tabs, Welcome and What's new. Visitors who ticked "Don't show again" see it once on What's new for each release, then it stays hidden. It is also under Help → What's new. Each release is one block in `index.html` (version, title, text, three bullets, a picture) with German and Arabic text beside it. "Try it" closes the screen and takes you to Sketch notes. `gm.welcome` now also remembers which release's news was seen (the storage page says so).
-- The 3D view does not show sketches yet.
+- **In the site report.** A "Site notes" sheet (before the sources) shows the sketches over the site plan, numbered, with a list of what each one is and its length or area. The sheet is left out when nothing was sketched, so reports without sketches are unchanged. Labels in Arabic (or any other script the report font lacks) are drawn by the browser into small pictures and placed on the sheet, so they read correctly; where a browser cannot draw them, the sketch's type name is shown instead.
+- **User guide.** A "Sketch notes" section in the English and Arabic guide, with a picture of each.
+- **What's new tab.** The welcome screen has two tabs, Welcome and What's new, and this release's entry announces GravityMap 1.0 (English, German, Arabic). Every returning visitor sees it once: visitors who hid the welcome screen get it once on What's new, visitors who did not tick "Don't show again" open on What's new instead of Welcome, and a first-time visitor who closes the screen without opening What's new gets it on the next visit. Until it has been read, Help carries a small orange dot and Help → What's new a "New" tag. It is also under Help → What's new. Each release is one block in `index.html` (version, title, text, three bullets, a picture) with German and Arabic text beside it. "Try it" closes the screen and takes you to Sketch notes. `gm.welcome` now also remembers which release's news was seen (the storage page says so).
+- **Version.** The version is 1.0.0 everywhere it shows: the header badge, the new line in Help → About, the welcome screen and the What's new tab.
 
 ## v0.28.0 — Easier to find in Google and AI search
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DATA_ORIGINS } from '../../src/data/csp-origins';
+import { DATA_ORIGINS, TURNSTILE_ORIGIN } from '../../src/data/csp-origins';
 
 /**
  * The production CSP (vite.config.ts) only allows origins listed in DATA_ORIGINS, while tests
@@ -47,7 +47,11 @@ describe('CSP data origins', () => {
     for (const [rel, text] of Object.entries(SOURCES)) {
       if (LINK_ONLY_FILES.has(rel)) continue;
       for (const origin of originsIn(text)) {
-        if (!DATA_ORIGINS.includes(origin) && !(origin in NOT_FETCHED)) {
+        if (
+          !DATA_ORIGINS.includes(origin) &&
+          origin !== TURNSTILE_ORIGIN &&
+          !(origin in NOT_FETCHED)
+        ) {
           missing.push(`${origin} (${rel})`);
         }
       }

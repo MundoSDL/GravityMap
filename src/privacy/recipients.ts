@@ -3,7 +3,7 @@
  * Outside services that receive requests from the visitor's browser, for the privacy policy
  * (GDPR Art. 13(1)(e) and (f)). The policy pages in `public/legal/` are generated from this
  * list (`npm run legal`), and `tests/unit/privacy.test.ts` checks that every origin in
- * `DATA_ORIGINS` (the production CSP) belongs to a recipient listed here.
+ * `DATA_ORIGINS` (the production CSP) and `TURNSTILE_ORIGIN` belong to a recipient listed here.
  */
 
 export interface Recipient {
@@ -130,6 +130,14 @@ export const RECIPIENTS: readonly Recipient[] = [
     name: 'Cloudflare (CORS proxy, only if the site is built with one)',
     hosts: ['workers.dev'],
     policyUrl: 'https://www.cloudflare.com/privacypolicy/',
+    region: 'US',
+    onOpen: false,
+  },
+  {
+    id: 'turnstile',
+    name: 'Cloudflare Turnstile (Cloudflare, Inc.), only if the site is built with a bot check',
+    hosts: ['challenges.cloudflare.com'],
+    policyUrl: 'https://www.cloudflare.com/turnstile-privacy-policy/',
     region: 'US',
     onOpen: false,
   },

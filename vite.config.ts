@@ -3,7 +3,7 @@ import preact from '@preact/preset-vite';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
-import { DATA_ORIGINS } from './src/data/csp-origins';
+import { DATA_ORIGINS, TURNSTILE_ORIGIN } from './src/data/csp-origins';
 
 /**
  * Absolute path of the MapLibre RTL text plugin build. The package's "exports" map hides
@@ -42,10 +42,14 @@ export function inlineScriptHashes(html: string): string[] {
  * (the CSP lives in the page so every static host enforces it; dev is left alone so HMR keeps working).
  * Runs last, so the hashes cover the inline scripts exactly as they ship.
  */
-function contentSecurityPolicy(proxyUrl: string | undefined): Plugin {
+function contentSecurityPolicy(proxyUrl: string | undefined, turnstileSiteKey?: string): Plugin {
   const connect = ["'self'", 'data:', 'blob:', ...DATA_ORIGINS];
   const proxyOrigin = originOf(proxyUrl);
   if (proxyOrigin) connect.push(proxyOrigin);
+  // Cloudflare Turnstile (bot check for the proxy) loads a script and a frame from challenges.cloudflare.com.
+  // It is allowed only when the build has a site key and a proxy to protect.
+  const turnstile = Boolean(proxyOrigin && turnstileSiteKey?.trim());
+  if (turnstile) connect.push(TURNSTILE_ORIGIN);
 
   const policyFor = (html: string) =>
     [
@@ -53,9 +57,15 @@ function contentSecurityPolicy(proxyUrl: string | undefined): Plugin {
       // 'unsafe-eval' is required by rhino3dm's Emscripten/embind glue (`new Function`) for 3DM export.
       // Inline scripts are allowed only by hash (the welcome screen); third-party scripts stay blocked.
       // Drop 'unsafe-eval' if rhino3dm ever ships without dynamic execution.
-      ["script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'", ...inlineScriptHashes(html)].join(' '),
+      [
+        "script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'",
+        ...(turnstile ? [TURNSTILE_ORIGIN] : []),
+        ...inlineScriptHashes(html),
+      ].join(' '),
       "worker-src 'self' blob:",
       "child-src 'self' blob:",
+      // Without Turnstile, frames keep following child-src above; the widget needs its own frame.
+      ...(turnstile ? [`frame-src 'self' blob: ${TURNSTILE_ORIGIN}`] : []),
       // Inline style attributes are used throughout the Preact UI and by MapLibre.
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: blob: ${DATA_ORIGINS.join(' ')}`,
@@ -109,7 +119,11 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
     base: './',
-    plugins: [preact(), contentSecurityPolicy(env.VITE_CORS_PROXY_URL), stylesheetAfterWelcome()],
+    plugins: [
+      preact(),
+      contentSecurityPolicy(env.VITE_CORS_PROXY_URL, env.VITE_TURNSTILE_SITE_KEY),
+      stylesheetAfterWelcome(),
+    ],
     resolve: {
       // Regex so the `?url` suffix in src/map/rtl-text.ts is kept after the path swap.
       alias: [{ find: /^@gravitymap\/rtl-text-plugin(?=\?|$)/, replacement: rtlTextPluginPath() }],

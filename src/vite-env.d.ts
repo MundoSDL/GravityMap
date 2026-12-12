@@ -3,6 +3,8 @@
 interface ImportMetaEnv {
   /** Base URL of the deployed CORS proxy Worker, e.g. `https://gravitymap-cors-proxy.<account>.workers.dev`. */
   readonly VITE_CORS_PROXY_URL?: string;
+  /** Public Cloudflare Turnstile site key. With it the proxy lookups run a bot check first (the proxy must have TURNSTILE_SECRET). */
+  readonly VITE_TURNSTILE_SITE_KEY?: string;
 }
 
 interface ImportMeta {

@@ -1264,4 +1264,6 @@ export const DE: TranslationDict = {
     'Für diesen Ausschnitt wurden keine amtlichen Flurstücke geliefert. Sie können eine GeoJSON- oder DXF-Flurstücksdatei importieren.',
   parcelStatusUnreachable:
     'Der amtliche Flurstücks-WFS ist nicht erreichbar oder durch CORS blockiert. Richten Sie den CORS-Proxy ein oder importieren Sie eine lokale GeoJSON-/DXF-Flurstücksdatei.',
+  parcelStatusBotCheck:
+    'Die Sicherheitsprüfung für den amtlichen Flurstücksdienst wurde nicht abgeschlossen, daher wurden keine Flurstücke geladen. Laden Sie die Seite neu oder importieren Sie eine GeoJSON-/DXF-Flurstücksdatei.',
 };

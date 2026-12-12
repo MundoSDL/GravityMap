@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.28.1 — A security contact for researchers
+
+- **`security.txt`.** `gravity-map.com/.well-known/security.txt` (RFC 9116) tells security researchers how to report a vulnerability: privately, through GitHub's "Report a vulnerability" form for this repository. It lists English, Arabic and German as preferred languages and an expiry date (renew it each year). It contains no email address. Served as plain text; unknown paths still answer 404.
+
 ## v0.28.0 — Easier to find in Google and AI search
 
 - **Crawler files.** `robots.txt` welcomes search engines and AI answer crawlers (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Claude-User) and refuses AI *training* crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot and similar), with a Content Signal line (`search=yes, ai-input=yes, ai-train=no`) and the sitemap address. `sitemap.xml` lists the app, the user guide (English and Arabic) and the legal pages. `llms.txt` is a short plain-text description of GravityMap for AI tools.

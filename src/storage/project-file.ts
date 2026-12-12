@@ -57,6 +57,7 @@ import {
 } from '../state/building-edits';
 import { applySectionLines, snapshotSectionLines, type SectionLine } from '../state/sections';
 import { applySketches, snapshotSketches } from '../state/sketches';
+import { resetHistory, withoutHistory } from '../state/history';
 import type { SketchItem } from '../model/sketch';
 import {
   placedModels,
@@ -342,39 +343,42 @@ export function validateAndApplyOpenSiteProjectJson(
       ? (rawAnalysis.windSeason as WindSeason)
       : 'annual';
 
-  // Apply reactive signals
-  projectName.value = nextName;
-  setViewport(nextViewport.lon, nextViewport.lat, nextViewport.zoom);
-  setBasemapStyle(nextBasemap);
-  setBoundary(nextBoundary);
+  // Apply reactive signals. Opening a file replaces the project, so there is nothing to undo back to.
+  withoutHistory(() => {
+    projectName.value = nextName;
+    setViewport(nextViewport.lon, nextViewport.lat, nextViewport.zoom);
+    setBasemapStyle(nextBasemap);
+    setBoundary(nextBoundary);
 
-  buildingHeightOverrides.value = { ...nextOverrides };
-  if (siteModel.value) {
-    for (const [bId, heightM] of Object.entries(nextOverrides)) {
-      setBuildingHeightOverride(bId, heightM);
+    buildingHeightOverrides.value = { ...nextOverrides };
+    if (siteModel.value) {
+      for (const [bId, heightM] of Object.entries(nextOverrides)) {
+        setBuildingHeightOverride(bId, heightM);
+      }
     }
-  }
 
-  selectBuiltInPreset(nextPresetId);
-  if (nextPaletteId) {
-    applyColorPalette(nextPaletteId);
-  } else {
-    activePaletteId.value = null;
-  }
-  toggleDiagramMode(nextDiagramMode);
-  applyLayerList(record.layerList);
-  savedViews.value = normalizeSavedViews(record.views);
-  applySectionLines(record.sections);
-  // The models and their files, read in the background; they show up as soon as they are read.
-  void restoreModelsFromFile(record.models);
-  applyBuildingEditsRecord(record.buildingEdits);
-  if (siteModel.value) reapplyBuildingEdits();
-  applySketches(record.sketches);
+    selectBuiltInPreset(nextPresetId);
+    if (nextPaletteId) {
+      applyColorPalette(nextPaletteId);
+    } else {
+      activePaletteId.value = null;
+    }
+    toggleDiagramMode(nextDiagramMode);
+    applyLayerList(record.layerList);
+    savedViews.value = normalizeSavedViews(record.views);
+    applySectionLines(record.sections);
+    // The models and their files, read in the background; they show up as soon as they are read.
+    void restoreModelsFromFile(record.models);
+    applyBuildingEditsRecord(record.buildingEdits);
+    if (siteModel.value) reapplyBuildingEdits();
+    applySketches(record.sketches);
 
-  contourInterval.value = nextContourInterval;
-  sunDateIso.value = nextSunDateISO;
-  sunTimeMinutes.value = nextSunTimeMinutes;
-  windSeason.value = nextWindSeason;
+    contourInterval.value = nextContourInterval;
+    sunDateIso.value = nextSunDateISO;
+    sunTimeMinutes.value = nextSunTimeMinutes;
+    windSeason.value = nextWindSeason;
+  });
+  resetHistory();
 
   const validated: OpenSiteProjectFileV1 = {
     schema: 'opensite-project-v1',

@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.0 — Undo and Redo for everything you draw
+
+- **One Undo / Redo for the whole app.** Two buttons in the top bar (next to Save) and the keys **Ctrl/Cmd + Z** (undo) and **Ctrl/Cmd + Shift + Z** or **Ctrl + Y** (redo). A short message says what was undone ("Undone: sketch notes"), and the button tooltip names what the next click will undo. Up to 100 steps are kept for as long as the page is open.
+- **What it covers.** The site outline (drawing it, dragging a corner, moving it, clearing it with Delete), sketch notes (adding, dragging a corner, labels, colour, turning an arrow round, deleting, clear all), section lines, building changes (demolish, replace, new buildings, height overrides), saved 3D views, and placed 3D models (adding, moving, scaling, removing). Changes that belong together are one step: replacing a building, or clearing the outline together with its section lines. A drag is one step, not one per mouse move, and a new mouse press always starts a new step.
+- **While drawing a sketch,** Ctrl/Cmd + Z first takes the last corner back (as Backspace does); only when nothing is being drawn does it undo a finished step.
+- **Typing is left alone.** In a text box, Ctrl/Cmd + Z still undoes the typing. With a dialog open the keys do nothing.
+- **Not covered, on purpose:** what is only a view or a setting (camera, layer visibility, basemap, style, date and time, analysis choices, what is selected), and the layer list order and names. Opening a project file or loading a saved project starts a fresh history, and clearing the loaded site drops its building changes from the history. A model removed long ago can no longer be brought back once more than 120 MB of removed model files are held.
+- **Fix:** when the site outline was changed from outside the drawing tools (Undo, Redo, or opening a project file), the drawing tool kept showing the old shape; it now follows.
+- Keyboard shortcut list in Help gains both shortcuts. English, German and Arabic (the arrows turn round in right-to-left).
+
 ## v1.0.0 — GravityMap 1.0: Sketch notes
 
 GravityMap reaches 1.0, with Sketch notes as the release feature.

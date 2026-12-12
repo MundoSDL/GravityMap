@@ -31,6 +31,9 @@ export interface BuildingEditsRecord {
   added: NewBuilding[];
 }
 
+/** Name of the building edits in the undo history (see `history-domains.ts`). */
+export const BUILDINGS_HISTORY_ID = 'buildings';
+
 export const MAX_DEMOLISHED = 500;
 export const MAX_NEW_BUILDINGS = 100;
 export const MAX_RING_POINTS = 200;

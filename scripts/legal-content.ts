@@ -116,7 +116,8 @@ export const CONTENT: Record<Lang, LangContent> = {
     storageCols: ['Key', 'Where', 'What it holds and why', 'How long'],
     storageWhere: { localStorage: 'Local storage', indexedDB: 'IndexedDB' },
     storageItems: {
-      welcome: 'Remembers that you ticked “Don’t show again” on the welcome screen.',
+      welcome:
+        'Remembers that you ticked “Don’t show again” on the welcome screen, and which release’s “What’s new” you last saw.',
       locale: 'The language you chose.',
       theme: 'The light or dark theme you chose.',
       tour: 'Remembers that you finished or skipped the first-run tour, so it is not offered again.',
@@ -254,7 +255,7 @@ export const CONTENT: Record<Lang, LangContent> = {
     storageWhere: { localStorage: 'Local Storage', indexedDB: 'IndexedDB' },
     storageItems: {
       welcome:
-        'Merkt sich, dass Sie auf dem Willkommensbildschirm „Nicht mehr anzeigen“ gewählt haben.',
+        'Merkt sich, dass Sie auf dem Willkommensbildschirm „Nicht mehr anzeigen“ gewählt haben, und welche „Neu“-Seite Sie zuletzt gesehen haben.',
       locale: 'Die gewählte Sprache.',
       theme: 'Das gewählte helle oder dunkle Design.',
       tour: 'Merkt sich, dass Sie die Einführungstour beendet oder übersprungen haben, damit sie nicht erneut angeboten wird.',
@@ -389,7 +390,7 @@ export const CONTENT: Record<Lang, LangContent> = {
     storageCols: ['المفتاح', 'المكان', 'المحتوى والغرض', 'المدة'],
     storageWhere: { localStorage: 'التخزين المحلي', indexedDB: 'IndexedDB' },
     storageItems: {
-      welcome: 'يتذكر أنك اخترت «لا تعرض هذا مرة أخرى» في شاشة الترحيب.',
+      welcome: 'يتذكر أنك اخترت «لا تعرض هذا مرة أخرى» في شاشة الترحيب، وآخر صفحة «الجديد» شاهدتها.',
       locale: 'اللغة التي اخترتها.',
       theme: 'المظهر الفاتح أو الداكن الذي اخترته.',
       tour: 'يتذكر أنك أنهيت جولة التعريف أو تخطيتها، كي لا تُعرض عليك مجددًا.',

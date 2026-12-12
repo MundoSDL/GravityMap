@@ -15,8 +15,8 @@ interface GmWelcome {
   ready(): void;
   /** Show the load-failure message with its Reload button. */
   fail(): void;
-  /** Reopen the screen (Help → Welcome). */
-  open(): void;
+  /** Reopen the screen (Help → Welcome); `'news'` opens it on the What's new tab (Help → What's new). */
+  open(tab?: 'welcome' | 'news'): void;
 }
 
 interface Window {

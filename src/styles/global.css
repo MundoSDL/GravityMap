@@ -2343,3 +2343,162 @@ code,
 .gm-model-handle:active {
   cursor: grabbing;
 }
+
+/* ---------------------------------------------------------------- Sketch notes (v0.29.0) */
+.sketch-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sketch-section .field-hint {
+  margin: 0;
+}
+
+.sketch-drawing {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--field);
+}
+
+.sketch-drawing .field-inline {
+  margin: 4px 0 0;
+}
+
+.sketch-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sketch-swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.sketch-swatch[aria-pressed='true'] {
+  border-color: var(--bg-panel, #fff);
+  outline: 2px solid var(--fg);
+}
+
+.sketch-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.sketch-editor .field-inline {
+  margin: 0;
+}
+
+.sketch-editor .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sketch-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 168px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.sketch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sketch-row:hover,
+.sketch-row.on {
+  background: var(--hover);
+}
+
+.sketch-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.sketch-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sketch-row-kind {
+  flex: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sketch-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gm-sketch-label {
+  max-width: 180px;
+  padding: 2px 7px;
+  border: 1.5px solid;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  font: 500 11px/1.3 var(--font-ui, 'Montserrat', sans-serif);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.gm-sketch-label.on {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px currentColor;
+}
+
+.gm-sketch-handle {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid #c9572e;
+  border-radius: 50%;
+  background: #fff;
+  cursor: grab;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.gm-sketch-handle:active {
+  cursor: grabbing;
+}

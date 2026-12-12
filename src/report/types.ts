@@ -155,6 +155,11 @@ export interface ReportPage {
   sources?: readonly string[];
   /** Works out data the page needs and the app does not hold; may fetch. A throw = not run. */
   prepare?: (ctx: ReportContext) => void | Promise<void>;
+  /**
+   * True for a page that only exists when the user made something for it (sketch notes): with no
+   * data it is left out instead of showing a "Not run" sheet.
+   */
+  optional?: boolean;
   /** Says whether the page has what it needs; if not, why and how to fix it. */
   availability?: (ctx: ReportContext) => Availability;
   /** Draws the page body between the header and the footer. */

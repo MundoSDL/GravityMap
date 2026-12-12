@@ -84,6 +84,7 @@ const MENUS: MenuDef[] = [
       },
       { label: 'startTourBtn', testId: 'menu-tour', run: startTour },
       { label: 'menuWelcome', testId: 'menu-welcome', run: () => window.gmWelcome?.open() },
+      { label: 'menuWhatsNew', testId: 'menu-whats-new', run: () => window.gmWelcome?.open('news') },
       {
         label: 'legalPrivacy',
         testId: 'menu-privacy',

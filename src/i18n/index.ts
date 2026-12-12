@@ -1264,6 +1264,8 @@ const EN = {
     'No official parcels returned for this bounding box. You can import a GeoJSON or DXF parcel file.',
   parcelStatusUnreachable:
     'Official parcel WFS unreachable or blocked by CORS. Configure the CORS proxy or import a local GeoJSON/DXF parcel file.',
+  parcelStatusBotCheck:
+    'The security check for the official parcel service did not finish, so no parcels were loaded. Reload the site to try again, or import a GeoJSON/DXF parcel file.',
 } as const;
 
 export type TranslationKey = keyof typeof EN;

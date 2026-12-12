@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.0 — Bot check for the cadastre proxy (Cloudflare Turnstile)
+
+- **The proxy asks for a Turnstile check.** The cadastre proxy Worker forwards requests to the German and Luxembourg government servers for anyone whose browser says it comes from gravity-map.com, which any script can fake. Now a visitor first passes a Cloudflare Turnstile check (invisible unless Cloudflare wants a click), the proxy verifies it with Siteverify (valid, action `cadastre`, page hostname gravity-map.com) and hands back a session token signed by HMAC, good for ten minutes. Every lookup carries it; without one the proxy answers 401. The Worker keeps no state and sets no cookies. Without its `TURNSTILE_SECRET` a proxy that requires the check answers 503 (it never fails open).
+- **Loaded only when needed.** The Turnstile script is fetched from `challenges.cloudflare.com` only when a parcel lookup in Germany or Luxembourg has to go through the proxy and nothing is cached, never when the app opens, and never for Amman or other places. The page policy allows that one origin (script, frame and connect) only in a build that has `VITE_TURNSTILE_SITE_KEY`.
+- **If the check cannot finish** (blocked by an extension, no network) the parcel panel says so in plain words (English, German, Arabic) instead of "unreachable".
+- **Privacy pages (English, German, Arabic).** Name Cloudflare Turnstile as a recipient, say what it receives and why, and replace "no cookies" with "no cookies of its own": Turnstile may store a security cookie of its own. The README says the same.
+- **To switch it on** (nothing changes on the live site until then): set the secret with `cd proxy && npx wrangler secret put TURNSTILE_SECRET`, deploy the proxy, and build the site with `VITE_CORS_PROXY_URL` and `VITE_TURNSTILE_SITE_KEY`. Steps are in `docs/DEVELOPMENT.md`.
+
 ## v0.28.0 — Easier to find in Google and AI search
 
 - **Crawler files.** `robots.txt` welcomes search engines and AI answer crawlers (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Claude-User) and refuses AI *training* crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot and similar), with a Content Signal line (`search=yes, ai-input=yes, ai-train=no`) and the sitemap address. `sitemap.xml` lists the app, the user guide (English and Arabic) and the legal pages. `llms.txt` is a short plain-text description of GravityMap for AI tools.

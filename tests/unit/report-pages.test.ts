@@ -39,7 +39,10 @@ afterEach(() => {
 describe('report page registry', () => {
   it('lists the twelve built-in pages in report order', async () => {
     await buildReport(buildFullReportInput());
-    expect(listReportPages().map((p) => p.id)).toEqual(BUILT_IN);
+    // The sketch notes sheet is registered too, but only drawn when something was sketched.
+    const registered = [...BUILT_IN];
+    registered.splice(registered.indexOf('sources'), 0, 'sketches');
+    expect(listReportPages().map((p) => p.id)).toEqual(registered);
     const orders = listReportPages().map((p) => p.order);
     expect([...orders].sort((a, b) => a - b)).toEqual(orders);
     expect(new Set(BUILT_IN).size).toBe(12);

@@ -16,6 +16,8 @@ import { TopMenus } from '../ui/TopMenus';
 import { DateTimePanel } from '../ui/DateTimePanel';
 import { LayerList } from '../ui/LayerList';
 import { ModelsSection } from '../ui/ModelsSection';
+import { SketchSection } from '../ui/SketchSection';
+import { installWelcomeGoto } from '../ui/sketch-actions';
 import { startPlacedModelSync } from '../state/placed-models';
 import { applyTheme, setTheme, theme } from '../ui/theme-state';
 import {
@@ -56,6 +58,8 @@ export function App() {
   const tourActive = tourMode.value !== 'off';
   const [TourComponent, setTourComponent] = useState<ComponentType | null>(null);
   useEffect(() => installTourOffer(), []);
+  // "Try it" on the What's new tab takes the visitor to the feature.
+  useEffect(() => installWelcomeGoto(), []);
   useEffect(() => {
     if (tourActive && !TourComponent) {
       import('../ui/tour/Tour')
@@ -232,6 +236,10 @@ export function App() {
             <h2 class="section-title">{t('sectionSite')}</h2>
             <DrawToolbar />
             <SiteLoadPanel />
+          </section>
+          <section class="panel-section">
+            <h2 class="section-title">{t('sectionSketch')}</h2>
+            <SketchSection />
           </section>
           <section class="panel-section">
             <h2 class="section-title">{t('sectionDateTime')}</h2>

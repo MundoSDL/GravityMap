@@ -1,7 +1,7 @@
 {
   "name": "gravitymap",
   "private": true,
-  "version": "0.28.1",
+  "version": "1.0.1",
   "description": "Free, open-source browser-based architectural site analysis and CAD/3D export tool",
   "license": "AGPL-3.0-only",
   "type": "module",

@@ -22,6 +22,8 @@ export interface StoredProject {
   sections?: unknown[];
   /** Demolished and drawn buildings (v0.21.0); checked with normalizeBuildingEdits when read. */
   buildingEdits?: unknown;
+  /** Sketch notes (v0.29.0); checked with normalizeSketches when read. */
+  sketches?: unknown[];
 }
 
 export const ACTIVE_PROJECT_KEY = 'gravitymap:active-project';

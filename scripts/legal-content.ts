@@ -10,7 +10,7 @@ export type PageId = 'privacy' | 'storage' | 'terms';
 export const OPERATOR = 'Mundooo';
 /** Contact for privacy requests. Empty until the operator supplies one. */
 export const CONTACT_EMAIL = '';
-export const LAST_UPDATED = '2026-12-11';
+export const LAST_UPDATED = '2026-12-12';
 export const REPO_URL = 'https://github.com/MundoSDL/gravitymap';
 
 export interface Section {
@@ -58,7 +58,7 @@ export const CONTENT: Record<Lang, LangContent> = {
     privacy: [
       {
         h: 'In short',
-        body: '<ul><li>GravityMap sets <strong>no cookies</strong> and has <strong>no analytics, tracking, advertising or accounts</strong>.</li><li>No personal data is sent to us. Your projects and settings are saved only in your own browser.</li><li>To show maps and data, your browser contacts the outside services listed below. They receive your IP address and what you ask for, such as a search or the area of your site.</li></ul>',
+        body: '<ul><li>GravityMap sets <strong>no cookies</strong> of its own and has <strong>no analytics, tracking, advertising or accounts</strong>. One narrow exception from a service we use: for parcel lookups in Germany and Luxembourg, a Cloudflare bot check may store a security cookie (see “What is processed”).</li><li>No personal data is sent to us. Your projects and settings are saved only in your own browser.</li><li>To show maps and data, your browser contacts the outside services listed below. They receive your IP address and what you ask for, such as a search or the area of your site.</li></ul>',
       },
       {
         h: 'Who is responsible',
@@ -66,7 +66,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'What is processed, why, and on what legal basis',
-        body: '<ul><li><strong>Data stored on your device:</strong> your current project, style presets, settings and caches of downloaded map data. It never leaves your browser. The full list is on <a href="{storage}">What we store</a>. Storing it is strictly necessary for the service you ask for, so no consent banner is needed (ePrivacy Directive Art. 5(3)).</li><li><strong>IP address and request details</strong> (time, browser, requested address): every web request reveals them to the server that answers it. Legal basis: providing the service you asked for (GDPR Art. 6(1)(b)) and our legitimate interest in running the site reliably and securely (Art. 6(1)(f)).</li><li><strong>Search text:</strong> when you search for a place, the text is sent to Photon and Nominatim.</li><li><strong>Location of your site:</strong> requests for map tiles, buildings, terrain, weather, imagery and parcels show which area you are studying.</li></ul><p>Only the map tiles for the opening view (OpenFreeMap) and the site itself (Cloudflare Pages) are loaded before you do anything. Every other service is contacted only when you search, draw or load data.</p>',
+        body: '<ul><li><strong>Data stored on your device:</strong> your current project, style presets, settings and caches of downloaded map data. It never leaves your browser. The full list is on <a href="{storage}">What we store</a>. Storing it is strictly necessary for the service you ask for, so no consent banner is needed (ePrivacy Directive Art. 5(3)).</li><li><strong>IP address and request details</strong> (time, browser, requested address): every web request reveals them to the server that answers it. Legal basis: providing the service you asked for (GDPR Art. 6(1)(b)) and our legitimate interest in running the site reliably and securely (Art. 6(1)(f)).</li><li><strong>Search text:</strong> when you search for a place, the text is sent to Photon and Nominatim.</li><li><strong>Location of your site:</strong> requests for map tiles, buildings, terrain, weather, imagery and parcels show which area you are studying.</li><li><strong>Bot check (parcel lookups in Germany and Luxembourg only):</strong> these lookups go through our proxy on Cloudflare, which first asks Cloudflare Turnstile to tell people from bots. Turnstile runs in a frame from challenges.cloudflare.com and receives your IP address and browser details; it may store a cookie or similar item of its own, for security only. Cloudflare decides how, see its privacy policy. It is loaded only when such a lookup needs it, never when the app opens, and the result is kept in memory for ten minutes. Legal basis: our legitimate interest in keeping the proxy from being abused (GDPR Art. 6(1)(f)); the storage is strictly necessary for that security function (ePrivacy Directive Art. 5(3)).</li></ul><p>Only the map tiles for the opening view (OpenFreeMap) and the site itself (Cloudflare Pages) are loaded before you do anything. Every other service is contacted only when you search, draw or load data.</p>',
       },
       {
         h: 'Who receives data',
@@ -110,13 +110,15 @@ export const CONTENT: Record<Lang, LangContent> = {
       rlp: 'Land parcels in Rhineland-Palatinate (Germany)',
       lux: 'Land parcels in Luxembourg',
       proxy: 'Forwards requests to services that need it',
+      turnstile: 'Bot check before parcel lookups in Germany and Luxembourg go through the proxy',
     },
     storageIntro:
       '<p>GravityMap saves the following in your browser so your work is still there next time and map data does not have to be downloaded again. Nothing here is sent to us or used for tracking. Map caches are kept separately for each key prefix listed; “…” stands for the area or tile.</p>',
     storageCols: ['Key', 'Where', 'What it holds and why', 'How long'],
     storageWhere: { localStorage: 'Local storage', indexedDB: 'IndexedDB' },
     storageItems: {
-      welcome: 'Remembers that you ticked “Don’t show again” on the welcome screen.',
+      welcome:
+        'Remembers that you ticked “Don’t show again” on the welcome screen, and which release’s “What’s new” you last saw.',
       locale: 'The language you chose.',
       theme: 'The light or dark theme you chose.',
       tour: 'Remembers that you finished or skipped the first-run tour, so it is not offered again.',
@@ -195,7 +197,7 @@ export const CONTENT: Record<Lang, LangContent> = {
     privacy: [
       {
         h: 'Kurz gesagt',
-        body: '<ul><li>GravityMap setzt <strong>keine Cookies</strong> und nutzt <strong>keine Analyse, kein Tracking, keine Werbung und keine Konten</strong>.</li><li>Es werden keine personenbezogenen Daten an uns gesendet. Ihre Projekte und Einstellungen werden nur in Ihrem eigenen Browser gespeichert.</li><li>Um Karten und Daten anzuzeigen, verbindet sich Ihr Browser mit den unten genannten Diensten. Sie erhalten Ihre IP-Adresse und Ihre Anfrage, zum Beispiel eine Suche oder den Bereich Ihres Standorts.</li></ul>',
+        body: '<ul><li>GravityMap setzt <strong>selbst keine Cookies</strong> und nutzt <strong>keine Analyse, kein Tracking, keine Werbung und keine Konten</strong>. Eine enge Ausnahme durch einen genutzten Dienst: Bei Flurstücksabfragen in Deutschland und Luxemburg kann eine Bot-Prüfung von Cloudflare ein Sicherheits-Cookie speichern (siehe „Was verarbeitet wird“).</li><li>Es werden keine personenbezogenen Daten an uns gesendet. Ihre Projekte und Einstellungen werden nur in Ihrem eigenen Browser gespeichert.</li><li>Um Karten und Daten anzuzeigen, verbindet sich Ihr Browser mit den unten genannten Diensten. Sie erhalten Ihre IP-Adresse und Ihre Anfrage, zum Beispiel eine Suche oder den Bereich Ihres Standorts.</li></ul>',
       },
       {
         h: 'Verantwortlicher',
@@ -203,7 +205,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'Welche Daten, wozu und auf welcher Rechtsgrundlage',
-        body: '<ul><li><strong>Auf Ihrem Gerät gespeicherte Daten:</strong> Ihr aktuelles Projekt, Stilvorlagen, Einstellungen und Zwischenspeicher heruntergeladener Kartendaten. Sie verlassen Ihren Browser nie. Die vollständige Liste steht unter <a href="{storage}">Was wir speichern</a>. Die Speicherung ist für den von Ihnen gewünschten Dienst unbedingt erforderlich, daher ist keine Einwilligung nötig (§ 25 Abs. 2 TDDDG, Art. 5 Abs. 3 ePrivacy-Richtlinie).</li><li><strong>IP-Adresse und Anfragedaten</strong> (Zeit, Browser, abgerufene Adresse): Jede Anfrage übermittelt sie an den antwortenden Server. Rechtsgrundlage: Erbringung des gewünschten Dienstes (Art. 6 Abs. 1 lit. b DSGVO) und unser berechtigtes Interesse an einem zuverlässigen und sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</li><li><strong>Suchtext:</strong> Wenn Sie nach einem Ort suchen, geht der Text an Photon und Nominatim.</li><li><strong>Lage Ihres Standorts:</strong> Anfragen nach Kacheln, Gebäuden, Gelände, Wetter, Luftbildern und Flurstücken zeigen, welchen Bereich Sie untersuchen.</li></ul><p>Vor Ihrer ersten Aktion werden nur die Website selbst (Cloudflare Pages) und die Kartenkacheln der Startansicht (OpenFreeMap) geladen. Alle anderen Dienste werden erst kontaktiert, wenn Sie suchen, zeichnen oder Daten laden.</p>',
+        body: '<ul><li><strong>Auf Ihrem Gerät gespeicherte Daten:</strong> Ihr aktuelles Projekt, Stilvorlagen, Einstellungen und Zwischenspeicher heruntergeladener Kartendaten. Sie verlassen Ihren Browser nie. Die vollständige Liste steht unter <a href="{storage}">Was wir speichern</a>. Die Speicherung ist für den von Ihnen gewünschten Dienst unbedingt erforderlich, daher ist keine Einwilligung nötig (§ 25 Abs. 2 TDDDG, Art. 5 Abs. 3 ePrivacy-Richtlinie).</li><li><strong>IP-Adresse und Anfragedaten</strong> (Zeit, Browser, abgerufene Adresse): Jede Anfrage übermittelt sie an den antwortenden Server. Rechtsgrundlage: Erbringung des gewünschten Dienstes (Art. 6 Abs. 1 lit. b DSGVO) und unser berechtigtes Interesse an einem zuverlässigen und sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</li><li><strong>Suchtext:</strong> Wenn Sie nach einem Ort suchen, geht der Text an Photon und Nominatim.</li><li><strong>Lage Ihres Standorts:</strong> Anfragen nach Kacheln, Gebäuden, Gelände, Wetter, Luftbildern und Flurstücken zeigen, welchen Bereich Sie untersuchen.</li><li><strong>Bot-Prüfung (nur Flurstücksabfragen in Deutschland und Luxemburg):</strong> Diese Abfragen laufen über unseren Proxy bei Cloudflare, der zuvor Cloudflare Turnstile prüfen lässt, ob ein Mensch oder ein Bot anfragt. Turnstile läuft in einem Frame von challenges.cloudflare.com und erhält Ihre IP-Adresse und Browserangaben; es kann ein eigenes Cookie oder einen ähnlichen Eintrag speichern, ausschließlich zur Sicherheit. Wie genau, entscheidet Cloudflare, siehe dessen Datenschutzerklärung. Die Prüfung wird nur geladen, wenn eine solche Abfrage sie braucht, nie beim Öffnen der App, und das Ergebnis bleibt zehn Minuten im Arbeitsspeicher. Rechtsgrundlage: unser berechtigtes Interesse, den Proxy vor Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO); die Speicherung ist für diese Sicherheitsfunktion unbedingt erforderlich (§ 25 Abs. 2 TDDDG, Art. 5 Abs. 3 ePrivacy-Richtlinie).</li></ul><p>Vor Ihrer ersten Aktion werden nur die Website selbst (Cloudflare Pages) und die Kartenkacheln der Startansicht (OpenFreeMap) geladen. Alle anderen Dienste werden erst kontaktiert, wenn Sie suchen, zeichnen oder Daten laden.</p>',
       },
       {
         h: 'Empfänger',
@@ -247,6 +249,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       rlp: 'Flurstücke in Rheinland-Pfalz',
       lux: 'Flurstücke in Luxemburg',
       proxy: 'Leitet Anfragen an Dienste weiter, die das erfordern',
+      turnstile: 'Bot-Prüfung, bevor Flurstücksabfragen in Deutschland und Luxemburg über den Proxy laufen',
     },
     storageIntro:
       '<p>GravityMap speichert Folgendes in Ihrem Browser, damit Ihre Arbeit beim nächsten Mal noch da ist und Kartendaten nicht erneut heruntergeladen werden müssen. Nichts davon wird an uns gesendet oder zum Tracking genutzt. Zwischenspeicher werden je Schlüsselpräfix abgelegt; „…“ steht für den Bereich oder die Kachel.</p>',
@@ -254,7 +257,7 @@ export const CONTENT: Record<Lang, LangContent> = {
     storageWhere: { localStorage: 'Local Storage', indexedDB: 'IndexedDB' },
     storageItems: {
       welcome:
-        'Merkt sich, dass Sie auf dem Willkommensbildschirm „Nicht mehr anzeigen“ gewählt haben.',
+        'Merkt sich, dass Sie auf dem Willkommensbildschirm „Nicht mehr anzeigen“ gewählt haben, und welche „Neu“-Seite Sie zuletzt gesehen haben.',
       locale: 'Die gewählte Sprache.',
       theme: 'Das gewählte helle oder dunkle Design.',
       tour: 'Merkt sich, dass Sie die Einführungstour beendet oder übersprungen haben, damit sie nicht erneut angeboten wird.',
@@ -331,7 +334,7 @@ export const CONTENT: Record<Lang, LangContent> = {
     privacy: [
       {
         h: 'باختصار',
-        body: '<ul><li>لا يضع GravityMap <strong>أي ملفات تعريف ارتباط (كوكيز)</strong>، ولا يستخدم <strong>التحليلات أو التتبّع أو الإعلانات أو الحسابات</strong>.</li><li>لا تُرسَل إلينا أي بيانات شخصية. تُحفظ مشاريعك وإعداداتك في متصفحك فقط.</li><li>لعرض الخرائط والبيانات، يتصل متصفحك بالخدمات الخارجية المذكورة أدناه. تتلقى هذه الخدمات عنوان IP الخاص بك وما تطلبه، مثل نص البحث أو منطقة موقعك.</li></ul>',
+        body: '<ul><li>لا يضع GravityMap <strong>بنفسه أي ملفات تعريف ارتباط (كوكيز)</strong>، ولا يستخدم <strong>التحليلات أو التتبّع أو الإعلانات أو الحسابات</strong>. استثناء ضيّق من خدمة نستخدمها: عند طلب قطع الأراضي في ألمانيا ولوكسمبورغ قد يحفظ فحص الروبوتات من Cloudflare ملف تعريف ارتباط أمنيًا (انظر «ما الذي يُعالَج»).</li><li>لا تُرسَل إلينا أي بيانات شخصية. تُحفظ مشاريعك وإعداداتك في متصفحك فقط.</li><li>لعرض الخرائط والبيانات، يتصل متصفحك بالخدمات الخارجية المذكورة أدناه. تتلقى هذه الخدمات عنوان IP الخاص بك وما تطلبه، مثل نص البحث أو منطقة موقعك.</li></ul>',
       },
       {
         h: 'الجهة المسؤولة',
@@ -339,7 +342,7 @@ export const CONTENT: Record<Lang, LangContent> = {
       },
       {
         h: 'ما الذي يُعالَج ولماذا وعلى أي أساس قانوني',
-        body: '<ul><li><strong>البيانات المخزّنة على جهازك:</strong> مشروعك الحالي وأنماطك المحفوظة وإعداداتك ونسخ مؤقتة من بيانات الخرائط التي نُزّلت. لا تغادر متصفحك أبدًا. القائمة الكاملة في صفحة <a href="{storage}">ما الذي نخزّنه</a>. تخزينها ضروري حتمًا للخدمة التي تطلبها، لذا لا حاجة إلى طلب موافقة (المادة 5(3) من توجيه الخصوصية الإلكترونية).</li><li><strong>عنوان IP وتفاصيل الطلب</strong> (الوقت والمتصفح والعنوان المطلوب): كل طلب على الويب يكشفها للخادم الذي يجيب عنه. الأساس القانوني: تقديم الخدمة التي طلبتها (المادة 6(1)(ب) من GDPR) ومصلحتنا المشروعة في تشغيل الموقع بموثوقية وأمان (المادة 6(1)(و)).</li><li><strong>نص البحث:</strong> عند البحث عن مكان يُرسَل النص إلى Photon وNominatim.</li><li><strong>موقع المشروع:</strong> طلبات بلاطات الخرائط والمباني والتضاريس والطقس والصور الجوية وقطع الأراضي تكشف المنطقة التي تدرسها.</li></ul><p>قبل أن تقوم بأي إجراء، لا يُحمَّل إلا الموقع نفسه (Cloudflare Pages) وبلاطات خريطة العرض الافتتاحي (OpenFreeMap). أما بقية الخدمات فلا يُتصل بها إلا عند البحث أو الرسم أو تحميل البيانات.</p>',
+        body: '<ul><li><strong>البيانات المخزّنة على جهازك:</strong> مشروعك الحالي وأنماطك المحفوظة وإعداداتك ونسخ مؤقتة من بيانات الخرائط التي نُزّلت. لا تغادر متصفحك أبدًا. القائمة الكاملة في صفحة <a href="{storage}">ما الذي نخزّنه</a>. تخزينها ضروري حتمًا للخدمة التي تطلبها، لذا لا حاجة إلى طلب موافقة (المادة 5(3) من توجيه الخصوصية الإلكترونية).</li><li><strong>عنوان IP وتفاصيل الطلب</strong> (الوقت والمتصفح والعنوان المطلوب): كل طلب على الويب يكشفها للخادم الذي يجيب عنه. الأساس القانوني: تقديم الخدمة التي طلبتها (المادة 6(1)(ب) من GDPR) ومصلحتنا المشروعة في تشغيل الموقع بموثوقية وأمان (المادة 6(1)(و)).</li><li><strong>نص البحث:</strong> عند البحث عن مكان يُرسَل النص إلى Photon وNominatim.</li><li><strong>موقع المشروع:</strong> طلبات بلاطات الخرائط والمباني والتضاريس والطقس والصور الجوية وقطع الأراضي تكشف المنطقة التي تدرسها.</li><li><strong>فحص الروبوتات (قطع الأراضي في ألمانيا ولوكسمبورغ فقط):</strong> تمرّ هذه الطلبات عبر وسيطنا على Cloudflare، الذي يطلب أولًا من Cloudflare Turnstile التمييز بين البشر والروبوتات. يعمل Turnstile في إطار من challenges.cloudflare.com ويتلقى عنوان IP وتفاصيل متصفحك، وقد يحفظ ملف تعريف ارتباط أو عنصرًا مشابهًا خاصًا به لأغراض الأمان فقط. تقرر Cloudflare كيفية ذلك، راجع سياسة الخصوصية لديها. لا يُحمَّل إلا عندما يحتاجه طلب من هذا النوع، ولا يُحمَّل أبدًا عند فتح التطبيق، وتبقى النتيجة في الذاكرة عشر دقائق. الأساس القانوني: مصلحتنا المشروعة في حماية الوسيط من إساءة الاستخدام (المادة 6(1)(و) من GDPR)؛ والتخزين ضروري حتمًا لهذه الوظيفة الأمنية (المادة 5(3) من توجيه الخصوصية الإلكترونية).</li></ul><p>قبل أن تقوم بأي إجراء، لا يُحمَّل إلا الموقع نفسه (Cloudflare Pages) وبلاطات خريطة العرض الافتتاحي (OpenFreeMap). أما بقية الخدمات فلا يُتصل بها إلا عند البحث أو الرسم أو تحميل البيانات.</p>',
       },
       {
         h: 'من يتلقى البيانات',
@@ -383,13 +386,14 @@ export const CONTENT: Record<Lang, LangContent> = {
       rlp: 'قطع الأراضي في راينلاند بفالتس (ألمانيا)',
       lux: 'قطع الأراضي في لوكسمبورغ',
       proxy: 'تمرير الطلبات إلى الخدمات التي تحتاج ذلك',
+      turnstile: 'فحص ضد الروبوتات قبل أن تمرّ طلبات قطع الأراضي في ألمانيا ولوكسمبورغ عبر الوسيط',
     },
     storageIntro:
       '<p>يحفظ GravityMap ما يلي في متصفحك لكي يبقى عملك موجودًا في المرة القادمة ولا يلزم تنزيل بيانات الخرائط من جديد. لا يُرسَل شيء من ذلك إلينا ولا يُستخدم للتتبّع. تُحفظ النسخ المؤقتة لكل بادئة مفتاح على حدة، وتشير «…» إلى المنطقة أو البلاطة.</p>',
     storageCols: ['المفتاح', 'المكان', 'المحتوى والغرض', 'المدة'],
     storageWhere: { localStorage: 'التخزين المحلي', indexedDB: 'IndexedDB' },
     storageItems: {
-      welcome: 'يتذكر أنك اخترت «لا تعرض هذا مرة أخرى» في شاشة الترحيب.',
+      welcome: 'يتذكر أنك اخترت «لا تعرض هذا مرة أخرى» في شاشة الترحيب، وآخر صفحة «الجديد» شاهدتها.',
       locale: 'اللغة التي اخترتها.',
       theme: 'المظهر الفاتح أو الداكن الذي اخترته.',
       tour: 'يتذكر أنك أنهيت جولة التعريف أو تخطيتها، كي لا تُعرض عليك مجددًا.',

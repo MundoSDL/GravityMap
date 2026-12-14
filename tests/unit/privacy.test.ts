@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../../index.html?raw';
-import { DATA_ORIGINS } from '../../src/data/csp-origins';
+import { DATA_ORIGINS, TURNSTILE_ORIGIN } from '../../src/data/csp-origins';
 import { RECIPIENTS } from '../../src/privacy/recipients';
 import {
   IDB_KEY_PREFIX,
@@ -62,7 +62,7 @@ describe('storage inventory', () => {
 describe('privacy policy recipients', () => {
   it('names a recipient for every origin the production CSP allows', () => {
     const hosts = RECIPIENTS.flatMap((r) => r.hosts);
-    const missing = DATA_ORIGINS.map((o) => new URL(o).hostname).filter(
+    const missing = [...DATA_ORIGINS, TURNSTILE_ORIGIN].map((o) => new URL(o).hostname).filter(
       (host) => !hosts.some((h) => host === h || host.endsWith(`.${h}`)),
     );
     expect(missing).toEqual([]);

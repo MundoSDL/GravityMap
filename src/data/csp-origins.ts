@@ -24,3 +24,10 @@ export const DATA_ORIGINS: readonly string[] = [
   'https://geo4.service24.rlp.de',
   'https://wfs.geoportail.lu',
 ];
+
+/**
+ * Cloudflare Turnstile (bot check for the cadastre proxy). Not a data provider, so it is not in
+ * DATA_ORIGINS: `vite.config.ts` adds it to script-src, frame-src and connect-src only when the
+ * site is built with `VITE_TURNSTILE_SITE_KEY`. See src/data/proxy-session.ts.
+ */
+export const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';

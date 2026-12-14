@@ -102,7 +102,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px soli
 <li><a href="#start">Start here</a>
   <ol><li><a href="#quick-start">Quick start in six steps</a></li><li><a href="#workspace">The workspace</a></li></ol></li>
 <li><a href="#site">1 · Your site</a>
-  <ol><li><a href="#search">Find a place</a></li><li><a href="#draw">Draw the site</a></li><li><a href="#load">Load the site context</a></li><li><a href="#heights">Building heights</a></li><li><a href="#parcels">Land parcels</a></li><li><a href="#datetime">Date and time</a></li></ol></li>
+  <ol><li><a href="#search">Find a place</a></li><li><a href="#draw">Draw the site</a></li><li><a href="#load">Load the site context</a></li><li><a href="#heights">Building heights</a></li><li><a href="#parcels">Land parcels</a></li><li><a href="#sketch-notes">Sketch notes</a></li><li><a href="#datetime">Date and time</a></li></ol></li>
 <li><a href="#layers">2 · Layers</a>
   <ol><li><a href="#layer-list">The layer list</a></li><li><a href="#building-diagrams">Building diagrams</a></li><li><a href="#satellite">Satellite and land cover</a></li><li><a href="#places">Facilities, businesses, utilities</a></li></ol></li>
 <li><a href="#analysis">3 · Analysis tab</a>
@@ -246,6 +246,18 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px soli
 <h3 id="parcels">Land parcels (cadastre)</h3>
 <p>Official plot boundaries are loaded automatically where an open cadastre exists: <strong>Rhineland-Palatinate</strong> (Germany, ALKIS) and <strong>Luxembourg</strong>. These government services don't allow direct browser requests, so they need the optional cadastre proxy (see <a href="#faq">Questions and problems</a>); the panel says so when they can't be reached.</p>
 <p>Anywhere else, use <span class="ui">Import Parcels (.geojson / .dxf / Jordan JTM)</span> to add your own parcel outlines from a GeoJSON or AutoCAD DXF file. WGS84 (EPSG:4326) and Jordan Transverse Mercator (EPSG:28193, as used by the Jordan Department of Lands and Survey) coordinates are detected automatically. Parcels show as the <span class="ui">Plot boundaries</span> layer and go into exports.</p>
+
+<h3 id="sketch-notes">Sketch notes</h3>
+<p>Mark up the map the way you would mark up a plan on tracing paper. <span class="ui">Sketch notes</span> (under <span class="ui">Site</span> in the left panel) has four tools:</p>
+<ul>
+<li><strong>Access arrow:</strong> a solid arrow for how people, cars or deliveries reach the site;</li>
+<li><strong>Sightline:</strong> a dashed arrow for a view to keep or to open up;</li>
+<li><strong>Freehand:</strong> press, draw and let go, for a quick loose line;</li>
+<li><strong>Zone:</strong> a coloured area for a zoning boundary, a setback or an area of interest.</li>
+</ul>
+<figure><a href="img/sketch-notes.webp"><img src="img/sketch-notes.webp" width="1440" height="900" alt="The map of a site with a solid blue access arrow labelled Main entrance, a dashed sightline and a green zone, and the Sketch notes panel on the left listing them." loading="lazy"></a><figcaption>An access arrow, a sightline and a zone, with the Sketch notes panel.</figcaption></figure>
+<p>Pick a tool, then click on the map to place points. Double-click or press <kbd>Enter</kbd> to finish, <kbd>Backspace</kbd> takes back the last point and <kbd>Esc</kbd> cancels. Click a sketch to select it: you can then change its <strong>colour</strong>, type a <strong>label</strong> (shown beside it on the map), <strong>reverse</strong> an arrow, drag any of its points to a new place, or press <kbd>Delete</kbd>. <span class="ui">Show on the map</span> hides all sketches without deleting them.</p>
+<p>Sketches are saved with your project and the project file. They appear in the <a href="#three-d">3D model</a> laid on the ground, in the <a href="#export-2d">2D drawings</a> (as their own layers in DXF) and as an extra <strong>Site notes</strong> sheet in the <a href="#report">site report</a>, which is left out when you have drawn nothing. You can keep up to 150 sketches of up to 400 points each. They are not part of 3D model files for printing.</p>
 
 <h3 id="datetime">Date and time</h3>
 <div class="pair side">
@@ -571,7 +583,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px soli
 <li>sections;</li>
 <li>data sources and credits.</li>
 </ol>
-<p>Run the studies you want in it first (for example the walkshed or the sections). A study you have not run still gets its page, marked <em>Not run</em> with a hint on how to run it, so the report always has the same 12 sheets. Sun hours, shade and the facade rose use the date chosen in the Analysis tab; street noise and facade exposure are quick estimates and say so on the page.</p>
+<p>Run the studies you want in it first (for example the walkshed or the sections). A study you have not run still gets its page, marked <em>Not run</em> with a hint on how to run it, so the report always has the same 12 sheets. If you drew <a href="#sketch-notes">sketch notes</a>, a thirteenth sheet, <strong>Site notes</strong>, shows them over the site plan with a numbered list. Sun hours, shade and the facade rose use the date chosen in the Analysis tab; street noise and facade exposure are quick estimates and say so on the page.</p>
 </div>
 <figure class="narrow"><a href="img/panel-report.webp"><img src="img/panel-report.webp" alt="The Report tab with a button to create the report." loading="lazy"></a><figcaption>The Report tab.</figcaption></figure>
 </div>
@@ -613,7 +625,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px 20px 32px;border-top:1px soli
 <ul>
 <li><strong>Language:</strong> <span class="ui">EN</span>, <span class="ui">DE</span> or <span class="ui">عربي</span> at the top. Arabic switches the whole interface to right-to-left. Map labels follow the place.</li>
 <li><strong>Theme:</strong> <span class="ui">Dark</span> or <span class="ui">Light</span>.</li>
-<li><strong>Help menu:</strong> this guide, the tour, the welcome screen, the privacy policy and <span class="ui">About GravityMap</span> (with keyboard shortcuts and diagnostics).</li>
+<li><strong>Help menu:</strong> this guide, the tour, the welcome screen, <span class="ui">What's new</span>, the privacy policy and <span class="ui">About GravityMap</span> (with keyboard shortcuts and diagnostics).</li>
 <li><strong>Sources menu:</strong> every dataset with its licence, whether commercial use is allowed and the credit it needs, plus <span class="ui">What we store</span>.</li>
 </ul>
 <div class="pair">

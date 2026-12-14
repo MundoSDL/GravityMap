@@ -19,6 +19,8 @@ interface MenuItem {
   href?: () => string;
   /** Opens a page on another site: adds `noreferrer` to the link. */
   external?: boolean;
+  /** Shows a small "New" tag while the visitor has not yet seen the current release's news. */
+  newsTag?: boolean;
 }
 
 interface MenuDef {
@@ -84,6 +86,7 @@ const MENUS: MenuDef[] = [
       },
       { label: 'startTourBtn', testId: 'menu-tour', run: startTour },
       { label: 'menuWelcome', testId: 'menu-welcome', run: () => window.gmWelcome?.open() },
+      { label: 'menuWhatsNew', testId: 'menu-whats-new', run: () => window.gmWelcome?.open('news'), newsTag: true },
       {
         label: 'legalPrivacy',
         testId: 'menu-privacy',
@@ -110,6 +113,17 @@ const MENUS: MenuDef[] = [
     : []),
 ];
 
+/** True until the visitor has seen the current release's What's new (set up in index.html). */
+function useNewsFresh(): boolean {
+  const [fresh, setFresh] = useState(() => !!window.gmNewsFresh);
+  useEffect(() => {
+    const onSeen = () => setFresh(false);
+    window.addEventListener('gm:news-seen', onSeen);
+    return () => window.removeEventListener('gm:news-seen', onSeen);
+  }, []);
+  return fresh;
+}
+
 function Menu({
   menu,
   open,
@@ -119,6 +133,8 @@ function Menu({
   open: boolean;
   setOpen: (o: boolean) => void;
 }) {
+  const newsFresh = useNewsFresh();
+  const hasNews = newsFresh && menu.items.some((i) => i.newsTag);
   const listRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -170,6 +186,7 @@ function Menu({
         }}
       >
         {t(menu.label)}
+        {hasNews && <span class="menu-dot" data-testid={`${menu.testId}-news-dot`} aria-hidden="true" />}
       </button>
       {open && (
         <div
@@ -206,6 +223,11 @@ function Menu({
                 }}
               >
                 {t(item.label)}
+                {item.newsTag && newsFresh && (
+                  <span class="menu-new" data-testid="menu-whats-new-tag">
+                    {t('menuNew')}
+                  </span>
+                )}
               </button>
             ),
           )}

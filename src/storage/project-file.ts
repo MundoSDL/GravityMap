@@ -56,6 +56,8 @@ import {
   type BuildingEditsRecord,
 } from '../state/building-edits';
 import { applySectionLines, snapshotSectionLines, type SectionLine } from '../state/sections';
+import { applySketches, snapshotSketches } from '../state/sketches';
+import type { SketchItem } from '../model/sketch';
 import {
   placedModels,
   restoreModelsFromFile,
@@ -103,6 +105,8 @@ export interface OpenSiteProjectFileV1 {
   models?: StoredModelEntry[];
   /** Demolished and drawn buildings (v0.21.0); optional in older files. */
   buildingEdits?: BuildingEditsRecord;
+  /** Sketch notes (v0.29.0); optional in older files. */
+  sketches?: SketchItem[];
   licenseNote: string;
 }
 
@@ -165,6 +169,7 @@ export function serializeCurrentProjectToOpenSiteJson(): OpenSiteProjectFileV1 {
     sections: snapshotSectionLines(),
     ...(placedModels.peek().length > 0 ? { models: snapshotModelsForFile() } : {}),
     buildingEdits: snapshotBuildingEdits(),
+    ...(snapshotSketches().length > 0 ? { sketches: snapshotSketches() } : {}),
     licenseNote: OPENSITE_LICENSE_NOTE,
   };
 }
@@ -364,6 +369,7 @@ export function validateAndApplyOpenSiteProjectJson(
   void restoreModelsFromFile(record.models);
   applyBuildingEditsRecord(record.buildingEdits);
   if (siteModel.value) reapplyBuildingEdits();
+  applySketches(record.sketches);
 
   contourInterval.value = nextContourInterval;
   sunDateIso.value = nextSunDateISO;
@@ -396,6 +402,7 @@ export function validateAndApplyOpenSiteProjectJson(
     views: snapshotSavedViews(),
     sections: snapshotSectionLines(),
     buildingEdits: normalizeBuildingEdits(record.buildingEdits),
+    ...(snapshotSketches().length > 0 ? { sketches: snapshotSketches() } : {}),
     licenseNote:
       typeof record.licenseNote === 'string' && record.licenseNote.trim()
         ? record.licenseNote
@@ -413,6 +420,7 @@ export function validateAndApplyOpenSiteProjectJson(
     views: snapshotSavedViews(),
     sections: snapshotSectionLines(),
     buildingEdits: snapshotBuildingEdits(),
+    sketches: snapshotSketches(),
   });
   void persistProjectState();
 

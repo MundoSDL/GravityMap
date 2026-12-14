@@ -22,6 +22,8 @@ import { attachPlaceInteractions } from './place-interactions';
 import { buildingDraw } from '../state/building-edits';
 import { attachBuildingDraw } from './building-draw-layers';
 import { attachSectionLayers } from './section-layers';
+import { attachSketchLayers } from './sketch-layers';
+import { sketchTool } from '../state/sketches';
 import { attachModelMarkers } from './model-markers';
 import { attachMapTerrain } from './map-terrain';
 import { cursorElevation, mapTerrainExaggeration, trueElevation } from '../state/map-terrain';
@@ -1040,6 +1042,8 @@ export function MapView() {
     const handleDblClick = (e: maplibregl.MapMouseEvent) => {
       const currentBoundary = siteBoundary.value;
       if (!currentBoundary || drawMode.value !== 'static') return;
+      // A double-click ends a sketch note; it does not unlock the site outline.
+      if (sketchTool.peek() !== 'none') return;
       // A double-click finishes the footprint of a new building; it does not unlock the site outline.
       if (buildingDraw.peek()) return;
 
@@ -1105,6 +1109,7 @@ export function MapView() {
     const detachBuildingInteractions = attachBuildingInteractions(map);
     const detachPlaceInteractions = attachPlaceInteractions(map);
     const detachSectionLayers = attachSectionLayers(map);
+    const detachSketchLayers = attachSketchLayers(map);
     const detachModelMarkers = attachModelMarkers(map);
     const detachBuildingDraw = attachBuildingDraw(map);
     const detachMapTerrain = attachMapTerrain(map);
@@ -1313,6 +1318,7 @@ export function MapView() {
       disposePlacesWatch();
       detachPlaceInteractions();
       detachSectionLayers();
+      detachSketchLayers();
       detachModelMarkers();
       detachBuildingDraw();
       detachMapTerrain();

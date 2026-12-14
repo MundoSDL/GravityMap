@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.1 — A security contact for researchers
+
+- **`security.txt`.** `gravity-map.com/.well-known/security.txt` (RFC 9116) tells security researchers how to report a vulnerability: privately, through GitHub's "Report a vulnerability" form for this repository. It lists English, Arabic and German as preferred languages and an expiry date (renew it each year). It contains no email address. Served as plain text; unknown paths still answer 404.
+
 ## v1.0.0 — GravityMap 1.0: Sketch notes
 
 GravityMap reaches 1.0, with Sketch notes as the release feature.

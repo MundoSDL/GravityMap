@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import robots from '../../public/robots.txt?raw';
 import sitemap from '../../public/sitemap.xml?raw';
 import llms from '../../public/llms.txt?raw';
+import securityTxt from '../../public/.well-known/security.txt?raw';
 import indexHtml from '../../index.html?raw';
 import viteConfig from '../../vite.config.ts?raw';
+import headers from '../../public/_headers?raw';
 
 const ORIGIN = 'https://gravity-map.com';
 
@@ -66,5 +68,29 @@ describe('llms.txt', () => {
     for (const m of llms.matchAll(/\]\((https?:[^)]+)\)/g)) {
       expect(m[1]).toMatch(/^https:\/\/(gravity-map\.com|github\.com\/MundoSDL\/GravityMap)/);
     }
+  });
+});
+describe('security.txt (RFC 9116)', () => {
+  const field = (name: string) =>
+    [...securityTxt.matchAll(new RegExp(`^${name}: (.+)$`, 'gm'))].map((m) => (m[1] ?? '').trim());
+
+  it('has the required Contact and Expires fields, and the canonical address', () => {
+    expect(field('Contact')).toContain(
+      'https://github.com/MundoSDL/GravityMap/security/advisories/new',
+    );
+    // No personal email address in a public file.
+    expect(securityTxt).not.toMatch(/mailto:|@/);
+    expect(field('Canonical')).toEqual([`${ORIGIN}/.well-known/security.txt`]);
+    expect(field('Preferred-Languages')).toEqual(['en, ar, de']);
+    const expires = field('Expires')[0] ?? '';
+    expect(field('Expires')).toHaveLength(1);
+    expect(expires).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
+    expect(Number.isNaN(Date.parse(expires))).toBe(false);
+  });
+
+  it('is served as plain text', () => {
+    expect(headers).toMatch(
+      /\/\.well-known\/security\.txt\n\s+Content-Type: text\/plain; charset=utf-8/,
+    );
   });
 });

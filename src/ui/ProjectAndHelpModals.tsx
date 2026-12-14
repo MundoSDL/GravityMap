@@ -1,5 +1,6 @@
 // src/ui/ProjectAndHelpModals.tsx
 import { signal } from '@preact/signals';
+import { version as appVersion } from '../../package.json';
 import {
   Check,
   Copy,
@@ -751,6 +752,9 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                 >
                   {t('aboutModalTitle')}
                 </h2>
+                <span class="mono" dir="ltr" data-testid="about-version" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  {t('brandVersion', { version: appVersion })}
+                </span>
               </div>
               <button
                 type="button"

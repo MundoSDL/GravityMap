@@ -4,6 +4,7 @@
 // site are never used. Not reactive on purpose: the report reads once, when it is made.
 import type { SectionProfile } from '../analysis/section-profile';
 import type { WalkshedResult } from '../analysis/walkshed';
+import type { SketchesReportData } from './sketch-items';
 import { resultKey, type ReportResults, type ResultKey } from './types';
 
 interface Published {
@@ -70,3 +71,12 @@ export interface SectionsReportData {
 }
 
 export const SECTIONS_RESULT = resultKey<SectionsReportData>('sections');
+
+/** Sketch notes drawn on the map (published by the report collector). */
+export const SKETCHES_RESULT = resultKey<SketchesReportData>('sketches');
+
+/** Pictures of sketch labels that the report font cannot draw (Arabic and other scripts), by label. */
+export interface SketchLabelImages {
+  byLabel: Record<string, { dataUrl: string; aspect: number }>;
+}
+export const SKETCH_LABEL_IMAGES = resultKey<SketchLabelImages>('sketch-label-images');

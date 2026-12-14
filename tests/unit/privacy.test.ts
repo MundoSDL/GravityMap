@@ -33,7 +33,7 @@ const LANGS = ['en', 'de', 'ar'] as const;
 
 /** String literals that look like GravityMap storage keys. */
 function storageKeysIn(text: string): string[] {
-  return [...text.matchAll(/['"`](gravitymap:[\w:.-]*|gm\.[a-z]+)['"`]/g)].map((m) => m[1] ?? '');
+  return [...text.matchAll(/['"`](gravitymap:[\w:.-]*|gm\.[A-Za-z]+)['"`]/g)].map((m) => m[1] ?? '');
 }
 
 const covers = (item: StorageItem, key: string): boolean =>

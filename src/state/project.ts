@@ -9,6 +9,7 @@ import {
   snapshotBuildingEdits,
 } from './building-edits';
 import { applySectionLines, clearSections, sectionLines, snapshotSectionLines } from './sections';
+import { applySketches, sketches, snapshotSketches } from './sketches';
 import {
   loadActiveProject,
   saveActiveProject,
@@ -63,6 +64,7 @@ effect(() => {
   void sectionLines.value;
   void demolishedBuildings.value;
   void newBuildings.value;
+  void sketches.value;
   if (layerListLoaded) void persistProjectState();
 });
 
@@ -88,6 +90,7 @@ export async function persistProjectState(): Promise<void> {
     views: snapshotSavedViews(),
     sections: snapshotSectionLines(),
     buildingEdits: snapshotBuildingEdits(),
+    sketches: snapshotSketches(),
   };
 
   await saveActiveProject(snapshot);
@@ -181,6 +184,7 @@ export async function hydrateProjectFromStorage(): Promise<StoredProject | null>
   savedViews.value = normalizeSavedViews(stored.views);
   applySectionLines(stored.sections);
   applyBuildingEditsRecord(stored.buildingEdits);
+  applySketches(stored.sketches);
   layerListLoaded = true;
 
   return stored;

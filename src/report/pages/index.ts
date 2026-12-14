@@ -12,6 +12,7 @@ import './sky-shade';
 import './wind';
 import './noise';
 import './sections';
+import './sketches';
 import './sources';
 
 /** Called by the builder so bundlers keep the imports above. */

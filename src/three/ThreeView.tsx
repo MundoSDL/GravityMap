@@ -59,6 +59,8 @@ import { isoCutFrame } from '../analysis/section-profile';
 import { crossingPair, isoCutOn, isoCutQuarter, sectionLines } from '../state/sections';
 import { sectionScene } from '../ui/section-tab';
 import { studyTab } from '../ui/workspace-state';
+import { buildSketchesGroup } from './sketch-scene';
+import { sketches, sketchesVisible } from '../state/sketches';
 import { buildIsoCutFaces, isoClipPlanes, quarterOf } from './iso-cut';
 import { BuildingHoverTooltip } from '../ui/BuildingInspector';
 import { buildUserModelsGroup } from './user-models-scene';
@@ -625,6 +627,42 @@ export function ThreeView() {
     [],
   );
 
+  /**
+   * The user's sketch notes, laid on the ground. Rebuilt on its own when a sketch changes, so
+   * drawing does not rebuild the whole scene; the model rebuild calls it with `track = false`.
+   */
+  function syncSketches(track: boolean): void {
+    const worldGroup = worldGroupRef.current;
+    const read = <T,>(sig: { value: T; peek(): T }): T => (track ? sig.value : sig.peek());
+    const model = read(siteModel);
+    const items = read(sketches);
+    const visible = read(sketchesVisible);
+    const exploded = read(explodeActive);
+    if (!worldGroup) return;
+    const old = worldGroup.getObjectByName('sketches');
+    if (old) {
+      worldGroup.remove(old);
+      disposeObject3D(old);
+    }
+    if (!model || !visible || items.length === 0 || !terrainRectRef.current) return;
+    const baseReferenceZ =
+      model.terrain && Number.isFinite(model.terrain.minElevation_m) ? model.terrain.minElevation_m : 0;
+    const built = buildSketchesGroup(model, items, { baseReferenceZ });
+    if (!built) return;
+    built.visible = !exploded;
+    worldGroup.add(built);
+    // Keep the Section tab's isometric cut in step: the new lines must be clipped like the rest.
+    if (track) untracked(() => syncIsoCut(false));
+  }
+
+  useEffect(
+    () =>
+      effect(() => {
+        syncSketches(true);
+      }),
+    [],
+  );
+
   useEffect(
     () =>
       effect(() => {
@@ -1164,6 +1202,7 @@ export function ThreeView() {
         }
       }
 
+      untracked(() => syncSketches(false));
       // Lift the new groups apart again if the Explode tab has them exploded.
       untracked(() => syncExplode(false));
       untracked(() => syncIsoCut(false));

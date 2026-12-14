@@ -17,8 +17,8 @@ interface GmWelcome {
   ready(): void;
   /** Show the load-failure message with its Reload button. */
   fail(): void;
-  /** Reopen the screen (Help → Welcome). */
-  open(): void;
+  /** Reopen the screen (Help → Welcome); `'news'` opens it on the What's new tab (Help → What's new). */
+  open(tab?: 'welcome' | 'news'): void;
 }
 
 interface Window {
@@ -26,4 +26,6 @@ interface Window {
   /** Set by the first script in index.html when one of the app's own files fails to load. */
   gmWelcomeFailed?: boolean;
   gmWelcomeUrls?: string[];
+  /** True until the visitor has seen the news of this release (index.html). */
+  gmNewsFresh?: boolean;
 }

@@ -89,9 +89,20 @@
       // Runs before the first paint: hide the welcome screen for returning users, set its
       // theme. A failed app script is caught here so the screen can offer a reload.
       (function () {
+        // REL: the release whose news the "What's new" tab shows. Change it, and the news block
+        // below, for each release that has something to tell.
+        var REL = '1.0.0';
         var d = document.documentElement, s = null, th = null;
         try { s = localStorage.getItem('gm.welcome'); th = localStorage.getItem('gm.theme'); } catch (e) {}
-        if (s === 'hide') d.setAttribute('data-gmw', 'off');
+        // gm.welcome is "hide" or "show", then "@" and the release whose news was last shown.
+        var hid = !!s && s.indexOf('hide') === 0, fresh = !s || s.split('@')[1] !== REL;
+        window.gmRel = REL;
+        window.gmNewsFresh = fresh;
+        // A returning visitor who hid this screen sees it once more, on What's new, for each release.
+        window.gmNewsAuto = hid && fresh;
+        // A returning visitor (any saved value) opens on What's new when there is news they have not seen.
+        window.gmNewsStart = fresh && !!s;
+        if (hid && !fresh) d.setAttribute('data-gmw', 'off');
         if (th !== 'dark' && th !== 'light') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         d.setAttribute('data-gmw-theme', th);
         window.gmWelcomeFailed = false;
@@ -139,6 +150,15 @@
       #gmw .e { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--ln); margin-bottom: 14px; }
       #gmw .src { border-top: 1px solid var(--ln); padding-top: 12px; }
       #gmw .nt { margin: 0 0 10px; }
+      #gmw .tb { display: flex; gap: 2px; margin: 14px 0 0; border-bottom: 1px solid var(--ln); }
+      #gmw .tab { height: auto; padding: 6px 12px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+        border-radius: 0; background: none; color: var(--mu); }
+      #gmw .tab[aria-selected='true'] { color: var(--fg); border-bottom-color: #c9572e; }
+      #gmw .dot { display: inline-block; width: 6px; height: 6px; margin-inline-start: 6px; border-radius: 50%; background: #c9572e; vertical-align: middle; }
+      #gmw button.s { background: transparent; color: var(--fg); border-color: var(--ln); }
+      #gmw .nv + h1 { margin-top: 4px; }
+      #gmw .nb { margin-top: 10px; }
+      #gmw svg.ill { display: block; width: 100%; height: auto; margin: 12px 0; border-radius: 4px; }
       #gmw a { color: inherit; text-underline-offset: 2px; }
     </style>
   </head>
@@ -154,6 +174,11 @@
           </svg>
           GravityMap
         </div>
+        <div class="tb" role="tablist">
+          <button id="gmw-tw" class="tab" type="button" role="tab" aria-selected="true" aria-controls="gmw-pw" data-k="tw">Welcome</button>
+          <button id="gmw-tn" class="tab" type="button" role="tab" aria-selected="false" aria-controls="gmw-pn" tabindex="-1"><span data-k="tn">What's new</span><i id="gmw-dot" class="dot" hidden></i></button>
+        </div>
+        <div id="gmw-pw" role="tabpanel" aria-labelledby="gmw-tw">
         <h1 id="gmw-t" data-k="t">Site analysis in your browser</h1>
         <p id="gmw-d" class="m" data-k="d">GravityMap turns any place into a site study: buildings, roads, terrain, sun, shadows and wind from open data, ready to draw on and export.</p>
         <h2 data-k="u">Use it for</h2>
@@ -166,6 +191,34 @@
         <div class="a">
           <button id="gmw-go" type="button" data-k="go" autofocus>Start</button>
           <label><input id="gmw-h" type="checkbox" checked /><span data-k="h">Don't show again</span></label>
+        </div>
+        </div>
+        <!-- What's new. One block per release: change the version, title, text, bullets and picture
+             (and their German and Arabic text in gmw-i18n, keys n*), and REL in the first script. -->
+        <div id="gmw-pn" role="tabpanel" aria-labelledby="gmw-tn" hidden>
+          <p class="m nv"><span data-k="nv">Version</span> <bdi>1.0.0</bdi></p>
+          <h1 data-k="nt">GravityMap 1.0 is here</h1>
+          <svg class="ill" viewBox="0 0 400 170" aria-hidden="true" focusable="false">
+            <rect width="400" height="170" fill="#e6e4df" />
+            <g fill="#cfcac0"><rect x="20" y="18" width="70" height="40" /><rect x="110" y="18" width="60" height="40" /><rect x="20" y="110" width="80" height="44" /><rect x="300" y="14" width="80" height="50" /><rect x="310" y="116" width="70" height="40" /></g>
+            <rect y="72" width="400" height="26" fill="#f6f5f1" /><rect x="190" width="22" height="170" fill="#f6f5f1" />
+            <polygon points="226,22 288,30 292,92 236,98" fill="#3f8f5b" fill-opacity=".28" stroke="#3f8f5b" stroke-width="2.2" />
+            <rect x="238" y="52" width="46" height="12" rx="6" fill="#fff" stroke="#3f8f5b" />
+            <path d="M30 85 L170 85 Q198 85 200 62" fill="none" stroke="#2f6fb3" stroke-width="3.2" stroke-linecap="round" /><path d="M190 70 L200 54 L211 68" fill="none" stroke="#2f6fb3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="40" y="94" width="52" height="12" rx="6" fill="#fff" stroke="#2f6fb3" />
+            <path d="M60 150 L180 128 L250 118" fill="none" stroke="#c9572e" stroke-width="2.4" stroke-dasharray="7 5" stroke-linecap="round" /><path d="M236 108 L252 118 L238 128" fill="none" stroke="#c9572e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M312 90 q10 -18 22 -4 t22 2 q8 12 -4 22 t-22 6" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <p class="m" data-k="nd">The headline feature is Sketch notes: draw access arrows, sightlines and zoning boundaries straight onto the map, with colours and labels. They save with your project and appear in the 3D view, your exports and the site report.</p>
+          <ul class="nb">
+            <li data-k="nb1">Sketch notes: access arrows, dashed sightlines, zones and freehand lines</li>
+            <li data-k="nb2">Shown in 3D, in drawings and in the site report</li>
+            <li data-k="nb3">Saved in your project file</li>
+          </ul>
+          <div class="a">
+            <button id="gmw-try" type="button" data-k="ntry">Try it</button>
+            <button id="gmw-ok" class="s" type="button" data-k="nok">Got it</button>
+          </div>
         </div>
         <div id="gmw-p" hidden>
           <div class="g"><i id="gmw-pb"></i></div>
@@ -200,7 +253,17 @@
           "pp": "Datenschutz",
           "src": "Daten:",
           "sup": "Wenn es Ihnen gefällt, hilft eine Spende, es am Leben zu erhalten.",
-          "supa": "Spenden"
+          "supa": "Spenden",
+          "tw": "Willkommen",
+          "tn": "Neu",
+          "nv": "Version",
+          "ntry": "Ausprobieren",
+          "nok": "Verstanden",
+          "nt": "GravityMap 1.0 ist da",
+          "nd": "Das Highlight sind die Skizzennotizen: Zeichnen Sie Zugangspfeile, Sichtlinien und Zonengrenzen direkt auf die Karte, mit Farben und Beschriftungen. Sie werden mit Ihrem Projekt gespeichert und erscheinen in der 3D-Ansicht, in Exporten und im Standortbericht.",
+          "nb1": "Skizzennotizen: Zugangspfeile, gestrichelte Sichtlinien, Zonen und Freihandlinien",
+          "nb2": "In 3D, in Zeichnungen und im Standortbericht",
+          "nb3": "Im Projekt gespeichert"
         },
         "ar": {
           "t": "تحليل المواقع في متصفحك",
@@ -220,7 +283,17 @@
           "pp": "الخصوصية",
           "src": "البيانات:",
           "sup": "إذا أعجبك، فتبرعك يساعد في إبقائه حيًا.",
-          "supa": "تبرّع"
+          "supa": "تبرّع",
+          "tw": "مرحبًا",
+          "tn": "الجديد",
+          "nv": "الإصدار",
+          "ntry": "جرّبها",
+          "nok": "حسنًا",
+          "nt": "الإصدار 1.0 من GravityMap متاح الآن",
+          "nd": "الميزة الأبرز هي ملاحظات الرسم: ارسم أسهم الوصول وخطوط الرؤية وحدود التقسيم مباشرة على الخريطة، بألوان وتسميات. تُحفظ مع مشروعك وتظهر في العرض ثلاثي الأبعاد وفي التصدير وتقرير الموقع.",
+          "nb1": "ملاحظات الرسم: أسهم وصول وخطوط رؤية متقطعة ومناطق وخطوط حرة",
+          "nb2": "تظهر في 3D وفي الرسومات وتقرير الموقع",
+          "nb3": "تُحفظ في ملف المشروع"
         },
         "en": {
           "l": "Loading GravityMap… {n}%"
@@ -237,11 +310,30 @@
         var prefs = saved ? [saved] : navigator.languages || [navigator.language || 'en'];
         for (var i = 0; i < prefs.length; i++) { var p = String(prefs[i]).slice(0, 2).toLowerCase(); if (p === 'de' || p === 'ar' || p === 'en') { lang = p; break; } }
         var tr = all[lang] || {};
+        var pw = document.getElementById('gmw-pw'), pn = document.getElementById('gmw-pn'), tw = document.getElementById('gmw-tw'), tn = document.getElementById('gmw-tn');
+        var dot = document.getElementById('gmw-dot'), tryBtn = document.getElementById('gmw-try'), after = null, autoNews = !!window.gmNewsAuto, newsSeen = false;
         if (lang !== 'en') {
           var ks = w.querySelectorAll('[data-k]');
           for (var j = 0; j < ks.length; j++) if (tr[ks[j].getAttribute('data-k')]) ks[j].textContent = tr[ks[j].getAttribute('data-k')];
         }
         w.lang = lang; w.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        try { var sv = localStorage.getItem('gm.welcome'); if (sv) cb.checked = sv.indexOf('hide') === 0; } catch (e) {}
+        dot.hidden = !window.gmNewsFresh;
+        // Shows the Welcome or the What's new tab; the news counts as read once it has been shown.
+        function select(name, focus) {
+          var news = name === 'news';
+          pw.hidden = news; pn.hidden = !news;
+          tw.setAttribute('aria-selected', String(!news)); tn.setAttribute('aria-selected', String(news));
+          tw.tabIndex = news ? -1 : 0; tn.tabIndex = news ? 0 : -1;
+          if (news) {
+            dot.hidden = true;
+            if (!newsSeen) { newsSeen = true; window.gmNewsFresh = false; dispatchEvent(new CustomEvent('gm:news-seen')); }
+          }
+          if (focus) (news ? tryBtn : go).focus();
+        }
+        tw.addEventListener('click', function () { select('welcome', false); });
+        tn.addEventListener('click', function () { select('news', false); });
+        if (window.gmNewsStart) select('news', false);
         document.getElementById('gmw-pp').href = 'legal/privacy.' + lang + '.html';
         var ready = false, waiting = false, open = root.getAttribute('data-gmw') !== 'off';
         // Real progress: the app's start-up files (entry script, preloaded chunks, stylesheet) that have finished.
@@ -262,11 +354,17 @@
         }
         function setInert(v) { if (app) { if (v) app.setAttribute('inert', ''); else app.removeAttribute('inert'); } }
         function close() {
-          try { if (cb.checked) localStorage.setItem('gm.welcome', 'hide'); else localStorage.removeItem('gm.welcome'); } catch (e) {}
+          // The release is written only when its news was actually shown; otherwise the next visit still offers it.
+          var prev = '';
+          try { prev = (localStorage.getItem('gm.welcome') || '').split('@')[1] || ''; } catch (e) {}
+          var mark = newsSeen ? window.gmRel : prev;
+          try { localStorage.setItem('gm.welcome', (cb.checked ? 'hide' : 'show') + (mark ? '@' + mark : '')); } catch (e) {}
           w.hidden = true; open = false; waiting = false; setInert(false);
-          var first = root.getAttribute('data-gmw') !== 'off';
+          // The one-off What's new for returning visitors is not a first visit: no tour offer.
+          var first = root.getAttribute('data-gmw') !== 'off' && !autoNews, go2 = after;
+          autoNews = false; after = null;
           root.setAttribute('data-gmw', 'off');
-          dispatchEvent(new CustomEvent('gm:welcome-closed', { detail: { firstVisit: first } }));
+          dispatchEvent(new CustomEvent('gm:welcome-closed', { detail: { firstVisit: first, go: go2 } }));
         }
         function start() {
           if (window.gmWelcomeFailed) return;
@@ -275,6 +373,8 @@
           document.getElementById('gmw-p').hidden = false; show();
         }
         go.addEventListener('click', start);
+        document.getElementById('gmw-ok').addEventListener('click', start);
+        tryBtn.addEventListener('click', function () { after = 'sketch'; start(); });
         document.getElementById('gmw-r').addEventListener('click', function () {
           // Fetch failed files afresh first, to replace a bad cached copy.
           var us = window.gmWelcomeUrls || [], once = 0, go2 = function () { if (!once++) location.reload(); };
@@ -283,6 +383,9 @@
         });
         w.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' || (e.key === 'Enter' && e.target.tagName !== 'BUTTON')) { e.preventDefault(); start(); }
+          else if ((e.target === tw || e.target === tn) && /^(Arrow(Left|Right)|Home|End)$/.test(e.key)) {
+            e.preventDefault(); select(e.target === tw ? 'news' : 'welcome', false); (e.target === tw ? tn : tw).focus();
+          }
           else if (e.key === 'Tab') {
             var f = [].filter.call(w.querySelectorAll('button,input'), function (x) { return !x.disabled && x.offsetParent; });
             var a = f[0], z = f[f.length - 1];
@@ -293,14 +396,16 @@
         window.gmWelcome = {
           ready: function () { ready = true; window.gmWelcomeFailed = false; if (waiting) { show(); close(); } },
           fail: function () { if (ready) return; root.removeAttribute('data-gmw'); w.hidden = false; setInert(true); document.getElementById('gmw-e').hidden = false; document.getElementById('gmw-p').hidden = true; go.disabled = true; },
-          open: function () {
+          // tab: 'news' opens on What's new (Help → What's new); anything else on Welcome.
+          open: function (tab) {
             var s = null; try { s = localStorage.getItem('gm.welcome'); } catch (e) {}
-            cb.checked = s === 'hide'; go.disabled = false; document.getElementById('gmw-p').hidden = true;
-            root.removeAttribute('data-gmw'); w.hidden = false; open = true; setInert(true); go.focus();
+            cb.checked = !!s && s.indexOf('hide') === 0; go.disabled = false; document.getElementById('gmw-p').hidden = true;
+            autoNews = false; after = null;
+            root.removeAttribute('data-gmw'); w.hidden = false; open = true; setInert(true); select(tab === 'news' ? 'news' : 'welcome', true);
           },
         };
         if (window.gmWelcomeFailed) window.gmWelcome.fail();
-        if (open) { setInert(true); go.focus(); }
+        if (open) { setInert(true); (window.gmNewsStart ? tryBtn : go).focus(); }
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

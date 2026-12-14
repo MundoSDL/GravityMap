@@ -162,7 +162,7 @@ Every drawing and report carries a scale bar, north arrow and the attribution it
 
 ## Privacy and cost
 
-- **No cookies, no analytics, no tracking.** Your projects stay in your browser's storage.
+- **No cookies of its own, no analytics, no tracking.** Your projects stay in your browser's storage. The one outside service that may store a security cookie is the Cloudflare bot check in front of the German and Luxembourg parcel lookups; it loads only when such a lookup needs it.
 - **Clear my data** (Project settings, or the "What we store" page) removes everything GravityMap has saved.
 - The privacy policy, "What we store" page and terms of use are in English, German and Arabic, and list every outside service the app contacts.
 - **Zero cost** is a hard rule: every library is MIT, BSD, ISC, Apache-2.0 or similar (all compatible with the AGPL-3.0), and every data source is free to use without a key.

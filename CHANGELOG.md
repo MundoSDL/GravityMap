@@ -10,6 +10,10 @@
 - **Fix:** when the site outline was changed from outside the drawing tools (Undo, Redo, or opening a project file), the drawing tool kept showing the old shape; it now follows.
 - Keyboard shortcut list in Help gains both shortcuts. English, German and Arabic (the arrows turn round in right-to-left).
 
+## v1.0.1 — A security contact for researchers
+
+- **`security.txt`.** `gravity-map.com/.well-known/security.txt` (RFC 9116) tells security researchers how to report a vulnerability: privately, through GitHub's "Report a vulnerability" form for this repository. It lists English, Arabic and German as preferred languages and an expiry date (renew it each year). It contains no email address. Served as plain text; unknown paths still answer 404.
+
 ## v1.0.0 — GravityMap 1.0: Sketch notes
 
 GravityMap reaches 1.0, with Sketch notes as the release feature.
@@ -22,6 +26,14 @@ GravityMap reaches 1.0, with Sketch notes as the release feature.
 - **User guide.** A "Sketch notes" section in the English and Arabic guide, with a picture of each.
 - **What's new tab.** The welcome screen has two tabs, Welcome and What's new, and this release's entry announces GravityMap 1.0 (English, German, Arabic). Every returning visitor sees it once: visitors who hid the welcome screen get it once on What's new, visitors who did not tick "Don't show again" open on What's new instead of Welcome, and a first-time visitor who closes the screen without opening What's new gets it on the next visit. Until it has been read, Help carries a small orange dot and Help → What's new a "New" tag. It is also under Help → What's new. Each release is one block in `index.html` (version, title, text, three bullets, a picture) with German and Arabic text beside it. "Try it" closes the screen and takes you to Sketch notes. `gm.welcome` now also remembers which release's news was seen (the storage page says so).
 - **Version.** The version is 1.0.0 everywhere it shows: the header badge, the new line in Help → About, the welcome screen and the What's new tab.
+
+## Also in v1.0.0 — Bot check for the cadastre proxy (Cloudflare Turnstile)
+
+- **The proxy asks for a Turnstile check.** The cadastre proxy Worker forwards requests to the German and Luxembourg government servers for anyone whose browser says it comes from gravity-map.com, which any script can fake. Now a visitor first passes a Cloudflare Turnstile check (invisible unless Cloudflare wants a click), the proxy verifies it with Siteverify (valid, action `cadastre`, page hostname gravity-map.com) and hands back a session token signed by HMAC, good for ten minutes. Every lookup carries it; without one the proxy answers 401. The Worker keeps no state and sets no cookies. Without its `TURNSTILE_SECRET` a proxy that requires the check answers 503 (it never fails open).
+- **Loaded only when needed.** The Turnstile script is fetched from `challenges.cloudflare.com` only when a parcel lookup in Germany or Luxembourg has to go through the proxy and nothing is cached, never when the app opens, and never for Amman or other places. The page policy allows that one origin (script, frame and connect) only in a build that has `VITE_TURNSTILE_SITE_KEY`.
+- **If the check cannot finish** (blocked by an extension, no network) the parcel panel says so in plain words (English, German, Arabic) instead of "unreachable".
+- **Privacy pages (English, German, Arabic).** Name Cloudflare Turnstile as a recipient, say what it receives and why, and replace "no cookies" with "no cookies of its own": Turnstile may store a security cookie of its own. The README says the same.
+- **To switch it on** (nothing changes on the live site until then): set the secret with `cd proxy && npx wrangler secret put TURNSTILE_SECRET`, deploy the proxy, and build the site with `VITE_CORS_PROXY_URL` and `VITE_TURNSTILE_SITE_KEY`. Steps are in `docs/DEVELOPMENT.md`.
 
 ## v0.28.0 — Easier to find in Google and AI search
 

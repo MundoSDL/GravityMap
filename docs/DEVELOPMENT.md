@@ -31,7 +31,7 @@ Pushes to `main` are built and published at <https://gravity-map.com> by Cloudfl
 
 ### Hosting (Cloudflare)
 
-The build is a plain static site with relative asset paths, so it runs from the root of any static host. On Cloudflare the settings are: build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION=22`, plus `VITE_CORS_PROXY_URL` if the cadastre proxy is used. [`public/_headers`](../public/_headers) adds long-lived caching for the hashed files and `nosniff`; [`wrangler.jsonc`](../wrangler.jsonc) names the Worker `gravitymap`, serves `dist` and enables previews. A tiny Worker ([`worker/index.ts`](../worker/index.ts)) answers only `/`: it adds `Link` headers and returns `index.md` to clients that ask for `text/markdown`. Search files (`robots.txt`, `sitemap.xml`, `llms.txt`) live in `public/`; add any new public page to `sitemap.xml` (a test checks this). Pull requests get their own preview address. The proxy only answers origins listed in its `ALLOWED_ORIGIN`, so a new site address must be added there before cadastre lookups work from it.
+The build is a plain static site with relative asset paths, so it runs from the root of any static host. On Cloudflare the settings are: build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION=22`, plus `VITE_CORS_PROXY_URL` and `VITE_TURNSTILE_SITE_KEY` if the cadastre proxy is used (see below). [`public/_headers`](../public/_headers) adds long-lived caching for the hashed files and `nosniff`; [`wrangler.jsonc`](../wrangler.jsonc) names the Worker `gravitymap`, serves `dist` and enables previews. A tiny Worker ([`worker/index.ts`](../worker/index.ts)) answers only `/`: it adds `Link` headers and returns `index.md` to clients that ask for `text/markdown`. Search files (`robots.txt`, `sitemap.xml`, `llms.txt`) live in `public/`; add any new public page to `sitemap.xml` (a test checks this). Pull requests get their own preview address. The proxy only answers origins listed in its `ALLOWED_ORIGIN`, so a new site address must be added there before cadastre lookups work from it.
 
 ### Preview branch
 
@@ -40,6 +40,22 @@ Pull requests can target the `preview` branch instead of `main`. Cloudflare buil
 ### Cadastre proxy (optional)
 
 Government cadastre services in Germany and Luxembourg do not allow browser requests from other sites. [`proxy/`](../proxy) is a small Cloudflare Worker, on the free plan, that forwards requests only to those hosts and only for the origins you list. Deploy it with `cd proxy && npx wrangler deploy`. Everything else works without it.
+
+#### Bot check (Cloudflare Turnstile)
+
+A public proxy is a free relay to the government servers, so it can ask for a [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) check. With `TURNSTILE_REQUIRED = "true"` (the default in [`proxy/wrangler.toml`](../proxy/wrangler.toml)) every lookup needs a session token:
+
+1. The browser solves a Turnstile challenge (invisible unless Cloudflare wants a click; action `cadastre`) and POSTs the token to the proxy's `/session`.
+2. The proxy checks it with Siteverify (success, action and the page hostname from `TURNSTILE_HOSTNAMES`) and answers with a token signed by HMAC, valid for ten minutes. The Worker keeps no state and sets no cookies.
+3. Each lookup sends `Authorization: Bearer <token>`. On a 401 the app solves a new challenge once.
+
+Setup, in this order:
+
+1. Create a Turnstile widget (managed mode) whose domains include the site, e.g. `gravity-map.com`. Add `localhost` for local tests.
+2. Store its **secret key** on the proxy, from your own terminal (never commit it or paste it into a chat): `cd proxy && npx wrangler secret put TURNSTILE_SECRET`. Then `npx wrangler deploy`. Without the secret a proxy that has `TURNSTILE_REQUIRED = "true"` answers 503 to everything.
+3. Build the site with `VITE_CORS_PROXY_URL` (the proxy's address) **and** `VITE_TURNSTILE_SITE_KEY` (the widget's public site key). The key is what adds `https://challenges.cloudflare.com` to the page's script, frame and connect sources, and it is loaded only when a lookup needs the check.
+
+A build without `VITE_TURNSTILE_SITE_KEY` sends plain requests, so it needs a proxy deployed with `TURNSTILE_REQUIRED = "false"`. Turnstile may store a security cookie of its own; the privacy page says so (`npm run legal` rebuilds it from `src/privacy/recipients.ts` and `scripts/legal-content.ts`).
 
 ## Tech stack
 

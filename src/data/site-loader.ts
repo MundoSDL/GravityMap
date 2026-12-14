@@ -8,6 +8,7 @@ import {
   importUserParcelFileContent,
 } from './adapters/parcels';
 import type { ParcelLoadStatus } from './adapters/parcels';
+import { appProxySession } from './proxy-session';
 import type {
   BuildingProps,
   HeightSource,
@@ -308,6 +309,7 @@ export async function loadSiteForBoundary(
           result.origin.lat,
           result.origin.lon,
           CORS_PROXY_URL,
+          appProxySession(CORS_PROXY_URL),
         );
         const current = siteModel.value;
         const region = detectParcelRegion(result.origin.lat, result.origin.lon);

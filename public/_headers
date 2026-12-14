@@ -7,6 +7,10 @@
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
+# RFC 9116: security.txt is plain UTF-8 text.
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
+
 # Vite file names carry a content hash, so they can be cached for good.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

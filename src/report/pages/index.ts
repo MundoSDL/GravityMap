@@ -10,6 +10,7 @@ import './sun-shadows';
 import './sun-hours';
 import './sky-shade';
 import './wind';
+import './climate';
 import './noise';
 import './sections';
 import './sketches';

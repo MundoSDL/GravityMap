@@ -24,6 +24,7 @@ const BUILT_IN = [
   'sun-hours',
   'sky-shade',
   'wind',
+  'climate',
   'noise',
   'sections',
   'sources',
@@ -37,7 +38,7 @@ afterEach(() => {
 });
 
 describe('report page registry', () => {
-  it('lists the twelve built-in pages in report order', async () => {
+  it('lists the thirteen built-in pages in report order', async () => {
     await buildReport(buildFullReportInput());
     // The sketch notes sheet is registered too, but only drawn when something was sketched.
     const registered = [...BUILT_IN];
@@ -45,7 +46,7 @@ describe('report page registry', () => {
     expect(listReportPages().map((p) => p.id)).toEqual(registered);
     const orders = listReportPages().map((p) => p.order);
     expect([...orders].sort((a, b) => a - b)).toEqual(orders);
-    expect(new Set(BUILT_IN).size).toBe(12);
+    expect(new Set(BUILT_IN).size).toBe(13);
   });
 
   it('adds a page from a feature between the others and renumbers the sheets', async () => {
@@ -58,16 +59,16 @@ describe('report page registry', () => {
     });
     const built = await buildReport(buildFullReportInput());
     expect(built.errors).toEqual([]);
-    expect(built.plan).toHaveLength(13);
+    expect(built.plan).toHaveLength(14);
     const ids = built.plan.map((p) => p.id);
     expect(ids.indexOf('thermal-comfort')).toBe(ids.indexOf('noise') + 1);
     expect(ids.at(-1)).toBe('sources');
     expect(built.plan.map((p) => p.sheet)).toEqual(
-      Array.from({ length: 13 }, (_, i) => `A-${String(i + 1).padStart(2, '0')}`),
+      Array.from({ length: 14 }, (_, i) => `A-${String(i + 1).padStart(2, '0')}`),
     );
     // Listed on the cover, numbered in the footer, and its source credited on the last sheet.
     expect(built.text[0]).toContain('Thermal comfort');
-    built.text.forEach((lines, i) => expect(lines.some((l) => l.includes(`Page ${i + 1} of 13`))).toBe(true));
+    built.text.forEach((lines, i) => expect(lines.some((l) => l.includes(`Page ${i + 1} of 14`))).toBe(true));
     const thermal = built.plan.find((p) => p.id === 'thermal-comfort')!;
     const sources = reportSources(built.plan, []);
     expect(sources.find((s) => s.id === 'open-meteo')?.pages).toContain(thermal.number);
@@ -105,13 +106,13 @@ describe('report page registry', () => {
     console.warn = () => undefined;
     try {
       const built = await buildReport(buildFullReportInput());
-      expect(built.plan).toHaveLength(14);
+      expect(built.plan).toHaveLength(15);
       expect(built.errors).toEqual([{ id: 'broken-render', message: 'boom in render' }]);
       const prepared = built.plan.find((p) => p.id === 'broken-prepare')!;
       expect(prepared.ready).toBe(false);
       expect(built.text[prepared.number - 1]).toContain('boom in prepare');
       // Every other sheet is still there.
-      expect(built.plan.filter((p) => p.ready)).toHaveLength(13);
+      expect(built.plan.filter((p) => p.ready)).toHaveLength(14);
     } finally {
       console.error = spy;
       console.warn = warn;
@@ -120,15 +121,15 @@ describe('report page registry', () => {
 });
 
 describe('the full report', () => {
-  it('draws all twelve sheets when every study has data, without errors', async () => {
+  it('draws all thirteen sheets when every study has data, without errors', async () => {
     const built = await buildReport(buildFullReportInput());
     expect(built.errors).toEqual([]);
-    expect(built.plan).toHaveLength(12);
+    expect(built.plan).toHaveLength(13);
     expect(built.plan.every((p) => p.ready)).toBe(true);
     expect(built.plan.map((p) => p.id)).toEqual(BUILT_IN);
-    // Sheets are numbered A-01 … A-12 and the last page says so.
-    expect(built.plan[11]!.sheet).toBe('A-12');
-    expect(built.text[11]!.some((l) => l.includes('Page 12 of 12'))).toBe(true);
+    // Sheets are numbered A-01 … A-13 and the last page says so.
+    expect(built.plan[12]!.sheet).toBe('A-13');
+    expect(built.text[12]!.some((l) => l.includes('Page 13 of 13'))).toBe(true);
     // Every sheet carries text, and the sheets with a plan give a scale.
     built.text.forEach((lines) => expect(lines.length).toBeGreaterThan(8));
     const scales = built.text.map((lines) => lines.find((l) => l.startsWith('Scale 1:')));
@@ -169,7 +170,7 @@ describe('the full report', () => {
   it('keeps the Not run sheets in the contents and out of the credits', async () => {
     const input = { ...buildFullReportInput(), results: new Map<string, unknown>() };
     const built = await buildReport(input);
-    expect(built.plan.filter((p) => !p.ready).map((p) => p.id)).toEqual(['walkshed', 'sections']);
+    expect(built.plan.filter((p) => !p.ready).map((p) => p.id)).toEqual(['walkshed', 'climate', 'sections']);
     expect(built.text[0]).toContain('Not run');
     const used = reportSources(built.plan, []);
     expect(used.find((s) => s.id === 'overture-places')).toBeUndefined();

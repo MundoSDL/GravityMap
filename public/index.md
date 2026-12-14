@@ -11,7 +11,7 @@ Open the app: <https://gravity-map.com/>
 - **Wind and comfort.** A 16-direction wind rose from ERA5 reanalysis, and thermal comfort (UTCI) from sun, shade, wind and humidity.
 - **Terrain, noise, walking.** Hillshade, contours and slope; a first estimate of traffic noise; streets reachable in 5, 10 and 15 minutes on foot.
 - **Diagrams and 3D.** Six diagram styles (Mono Line, Figure-Ground, Soft Context, Night, Heights, Use) and a 3D view on real terrain with axonometric and perspective cameras.
-- **Export.** SVG, PDF, PNG, DXF, Rhino 3DM, SketchUp, OBJ, glTF and STL files, and a 12-page A4 site report.
+- **Export.** SVG, PDF, PNG, DXF, Rhino 3DM, SketchUp, OBJ, glTF and STL files, and a 13-page A4 site report.
 
 ## Where it works
 

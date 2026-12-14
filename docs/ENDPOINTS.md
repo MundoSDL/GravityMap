@@ -100,6 +100,12 @@ The two layers work everywhere from data the site already holds, and take offici
 - **Amman:** the Greater Amman Municipality publishes land-use regulations through its "Amman Explorer" site (`ammancitygis.gov.jo`). Searches found no ArcGIS REST or WFS address, no open-data licence and no traffic counts, and the host did not answer from the build environment. **No Amman feed is registered yet.**
 - **Germany and Rhineland-Palatinate traffic counts:** BASt publishes national count results (Straßenverkehrszählung 2021) and the state's open-data portal (`open.rlp.de`) lists datasets under dl-de/by-2.0, but no per-section count service with CORS was found. Not registered.
 
+### 2.2g Rain and humidity by month (v1.2.0)
+Checked 2026-12-14 from a desktop browser for Amman (31.95, 35.93) and Trier (49.756, 6.641); the build sandbox's shared address was rate limited that day (`429`), so the live answers were read in the browser.
+- **Open-Meteo Archive API**, the same host as the wind rose and the thermal comfort weather, daily values this time: `GET https://archive-api.open-meteo.com/v1/archive?latitude=…&longitude=…&start_date=2015-01-01&end_date=2024-12-31&daily=precipitation_sum,temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean&timezone=auto`. `200 OK` with `Access-Control-Allow-Origin: *`. Ten full years is about 90 kB of JSON; every variable came back with no gaps for both cities. `timezone=auto` returns local calendar days (`Asia/Amman`, `Europe/Berlin`), so nothing is hard-coded per city.
+- GravityMap averages the ten years into twelve months: mean monthly rain (and the driest and wettest year of that month), rainy days (a day with 1 mm or more, the WMO convention), mean of the daily mean humidity, and mean temperature, daily maximum and daily minimum. A month of a year counts only when 80 % of its days have a record.
+- Cached in IndexedDB under `gravitymap:climate-normals-v1:` for a year, by 0.05° cell. The page policy already allows the host.
+
 ### 2.3 AWS Terrain Tiles (Terrarium)
 - **Important Caveat:** S3 bucket `elevation-tiles-prod` only returns `Access-Control-Allow-Origin: *` on `GET` requests (`Access-Control-Allow-Methods: GET`), not `HEAD` requests. Both MapLibre `raster-dem` and worker `fetch()` use `GET`, so browser CORS works out of the box.
 - Exposed metadata header `x-amz-meta-x-imagery-sources` reports the underlying DEM source per tile (e.g., `eudem/eudem_dem_5deg_n45e005.tif` for Trier).

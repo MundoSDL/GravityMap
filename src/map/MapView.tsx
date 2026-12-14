@@ -147,6 +147,23 @@ function sanitizePolygonCoordinates(
   });
 }
 
+/** Whether a drawn polygon and the site boundary are the same shape (after the usual rounding). */
+function samePolygonShape(
+  a: GeoJSON.Position[][],
+  b: GeoJSON.Position[][],
+): boolean {
+  const x = sanitizePolygonCoordinates(a);
+  const y = sanitizePolygonCoordinates(b);
+  return (
+    x.length === y.length &&
+    x.every(
+      (ring, i) =>
+        ring.length === y[i]?.length &&
+        ring.every((p, j) => p[0] === y[i]?.[j]?.[0] && p[1] === y[i]?.[j]?.[1]),
+    )
+  );
+}
+
 function computeScaleBar(lat: number, zoom: number): {
   meters: number;
   label: string;
@@ -1242,6 +1259,22 @@ export function MapView() {
         }
       } else if (polygons.length === 0) {
         restoreBoundaryToTerraDraw(draw, currentBoundary);
+      } else {
+        // The boundary was changed from outside the drawing tools (Undo, Redo or an opened
+        // project): draw the new shape. Edits made with the tools set the same shape, so skip.
+        const drawn = polygons[0]?.geometry as GeoJSON.Polygon | undefined;
+        if (
+          drawn &&
+          !samePolygonShape(drawn.coordinates, currentBoundary.geometry.coordinates)
+        ) {
+          isSyncingRef.current = true;
+          try {
+            draw.clear();
+          } finally {
+            isSyncingRef.current = false;
+          }
+          restoreBoundaryToTerraDraw(draw, currentBoundary);
+        }
       }
     });
 

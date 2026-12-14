@@ -16,7 +16,9 @@ import type {
   SiteModel,
 } from '../model/types';
 import { siteBoundary } from '../state/project';
+import { forgetHistoryDomain } from '../state/history';
 import {
+  BUILDINGS_HISTORY_ID,
   buildingDraw,
   buildingDrawError,
   demolishedBuildings,
@@ -391,6 +393,8 @@ export function clearSiteContext(): void {
   removedBuildings.clear();
   demolishedBuildings.value = [];
   newBuildings.value = [];
+  // Edits made on the site that was just cleared have nothing left to apply to, so Undo drops them.
+  forgetHistoryDomain(BUILDINGS_HISTORY_ID);
   buildingDraw.value = null;
   layerVisibility.value = {
     building: true,

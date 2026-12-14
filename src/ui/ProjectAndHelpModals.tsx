@@ -111,6 +111,8 @@ const KEYBOARD_SHORTCUTS: ReadonlyArray<{ key: string; action: TranslationKey }>
   { key: '2', action: 'kb2D' },
   { key: '3', action: 'kb3D' },
   { key: 'N', action: 'kbNorth' },
+  { key: 'Ctrl/Cmd + Z', action: 'kbUndo' },
+  { key: 'Ctrl/Cmd + Shift + Z', action: 'kbRedo' },
   { key: 'Ctrl/Cmd + E', action: 'kbExport' },
   { key: 'Esc', action: 'kbEscape' },
   { key: 'Delete', action: 'kbDelete' },

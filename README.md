@@ -127,6 +127,10 @@ New here? A one-minute tour starts on your first visit, and the [user guide](htt
 
 Most results come with a **design note**: a sentence of plain advice, such as where the sheltered side is or which walls need shade. Each analysis tool loads only when you open it.
 
+### Sketch notes
+- Draw access arrows, dashed sightlines, freehand lines and zoning zones straight onto the 2D map, each with a colour and a label.
+- Saved with the project, laid on the ground in the 3D view, drawn in the SVG, PDF, PNG and DXF exports, and on their own "Site notes" sheet in the site report (Arabic labels included).
+
 ### Diagrams
 - Six diagram styles (Mono Line, Figure-Ground, Soft Context, Night, Heights, Use) and 24 five-colour palettes.
 - Hatches and line weights in true paper millimetres.
@@ -145,7 +149,7 @@ Most results come with a **design note**: a sentence of plain advice, such as wh
 | 2D drawings | SVG with named layers (Illustrator, Inkscape), vector PDF, PNG at 150 or 300 dpi, DXF in metres with contour heights |
 | 3D models | Rhino `.3dm`, SketchUp `.skp` (2017 to 2026), OBJ + MTL, glTF `.glb`, STL with an optional solid base for 3D printing; ground smooth, stepped in terraces, or flat |
 | Images | 2× and 4× PNG renders from the 3D view, through the chosen camera |
-| Report | A 12-page A4 landscape site report in PDF (Montserrat, app colours): cover, key figures, figure-ground, walkshed, terrain, sun and shadows, sun hours, sky view, wind, noise, sections, sources; unrun studies show a "Not run" page |
+| Report | A 12-page A4 landscape site report in PDF (Montserrat, app colours): cover, key figures, figure-ground, walkshed, terrain, sun and shadows, sun hours, sky view, wind, noise, sections, sources; unrun studies show a "Not run" page; a "Site notes" sheet is added when you sketched something |
 
 Every drawing and report carries a scale bar, north arrow and the attribution its data needs.
 
@@ -158,7 +162,7 @@ Every drawing and report carries a scale bar, north arrow and the attribution it
 
 ## Privacy and cost
 
-- **No cookies, no analytics, no tracking.** Your projects stay in your browser's storage.
+- **No cookies of its own, no analytics, no tracking.** Your projects stay in your browser's storage. The one outside service that may store a security cookie is the Cloudflare bot check in front of the German and Luxembourg parcel lookups; it loads only when such a lookup needs it.
 - **Clear my data** (Project settings, or the "What we store" page) removes everything GravityMap has saved.
 - The privacy policy, "What we store" page and terms of use are in English, German and Arabic, and list every outside service the app contacts.
 - **Zero cost** is a hard rule: every library is MIT, BSD, ISC, Apache-2.0 or similar (all compatible with the AGPL-3.0), and every data source is free to use without a key.

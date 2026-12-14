@@ -57,6 +57,8 @@ import {
 import { buildingDiagram, DIAGRAM_OF_LAYER, isBuildingDiagramLayer } from '../state/building-diagram';
 import { diagramClassLabel } from './BuildingDiagramLegend';
 import type { SiteModel } from '../model/types';
+import { sketchExportOverlays } from '../export/sketch-overlays';
+import { sketches, sketchesVisible } from '../state/sketches';
 
 /** The site plus its context buffer as a lon/lat box: what the exports can show. */
 export function exportArea(model: SiteModel | null): [number, number, number, number] | null {
@@ -288,5 +290,16 @@ export function currentExportOverlays(): ExportOverlay[] {
       ...look,
     });
   }
-  return [...out, ...tiles.filter((o) => o.placement !== 'below')];
+  // Sketch notes go on top of everything else, as they do on the map.
+  const sketchOverlays = sketchesVisible.value
+    ? sketchExportOverlays(sketches.value, {
+        zones: t('sketchOverlayZones'),
+        access: t('sketchOverlayAccess'),
+        sightlines: t('sketchOverlaySightlines'),
+        freehand: t('sketchOverlayFreehand'),
+        labels: t('sketchOverlayLabels'),
+        legend: t('sketchOverlayLegend'),
+      })
+    : [];
+  return [...out, ...tiles.filter((o) => o.placement !== 'below'), ...sketchOverlays];
 }

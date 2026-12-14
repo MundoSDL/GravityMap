@@ -22,6 +22,8 @@ import { attachPlaceInteractions } from './place-interactions';
 import { buildingDraw } from '../state/building-edits';
 import { attachBuildingDraw } from './building-draw-layers';
 import { attachSectionLayers } from './section-layers';
+import { attachSketchLayers } from './sketch-layers';
+import { sketchTool } from '../state/sketches';
 import { attachModelMarkers } from './model-markers';
 import { attachMapTerrain } from './map-terrain';
 import { cursorElevation, mapTerrainExaggeration, trueElevation } from '../state/map-terrain';
@@ -143,6 +145,23 @@ function sanitizePolygonCoordinates(
     }
     return rounded;
   });
+}
+
+/** Whether a drawn polygon and the site boundary are the same shape (after the usual rounding). */
+function samePolygonShape(
+  a: GeoJSON.Position[][],
+  b: GeoJSON.Position[][],
+): boolean {
+  const x = sanitizePolygonCoordinates(a);
+  const y = sanitizePolygonCoordinates(b);
+  return (
+    x.length === y.length &&
+    x.every(
+      (ring, i) =>
+        ring.length === y[i]?.length &&
+        ring.every((p, j) => p[0] === y[i]?.[j]?.[0] && p[1] === y[i]?.[j]?.[1]),
+    )
+  );
 }
 
 function computeScaleBar(lat: number, zoom: number): {
@@ -1040,6 +1059,8 @@ export function MapView() {
     const handleDblClick = (e: maplibregl.MapMouseEvent) => {
       const currentBoundary = siteBoundary.value;
       if (!currentBoundary || drawMode.value !== 'static') return;
+      // A double-click ends a sketch note; it does not unlock the site outline.
+      if (sketchTool.peek() !== 'none') return;
       // A double-click finishes the footprint of a new building; it does not unlock the site outline.
       if (buildingDraw.peek()) return;
 
@@ -1105,6 +1126,7 @@ export function MapView() {
     const detachBuildingInteractions = attachBuildingInteractions(map);
     const detachPlaceInteractions = attachPlaceInteractions(map);
     const detachSectionLayers = attachSectionLayers(map);
+    const detachSketchLayers = attachSketchLayers(map);
     const detachModelMarkers = attachModelMarkers(map);
     const detachBuildingDraw = attachBuildingDraw(map);
     const detachMapTerrain = attachMapTerrain(map);
@@ -1237,6 +1259,22 @@ export function MapView() {
         }
       } else if (polygons.length === 0) {
         restoreBoundaryToTerraDraw(draw, currentBoundary);
+      } else {
+        // The boundary was changed from outside the drawing tools (Undo, Redo or an opened
+        // project): draw the new shape. Edits made with the tools set the same shape, so skip.
+        const drawn = polygons[0]?.geometry as GeoJSON.Polygon | undefined;
+        if (
+          drawn &&
+          !samePolygonShape(drawn.coordinates, currentBoundary.geometry.coordinates)
+        ) {
+          isSyncingRef.current = true;
+          try {
+            draw.clear();
+          } finally {
+            isSyncingRef.current = false;
+          }
+          restoreBoundaryToTerraDraw(draw, currentBoundary);
+        }
       }
     });
 
@@ -1313,6 +1351,7 @@ export function MapView() {
       disposePlacesWatch();
       detachPlaceInteractions();
       detachSectionLayers();
+      detachSketchLayers();
       detachModelMarkers();
       detachBuildingDraw();
       detachMapTerrain();

@@ -87,7 +87,9 @@ export async function buildReport(input: SiteReportInput): Promise<BuiltReport> 
     resolved.push({ page, availability: await resolve(page, ctx) });
   }
   const policy = input.missingPages ?? 'placeholder';
-  const kept = resolved.filter((r) => r.availability === true || policy === 'placeholder');
+  const kept = resolved.filter(
+    (r) => r.availability === true || (policy === 'placeholder' && !r.page.optional),
+  );
 
   ctx.plan = kept.map(({ page, availability }, i) => ({
     id: page.id,

@@ -1,0 +1,6 @@
+# Security contact for GravityMap (RFC 9116).
+# Found a vulnerability? Please report it privately; do not open a public issue.
+Contact: https://github.com/MundoSDL/GravityMap/security/advisories/new
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, ar, de
+Canonical: https://gravity-map.com/.well-known/security.txt

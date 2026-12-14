@@ -8,6 +8,7 @@ import {
   importUserParcelFileContent,
 } from './adapters/parcels';
 import type { ParcelLoadStatus } from './adapters/parcels';
+import { appProxySession } from './proxy-session';
 import type {
   BuildingProps,
   HeightSource,
@@ -15,7 +16,9 @@ import type {
   SiteModel,
 } from '../model/types';
 import { siteBoundary } from '../state/project';
+import { forgetHistoryDomain } from '../state/history';
 import {
+  BUILDINGS_HISTORY_ID,
   buildingDraw,
   buildingDrawError,
   demolishedBuildings,
@@ -306,6 +309,7 @@ export async function loadSiteForBoundary(
           result.origin.lat,
           result.origin.lon,
           CORS_PROXY_URL,
+          appProxySession(CORS_PROXY_URL),
         );
         const current = siteModel.value;
         const region = detectParcelRegion(result.origin.lat, result.origin.lon);
@@ -389,6 +393,8 @@ export function clearSiteContext(): void {
   removedBuildings.clear();
   demolishedBuildings.value = [];
   newBuildings.value = [];
+  // Edits made on the site that was just cleared have nothing left to apply to, so Undo drops them.
+  forgetHistoryDomain(BUILDINGS_HISTORY_ID);
   buildingDraw.value = null;
   layerVisibility.value = {
     building: true,

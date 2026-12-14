@@ -9,6 +9,8 @@ import {
   snapshotBuildingEdits,
 } from './building-edits';
 import { applySectionLines, clearSections, sectionLines, snapshotSectionLines } from './sections';
+import { applySketches, sketches, snapshotSketches } from './sketches';
+import { resetHistory, withoutHistory } from './history';
 import {
   loadActiveProject,
   saveActiveProject,
@@ -63,6 +65,7 @@ effect(() => {
   void sectionLines.value;
   void demolishedBuildings.value;
   void newBuildings.value;
+  void sketches.value;
   if (layerListLoaded) void persistProjectState();
 });
 
@@ -88,6 +91,7 @@ export async function persistProjectState(): Promise<void> {
     views: snapshotSavedViews(),
     sections: snapshotSectionLines(),
     buildingEdits: snapshotBuildingEdits(),
+    sketches: snapshotSketches(),
   };
 
   await saveActiveProject(snapshot);
@@ -169,18 +173,24 @@ export async function hydrateProjectFromStorage(): Promise<StoredProject | null>
   const stored = await loadActiveProject();
   if (!stored) {
     layerListLoaded = true;
+    resetHistory();
     return null;
   }
 
-  projectId.value = stored.id;
-  projectName.value = stored.name;
-  siteBoundary.value = stored.boundary;
-  basemapStyle.value = stored.basemapStyle;
-  mapViewport.value = { ...stored.viewport };
-  applyLayerList(stored.layers);
-  savedViews.value = normalizeSavedViews(stored.views);
-  applySectionLines(stored.sections);
-  applyBuildingEditsRecord(stored.buildingEdits);
+  // Reading the saved project is not something to undo, and nothing comes before it.
+  withoutHistory(() => {
+    projectId.value = stored.id;
+    projectName.value = stored.name;
+    siteBoundary.value = stored.boundary;
+    basemapStyle.value = stored.basemapStyle;
+    mapViewport.value = { ...stored.viewport };
+    applyLayerList(stored.layers);
+    savedViews.value = normalizeSavedViews(stored.views);
+    applySectionLines(stored.sections);
+    applyBuildingEditsRecord(stored.buildingEdits);
+    applySketches(stored.sketches);
+  });
+  resetHistory();
   layerListLoaded = true;
 
   return stored;

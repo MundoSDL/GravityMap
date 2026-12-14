@@ -9,3 +9,11 @@ compatibility_date = "2026-11-01"
 ALLOWED_ORIGIN = "https://gravity-map.com"
 # Keep "false" in production; set "true" only for a separate dev deployment.
 ALLOW_LOCALHOST = "false"
+
+# Cloudflare Turnstile bot check. With TURNSTILE_REQUIRED = "true" every lookup needs a session token that the
+# browser gets (POST /session) by solving a Turnstile challenge; without TURNSTILE_SECRET the proxy then answers 503.
+# The secret key is NOT stored here. Set it before deploying:  cd proxy && npx wrangler secret put TURNSTILE_SECRET
+# A separate dev deployment that has no Turnstile widget can set TURNSTILE_REQUIRED = "false".
+TURNSTILE_REQUIRED = "true"
+# Page hostnames Turnstile may report (the site that shows the widget), comma-separated. Production only.
+TURNSTILE_HOSTNAMES = "gravity-map.com"

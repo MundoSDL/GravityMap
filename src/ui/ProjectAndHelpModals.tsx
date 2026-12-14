@@ -1,5 +1,6 @@
 // src/ui/ProjectAndHelpModals.tsx
 import { signal } from '@preact/signals';
+import { version as appVersion } from '../../package.json';
 import {
   Check,
   Copy,
@@ -110,6 +111,8 @@ const KEYBOARD_SHORTCUTS: ReadonlyArray<{ key: string; action: TranslationKey }>
   { key: '2', action: 'kb2D' },
   { key: '3', action: 'kb3D' },
   { key: 'N', action: 'kbNorth' },
+  { key: 'Ctrl/Cmd + Z', action: 'kbUndo' },
+  { key: 'Ctrl/Cmd + Shift + Z', action: 'kbRedo' },
   { key: 'Ctrl/Cmd + E', action: 'kbExport' },
   { key: 'Esc', action: 'kbEscape' },
   { key: 'Delete', action: 'kbDelete' },
@@ -751,6 +754,9 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                 >
                   {t('aboutModalTitle')}
                 </h2>
+                <span class="mono" dir="ltr" data-testid="about-version" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  {t('brandVersion', { version: appVersion })}
+                </span>
               </div>
               <button
                 type="button"

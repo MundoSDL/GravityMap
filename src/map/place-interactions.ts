@@ -3,6 +3,8 @@
 import * as maplibregl from 'maplibre-gl';
 import { t, type TranslationKey } from '../i18n/index';
 import { sectionDrawing } from '../state/sections';
+import { sketchTool } from '../state/sketches';
+import { sketchHitAt } from './sketch-layers';
 import { tileNames } from '../state/tile-layers';
 import { TILE_LAYERS, isTileLayerId, tileMapLayerIds, type TileLayerId } from './tile-layers';
 
@@ -48,6 +50,7 @@ export function attachPlaceInteractions(map: maplibregl.Map): () => void {
 
   const onClick = (e: maplibregl.MapMouseEvent) => {
     if (sectionDrawing.peek()) return;
+    if (sketchTool.peek() !== 'none' || sketchHitAt(map, e.point)) return;
     const hit = featureAt(e.point);
     if (!hit) return;
     const p = (hit.properties ?? {}) as Record<string, unknown>;

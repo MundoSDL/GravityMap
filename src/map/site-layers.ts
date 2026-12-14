@@ -37,6 +37,8 @@ import { BUILDING_DIAGRAMS, buildingDiagramColorExpr } from '../analysis/buildin
 import { buildingDiagram, buildingDiagramLayerIds } from '../state/building-diagram';
 import { roofColors, roofColorsOn } from '../state/roof-colors';
 import { DEFAULT_LAYER_ORDER, layerOrder, mapZOrder } from '../state/layers';
+import { sketchTool } from '../state/sketches';
+import { sketchHitAt } from './sketch-layers';
 
 export const DIAGRAM_BG_LAYER_ID = 'gravitymap-layer-diagram-bg';
 export const BUILDING_FILL_LAYER_ID = 'gravitymap-layer-building-fill';
@@ -1253,6 +1255,8 @@ function canInteractWithBuildings(): boolean {
   if (sectionDrawing.value) return false;
   // Clicks draw the corners of a new building while its footprint is being drawn.
   if (buildingDraw.value) return false;
+  // Clicks place the corners of a sketch note while a sketch tool is on.
+  if (sketchTool.value !== 'none') return false;
   const mode = drawMode.value;
   return mode === 'static' || mode === 'select';
 }
@@ -1300,6 +1304,8 @@ export function attachBuildingInteractions(map: maplibregl.Map): () => void {
 
   const handleClick = (e: maplibregl.MapLayerMouseEvent) => {
     if (!canInteractWithBuildings()) return;
+    // A click on a sketch note picks the sketch, not the building under it.
+    if (sketchHitAt(map, e.point)) return;
     const topFeature = e.features?.[0];
     const props = resolveBuildingProps(
       topFeature?.properties as Record<string, unknown> | undefined,

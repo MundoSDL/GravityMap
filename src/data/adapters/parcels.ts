@@ -622,6 +622,8 @@ export async function fetchRegionalParcelsForBbox(
   centerLat: number,
   centerLon: number,
   proxyBaseUrl?: string,
+  /** Bot-check session for the proxy (see proxy-session.ts); when given, each proxy request carries its token. */
+  proxySession?: { getToken(refresh?: boolean): Promise<string> },
 ): Promise<{
   features: GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon, NormalizedParcelProps>[];
   sourceId: DataSourceId | null;
@@ -664,14 +666,36 @@ export async function fetchRegionalParcelsForBbox(
       : buildLuxembourgParcelWfsUrl(bbox, proxyBaseUrl);
   const sourceId: DataSourceId = region === 'rlp-alkis' ? 'rlp-alkis' : 'lux-cadastre';
 
+  // The bot check (if any) can take a few seconds or need a click, so it runs before the 6 s request timer starts.
+  let token: string | null = null;
+  if (proxySession && proxyBaseUrl?.trim()) {
+    try {
+      token = await proxySession.getToken();
+    } catch {
+      return { features: [], sourceId: null, ...parcelStatus('parcelStatusBotCheck') };
+    }
+  }
+
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 6000);
 
   try {
-    const response = await fetch(url, {
-      method: 'GET',
-      signal: controller.signal,
-    });
+    const get = (bearer: string | null, signal: AbortSignal) =>
+      fetch(url, {
+        method: 'GET',
+        signal,
+        ...(bearer ? { headers: { Authorization: `Bearer ${bearer}` } } : {}),
+      });
+    let response = await get(token, controller.signal);
+    if (response.status === 401 && proxySession) {
+      // The session token expired or the proxy was redeployed: solve once more and retry once.
+      try {
+        token = await proxySession.getToken(true);
+      } catch {
+        return { features: [], sourceId: null, ...parcelStatus('parcelStatusBotCheck') };
+      }
+      response = await get(token, AbortSignal.timeout(6000));
+    }
 
     if (!response.ok) {
       return {

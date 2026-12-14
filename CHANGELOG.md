@@ -1,5 +1,40 @@
 # Changelog
 
+## v1.1.0 — Undo and Redo for everything you draw
+
+- **One Undo / Redo for the whole app.** Two buttons in the top bar (next to Save) and the keys **Ctrl/Cmd + Z** (undo) and **Ctrl/Cmd + Shift + Z** or **Ctrl + Y** (redo). A short message says what was undone ("Undone: sketch notes"), and the button tooltip names what the next click will undo. Up to 100 steps are kept for as long as the page is open.
+- **What it covers.** The site outline (drawing it, dragging a corner, moving it, clearing it with Delete), sketch notes (adding, dragging a corner, labels, colour, turning an arrow round, deleting, clear all), section lines, building changes (demolish, replace, new buildings, height overrides), saved 3D views, and placed 3D models (adding, moving, scaling, removing). Changes that belong together are one step: replacing a building, or clearing the outline together with its section lines. A drag is one step, not one per mouse move, and a new mouse press always starts a new step.
+- **While drawing a sketch,** Ctrl/Cmd + Z first takes the last corner back (as Backspace does); only when nothing is being drawn does it undo a finished step.
+- **Typing is left alone.** In a text box, Ctrl/Cmd + Z still undoes the typing. With a dialog open the keys do nothing.
+- **Not covered, on purpose:** what is only a view or a setting (camera, layer visibility, basemap, style, date and time, analysis choices, what is selected), and the layer list order and names. Opening a project file or loading a saved project starts a fresh history, and clearing the loaded site drops its building changes from the history. A model removed long ago can no longer be brought back once more than 120 MB of removed model files are held.
+- **Fix:** when the site outline was changed from outside the drawing tools (Undo, Redo, or opening a project file), the drawing tool kept showing the old shape; it now follows.
+- Keyboard shortcut list in Help gains both shortcuts. English, German and Arabic (the arrows turn round in right-to-left).
+
+## v1.0.1 — A security contact for researchers
+
+- **`security.txt`.** `gravity-map.com/.well-known/security.txt` (RFC 9116) tells security researchers how to report a vulnerability: privately, through GitHub's "Report a vulnerability" form for this repository. It lists English, Arabic and German as preferred languages and an expiry date (renew it each year). It contains no email address. Served as plain text; unknown paths still answer 404.
+
+## v1.0.0 — GravityMap 1.0: Sketch notes
+
+GravityMap reaches 1.0, with Sketch notes as the release feature.
+
+- **Sketch notes.** A new "Sketch notes" section in the left panel (under Site) lets you draw straight on the 2D map: **access arrows** (solid), **sightlines** (dashed arrows), **freehand** lines and **zones** (filled outlines for zoning boundaries and areas). Click to place points; double-click, Enter or Finish ends a path, Backspace takes a point back, Esc cancels. Freehand is a held-down stroke, thinned to a few points. Pick a sketch on the map or in the list to give it a label, change its colour (seven colours), turn an arrow round, drag its corner handles, or delete it (button or Delete key). Sketches work in any city, are limited to 150, and can be hidden with "Show on the map".
+- **Saved with the project.** Sketches are kept in the browser with the rest of the project and written to the project file (`sketches`, optional, so older files open as before).
+- **In the 3D view.** Sketches lie on the terrain in their colours: ribbons for arrows, dashed ribbons for sightlines, a translucent fill and outline for zones. They follow the ground, are clipped with the rest in the Section tab's isometric cut, and are hidden while the Explode tab shows its plates. (Labels are shown on the 2D map and in the report, not in 3D.)
+- **In the 2D exports.** SVG, DXF, PDF and PNG carry the sketches as their own layers (zones, access arrows, sightlines, freehand lines, labels), in the colours they have on the map.
+- **In the site report.** A "Site notes" sheet (before the sources) shows the sketches over the site plan, numbered, with a list of what each one is and its length or area. The sheet is left out when nothing was sketched, so reports without sketches are unchanged. Labels in Arabic (or any other script the report font lacks) are drawn by the browser into small pictures and placed on the sheet, so they read correctly; where a browser cannot draw them, the sketch's type name is shown instead.
+- **User guide.** A "Sketch notes" section in the English and Arabic guide, with a picture of each.
+- **What's new tab.** The welcome screen has two tabs, Welcome and What's new, and this release's entry announces GravityMap 1.0 (English, German, Arabic). Every returning visitor sees it once: visitors who hid the welcome screen get it once on What's new, visitors who did not tick "Don't show again" open on What's new instead of Welcome, and a first-time visitor who closes the screen without opening What's new gets it on the next visit. Until it has been read, Help carries a small orange dot and Help → What's new a "New" tag. It is also under Help → What's new. Each release is one block in `index.html` (version, title, text, three bullets, a picture) with German and Arabic text beside it. "Try it" closes the screen and takes you to Sketch notes. `gm.welcome` now also remembers which release's news was seen (the storage page says so).
+- **Version.** The version is 1.0.0 everywhere it shows: the header badge, the new line in Help → About, the welcome screen and the What's new tab.
+
+## Also in v1.0.0 — Bot check for the cadastre proxy (Cloudflare Turnstile)
+
+- **The proxy asks for a Turnstile check.** The cadastre proxy Worker forwards requests to the German and Luxembourg government servers for anyone whose browser says it comes from gravity-map.com, which any script can fake. Now a visitor first passes a Cloudflare Turnstile check (invisible unless Cloudflare wants a click), the proxy verifies it with Siteverify (valid, action `cadastre`, page hostname gravity-map.com) and hands back a session token signed by HMAC, good for ten minutes. Every lookup carries it; without one the proxy answers 401. The Worker keeps no state and sets no cookies. Without its `TURNSTILE_SECRET` a proxy that requires the check answers 503 (it never fails open).
+- **Loaded only when needed.** The Turnstile script is fetched from `challenges.cloudflare.com` only when a parcel lookup in Germany or Luxembourg has to go through the proxy and nothing is cached, never when the app opens, and never for Amman or other places. The page policy allows that one origin (script, frame and connect) only in a build that has `VITE_TURNSTILE_SITE_KEY`.
+- **If the check cannot finish** (blocked by an extension, no network) the parcel panel says so in plain words (English, German, Arabic) instead of "unreachable".
+- **Privacy pages (English, German, Arabic).** Name Cloudflare Turnstile as a recipient, say what it receives and why, and replace "no cookies" with "no cookies of its own": Turnstile may store a security cookie of its own. The README says the same.
+- **To switch it on** (nothing changes on the live site until then): set the secret with `cd proxy && npx wrangler secret put TURNSTILE_SECRET`, deploy the proxy, and build the site with `VITE_CORS_PROXY_URL` and `VITE_TURNSTILE_SITE_KEY`. Steps are in `docs/DEVELOPMENT.md`.
+
 ## v0.28.0 — Easier to find in Google and AI search
 
 - **Crawler files.** `robots.txt` welcomes search engines and AI answer crawlers (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Claude-User) and refuses AI *training* crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot and similar), with a Content Signal line (`search=yes, ai-input=yes, ai-train=no`) and the sitemap address. `sitemap.xml` lists the app, the user guide (English and Arabic) and the legal pages. `llms.txt` is a short plain-text description of GravityMap for AI tools.

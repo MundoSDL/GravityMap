@@ -30,6 +30,7 @@ import {
 } from '../model/placed-model';
 import type { SiteModel, UserModelMesh } from '../model/types';
 import type { ImportedModel, ModelImportErrorCode } from '../three/model-import';
+import { resetHistory, withoutHistory } from './history';
 import { mapViewport, siteBoundary } from './project';
 
 /** IndexedDB keys: the list of models, and one entry per model file. */
@@ -207,11 +208,47 @@ export function updatePlacedModel(id: string, edit: ModelEdit): void {
   scheduleSave();
 }
 
+/**
+ * Removed models whose triangles are still held, so Undo can bring them back, oldest first. Past
+ * this many bytes the oldest are let go and can no longer be undone.
+ */
+const kept: string[] = [];
+const MAX_KEPT_BYTES = 120 * 1024 * 1024;
+
+function keepRemoved(id: string): void {
+  const at = kept.indexOf(id);
+  if (at >= 0) kept.splice(at, 1);
+  kept.push(id);
+  let total = 0;
+  for (const k of kept) total += runtime.get(k)?.bytes.byteLength ?? 0;
+  while (total > MAX_KEPT_BYTES && kept.length > 1) {
+    const oldest = kept.shift()!;
+    total -= runtime.get(oldest)?.bytes.byteLength ?? 0;
+    if (!placedModels.peek().some((m) => m.id === oldest)) runtime.delete(oldest);
+  }
+}
+
 export function removePlacedModel(id: string): void {
-  runtime.delete(id);
+  // The file stays in memory (not in the browser store) so that Undo can put the model back.
+  if (runtime.has(id)) keepRemoved(id);
   placedModels.value = placedModels.peek().filter((m) => m.id !== id);
   if (selectedModelId.peek() === id) selectedModelId.value = null;
   modelsRevision.value += 1;
+  scheduleSave();
+}
+
+/**
+ * Puts the list of placed models back as it was (Undo and Redo). Models whose file is no longer
+ * held, because too many were removed since, are left out.
+ */
+export function setPlacedModelsFromHistory(list: readonly PlacedModelMeta[]): void {
+  const next = list.filter((m) => runtime.has(m.id));
+  const before = placedModels.peek();
+  const sameSet = before.length === next.length && before.every((m, i) => m.id === next[i]?.id);
+  placedModels.value = next;
+  if (!sameSet) modelsRevision.value += 1;
+  const sel = selectedModelId.peek();
+  if (sel && !next.some((m) => m.id === sel)) selectedModelId.value = null;
   scheduleSave();
 }
 
@@ -255,8 +292,11 @@ export async function hydratePlacedModels(): Promise<void> {
     }
   }
   if (metas.length > 0) {
-    placedModels.value = metas;
-    modelsRevision.value += 1;
+    // Reading saved work back is not something to undo.
+    withoutHistory(() => {
+      placedModels.value = metas;
+      modelsRevision.value += 1;
+    });
   }
 }
 
@@ -297,6 +337,7 @@ export function snapshotModelsForFile(): StoredModelEntry[] {
 /** Replaces the placed models with those of a project file. Entries that cannot be read are skipped. */
 export async function restoreModelsFromFile(raw: unknown): Promise<number> {
   runtime.clear();
+  kept.length = 0;
   const metas: PlacedModelMeta[] = [];
   if (Array.isArray(raw)) {
     for (const item of raw.slice(0, MAX_PLACED_MODELS)) {
@@ -310,9 +351,13 @@ export async function restoreModelsFromFile(raw: unknown): Promise<number> {
     }
   }
   savedFiles.clear();
-  placedModels.value = metas;
-  selectedModelId.value = null;
-  modelsRevision.value += 1;
+  // Another project replaces this one, so there is nothing to undo back to.
+  withoutHistory(() => {
+    placedModels.value = metas;
+    selectedModelId.value = null;
+    modelsRevision.value += 1;
+  });
+  resetHistory();
   scheduleSave();
   return metas.length;
 }
@@ -449,6 +494,7 @@ export function startPlacedModelSync(): void {
 /** For tests: forget everything held in memory. */
 export function resetPlacedModelsForTests(): void {
   runtime.clear();
+  kept.length = 0;
   savedFiles.clear();
   cached = null;
   placedModels.value = [];

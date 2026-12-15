@@ -9,13 +9,16 @@ import {
   bboxToLocalBounds,
   type TerrainAnalysisResult,
 } from '../../../src/analysis/terrain';
+import { monthlyNormals } from '../../../src/analysis/climate-normals';
 import { computeWalkshed } from '../../../src/analysis/walkshed';
 import { COMPASS_16_LABELS } from '../../../src/analysis/wind';
 import { siteToLocal } from '../../../src/analysis/metrics';
 import { computeUtmOrigin, localMetersToWgs84 } from '../../../src/geo/projection';
 import type { BuildingProps, RoadClass, SiteModel, TerrainGrid } from '../../../src/model/types';
 import { WALK_RESULT, SECTIONS_RESULT } from '../../../src/report/results';
+import { CLIMATE } from '../../../src/report/pages/climate';
 import type { SiteReportInput, WindRoseData } from '../../../src/report/types';
+import { build, DRY_SUMMER } from './climate-daily';
 
 function rng(seed: number): () => number {
   let s = seed >>> 0;
@@ -279,6 +282,7 @@ export function buildFullReportInput(model: SiteModel = buildSampleSite()): Site
       profile: computeSectionProfile(scene, a, b, 1, 60),
     })),
   });
+  results.set(CLIMATE.id, monthlyNormals(build(DRY_SUMMER, 2015, 2024)));
   return {
     model,
     projectTitle: 'Jabal Amman Infill Site (sample data)',

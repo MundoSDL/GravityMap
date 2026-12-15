@@ -37,6 +37,7 @@ const loadSkyViewPanel = () => import('./analysis/SkyViewPanel').then((m) => m.S
 const loadNoisePanel = () => import('./analysis/NoisePanel').then((m) => m.NoisePanel);
 const loadThermalPanel = () =>
   import('./analysis/ThermalComfortPanel').then((m) => m.ThermalComfortPanel);
+const loadClimatePanel = () => import('./analysis/ClimatePanel').then((m) => m.ClimatePanel);
 const loadWalkshedPanel = () => import('./analysis/WalkshedPanel').then((m) => m.WalkshedPanel);
 const loadShadePanel = () =>
   import('./analysis/ShadeComparePanel').then((m) => m.ShadeComparePanel);
@@ -247,6 +248,7 @@ export function StudyTabs() {
         <Section title="sectionWindRose">
           <WindRosePanel />
         </Section>
+        <ToolSection id="climate" title="sectionClimate" load={loadClimatePanel} />
         <ToolSection id="shade" title="sectionShadeCompare" load={loadShadePanel} />
         <ToolSection id="facade" title="sectionFacadeRadiation" load={loadFacadePanel} />
         <ToolSection id="sky-view" title="sectionSkyView" load={loadSkyViewPanel} />

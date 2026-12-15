@@ -2567,3 +2567,10 @@ code,
 .gm-sketch-handle:active {
   cursor: grabbing;
 }
+
+.climate-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  direction: ltr; /* months run left to right in every language */
+}

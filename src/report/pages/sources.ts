@@ -82,6 +82,7 @@ registerReportPage({
       'Terrain: contours and slope come from AWS Terrarium elevation tiles; slope by Horn’s method.',
       'Sun: positions by SunCalc in the site’s local time zone, including daylight saving.',
       'Wind: one year of ERA5 reanalysis from Open-Meteo, not a long-term average.',
+      'Rain and humidity: the average of ten years of ERA5 daily values from Open-Meteo.',
       'Noise and facade sunlight are quick estimates from road class and a clear sky.',
     ];
     let yy = p2.y + 2.8;

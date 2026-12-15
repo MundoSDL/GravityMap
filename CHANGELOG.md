@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.2.0 — Rain and humidity
+
+- **A new "Rain and humidity" section in the Analysis tab.** For the loaded site it shows the climate of the place by month, averaged over the last ten full years of Open-Meteo's ERA5 record, so one wet or dry year does not set the picture: rain in a year, rainy days (1 mm or more), mean humidity and temperature, the wettest and driest month, and three small charts. **Rain by month** has a bar for the average, a thin line from the driest to the wettest year of the ten, and the average number of rainy days above each bar. **Humidity by month** is a line on a 0 to 100 % scale. **Temperature by month** shows the average night low to the average afternoon high with the mean marked. Hovering a bar or dot gives its numbers; every chart has a text label for screen readers.
+- **A design note** under the charts, picked from the place's own numbers: a dry climate (under 250 mm a year: catch roof water, plant for little water), a seasonal one (60 % or more of the rain in three months: size drainage for those months, name them), a humid one (mean humidity 75 % or more: air movement, quick-drying materials) or an even one.
+- **Works anywhere.** The month names, seasons and wet months come from the place's own data and local calendar days (`timezone=auto`); nothing is set for a city or a country. Checked against the live service for Amman and Trier. Months run left to right in every language. English, German and Arabic.
+- **In the site report.** A new sheet "Rain and humidity", after Wind, draws the same three charts with the key figures and the design note. The report now has **13 sheets** (14 with Site notes); a report made offline shows the sheet as "Not run" with a hint. The guide, README and site descriptions say 13.
+- **Self-contained.** The panel is one lazy-loaded file (`src/ui/analysis/ClimatePanel.tsx`) that reads only the site's location and loads its own data; the maths are in `src/analysis/climate-normals.ts`. It can be moved to another tab with a one-line change in `StudyTabs.tsx`.
+- **Privacy.** The ten-year daily record (about 90 kB) is requested from the same Open-Meteo host the wind rose and thermal comfort already use, and kept in the browser for a year under `gravitymap:climate-normals-v1:`; the storage page (English, German, Arabic) lists it. `docs/ENDPOINTS.md` section 2.2g has the request.
+- **Limits.** ERA5 is a grid about 25 km wide, so rain at the site can differ from it, and the figures are ten-year averages, not design rainfall. Nothing from a forecast or the last few weeks is shown yet, and rain and humidity are not on the map.
+
 ## v1.1.0 — Undo and Redo for everything you draw
 
 - **One Undo / Redo for the whole app.** Two buttons in the top bar (next to Save) and the keys **Ctrl/Cmd + Z** (undo) and **Ctrl/Cmd + Shift + Z** or **Ctrl + Y** (redo). A short message says what was undone ("Undone: sketch notes"), and the button tooltip names what the next click will undo. Up to 100 steps are kept for as long as the page is open.

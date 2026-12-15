@@ -57,6 +57,20 @@ export const STORAGE_ITEMS: readonly StorageItem[] = [
     retention: { kind: 'until-cleared' },
   },
   {
+    id: 'roofColors',
+    kind: 'localStorage',
+    key: 'gm.roofColors',
+    prefix: false,
+    retention: { kind: 'until-cleared' },
+  },
+  {
+    id: 'mapTerrain',
+    kind: 'localStorage',
+    key: 'gm.mapTerrain',
+    prefix: false,
+    retention: { kind: 'until-cleared' },
+  },
+  {
     id: 'tour',
     kind: 'localStorage',
     key: 'gm.tour',

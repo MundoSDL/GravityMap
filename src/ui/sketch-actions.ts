@@ -6,7 +6,7 @@ import { setDrawMode } from '../state/project';
 import { sectionDrawing } from '../state/sections';
 import { setSketchTool, sketchTool } from '../state/sketches';
 import type { SketchKind } from '../model/sketch';
-import { inputsHidden, viewMode } from './workspace-state';
+import { inputsHidden, openStudyTab, openToolRequest, viewMode } from './workspace-state';
 
 /** Turns a tool on (or off, when it is on already). Sketching happens on the 2D map. */
 export function pickSketchTool(kind: SketchKind): void {
@@ -20,12 +20,21 @@ export function pickSketchTool(kind: SketchKind): void {
 }
 
 /**
- * "Try it" on the welcome screen's What's new tab (`gm:welcome-closed` with `go: 'sketch'`):
- * opens the left panel if it was folded away and brings Sketch notes into view. Returns the cleanup.
+ * "Try it" on the welcome screen's What's new tab (`gm:welcome-closed` with `go` set to the feature
+ * the news is about): opens the left panel if it was folded away and brings the feature into view.
+ * `sketch` goes to Sketch notes (1.0.0), `climate` to Rain and humidity in the Analysis tab (1.2.3).
+ * Returns the cleanup.
  */
 export function installWelcomeGoto(): () => void {
   const onClosed = (e: Event) => {
-    if ((e as CustomEvent<{ go?: string | null }>).detail?.go !== 'sketch') return;
+    const go = (e as CustomEvent<{ go?: string | null }>).detail?.go;
+    if (go === 'climate') {
+      inputsHidden.value = false;
+      openStudyTab('analysis');
+      openToolRequest.value = { id: 'climate', n: Date.now() };
+      return;
+    }
+    if (go !== 'sketch') return;
     inputsHidden.value = false;
     viewMode.value = '2d';
     // The panel needs a moment to appear when it was folded away.

@@ -3,6 +3,8 @@ import { activeSupportLinks, SUPPORT_LINKS, type SupportLink } from '../../src/s
 import { CONTENT } from '../../scripts/legal-content';
 import { setLocale, t } from '../../src/i18n/index';
 import indexHtml from '../../index.html?raw';
+import viteConfig from '../../vite.config.ts?raw';
+import headers from '../../public/_headers?raw';
 import { DATA_ORIGINS } from '../../src/data/csp-origins';
 
 describe('support links', () => {
@@ -45,7 +47,11 @@ describe('support links', () => {
   });
 
   it('uses no script from Ko-fi (the button is a plain link)', () => {
-    expect(indexHtml).not.toMatch(/storage\.ko-fi\.com|kofiwidget/i);
+    const widget = /storage\.ko-fi\.com|kofiwidget|Widget_2/i;
+    // The page, the build's policy (which also adds origins outside DATA_ORIGINS) and the headers.
+    for (const text of [indexHtml, viteConfig, headers]) expect(text).not.toMatch(widget);
     expect(DATA_ORIGINS.some((o) => o.includes('ko-fi'))).toBe(false);
+    // The built policy comes from the config: no Ko-fi origin in any directive.
+    expect(viteConfig).not.toMatch(/ko-fi/i);
   });
 });

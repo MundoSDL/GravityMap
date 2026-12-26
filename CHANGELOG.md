@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.2.2 — Small fixes to Rain and humidity
+
+- **Report sheet when the weather service fails.** If Open-Meteo is busy or times out while the report is made, the Rain and humidity sheet now says the record could not be loaded and to try again in a little while. It used to print the service's raw error (for example "Open-Meteo HTTP 429").
+- **No false zeros.** When the record has no humidity or no temperatures for a month, that month is left empty (a gap in the humidity line, no temperature bar, "not available" in the key figures) instead of showing 0 % or 0 °C, and the yearly averages use only the months that have a figure. Humidity and temperature now follow the same rule as rain: a month of one year counts only when at least 80 % of its days have a value.
+- **Tidy axis labels.** Very dry places no longer get labels such as 0.30000000000000004 on the rain axis, in the panel or the report.
+- **Report captions.** The captions under the rain and temperature charts sit inside their panels, clear of the month letters and the panel's edge.
+- **One request, not two.** Opening Rain and humidity and making the report straight away now share one ten-year request to Open-Meteo, and closing the panel early no longer throws the answer away.
+- **Flat temperature record.** A record where every month is 0 °C can no longer break the temperature chart scale (the axis is at least ten degrees tall).
+
 ## v1.2.1 — User guide and privacy pages brought up to date
 
 - **User guide (English and Arabic).** New sections for what had no text yet: **Undo and Redo** (buttons, keys, what is and is not covered), **Rain and humidity**, **Thermal comfort**, **Traffic volume and zoning**, **Roof colours**, **Laser-cut model sheets (Fabricate tab)**, **Surface temperature** (in the satellite section) and **terrain relief** on the map, plus **stepped terraces** in the 3D export. The Help menu line now says what the orange dot and "New" tag on What's new mean, and the **Donate** menu is described. Keyboard shortcut table gains Undo and Redo. The project file line lists sketch notes and placed 3D models. The data table gains rain, humidity and surface temperature. The guide's licence lines said MIT; they now say AGPL-3.0. The note about the pictures says which newer tools are described in words only (no screenshots were retaken).

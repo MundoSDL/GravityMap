@@ -29,6 +29,8 @@ export interface RawDailyClimate {
 export const NORMALS_CACHE_PREFIX = 'gravitymap:climate-normals-v1:';
 export const NORMALS_CACHE_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 const memoryCache = new Map<string, RawDailyClimate>();
+/** Requests on their way, so two callers asking for the same place share one. */
+const pending = new Map<string, Promise<RawDailyClimate>>();
 
 function cacheKey(lat: number, lon: number): string {
   // ERA5 cells are about 25 km wide; 0.05° (about 5 km) is plenty fine.
@@ -48,13 +50,28 @@ function isRawDaily(data: unknown): data is { daily: Record<string, unknown[]> }
   return !!d && Array.isArray(d.time) && DAILY.every((k) => Array.isArray(d[k]));
 }
 
-/** The last ten full years of daily weather at a place (cached for a year). */
-export async function fetchDailyClimate(
-  lat: number,
-  lon: number,
-  signal?: AbortSignal,
-): Promise<RawDailyClimate> {
+/**
+ * The last ten full years of daily weather at a place (cached for a year). Callers asking for the
+ * same place at the same time share one request, and a caller that gives up (its `signal`) does not
+ * cancel it for the others: the answer still lands in the cache.
+ */
+export function fetchDailyClimate(lat: number, lon: number, signal?: AbortSignal): Promise<RawDailyClimate> {
   const key = cacheKey(lat, lon);
+  let load = pending.get(key);
+  if (!load) {
+    load = loadDailyClimate(key, lat, lon).finally(() => pending.delete(key));
+    pending.set(key, load);
+  }
+  if (!signal) return load;
+  if (signal.aborted) return Promise.reject(signal.reason);
+  return new Promise<RawDailyClimate>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason);
+    signal.addEventListener('abort', onAbort, { once: true });
+    load!.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
+}
+
+async function loadDailyClimate(key: string, lat: number, lon: number): Promise<RawDailyClimate> {
   const mem = memoryCache.get(key);
   if (mem && Date.now() - mem.fetchedAt < NORMALS_CACHE_TTL_MS) return mem;
   try {
@@ -73,7 +90,7 @@ export async function fetchDailyClimate(
     `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(4)}` +
     `&longitude=${lon.toFixed(4)}&start_date=${fromYear}-01-01&end_date=${toYear}-12-31` +
     `&daily=${DAILY.join(',')}&timezone=auto`;
-  const res = await fetch(url, { signal });
+  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
   const data: unknown = await res.json();
   if (!isRawDaily(data)) throw new Error('Open-Meteo response is missing daily weather');
@@ -116,12 +133,12 @@ export interface MonthNormals {
   rainMaxMm: number;
   /** Mean number of days with at least {@link WET_DAY_MM} of rain. */
   wetDays: number;
-  /** Mean of the daily mean relative humidity, %. */
-  humidity: number;
-  /** Mean air temperature, mean daily maximum and mean daily minimum, °C. */
-  tempMeanC: number;
-  tempMaxC: number;
-  tempMinC: number;
+  /** Mean of the daily mean relative humidity, %. Null when the record has too little of it. */
+  humidity: number | null;
+  /** Mean air temperature, mean daily maximum and mean daily minimum, °C. Null when missing. */
+  tempMeanC: number | null;
+  tempMaxC: number | null;
+  tempMinC: number | null;
   /** Years that had enough days to count. */
   years: number;
 }
@@ -136,8 +153,9 @@ export interface ClimateNormals {
   annual: {
     rainMm: number;
     wetDays: number;
-    humidity: number;
-    tempMeanC: number;
+    /** Mean over the months that have the figure; null when no month has it. */
+    humidity: number | null;
+    tempMeanC: number | null;
   };
   /** The months (1–12) with the most and the least rain. */
   wettestMonth: number;
@@ -209,20 +227,24 @@ export function monthlyNormals(raw: RawDailyClimate): ClimateNormals | null {
     const total = (a: Acc) => (a.rain / a.rainDays) * a.days;
     const wet = (a: Acc) => (a.wet / a.rainDays) * a.days;
     const totals = rainRows.map(total);
-    const rh = mean(rows.flatMap((a) => a.rh));
-    const tm = mean(rows.flatMap((a) => a.tm));
-    const tx = mean(rows.flatMap((a) => a.tx));
-    const tn = mean(rows.flatMap((a) => a.tn));
+    // Humidity and temperature follow the same 80 % rule as rain, each on its own: a year whose
+    // series is mostly empty is left out, and a month with nothing left stays empty (null).
+    const covered = (pick: (a: Acc) => number[]) =>
+      mean(rows.filter((a) => a.days > 0 && pick(a).length / a.days >= DAY_SHARE_NEEDED).flatMap(pick));
+    const rh = covered((a) => a.rh);
+    const tm = covered((a) => a.tm);
+    const tx = covered((a) => a.tx);
+    const tn = covered((a) => a.tn);
     months.push({
       month: m,
       rainMm: mean(totals) ?? 0,
       rainMinMm: Math.min(...totals),
       rainMaxMm: Math.max(...totals),
       wetDays: mean(rainRows.map(wet)) ?? 0,
-      humidity: rh ?? 0,
-      tempMeanC: tm ?? 0,
-      tempMaxC: tx ?? 0,
-      tempMinC: tn ?? 0,
+      humidity: rh,
+      tempMeanC: tm,
+      tempMaxC: tx,
+      tempMinC: tn,
       years: rainRows.length,
     });
   }
@@ -253,8 +275,8 @@ export function monthlyNormals(raw: RawDailyClimate): ClimateNormals | null {
     annual: {
       rainMm: annualRain,
       wetDays: months.reduce((a, m) => a + m.wetDays, 0),
-      humidity: months.reduce((a, m) => a + m.humidity, 0) / 12,
-      tempMeanC: months.reduce((a, m) => a + m.tempMeanC, 0) / 12,
+      humidity: mean(months.flatMap((m) => (m.humidity === null ? [] : [m.humidity]))),
+      tempMeanC: mean(months.flatMap((m) => (m.tempMeanC === null ? [] : [m.tempMeanC]))),
     },
     wettestMonth: wettest.month,
     driestMonth: driest.month,
@@ -303,7 +325,7 @@ export function climateNote(
       params: { share: Math.round(n.wetSeason.share * 100), ...season },
     };
   }
-  if (n.annual.humidity >= HUMID_PCT) {
+  if (n.annual.humidity !== null && n.annual.humidity >= HUMID_PCT) {
     return { key: 'noteClimateHumid', params: { rain, rh: Math.round(n.annual.humidity) } };
   }
   return { key: 'noteClimateEven', params: { rain } };
@@ -317,4 +339,28 @@ export function niceAxis(max: number, ticks = 4): { top: number; step: number } 
   const f = raw / pow;
   const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * pow;
   return { top: Math.ceil(max / step) * step, step };
+}
+
+/**
+ * The tick values of an axis from `lo` to `hi`, one every `step`. Each is worked out from its index
+ * and rounded to the step's decimals, so 0.1 steps give 0.3 and not 0.30000000000000004.
+ */
+export function axisTicks(lo: number, hi: number, step: number): number[] {
+  if (!(step > 0) || !(hi >= lo)) return [lo];
+  const decimals = Math.max(0, Math.min(6, Math.ceil(-Math.log10(step) - 1e-9)));
+  const out: number[] = [];
+  for (let i = 0; lo + i * step <= hi + step * 1e-6; i++) out.push(Number((lo + i * step).toFixed(decimals)));
+  return out;
+}
+
+/** The temperature axis range: whole tens, always at least ten degrees tall. Null without data. */
+export function temperatureRange(
+  months: ReadonlyArray<{ tempMinC: number | null; tempMaxC: number | null }>,
+): { lo: number; hi: number } | null {
+  const mins = months.flatMap((m) => (m.tempMinC === null ? [] : [m.tempMinC]));
+  const maxs = months.flatMap((m) => (m.tempMaxC === null ? [] : [m.tempMaxC]));
+  if (mins.length === 0 || maxs.length === 0) return null;
+  const lo = Math.min(0, Math.floor(Math.min(...mins) / 10) * 10);
+  const hi = Math.max(Math.ceil(Math.max(...maxs) / 10) * 10, lo + 10);
+  return { lo, hi };
 }

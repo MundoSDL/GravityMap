@@ -1,7 +1,7 @@
 // tests/unit/report-pages.test.ts
 // The site report is built from registered pages: order, numbering, "Not run" sheets, pages that
 // features add later, and the findings and sources they draw on.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sunSamplesForDay } from '../../src/analysis/facade-radiation';
 import { buildReport, createContext } from '../../src/report/build';
 import { keyFindings } from '../../src/report/findings';
@@ -165,6 +165,21 @@ describe('the full report', () => {
     const lines = keyFindings(createContext(input));
     expect(lines.join('\n')).not.toMatch(/wind|Fall across|walk/i);
     expect(lines[0]).toMatch(/^Footprint coverage/);
+  });
+
+  it('says the climate record could not be loaded in plain words, not with the raw service error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 429 })));
+    try {
+      const input = { ...buildFullReportInput(), results: new Map<string, unknown>(), offline: false };
+      const built = await buildReport(input);
+      const climate = built.plan.find((p) => p.id === 'climate')!;
+      expect(climate.ready).toBe(false);
+      const text = built.text[climate.number - 1]!.join('\n');
+      expect(text).not.toContain('HTTP 429');
+      expect(text).toContain('Open-Meteo');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('keeps the Not run sheets in the contents and out of the credits', async () => {

@@ -5,9 +5,11 @@
 // first opened.
 import { useEffect, useState } from 'preact/hooks';
 import {
+  axisTicks,
   climateNote,
   loadClimateNormals,
   niceAxis,
+  temperatureRange,
   type ClimateNormals,
 } from '../../analysis/climate-normals';
 import { siteModel } from '../../data/site-loader';
@@ -43,7 +45,7 @@ function Axis({
   y: (v: number) => number;
 }) {
   const lines = [];
-  for (let v = 0; v <= top + 1e-9; v += step) {
+  for (const v of axisTicks(0, top, step)) {
     lines.push(
       <g key={v}>
         <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--line)" stroke-width="0.6" />
@@ -126,7 +128,13 @@ function RainChart({ n, fmt }: { n: ClimateNormals; fmt: (v: number, d?: number)
 function HumidityChart({ n, fmt }: { n: ClimateNormals; fmt: (v: number, d?: number) => string }) {
   const y = (v: number) => PAD.t + PLOT_H - (v / 100) * PLOT_H;
   const px = (i: number) => PAD.l + COL * i + COL / 2;
-  const pts = n.months.map((m, i) => `${px(i).toFixed(1)},${y(m.humidity).toFixed(1)}`);
+  // A month without a humidity figure is a gap in the line, never a zero.
+  const runs: string[][] = [[]];
+  n.months.forEach((m, i) => {
+    if (m.humidity === null) {
+      if (runs[runs.length - 1]!.length > 0) runs.push([]);
+    } else runs[runs.length - 1]!.push(`${px(i).toFixed(1)},${y(m.humidity).toFixed(1)}`);
+  });
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
@@ -136,26 +144,30 @@ function HumidityChart({ n, fmt }: { n: ClimateNormals; fmt: (v: number, d?: num
       data-testid="climate-chart-humidity"
     >
       <Axis top={100} step={25} unit="%" y={y} />
-      <polyline points={pts.join(' ')} fill="none" stroke={HUMID} stroke-width="1.8" stroke-linejoin="round" />
-      {n.months.map((m, i) => (
-        <g key={m.month} data-testid={`climate-humidity-${m.month}`}>
-          <title>{t('climateHumidityPoint', { month: monthName(m.month), rh: fmt(m.humidity, 0) })}</title>
-          <circle cx={px(i)} cy={y(m.humidity)} r="2.6" fill={HUMID} />
-        </g>
-      ))}
+      {runs
+        .filter((r) => r.length > 1)
+        .map((r) => (
+          <polyline key={r[0]} points={r.join(' ')} fill="none" stroke={HUMID} stroke-width="1.8" stroke-linejoin="round" />
+        ))}
+      {n.months.map((m, i) =>
+        m.humidity === null ? null : (
+          <g key={m.month} data-testid={`climate-humidity-${m.month}`}>
+            <title>{t('climateHumidityPoint', { month: monthName(m.month), rh: fmt(m.humidity, 0) })}</title>
+            <circle cx={px(i)} cy={y(m.humidity)} r="2.6" fill={HUMID} />
+          </g>
+        ),
+      )}
       <MonthLabels />
     </svg>
   );
 }
 
 function TempChart({ n, fmt }: { n: ClimateNormals; fmt: (v: number, d?: number) => string }) {
-  const lo = Math.min(0, Math.floor(Math.min(...n.months.map((m) => m.tempMinC)) / 10) * 10);
-  const hiRaw = Math.max(...n.months.map((m) => m.tempMaxC));
+  const { lo, hi } = temperatureRange(n.months) ?? { lo: 0, hi: 10 };
   const step = 10;
-  const hi = Math.ceil(hiRaw / step) * step;
   const y = (v: number) => PAD.t + PLOT_H - ((v - lo) / (hi - lo)) * PLOT_H;
   const lines = [];
-  for (let v = lo; v <= hi + 1e-9; v += step) {
+  for (const v of axisTicks(lo, hi, step)) {
     lines.push(
       <g key={v}>
         <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--line)" stroke-width="0.6" />
@@ -178,6 +190,7 @@ function TempChart({ n, fmt }: { n: ClimateNormals; fmt: (v: number, d?: number)
         °C
       </text>
       {n.months.map((m, i) => {
+        if (m.tempMinC === null || m.tempMaxC === null || m.tempMeanC === null) return null;
         const x = PAD.l + COL * i + COL * 0.18;
         const w = COL * 0.64;
         const label = t('climateTempBar', {
@@ -279,13 +292,13 @@ export function ClimatePanel() {
         <div class="kv-row" data-testid="climate-humidity">
           <span class="kv-label">{t('climateHumidity')}</span>
           <span class="stat-value" dir="ltr">
-            {fmt(n.annual.humidity, 0)} %
+            {n.annual.humidity === null ? '–' : `${fmt(n.annual.humidity, 0)} %`}
           </span>
         </div>
         <div class="kv-row" data-testid="climate-temp">
           <span class="kv-label">{t('climateTempMean')}</span>
           <span class="stat-value" dir="ltr">
-            {fmt(n.annual.tempMeanC)} °C
+            {n.annual.tempMeanC === null ? '–' : `${fmt(n.annual.tempMeanC)} °C`}
           </span>
         </div>
         <div class="kv-row" data-testid="climate-wettest">

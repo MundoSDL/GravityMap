@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  axisTicks,
   climateNote,
   fetchDailyClimate,
   loadClimateNormals,
   monthlyNormals,
   niceAxis,
   NORMALS_YEARS,
+  temperatureRange,
   WET_DAY_MM,
   type RawDailyClimate,
 } from '../../src/analysis/climate-normals';
@@ -83,6 +85,51 @@ describe('monthlyNormals', () => {
   });
 });
 
+describe('a record with gaps in humidity or temperature', () => {
+  it('leaves a month empty (null) instead of showing 0 % or 0 °C, and never calls the place humid', () => {
+    const raw = build({ ...EVEN, rh: EVEN.rh.map(() => 95) }, 2015, 2024);
+    // No humidity at all in March, no temperatures at all in July.
+    raw.time.forEach((stamp, i) => {
+      if (stamp.slice(5, 7) === '03') raw.relative_humidity_2m_mean[i] = null;
+      if (stamp.slice(5, 7) === '07') {
+        raw.temperature_2m_mean[i] = null;
+        raw.temperature_2m_max[i] = null;
+        raw.temperature_2m_min[i] = null;
+      }
+    });
+    const n = monthlyNormals(raw)!;
+    expect(n.months[2]!.humidity).toBeNull();
+    expect(n.months[1]!.humidity).toBe(95);
+    expect(n.months[6]!.tempMaxC).toBeNull();
+    expect(n.months[6]!.tempMeanC).toBeNull();
+    // The year's figures average only the months that have one.
+    expect(n.annual.humidity).toBe(95);
+    expect(n.annual.tempMeanC).not.toBeNull();
+    expect(n.annual.tempMeanC!).toBeGreaterThan(5);
+    // Rain is untouched.
+    expect(n.months[2]!.rainMm).toBeGreaterThan(0);
+  });
+
+  it('applies the 80 % day rule to humidity on its own: a year that is mostly empty is left out', () => {
+    const raw = build(EVEN, 2015, 2024);
+    raw.time.forEach((stamp, i) => {
+      // January 2015: only the first 10 days have humidity (the value is deliberately far off).
+      if (stamp.startsWith('2015-01')) raw.relative_humidity_2m_mean[i] = Number(stamp.slice(8)) <= 10 ? 10 : null;
+    });
+    const n = monthlyNormals(raw)!;
+    expect(n.months[0]!.humidity).toBe(88);
+    expect(n.months[0]!.years).toBe(10);
+  });
+
+  it('gives no humidity, and no humid note, when the whole record has none', () => {
+    const raw = build({ ...EVEN, rh: EVEN.rh.map(() => 99) }, 2015, 2024);
+    raw.relative_humidity_2m_mean.fill(null);
+    const n = monthlyNormals(raw)!;
+    expect(n.annual.humidity).toBeNull();
+    expect(climateNote({ ...n, annual: { ...n.annual, rainMm: 600 }, wetSeason: { startMonth: 1, share: 0.3 } }, monthName).key).toBe('noteClimateEven');
+  });
+});
+
 describe('climateNote', () => {
   it('says dry, seasonal, humid or even from the place\'s own numbers', () => {
     const dry = monthlyNormals(build({ ...DRY_SUMMER, rain: DRY_SUMMER.rain.map((r) => r / 3), wet: DRY_SUMMER.wet.map((w) => Math.max(1, w)) }, 2015, 2024))!;
@@ -136,12 +183,63 @@ describe('fetchDailyClimate', () => {
     vi.unstubAllGlobals();
   });
 
+  it('shares one request between callers asking for the same place at the same time', async () => {
+    const year = new Date().getUTCFullYear() - 1;
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(body(build(DRY_SUMMER, year - 9, year))), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const [a, b] = await Promise.all([fetchDailyClimate(41.1, 21.2), fetchDailyClimate(41.1, 21.2)]);
+    expect(a).toBe(b);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps a shared request going when one caller gives up, and caches the answer', async () => {
+    const year = new Date().getUTCFullYear() - 1;
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(body(build(DRY_SUMMER, year - 9, year))), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const ctl = new AbortController();
+    const quitter = fetchDailyClimate(42.1, 22.2, ctl.signal);
+    const other = fetchDailyClimate(42.1, 22.2);
+    ctl.abort();
+    await expect(quitter).rejects.toBeDefined();
+    await expect(other).resolves.toBeDefined();
+    await fetchDailyClimate(42.1, 22.2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // A signal that is already aborted never starts waiting.
+    await expect(fetchDailyClimate(42.1, 22.2, AbortSignal.abort())).rejects.toBeDefined();
+    vi.unstubAllGlobals();
+  });
+
   it('rejects when the service fails or answers without daily values', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 429 })));
     await expect(fetchDailyClimate(1.1, 2.2)).rejects.toThrow(/HTTP 429/);
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: true }), { status: 200 })));
     await expect(fetchDailyClimate(3.3, 4.4)).rejects.toThrow(/missing daily/);
     vi.unstubAllGlobals();
+  });
+});
+
+describe('axisTicks', () => {
+  it('has no float tails on fractional steps', () => {
+    expect(axisTicks(0, 0.5, 0.1)).toEqual([0, 0.1, 0.2, 0.3, 0.4, 0.5]);
+    expect(axisTicks(0, 1.5, 0.5)).toEqual([0, 0.5, 1, 1.5]);
+    expect(axisTicks(-10, 20, 10)).toEqual([-10, 0, 10, 20]);
+    expect(axisTicks(0, 150, 50)).toEqual([0, 50, 100, 150]);
+  });
+  it('turns the dry-place axis into tidy labels', () => {
+    const { top, step } = niceAxis(0.3);
+    expect(axisTicks(0, top, step).map(String).every((s) => s.length <= 4)).toBe(true);
+  });
+});
+
+describe('temperatureRange', () => {
+  it('is at least ten degrees tall, even when every month is 0 °C', () => {
+    const zero = Array.from({ length: 12 }, () => ({ tempMinC: 0, tempMaxC: 0 }));
+    expect(temperatureRange(zero)).toEqual({ lo: 0, hi: 10 });
+  });
+  it('rounds out to whole tens and skips months without a figure', () => {
+    expect(temperatureRange([{ tempMinC: -3, tempMaxC: 4 }, { tempMinC: null, tempMaxC: null }, { tempMinC: 8, tempMaxC: 27 }])).toEqual({ lo: -10, hi: 30 });
+    expect(temperatureRange([{ tempMinC: null, tempMaxC: null }])).toBeNull();
   });
 });
 

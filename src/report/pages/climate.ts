@@ -24,31 +24,44 @@ registerReportPage({
   async prepare(ctx) {
     if (ctx.result(CLIMATE) || ctx.input.offline) return;
     const { lat, lon } = ctx.model.origin;
-    ctx.setResult(CLIMATE, await loadClimateNormals(lat, lon, AbortSignal.timeout(30_000)));
+    try {
+      ctx.setResult(CLIMATE, await loadClimateNormals(lat, lon, AbortSignal.timeout(30_000)));
+    } catch {
+      // Left unset: `availability` then says the record could not be loaded, in plain words,
+      // instead of the page showing a raw service error such as "Open-Meteo HTTP 429".
+    }
   },
   availability: (ctx) =>
     ctx.result(CLIMATE)
       ? true
       : {
           reason: 'No climate record was available.',
-          hint: 'The climate record comes from Open-Meteo and needs a connection. Make the report again once you are online.',
+          hint: 'The climate record comes from Open-Meteo and needs a connection, and the service may be busy. Make the report again in a little while.',
         },
   render(ctx, doc) {
     const n = ctx.result(CLIMATE)!;
     const leftW = 188;
     const h1 = 62;
     const h2 = (BODY.h - h1 - 2 * GAP) / 2;
-    const chartBox = (p: { x: number; y: number; w: number; h: number }) => ({ x: p.x + 6, y: p.y + 5.5, w: p.w - 8, h: p.h - 11 });
+    // Room under the month letters for a caption (`caption` true), clear of the panel's edge.
+    const chartBox = (p: { x: number; y: number; w: number; h: number }, caption = false) => ({
+      x: p.x + 6,
+      y: p.y + 5.5,
+      w: p.w - 8,
+      h: p.h - (caption ? 15 : 11),
+    });
+    const captionAt = (p: { x: number; y: number; w: number; h: number }, text: string) =>
+      txt(doc, text, p.x + 2, p.y + p.h - 1.6, { size: 4.6, color: C.muted, maxWidth: p.w - 4 });
 
     const p1 = panel(doc, { x: BODY.x, y: BODY.y, w: leftW, h: h1 }, 'Rain by month, mm');
-    rainBars(doc, chartBox(p1), n.months, '#2f7fb8');
-    txt(doc, 'Bars: average rain of the month. Thin line: driest to wettest year. Figure above: average rainy days (1 mm or more).', p1.x, p1.y + p1.h - 0.4, { size: 4.6, color: C.muted, maxWidth: p1.w });
+    rainBars(doc, chartBox(p1, true), n.months, '#2f7fb8');
+    captionAt(p1, 'Bars: average rain of the month. Thin line: driest to wettest year. Figure above: average rainy days (1 mm or more).');
 
     const p2 = panel(doc, { x: BODY.x, y: BODY.y + h1 + GAP, w: leftW, h: h2 }, 'Humidity by month, %');
     monthLine(doc, chartBox(p2), n.months.map((m) => m.humidity), '#2a9d8f');
     const p3 = panel(doc, { x: BODY.x, y: BODY.y + h1 + GAP + h2 + GAP, w: leftW, h: h2 }, 'Temperature by month, °C');
-    rangeBars(doc, chartBox(p3), n.months, C.clay);
-    txt(doc, 'Bars: average night low to average afternoon high. Mark: mean.', p3.x, p3.y + p3.h - 0.4, { size: 4.6, color: C.muted, maxWidth: p3.w });
+    rangeBars(doc, chartBox(p3, true), n.months, C.clay);
+    captionAt(p3, 'Bars: average night low to average afternoon high. Mark: mean.');
 
     const rx = BODY.x + leftW + GAP;
     const rw = BODY.w - leftW - GAP;
@@ -65,8 +78,8 @@ registerReportPage({
       [
         ['Rain in a year', `${num(n.annual.rainMm)} mm`],
         ['Rainy days in a year', num(n.annual.wetDays)],
-        ['Mean humidity', `${num(n.annual.humidity)} %`],
-        ['Mean temperature', `${num(n.annual.tempMeanC, 1)} °C`],
+        ['Mean humidity', n.annual.humidity === null ? 'not available' : `${num(n.annual.humidity)} %`],
+        ['Mean temperature', n.annual.tempMeanC === null ? 'not available' : `${num(n.annual.tempMeanC, 1)} °C`],
         ['Wettest month', `${wet}, ${num(rain[n.wettestMonth - 1]!.rainMm)} mm`],
         ['Driest month', `${dry}, ${num(rain[n.driestMonth - 1]!.rainMm)} mm`],
         ['Wettest three months', `${month(n.wetSeason.startMonth)} to ${month(((n.wetSeason.startMonth + 1) % 12) + 1)}, ${num(n.wetSeason.share * 100)} %`],

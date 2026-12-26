@@ -2,7 +2,7 @@
 // Vector charts for the report: wind rose, sun path, facade radiation rose and a line chart,
 // drawn in the app's colours.
 import type { SunPathDiagramData, SunPathTrack } from '../analysis/sun';
-import { niceAxis } from '../analysis/climate-normals';
+import { axisTicks, niceAxis, temperatureRange } from '../analysis/climate-normals';
 import { COMPASS_16_LABELS, WIND_SPEED_CLASSES } from '../analysis/wind';
 import { drawRing, fillColor, strokeColor } from './geom';
 import { txt } from './font';
@@ -233,7 +233,7 @@ function monthAxes(
   const py = (v: number) => b.y + b.h - ((v - lo) / (hi - lo)) * b.h;
   strokeColor(doc, C.linePanel);
   doc.setLineWidth(0.1);
-  for (let v = lo; v <= hi + 1e-9; v += step) {
+  for (const v of axisTicks(lo, hi, step)) {
     doc.line(b.x, py(v), b.x + b.w, py(v));
     txt(doc, String(v), b.x - 1.2, py(v) + 0.8, { size: 4.6, color: C.muted, align: 'right' });
   }
@@ -268,26 +268,33 @@ export function rainBars(
 }
 
 /** A line with a dot for each month, on a fixed 0–100 scale. */
-export function monthLine(doc: PdfDoc, b: MonthChartBox, values: readonly number[], color: string): void {
+export function monthLine(doc: PdfDoc, b: MonthChartBox, values: ReadonlyArray<number | null>, color: string): void {
   const { px, py } = monthAxes(doc, b, 0, 100, 25, '%');
   strokeColor(doc, color);
   doc.setLineWidth(0.5);
-  for (let i = 1; i < values.length; i++) doc.line(px(i - 1), py(values[i - 1]!), px(i), py(values[i]!));
+  // A month without a figure leaves a gap: no line to it and no dot, and never a false zero.
+  for (let i = 1; i < values.length; i++) {
+    const a = values[i - 1];
+    const c = values[i];
+    if (a != null && c != null) doc.line(px(i - 1), py(a), px(i), py(c));
+  }
   fillColor(doc, color);
-  values.forEach((v, i) => doc.circle(px(i), py(v), 0.6, 'F'));
+  values.forEach((v, i) => {
+    if (v != null) doc.circle(px(i), py(v), 0.6, 'F');
+  });
 }
 
 /** Floating bars from the mean daily minimum to the mean daily maximum, with the mean marked. */
 export function rangeBars(
   doc: PdfDoc,
   b: MonthChartBox,
-  months: ReadonlyArray<{ tempMinC: number; tempMaxC: number; tempMeanC: number }>,
+  months: ReadonlyArray<{ tempMinC: number | null; tempMaxC: number | null; tempMeanC: number | null }>,
   color: string,
 ): void {
-  const lo = Math.min(0, Math.floor(Math.min(...months.map((m) => m.tempMinC)) / 10) * 10);
-  const hi = Math.ceil(Math.max(...months.map((m) => m.tempMaxC)) / 10) * 10;
-  const { px, py, col } = monthAxes(doc, b, lo, hi, 10, '°C');
+  const range = temperatureRange(months) ?? { lo: 0, hi: 10 };
+  const { px, py, col } = monthAxes(doc, b, range.lo, range.hi, 10, '°C');
   months.forEach((m, i) => {
+    if (m.tempMinC === null || m.tempMaxC === null || m.tempMeanC === null) return;
     const w = col * 0.62;
     fillColor(doc, color);
     doc.rect(px(i) - w / 2, py(m.tempMaxC), w, Math.max(0.4, py(m.tempMinC) - py(m.tempMaxC)), 'F');

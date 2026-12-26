@@ -41,7 +41,7 @@ It is built for architecture and urban design students, researchers and practiti
 2. **Draw your site** as a circle, a rectangle or a polygon, or type its size in metres.
 3. **Press "Load site context".** Buildings, streets, water, green space and terrain within 100 m of the site arrive in a few seconds.
 4. **Study it.** Turn on shadows, sun hours, wind, walking distances and more, and move the date and time.
-5. **Take it with you.** Export SVG, PDF, DXF, Rhino, SketchUp, OBJ, glTF or STL files, or a 12-page site report.
+5. **Take it with you.** Export SVG, PDF, DXF, Rhino, SketchUp, OBJ, glTF or STL files, or a 13-page site report.
 
 New here? A one-minute tour starts on your first visit, and the [user guide](https://gravity-map.com/guide/) shows every tool with pictures.
 
@@ -93,9 +93,9 @@ New here? A one-minute tour starts on your first visit, and the [user guide](htt
 </p>
 
 <p align="center">
-  <img src="docs/images/site-report.webp" alt="Four pages of the 12-page site report: cover, terrain, sun hours and wind" width="100%">
+  <img src="docs/images/site-report.webp" alt="Four pages of the 13-page site report: cover, terrain, sun hours and wind" width="100%">
   <br>
-  <sub>The 12-page A4 site report, made in one click: cover, key figures, terrain, sun, shade, wind, noise and sources.</sub>
+  <sub>The 13-page A4 site report, made in one click: cover, key figures, terrain, sun, shade, wind, rain and humidity, noise and sources.</sub>
 </p>
 
 ---
@@ -120,6 +120,7 @@ New here? A one-minute tour starts on your first visit, and the [user guide](htt
 | **Facade sunlight** | A rose of direct sun on walls by the direction they face, in kWh/m² |
 | **Sky view** | How much sky open ground on the site sees, from 0 to 1 |
 | **Wind** | 16-direction wind rose from ERA5 reanalysis, for the year or each season, with the share of calm hours |
+| **Rain and humidity** | Rain, rainy days, humidity and temperature by month, averaged over the last ten years of ERA5 records, with a design note; works for any place |
 | **Thermal comfort** | How comfortable the open ground feels on a hot, cold or typical day, as UTCI (the temperature it feels like), from sun, shade, sky view, ground, trees, wind and humidity; works for any place, the weather is looked up from the site's own location |
 | **Traffic noise** | A first estimate of road noise on open ground from the class of each road |
 | **Walkshed** | Streets you can reach on foot in 5, 10 and 15 minutes from the middle of the site |
@@ -149,7 +150,7 @@ Most results come with a **design note**: a sentence of plain advice, such as wh
 | 2D drawings | SVG with named layers (Illustrator, Inkscape), vector PDF, PNG at 150 or 300 dpi, DXF in metres with contour heights |
 | 3D models | Rhino `.3dm`, SketchUp `.skp` (2017 to 2026), OBJ + MTL, glTF `.glb`, STL with an optional solid base for 3D printing; ground smooth, stepped in terraces, or flat |
 | Images | 2× and 4× PNG renders from the 3D view, through the chosen camera |
-| Report | A 12-page A4 landscape site report in PDF (Montserrat, app colours): cover, key figures, figure-ground, walkshed, terrain, sun and shadows, sun hours, sky view, wind, noise, sections, sources; unrun studies show a "Not run" page; a "Site notes" sheet is added when you sketched something |
+| Report | A 13-page A4 landscape site report in PDF (Montserrat, app colours): cover, key figures, figure-ground, walkshed, terrain, sun and shadows, sun hours, sky view, wind, rain and humidity, noise, sections, sources; unrun studies show a "Not run" page; a "Site notes" sheet is added when you sketched something |
 
 Every drawing and report carries a scale bar, north arrow and the attribution its data needs.
 

@@ -352,10 +352,10 @@ describe('Site report PDF (src/export/report-pdf.ts)', () => {
     const ascii = new TextDecoder('latin1').decode(pdfBytes);
     expect(ascii.slice(0, 5)).toBe('%PDF-');
 
-    // Twelve sheets; the studies that were not run (walkshed, sections) still have their sheet.
-    expect(ascii.includes('/Count 12')).toBe(true);
+    // Thirteen sheets; the studies that were not run (walkshed, sections) still have their sheet.
+    expect(ascii.includes('/Count 13')).toBe(true);
     const pageObjectMatches = ascii.match(/\/Type\s*\/Page\b/g) ?? [];
-    expect(pageObjectMatches.length).toBe(12);
+    expect(pageObjectMatches.length).toBe(13);
     // A4 landscape in points.
     const box = /\/MediaBox\s*\[([^\]]*)\]/.exec(ascii)?.[1] ?? '';
     const [, , w, h] = box.trim().split(/\s+/).map(Number);
@@ -372,10 +372,10 @@ describe('Site report PDF (src/export/report-pdf.ts)', () => {
   it('puts the disclaimer, the page numbers and the credits on the sheets', async () => {
     const built = await buildReport(trierInput());
     expect(built.errors).toEqual([]);
-    expect(built.text).toHaveLength(12);
+    expect(built.text).toHaveLength(13);
     built.text.forEach((lines, i) => {
       expect(lines).toContain(REPORT_DISCLAIMER_TEXT);
-      expect(lines.some((l) => l.includes(`Page ${i + 1} of 12`))).toBe(true);
+      expect(lines.some((l) => l.includes(`Page ${i + 1} of 13`))).toBe(true);
       expect(lines).toContain('Trier Hauptmarkt Architectural Site Report');
     });
     const all = built.text.flat().join(' | ');
@@ -389,7 +389,7 @@ describe('Site report PDF (src/export/report-pdf.ts)', () => {
   it('draws a "Not run" sheet for a study that has not been run, and can leave it out', async () => {
     const built = await buildReport(trierInput());
     const notRun = built.plan.filter((p) => !p.ready).map((p) => p.id);
-    expect(notRun).toEqual(['walkshed', 'sections']);
+    expect(notRun).toEqual(['walkshed', 'climate', 'sections']);
     const walkSheet = built.text[built.plan.findIndex((p) => p.id === 'walkshed')]!;
     expect(walkSheet).toContain('NOT RUN');
     expect(walkSheet).toContain('The walkshed has not been run.');

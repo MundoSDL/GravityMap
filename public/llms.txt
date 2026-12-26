@@ -1,6 +1,6 @@
 # GravityMap
 
-> GravityMap is a free, open-source web app for architectural site analysis. Draw a site anywhere in the world, load the buildings, roads, terrain and green space around it from open data, study sun, shadows, wind and thermal comfort, and export drawings and 3D models (SVG, PDF, DXF, Rhino, SketchUp, OBJ, glTF, STL) or a 12-page site report. It runs entirely in the browser: no account, no installation, no cost, no tracking. Works worldwide, with extra support for Germany, Luxembourg and Jordan. Available in English, German and Arabic.
+> GravityMap is a free, open-source web app for architectural site analysis. Draw a site anywhere in the world, load the buildings, roads, terrain and green space around it from open data, study sun, shadows, wind and thermal comfort, and export drawings and 3D models (SVG, PDF, DXF, Rhino, SketchUp, OBJ, glTF, STL) or a 13-page site report. It runs entirely in the browser: no account, no installation, no cost, no tracking. Works worldwide, with extra support for Germany, Luxembourg and Jordan. Available in English, German and Arabic.
 
 ## Start here
 

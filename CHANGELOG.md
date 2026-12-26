@@ -1,5 +1,36 @@
 # Changelog
 
+## v1.2.3 — What's new for Rain and humidity
+
+- **What's new tab.** The welcome screen's What's new tab now tells about **Rain and humidity** (picture, three lines, English, German and Arabic) instead of the 1.0 Sketch notes text. "Try it" closes the screen, opens the Analysis tab and opens the Rain and humidity section. Returning visitors who hid the welcome screen see it once more, on What's new, and the Help menu shows the orange dot and the "New" tag until they have read it.
+
+## v1.2.2 — Small fixes to Rain and humidity
+
+- **Report sheet when the weather service fails.** If Open-Meteo is busy or times out while the report is made, the Rain and humidity sheet now says the record could not be loaded and to try again in a little while. It used to print the service's raw error (for example "Open-Meteo HTTP 429").
+- **No false zeros.** When the record has no humidity or no temperatures for a month, that month is left empty (a gap in the humidity line, no temperature bar, "not available" in the key figures) instead of showing 0 % or 0 °C, and the yearly averages use only the months that have a figure. Humidity and temperature now follow the same rule as rain: a month of one year counts only when at least 80 % of its days have a value.
+- **Tidy axis labels.** Very dry places no longer get labels such as 0.30000000000000004 on the rain axis, in the panel or the report.
+- **Report captions.** The captions under the rain and temperature charts sit inside their panels, clear of the month letters and the panel's edge.
+- **One request, not two.** Opening Rain and humidity and making the report straight away now share one ten-year request to Open-Meteo, and closing the panel early no longer throws the answer away.
+- **Flat temperature record.** A record where every month is 0 °C can no longer break the temperature chart scale (the axis is at least ten degrees tall).
+
+## v1.2.1 — User guide and privacy pages brought up to date
+
+- **User guide (English and Arabic).** New sections for what had no text yet: **Undo and Redo** (buttons, keys, what is and is not covered), **Rain and humidity**, **Thermal comfort**, **Traffic volume and zoning**, **Roof colours**, **Laser-cut model sheets (Fabricate tab)**, **Surface temperature** (in the satellite section) and **terrain relief** on the map, plus **stepped terraces** in the 3D export. The Help menu line now says what the orange dot and "New" tag on What's new mean, and the **Donate** menu is described. Keyboard shortcut table gains Undo and Redo. The project file line lists sketch notes and placed 3D models. The data table gains rain, humidity and surface temperature. The guide's licence lines said MIT; they now say AGPL-3.0. The note about the pictures says which newer tools are described in words only (no screenshots were retaken).
+- **Privacy policy, "What we store" and terms (English, German, Arabic).** The Cloudflare Turnstile bot check is described as optional: it applies only where a site has switched it on, otherwise challenges.cloudflare.com is never contacted. The "no cookies" line says the same. Hosting is named "Cloudflare" (the site runs on Workers, not Pages). The weather service entry now also covers the ten-year rain and humidity record. Stored data now names sketch notes and placed 3D models, says the undo history is kept in memory only, and lists two keys that were stored but missing from the page: `gm.roofColors` and `gm.mapTerrain` ("Clear my data" already removed them, because it removes every `gm.` key).
+- **Test fix.** The check that every storage key is listed only matched lower-case names, which is how the two keys above slipped through. It now matches camel-case names too.
+- Last updated date on the legal pages: 14 December 2026.
+- **A Ko-fi button in Help → About.** The "Support me on Ko-fi" link there is now a black button with a small coffee cup, in English, German and Arabic. It is an ordinary link to the Ko-fi page: Ko-fi's own button script is not used, because it would have to run on every visit, ask the browser to allow a script from Ko-fi, and write into the page while it loads. Nothing is loaded from Ko-fi until someone clicks.
+
+## v1.2.0 — Rain and humidity
+
+- **A new "Rain and humidity" section in the Analysis tab.** For the loaded site it shows the climate of the place by month, averaged over the last ten full years of Open-Meteo's ERA5 record, so one wet or dry year does not set the picture: rain in a year, rainy days (1 mm or more), mean humidity and temperature, the wettest and driest month, and three small charts. **Rain by month** has a bar for the average, a thin line from the driest to the wettest year of the ten, and the average number of rainy days above each bar. **Humidity by month** is a line on a 0 to 100 % scale. **Temperature by month** shows the average night low to the average afternoon high with the mean marked. Hovering a bar or dot gives its numbers; every chart has a text label for screen readers.
+- **A design note** under the charts, picked from the place's own numbers: a dry climate (under 250 mm a year: catch roof water, plant for little water), a seasonal one (60 % or more of the rain in three months: size drainage for those months, name them), a humid one (mean humidity 75 % or more: air movement, quick-drying materials) or an even one.
+- **Works anywhere.** The month names, seasons and wet months come from the place's own data and local calendar days (`timezone=auto`); nothing is set for a city or a country. Checked against the live service for Amman and Trier. Months run left to right in every language. English, German and Arabic.
+- **In the site report.** A new sheet "Rain and humidity", after Wind, draws the same three charts with the key figures and the design note. The report now has **13 sheets** (14 with Site notes); a report made offline shows the sheet as "Not run" with a hint. The guide, README and site descriptions say 13.
+- **Self-contained.** The panel is one lazy-loaded file (`src/ui/analysis/ClimatePanel.tsx`) that reads only the site's location and loads its own data; the maths are in `src/analysis/climate-normals.ts`. It can be moved to another tab with a one-line change in `StudyTabs.tsx`.
+- **Privacy.** The ten-year daily record (about 90 kB) is requested from the same Open-Meteo host the wind rose and thermal comfort already use, and kept in the browser for a year under `gravitymap:climate-normals-v1:`; the storage page (English, German, Arabic) lists it. `docs/ENDPOINTS.md` section 2.2g has the request.
+- **Limits.** ERA5 is a grid about 25 km wide, so rain at the site can differ from it, and the figures are ten-year averages, not design rainfall. Nothing from a forecast or the last few weeks is shown yet, and rain and humidity are not on the map.
+
 ## v1.1.0 — Undo and Redo for everything you draw
 
 - **One Undo / Redo for the whole app.** Two buttons in the top bar (next to Save) and the keys **Ctrl/Cmd + Z** (undo) and **Ctrl/Cmd + Shift + Z** or **Ctrl + Y** (redo). A short message says what was undone ("Undone: sketch notes"), and the button tooltip names what the next click will undo. Up to 100 steps are kept for as long as the page is open.

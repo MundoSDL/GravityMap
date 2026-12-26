@@ -23,7 +23,7 @@ export interface Recipient {
 export const RECIPIENTS: readonly Recipient[] = [
   {
     id: 'hosting',
-    name: 'Cloudflare Pages (Cloudflare, Inc.)',
+    name: 'Cloudflare (Cloudflare, Inc.), hosting',
     hosts: ['gravity-map.com'],
     policyUrl: 'https://www.cloudflare.com/privacypolicy/',
     region: 'US',

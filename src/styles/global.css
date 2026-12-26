@@ -255,6 +255,30 @@ a:hover {
   color: var(--fg);
 }
 
+/* The Ko-fi button in Help → About: a plain link in Ko-fi's black, with nothing loaded from Ko-fi. */
+.kofi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #000;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.kofi-btn:hover {
+  background: #1d1d1d;
+}
+
+.kofi-btn:focus-visible {
+  outline: 2px solid #1f6feb;
+  outline-offset: 2px;
+}
+
 /* "New" cues for a release the visitor has not read about: a dot on the menu, a tag on the item. */
 .menu-dot {
   display: inline-block;
@@ -2566,4 +2590,11 @@ code,
 
 .gm-sketch-handle:active {
   cursor: grabbing;
+}
+
+.climate-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  direction: ltr; /* months run left to right in every language */
 }

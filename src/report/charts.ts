@@ -2,6 +2,7 @@
 // Vector charts for the report: wind rose, sun path, facade radiation rose and a line chart,
 // drawn in the app's colours.
 import type { SunPathDiagramData, SunPathTrack } from '../analysis/sun';
+import { axisTicks, niceAxis, temperatureRange } from '../analysis/climate-normals';
 import { COMPASS_16_LABELS, WIND_SPEED_CLASSES } from '../analysis/wind';
 import { drawRing, fillColor, strokeColor } from './geom';
 import { txt } from './font';
@@ -207,3 +208,98 @@ export function lineChart(
 }
 
 export { COMPASS_16_LABELS };
+
+// --- Monthly climate charts (one bar or point for each month) -------------------------------
+
+const MONTH_LETTERS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+export interface MonthChartBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Grid, value labels on the left and the twelve month letters under a chart. */
+function monthAxes(
+  doc: PdfDoc,
+  b: MonthChartBox,
+  lo: number,
+  hi: number,
+  step: number,
+  unit: string,
+): { px: (monthIndex: number) => number; py: (v: number) => number; col: number } {
+  const col = b.w / 12;
+  const py = (v: number) => b.y + b.h - ((v - lo) / (hi - lo)) * b.h;
+  strokeColor(doc, C.linePanel);
+  doc.setLineWidth(0.1);
+  for (const v of axisTicks(lo, hi, step)) {
+    doc.line(b.x, py(v), b.x + b.w, py(v));
+    txt(doc, String(v), b.x - 1.2, py(v) + 0.8, { size: 4.6, color: C.muted, align: 'right' });
+  }
+  txt(doc, unit, b.x - 1.2, b.y - 2.2, { size: 4.6, color: C.muted, align: 'right' });
+  MONTH_LETTERS.forEach((l, i) =>
+    txt(doc, l, b.x + col * i + col / 2, b.y + b.h + 3.4, { size: 4.8, color: C.muted, align: 'center' }),
+  );
+  return { px: (i) => b.x + col * i + col / 2, py, col };
+}
+
+/** Rain bars with the driest-to-wettest year as a thin line, and rainy days over each bar. */
+export function rainBars(
+  doc: PdfDoc,
+  b: MonthChartBox,
+  months: ReadonlyArray<{ rainMm: number; rainMinMm: number; rainMaxMm: number; wetDays: number }>,
+  color: string,
+): void {
+  const { top, step } = niceAxis(Math.max(...months.map((m) => m.rainMaxMm)));
+  const { px, py, col } = monthAxes(doc, b, 0, top, step, 'mm');
+  months.forEach((m, i) => {
+    const w = col * 0.62;
+    const x = px(i) - w / 2;
+    fillColor(doc, color);
+    doc.rect(x, py(m.rainMm), w, Math.max(0, py(0) - py(m.rainMm)), 'F');
+    strokeColor(doc, C.fg);
+    doc.setLineWidth(0.18);
+    doc.line(px(i), py(m.rainMinMm), px(i), py(m.rainMaxMm));
+    doc.line(px(i) - 0.8, py(m.rainMaxMm), px(i) + 0.8, py(m.rainMaxMm));
+    doc.line(px(i) - 0.8, py(m.rainMinMm), px(i) + 0.8, py(m.rainMinMm));
+    txt(doc, String(Math.round(m.wetDays)), px(i), b.y - 1.2, { size: 4.8, color: C.muted, align: 'center' });
+  });
+}
+
+/** A line with a dot for each month, on a fixed 0–100 scale. */
+export function monthLine(doc: PdfDoc, b: MonthChartBox, values: ReadonlyArray<number | null>, color: string): void {
+  const { px, py } = monthAxes(doc, b, 0, 100, 25, '%');
+  strokeColor(doc, color);
+  doc.setLineWidth(0.5);
+  // A month without a figure leaves a gap: no line to it and no dot, and never a false zero.
+  for (let i = 1; i < values.length; i++) {
+    const a = values[i - 1];
+    const c = values[i];
+    if (a != null && c != null) doc.line(px(i - 1), py(a), px(i), py(c));
+  }
+  fillColor(doc, color);
+  values.forEach((v, i) => {
+    if (v != null) doc.circle(px(i), py(v), 0.6, 'F');
+  });
+}
+
+/** Floating bars from the mean daily minimum to the mean daily maximum, with the mean marked. */
+export function rangeBars(
+  doc: PdfDoc,
+  b: MonthChartBox,
+  months: ReadonlyArray<{ tempMinC: number | null; tempMaxC: number | null; tempMeanC: number | null }>,
+  color: string,
+): void {
+  const range = temperatureRange(months) ?? { lo: 0, hi: 10 };
+  const { px, py, col } = monthAxes(doc, b, range.lo, range.hi, 10, '°C');
+  months.forEach((m, i) => {
+    if (m.tempMinC === null || m.tempMaxC === null || m.tempMeanC === null) return;
+    const w = col * 0.62;
+    fillColor(doc, color);
+    doc.rect(px(i) - w / 2, py(m.tempMaxC), w, Math.max(0.4, py(m.tempMinC) - py(m.tempMaxC)), 'F');
+    strokeColor(doc, C.fg);
+    doc.setLineWidth(0.4);
+    doc.line(px(i) - w / 2 - 0.4, py(m.tempMeanC), px(i) + w / 2 + 0.4, py(m.tempMeanC));
+  });
+}

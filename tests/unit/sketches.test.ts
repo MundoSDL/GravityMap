@@ -299,7 +299,7 @@ describe('the site report', () => {
   it('leaves the Site notes sheet out when nothing was sketched', async () => {
     const built = await buildReport(buildFullReportInput());
     expect(built.plan.map((p) => p.id)).not.toContain('sketches');
-    expect(built.plan).toHaveLength(12);
+    expect(built.plan).toHaveLength(13);
   });
 
   it('adds the sheet before the sources when sketches exist', async () => {
@@ -309,7 +309,7 @@ describe('the site report', () => {
     const built = await buildReport(input);
     expect(built.errors).toEqual([]);
     const ids = built.plan.map((p) => p.id);
-    expect(ids).toHaveLength(13);
+    expect(ids).toHaveLength(14);
     expect(ids.indexOf('sketches')).toBe(ids.indexOf('sources') - 1);
     const sheet = built.text[ids.indexOf('sketches')]!;
     expect(sheet.some((l) => l.includes('Main entrance'))).toBe(true);

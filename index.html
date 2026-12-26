@@ -68,7 +68,7 @@
           "Wind rose from ERA5 reanalysis and thermal comfort (UTCI)",
           "Traffic noise estimate and walking distances",
           "2D diagrams in six styles and interactive 3D on real terrain",
-          "Export to SVG, PDF, DXF, Rhino 3DM, SketchUp, OBJ, glTF and STL, plus a 12-page site report"
+          "Export to SVG, PDF, DXF, Rhino 3DM, SketchUp, OBJ, glTF and STL, plus a 13-page site report"
         ]
       }
     </script>
@@ -91,7 +91,7 @@
       (function () {
         // REL: the release whose news the "What's new" tab shows. Change it, and the news block
         // below, for each release that has something to tell.
-        var REL = '1.0.0';
+        var REL = '1.2.3';
         var d = document.documentElement, s = null, th = null;
         try { s = localStorage.getItem('gm.welcome'); th = localStorage.getItem('gm.theme'); } catch (e) {}
         // gm.welcome is "hide" or "show", then "@" and the release whose news was last shown.
@@ -196,24 +196,20 @@
         <!-- What's new. One block per release: change the version, title, text, bullets and picture
              (and their German and Arabic text in gmw-i18n, keys n*), and REL in the first script. -->
         <div id="gmw-pn" role="tabpanel" aria-labelledby="gmw-tn" hidden>
-          <p class="m nv"><span data-k="nv">Version</span> <bdi>1.0.0</bdi></p>
-          <h1 data-k="nt">GravityMap 1.0 is here</h1>
+          <p class="m nv"><span data-k="nv">Version</span> <bdi>1.2.3</bdi></p>
+          <h1 data-k="nt">New: rain and humidity</h1>
           <svg class="ill" viewBox="0 0 400 170" aria-hidden="true" focusable="false">
             <rect width="400" height="170" fill="#e6e4df" />
-            <g fill="#cfcac0"><rect x="20" y="18" width="70" height="40" /><rect x="110" y="18" width="60" height="40" /><rect x="20" y="110" width="80" height="44" /><rect x="300" y="14" width="80" height="50" /><rect x="310" y="116" width="70" height="40" /></g>
-            <rect y="72" width="400" height="26" fill="#f6f5f1" /><rect x="190" width="22" height="170" fill="#f6f5f1" />
-            <polygon points="226,22 288,30 292,92 236,98" fill="#3f8f5b" fill-opacity=".28" stroke="#3f8f5b" stroke-width="2.2" />
-            <rect x="238" y="52" width="46" height="12" rx="6" fill="#fff" stroke="#3f8f5b" />
-            <path d="M30 85 L170 85 Q198 85 200 62" fill="none" stroke="#2f6fb3" stroke-width="3.2" stroke-linecap="round" /><path d="M190 70 L200 54 L211 68" fill="none" stroke="#2f6fb3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-            <rect x="40" y="94" width="52" height="12" rx="6" fill="#fff" stroke="#2f6fb3" />
-            <path d="M60 150 L180 128 L250 118" fill="none" stroke="#c9572e" stroke-width="2.4" stroke-dasharray="7 5" stroke-linecap="round" /><path d="M236 108 L252 118 L238 128" fill="none" stroke="#c9572e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M312 90 q10 -18 22 -4 t22 2 q8 12 -4 22 t-22 6" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" />
+            <g stroke="#cfcac0" stroke-width="1"><path d="M24 130 H380 M24 98 H380 M24 66 H380 M24 34 H380" /></g>
+            <g fill="#2f7fb8"><rect x="34" y="46.0" width="18" height="84.0" rx="2" /><rect x="62" y="53.0" width="18" height="77.0" rx="2" /><rect x="90" y="81.0" width="18" height="49.0" rx="2" /><rect x="118" y="113.2" width="18" height="16.8" rx="2" /><rect x="146" y="124.4" width="18" height="5.6" rx="2" /><rect x="174" y="129.3" width="18" height="1.0" rx="2" /><rect x="202" y="129.3" width="18" height="1.0" rx="2" /><rect x="230" y="129.3" width="18" height="1.0" rx="2" /><rect x="258" y="128.6" width="18" height="1.4" rx="2" /><rect x="286" y="118.8" width="18" height="11.2" rx="2" /><rect x="314" y="90.8" width="18" height="39.2" rx="2" /><rect x="342" y="60.0" width="18" height="70.0" rx="2" /></g>
+            <polyline points="43,54.4 71,58.6 99,69.1 127,82.8 155,90.1 183,90.1 211,85.9 239,82.8 267,85.9 295,81.7 323,69.1 351,56.5" fill="none" stroke="#2a9d8f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+            <g fill="#2a9d8f"><circle cx="43" cy="54.4" r="3" /><circle cx="71" cy="58.6" r="3" /><circle cx="99" cy="69.1" r="3" /><circle cx="127" cy="82.8" r="3" /><circle cx="155" cy="90.1" r="3" /><circle cx="183" cy="90.1" r="3" /><circle cx="211" cy="85.9" r="3" /><circle cx="239" cy="82.8" r="3" /><circle cx="267" cy="85.9" r="3" /><circle cx="295" cy="81.7" r="3" /><circle cx="323" cy="69.1" r="3" /><circle cx="351" cy="56.5" r="3" /></g>
           </svg>
-          <p class="m" data-k="nd">The headline feature is Sketch notes: draw access arrows, sightlines and zoning boundaries straight onto the map, with colours and labels. They save with your project and appear in the 3D view, your exports and the site report.</p>
+          <p class="m" data-k="nd">Rain and humidity for your site, month by month, from the last ten years of weather records. Open it in the Analysis tab. It also has its own sheet in the site report.</p>
           <ul class="nb">
-            <li data-k="nb1">Sketch notes: access arrows, dashed sightlines, zones and freehand lines</li>
-            <li data-k="nb2">Shown in 3D, in drawings and in the site report</li>
-            <li data-k="nb3">Saved in your project file</li>
+            <li data-k="nb1">Rain, rainy days, humidity and temperature by month</li>
+            <li data-k="nb2">A design note drawn from the place's own numbers</li>
+            <li data-k="nb3">Works in any city, and is in the site report</li>
           </ul>
           <div class="a">
             <button id="gmw-try" type="button" data-k="ntry">Try it</button>
@@ -259,11 +255,11 @@
           "nv": "Version",
           "ntry": "Ausprobieren",
           "nok": "Verstanden",
-          "nt": "GravityMap 1.0 ist da",
-          "nd": "Das Highlight sind die Skizzennotizen: Zeichnen Sie Zugangspfeile, Sichtlinien und Zonengrenzen direkt auf die Karte, mit Farben und Beschriftungen. Sie werden mit Ihrem Projekt gespeichert und erscheinen in der 3D-Ansicht, in Exporten und im Standortbericht.",
-          "nb1": "Skizzennotizen: Zugangspfeile, gestrichelte Sichtlinien, Zonen und Freihandlinien",
-          "nb2": "In 3D, in Zeichnungen und im Standortbericht",
-          "nb3": "Im Projekt gespeichert"
+          "nt": "Neu: Regen und Luftfeuchte",
+          "nd": "Regen und Luftfeuchte für Ihren Standort, Monat für Monat, aus den Wetteraufzeichnungen der letzten zehn Jahre. Zu finden im Reiter Analyse. Im Standortbericht gibt es dazu ein eigenes Blatt.",
+          "nb1": "Regen, Regentage, Luftfeuchte und Temperatur pro Monat",
+          "nb2": "Ein Planungshinweis aus den Zahlen des Ortes",
+          "nb3": "Für jede Stadt, auch im Standortbericht"
         },
         "ar": {
           "t": "تحليل المواقع في متصفحك",
@@ -289,11 +285,11 @@
           "nv": "الإصدار",
           "ntry": "جرّبها",
           "nok": "حسنًا",
-          "nt": "الإصدار 1.0 من GravityMap متاح الآن",
-          "nd": "الميزة الأبرز هي ملاحظات الرسم: ارسم أسهم الوصول وخطوط الرؤية وحدود التقسيم مباشرة على الخريطة، بألوان وتسميات. تُحفظ مع مشروعك وتظهر في العرض ثلاثي الأبعاد وفي التصدير وتقرير الموقع.",
-          "nb1": "ملاحظات الرسم: أسهم وصول وخطوط رؤية متقطعة ومناطق وخطوط حرة",
-          "nb2": "تظهر في 3D وفي الرسومات وتقرير الموقع",
-          "nb3": "تُحفظ في ملف المشروع"
+          "nt": "جديد: الأمطار والرطوبة",
+          "nd": "الأمطار والرطوبة لموقعك شهرًا بشهر، من سجلات الطقس لآخر عشر سنوات. تجدها في تبويب التحليل، ولها ورقة خاصة في تقرير الموقع.",
+          "nb1": "الأمطار وأيام المطر والرطوبة ودرجة الحرارة لكل شهر",
+          "nb2": "ملاحظة تصميمية مستخلصة من أرقام المكان نفسه",
+          "nb3": "تعمل في أي مدينة، وتظهر في تقرير الموقع"
         },
         "en": {
           "l": "Loading GravityMap… {n}%"
@@ -374,7 +370,7 @@
         }
         go.addEventListener('click', start);
         document.getElementById('gmw-ok').addEventListener('click', start);
-        tryBtn.addEventListener('click', function () { after = 'sketch'; start(); });
+        tryBtn.addEventListener('click', function () { after = 'climate'; start(); });
         document.getElementById('gmw-r').addEventListener('click', function () {
           // Fetch failed files afresh first, to replace a bad cached copy.
           var us = window.gmWelcomeUrls || [], once = 0, go2 = function () { if (!once++) location.reload(); };
@@ -425,7 +421,7 @@
           <li>Read the wind from a 16-direction wind rose built on ERA5 reanalysis data, and check thermal comfort (UTCI).</li>
           <li>Map terrain with hillshade, contours and slope, estimate traffic noise, and see what is within a 5, 10 or 15 minute walk.</li>
           <li>Style 2D diagrams (figure-ground, night, heights, use) and work in 3D on the real terrain.</li>
-          <li>Export SVG, PDF, DXF, Rhino 3DM, SketchUp, OBJ, glTF and STL files, or a 12-page A4 site report.</li>
+          <li>Export SVG, PDF, DXF, Rhino 3DM, SketchUp, OBJ, glTF and STL files, or a 13-page A4 site report.</li>
         </ul>
         <p>
           Works worldwide, with extra support for Germany, Luxembourg and Jordan (for example Amman and Trier).

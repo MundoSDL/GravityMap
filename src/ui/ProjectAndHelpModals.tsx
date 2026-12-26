@@ -44,6 +44,33 @@ import {
 
 const supportLinks = activeSupportLinks();
 
+/** A small coffee cup for the Ko-fi button, drawn here so nothing is loaded from Ko-fi. */
+function KofiCup() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M4 7h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      />
+      <path
+        d="M10 14.6s-2.3-1.4-2.3-3a1.3 1.3 0 0 1 2.3-.8 1.3 1.3 0 0 1 2.3.8c0 1.6-2.3 3-2.3 3Z"
+        fill="#ff5e5b"
+      />
+      <path d="M5 21h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+  );
+}
+
 export const isAboutModalOpen = signal<boolean>(false);
 export const isProjectModalOpen = signal<boolean>(false);
 
@@ -754,7 +781,12 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                 >
                   {t('aboutModalTitle')}
                 </h2>
-                <span class="mono" dir="ltr" data-testid="about-version" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                <span
+                  class="mono"
+                  dir="ltr"
+                  data-testid="about-version"
+                  style={{ fontSize: '12px', color: 'var(--text-muted)' }}
+                >
                   {t('brandVersion', { version: appVersion })}
                 </span>
               </div>
@@ -869,18 +901,40 @@ export function ProjectAndHelpModals({ onImportParcelsContent }: ProjectAndHelpM
                   style={{ fontSize: '11px', color: 'var(--text-secondary)' }}
                 >
                   <p style={{ margin: '0 0 4px' }}>{t('supportBody')}</p>
-                  <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
-                    {supportLinks.map((l) => (
-                      <a
-                        key={l.id}
-                        href={l.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-testid={`about-support-${l.id}`}
-                      >
-                        {t(l.label)}
-                      </a>
-                    ))}
+                  <nav
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      gap: '8px 14px',
+                      marginTop: '8px',
+                    }}
+                  >
+                    {supportLinks.map((l) =>
+                      l.id === 'kofi' ? (
+                        <a
+                          key={l.id}
+                          class="kofi-btn"
+                          href={l.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-testid="about-support-kofi"
+                        >
+                          <KofiCup />
+                          {t('supportKofiBtn')}
+                        </a>
+                      ) : (
+                        <a
+                          key={l.id}
+                          href={l.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-testid={`about-support-${l.id}`}
+                        >
+                          {t(l.label)}
+                        </a>
+                      ),
+                    )}
                   </nav>
                 </div>
               )}

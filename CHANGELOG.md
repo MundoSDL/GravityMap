@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.3 — What's new for Rain and humidity
+
+- **What's new tab.** The welcome screen's What's new tab now tells about **Rain and humidity** (picture, three lines, English, German and Arabic) instead of the 1.0 Sketch notes text. "Try it" closes the screen, opens the Analysis tab and opens the Rain and humidity section. Returning visitors who hid the welcome screen see it once more, on What's new, and the Help menu shows the orange dot and the "New" tag until they have read it.
+
 ## v1.2.2 — Small fixes to Rain and humidity
 
 - **Report sheet when the weather service fails.** If Open-Meteo is busy or times out while the report is made, the Rain and humidity sheet now says the record could not be loaded and to try again in a little while. It used to print the service's raw error (for example "Open-Meteo HTTP 429").

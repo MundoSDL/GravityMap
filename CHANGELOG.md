@@ -6,6 +6,7 @@
 - **Privacy policy, "What we store" and terms (English, German, Arabic).** The Cloudflare Turnstile bot check is described as optional: it applies only where a site has switched it on, otherwise challenges.cloudflare.com is never contacted. The "no cookies" line says the same. Hosting is named "Cloudflare" (the site runs on Workers, not Pages). The weather service entry now also covers the ten-year rain and humidity record. Stored data now names sketch notes and placed 3D models, says the undo history is kept in memory only, and lists two keys that were stored but missing from the page: `gm.roofColors` and `gm.mapTerrain` ("Clear my data" already removed them, because it removes every `gm.` key).
 - **Test fix.** The check that every storage key is listed only matched lower-case names, which is how the two keys above slipped through. It now matches camel-case names too.
 - Last updated date on the legal pages: 14 December 2026.
+- **A Ko-fi button in Help → About.** The "Support me on Ko-fi" link there is now a black button with a small coffee cup, in English, German and Arabic. It is an ordinary link to the Ko-fi page: Ko-fi's own button script is not used, because it would have to run on every visit, ask the browser to allow a script from Ko-fi, and write into the page while it loads. Nothing is loaded from Ko-fi until someone clicks.
 
 ## v1.2.0 — Rain and humidity
 

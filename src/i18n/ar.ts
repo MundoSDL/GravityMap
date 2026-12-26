@@ -1003,6 +1003,7 @@ export const AR: TranslationDict = {
   supportBody:
     'GravityMap مجاني، بلا إعلانات وبلا حساب. إذا ساعدك في عملك يمكنك دعم تطويره. التبرعات طوعية ولا تفتح أي ميزة. تفتح الروابط موقعًا آخر في تبويب جديد.',
   supportKofi: 'ادعم عبر Ko-fi',
+  supportKofiBtn: 'ادعمني على Ko-fi',
   supportGithub: 'ادعم عبر GitHub Sponsors',
   menuDonate: 'تبرّع',
   languageLabel: 'اللغة',

@@ -1011,6 +1011,7 @@ const EN = {
   supportBody:
     'GravityMap is free, with no ads and no account. If it helps your work, you can support its development. Donations are voluntary and unlock nothing. The links open another site in a new tab.',
   supportKofi: 'Support on Ko-fi',
+  supportKofiBtn: 'Support me on Ko-fi',
   supportGithub: 'Sponsor on GitHub',
   menuDonate: 'Donate',
   languageLabel: 'Language',

@@ -24,7 +24,13 @@ describe('support links', () => {
   it('has text in every language', async () => {
     for (const lang of ['en', 'de', 'ar'] as const) {
       await setLocale(lang);
-      for (const key of ['supportBody', 'supportKofi', 'supportGithub', 'menuDonate'] as const) {
+      for (const key of [
+        'supportBody',
+        'supportKofi',
+        'supportKofiBtn',
+        'supportGithub',
+        'menuDonate',
+      ] as const) {
         expect(t(key).length).toBeGreaterThan(3);
       }
       expect(CONTENT[lang].terms.length).toBeGreaterThanOrEqual(8);
@@ -36,5 +42,10 @@ describe('support links', () => {
     const kofi = SUPPORT_LINKS.find((l) => l.id === 'kofi');
     expect(kofi?.url).toMatch(/^https:\/\/ko-fi\.com\//);
     expect(indexHtml).toContain(`href="${kofi?.url}" target="_blank" rel="noopener noreferrer"`);
+  });
+
+  it('uses no script from Ko-fi (the button is a plain link)', () => {
+    expect(indexHtml).not.toMatch(/storage\.ko-fi\.com|kofiwidget/i);
+    expect(DATA_ORIGINS.some((o) => o.includes('ko-fi'))).toBe(false);
   });
 });

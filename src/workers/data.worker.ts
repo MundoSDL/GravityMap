@@ -2,11 +2,7 @@
 import { loadLandCover, loadNdvi, loadSurfaceTemp } from './rasters';
 import * as Comlink from 'comlink';
 import { PMTiles } from 'pmtiles';
-import {
-  OVERTURE_FALLBACK_RELEASE,
-  OVERTURE_LATEST_RELEASE,
-  getOverturePmtilesUrl,
-} from '../data/overture';
+import { getOverturePmtilesUrl, listOvertureReleases } from '../data/overture';
 import {
   decodeVectorTileLayers,
   getCoveringTiles,
@@ -81,26 +77,20 @@ type ArchiveTheme = 'buildings' | 'transportation' | 'base' | 'places';
 async function resolveArchiveAndHeader(
   theme: ArchiveTheme,
 ): Promise<{ pmtiles: PMTiles; release: string; maxZoom: number }> {
-  const primaryUrl = getOverturePmtilesUrl(theme, OVERTURE_LATEST_RELEASE);
-  const primaryPmtiles = getPmtilesInstance(primaryUrl);
-
-  try {
-    const header = await primaryPmtiles.getHeader();
-    return {
-      pmtiles: primaryPmtiles,
-      release: OVERTURE_LATEST_RELEASE,
-      maxZoom: header.maxZoom,
-    };
-  } catch {
-    const fallbackUrl = getOverturePmtilesUrl(theme, OVERTURE_FALLBACK_RELEASE);
-    const fallbackPmtiles = getPmtilesInstance(fallbackUrl);
-    const header = await fallbackPmtiles.getHeader();
-    return {
-      pmtiles: fallbackPmtiles,
-      release: OVERTURE_FALLBACK_RELEASE,
-      maxZoom: header.maxZoom,
-    };
+  // Newest release first; a release that has been removed from the bucket answers 404,
+  // so move on to the next one instead of failing the whole site load.
+  const releases = await listOvertureReleases();
+  let lastError: unknown;
+  for (const release of releases) {
+    const pmtiles = getPmtilesInstance(getOverturePmtilesUrl(theme, release));
+    try {
+      const header = await pmtiles.getHeader();
+      return { pmtiles, release, maxZoom: header.maxZoom };
+    } catch (err) {
+      lastError = err;
+    }
   }
+  throw lastError instanceof Error ? lastError : new Error('No Overture release available');
 }
 
 /**

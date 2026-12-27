@@ -1,6 +1,8 @@
 // src/ui/StatusBar.tsx
 import { getAttributionsForSources } from '../data/sources';
-import { OVERTURE_LATEST_RELEASE } from '../data/overture';
+import { useEffect } from 'preact/hooks';
+import { signal } from '@preact/signals';
+import { OVERTURE_LATEST_RELEASE, listOvertureReleases } from '../data/overture';
 import { currentLocale, t, type TranslationKey } from '../i18n';
 import { legalUrl } from '../privacy/legal-links';
 import { heightSourceStats, siteModel } from '../data/site-loader';
@@ -40,7 +42,16 @@ function formatCoordinates(coords: { lon: number; lat: number } | null): string 
   return wgs;
 }
 
+/** Newest Overture release found in the bucket; starts as the built-in name until the lookup answers. */
+const overtureRelease = signal<string>(OVERTURE_LATEST_RELEASE);
+
 export function StatusBar() {
+  useEffect(() => {
+    void listOvertureReleases().then((releases) => {
+      overtureRelease.value = releases[0] ?? OVERTURE_LATEST_RELEASE;
+    });
+  }, []);
+
   const modeLabel = t(MODE_LABELS[drawMode.value] ?? 'modeNavigate');
   const hasSite = siteBoundary.value !== null && siteAreaM2.value > 0;
   const heights = heightSourceStats.value;
@@ -109,7 +120,7 @@ export function StatusBar() {
           title={t('overtureReleaseTitle')}
           style={{ whiteSpace: 'nowrap' }}
         >
-          {t('overtureReleaseLabel', { release: OVERTURE_LATEST_RELEASE })}
+          {t('overtureReleaseLabel', { release: overtureRelease.value })}
         </span>
         {siteModel.value && (
           <>

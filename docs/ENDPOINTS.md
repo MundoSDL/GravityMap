@@ -36,11 +36,10 @@ Verified on **2026-11-05** using `scripts/verify-endpoints.mjs` and `curl` with 
 ## 2. Detailed Verification Findings
 
 ### 2.1 Overture Maps Releases (`overturemaps-extras-us-west-2`)
-- **Available Releases in Bucket:** `2026-09-23.0`, `2026-09-23.1`, `2026-10-21.0`
-- **Latest Release:** `2026-10-21.0`
-- **Fallback Release:** `2026-09-23.1`
+- **Releases change.** Overture keeps only the newest two or three tile releases on S3 and deletes older ones (checked 2026-12-27: only `2026-11-18.0` and `2026-12-16.0` remained; `2026-10-21.0` and `2026-09-23.1` returned 404). The app lists `tiles/` in the bucket at run time (`src/data/overture.ts`) and uses the newest release; the names in code are only a last resort.
+- **Listing:** `GET https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=tiles/&delimiter=/` returns `200` with `Access-Control-Allow-Origin: *`.
 - **Direct Browser Access:** Returns `206 Partial Content` with `Access-Control-Allow-Origin: *` and `Accept-Ranges: bytes`. No self-hosted regional extract is required unless offline/custom caching is desired.
-- **Archive Sizes (`2026-10-21.0`):**
+- **Archive Sizes (`2026-10-21.0`, from the first check; releases since are similar):**
   - `buildings.pmtiles`: `180,679,746,134` bytes (~180.7 GB)
   - `transportation.pmtiles`: `134,164,852,457` bytes (~134.2 GB)
   - `base.pmtiles`: `191,739,583,566` bytes (~191.7 GB)

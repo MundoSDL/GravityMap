@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.4 — Fix "bad response code 404" when loading site context
+
+- Loading a site failed with "bad response code 404" because the Overture Maps release names built into the app had been removed from the public bucket. The app now asks the bucket which releases exist and uses the newest, falling back to older ones if a file is missing.
+
 ## v1.2.3 — What's new for Rain and humidity
 
 - **What's new tab.** The welcome screen's What's new tab now tells about **Rain and humidity** (picture, three lines, English, German and Arabic) instead of the 1.0 Sketch notes text. "Try it" closes the screen, opens the Analysis tab and opens the Rain and humidity section. Returning visitors who hid the welcome screen see it once more, on What's new, and the Help menu shows the orange dot and the "New" tag until they have read it.

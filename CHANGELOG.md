@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.5 — The app name uses the new wordmark font
+
+- The name "GravityMap" in the top bar and on the welcome screen is now set in Manrope SemiBold, the typeface of the new wordmark, so the app header matches the logo. Only the name changes; the rest of the app keeps Montserrat. The font file is self-hosted (about 14 KB, loads with the page, no font CDN).
+
 ## v1.2.4 — Fix "bad response code 404" when loading site context
 
 - Loading a site failed with "bad response code 404" because the Overture Maps release names built into the app had been removed from the public bucket. The app now asks the bucket which releases exist and uses the newest, falling back to older ones if a file is missing.

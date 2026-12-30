@@ -189,9 +189,11 @@ a:hover {
 }
 
 .brand-name {
+  /* The wordmark: Manrope SemiBold, as in the brand kit (loaded in index.html). */
+  font-family: 'Manrope', var(--font-ui);
   font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .brand-badge {

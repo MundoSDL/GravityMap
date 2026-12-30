@@ -2,10 +2,10 @@
 
 ## v1.2.5 — The app matches the new logo
 
-- **Wordmark font.** The name "GravityMap" in the top bar and on the welcome screen is now set in Manrope SemiBold, the typeface of the new wordmark. Only the name changes; the rest of the app keeps Montserrat. The font file is self-hosted (about 14 KB, no font CDN).
+- **Wordmark font.** The name "GravityMap" in the top bar and on the welcome screen is now set in Manrope SemiBold, the typeface of the new wordmark. The name beside the rings on the User guide and legal pages uses it too. Only the name changes; the rest keeps Montserrat. The font file is self-hosted (about 14 KB, no font CDN).
 - **New rings.** The logo rings are redrawn as in the brand kit: slightly thicker rings, a tighter gap between them and a slightly larger dot. They replace the old rings in the top bar, the welcome screen, the browser tab icon, the iPhone home-screen icon, the User guide and legal pages, and the logo in the README.
 - **Closer to the name.** The gap between the rings and the name is now 0.2 of the rings' width, as in the kit.
-- **Report.** The site report's logo is drawn with the same open rings (it used filled discs), on the cover and in every sheet header. The report text stays in Montserrat.
+- **Report.** The site report's logo is drawn with the same open rings (it used filled discs), on the cover and in every sheet header, and the name in the sheet header is set in Manrope SemiBold (embedded, about 46 KB more in the code). The rest of the report text stays in Montserrat.
 
 ## v1.2.4 — Fix "bad response code 404" when loading site context
 

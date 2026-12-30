@@ -2,12 +2,14 @@
 // Montserrat in the PDF, and every piece of text the report draws. Text goes through txt() so it
 // is cleaned for the font's glyphs and noted for the tests (the PDF stores glyph numbers, not
 // readable text).
-import { MONTSERRAT_MEDIUM_B64, MONTSERRAT_REGULAR_B64 } from './fonts-data';
+import { MANROPE_SEMIBOLD_B64, MONTSERRAT_MEDIUM_B64, MONTSERRAT_REGULAR_B64 } from './fonts-data';
 import { rgb, type RGB } from './style';
 import type { PdfDoc } from './types';
 
 export const FONT = 'Montserrat';
-export type Weight = 'normal' | 'medium';
+/** The wordmark face (Manrope SemiBold), used only for the name "GravityMap" beside the logo. */
+export const WORDMARK_FONT = 'Manrope';
+export type Weight = 'normal' | 'medium' | 'wordmark';
 
 export function registerReportFonts(doc: PdfDoc): void {
   doc.addFileToVFS('Montserrat-Regular.ttf', MONTSERRAT_REGULAR_B64);
@@ -15,6 +17,8 @@ export function registerReportFonts(doc: PdfDoc): void {
   doc.addFileToVFS('Montserrat-Medium.ttf', MONTSERRAT_MEDIUM_B64);
   // Montserrat has two weights (400, 500), as in the app; "bold" is the 500.
   doc.addFont('Montserrat-Medium.ttf', FONT, 'bold');
+  doc.addFileToVFS('Manrope-SemiBold.ttf', MANROPE_SEMIBOLD_B64);
+  doc.addFont('Manrope-SemiBold.ttf', WORDMARK_FONT, 'normal');
 }
 
 /**
@@ -58,7 +62,8 @@ export interface TextStyle {
 }
 
 export function applyFont(doc: PdfDoc, s: Pick<TextStyle, 'size' | 'weight' | 'color'> = {}): void {
-  doc.setFont(FONT, s.weight === 'medium' ? 'bold' : 'normal');
+  if (s.weight === 'wordmark') doc.setFont(WORDMARK_FONT, 'normal');
+  else doc.setFont(FONT, s.weight === 'medium' ? 'bold' : 'normal');
   doc.setFontSize(s.size ?? 7);
   const c = typeof s.color === 'string' ? rgb(s.color) : (s.color ?? rgb('#1e1e1e'));
   doc.setTextColor(c[0], c[1], c[2]);

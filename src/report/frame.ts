@@ -35,7 +35,7 @@ export function drawHeader(
   doc.line(0, PAGE.headerH, PAGE.w, PAGE.headerH);
 
   brandMark(doc, 14.2, 8, 1);
-  txt(doc, 'GravityMap', 19.6, 9.1, { size: 8.6, weight: 'medium' });
+  txt(doc, 'GravityMap', 18.7, 9.1, { size: 8.6, weight: 'wordmark' });
   strokeColor(doc, C.linePanel);
   doc.setLineWidth(0.2);
   doc.line(44, 4.6, 44, 11.4);

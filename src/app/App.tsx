@@ -133,9 +133,9 @@ export function App() {
       <header class="top-bar" role="banner">
         <div class="brand">
           <svg class="brand-mark" viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="10" cy="10" r="8.5" fill="none" stroke="var(--mark-clay)" stroke-width="1.5" />
-            <circle cx="10" cy="10" r="5" fill="none" stroke="var(--mark-apricot)" stroke-width="1.5" />
-            <circle cx="10" cy="10" r="1.8" fill="var(--fg)" />
+            <circle cx="10" cy="10" r="8.3" fill="none" stroke="var(--mark-clay)" stroke-width="1.9" />
+            <circle cx="10" cy="10" r="4.9" fill="none" stroke="var(--mark-apricot)" stroke-width="1.9" />
+            <circle cx="10" cy="10" r="2.1" fill="var(--fg)" />
           </svg>
           <span class="brand-name">GravityMap</span>
           <span class="brand-badge" title={t('brandSubtitle')}>

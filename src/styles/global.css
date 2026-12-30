@@ -186,12 +186,17 @@ a:hover {
   flex: none;
   width: 20px;
   height: 20px;
+  /* Brand kit: the gap from the rings to the name is 0.2 of the rings' width (about 3.7 px here).
+     The artwork has a 0.75 px margin and the flex gap is 8 px, so pull the name 5 px closer. */
+  margin-inline-end: -5px;
 }
 
 .brand-name {
+  /* The wordmark: Manrope SemiBold, as in the brand kit (loaded in index.html). */
+  font-family: 'Manrope', var(--font-ui);
   font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .brand-badge {

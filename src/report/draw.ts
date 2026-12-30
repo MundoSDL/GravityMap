@@ -37,14 +37,21 @@ export function sectionTitle(doc: PdfDoc, text: string, x: number, y: number, o:
   txt(doc, text.toUpperCase(), x, y, { size: 5.4, color: C.muted, charSpace: 0.18, maxWidth: o.maxWidth });
 }
 
-/** The app's brand mark: three concentric circles. */
+/**
+ * The brand mark: three concentric rings and a dot, as in the brand kit (ring 1.9, gap 1.5, dot
+ * radius 2.1 on a grid where the whole mark is 18.5 wide). `scale` 1 draws it 6.2 mm across.
+ */
 export function brandMark(doc: PdfDoc, cx: number, cy: number, scale = 1): void {
-  fillColor(doc, C.clay);
-  doc.circle(cx, cy, 3.1 * scale, 'F');
-  fillColor(doc, C.apricot);
-  doc.circle(cx, cy, 1.9 * scale, 'F');
+  const k = 0.3351 * scale; // mm per grid unit
+  const lw = 1.9 * k;
+  strokeColor(doc, C.clay);
+  doc.setLineWidth(lw);
+  doc.circle(cx, cy, 8.3 * k, 'S');
+  strokeColor(doc, C.apricot);
+  doc.setLineWidth(lw);
+  doc.circle(cx, cy, 4.9 * k, 'S');
   fillColor(doc, C.fg);
-  doc.circle(cx, cy, 0.66 * scale, 'F');
+  doc.circle(cx, cy, 2.1 * k, 'F');
 }
 
 /** A small outlined chip (sheet code, tags). Returns its width. */

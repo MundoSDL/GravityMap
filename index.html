@@ -122,6 +122,7 @@
     <style>
       @font-face { font-family: Montserrat; font-weight: 400; font-display: swap; src: url(/fonts/montserrat-latin-400-normal.woff2) format('woff2'); }
       @font-face { font-family: Montserrat; font-weight: 500; font-display: swap; src: url(/fonts/montserrat-latin-500-normal.woff2) format('woff2'); }
+      @font-face { font-family: Manrope; font-weight: 600; font-display: swap; src: url(./fonts/manrope-latin-600-normal.woff2) format('woff2'); }
       #gmw { --bg: #f0f0f0; --fg: #1e1e1e; --mu: #6b6b6b; --ln: rgba(0,0,0,.12); --fd: rgba(0,0,0,.045);
         position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
         padding: 16px; background: rgba(20,20,20,.55); font: 400 13px/1.5 Montserrat, 'Helvetica Neue', Arial, sans-serif; }
@@ -129,7 +130,7 @@
       [data-gmw='off'] #gmw, #gmw[hidden], #gmw [hidden] { display: none !important; }
       #gmw .c { width: min(440px, 100%); max-height: 100%; overflow: auto; padding: 28px; border-radius: 6px;
         background: var(--bg); color: var(--fg); box-shadow: 0 8px 24px rgba(0,0,0,.28); }
-      #gmw .b { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+      #gmw .b { display: flex; align-items: center; gap: 3px; font: 600 15px/1.5 Manrope, Montserrat, 'Helvetica Neue', Arial, sans-serif; }
       #gmw h1 { margin: 18px 0 6px; font-size: 22px; line-height: 1.2; font-weight: 500; }
       #gmw p { margin: 0; }
       #gmw .m { color: var(--mu); font-size: 12px; }
@@ -168,9 +169,9 @@
       <div class="c">
         <div class="b">
           <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="10" cy="10" r="8.5" fill="none" stroke="#c9572e" stroke-width="1.5" />
-            <circle cx="10" cy="10" r="5" fill="none" stroke="#e8a07a" stroke-width="1.5" />
-            <circle cx="10" cy="10" r="1.8" fill="currentColor" />
+            <circle cx="10" cy="10" r="8.3" fill="none" stroke="#c9572e" stroke-width="1.9" />
+            <circle cx="10" cy="10" r="4.9" fill="none" stroke="#e8a07a" stroke-width="1.9" />
+            <circle cx="10" cy="10" r="2.1" fill="currentColor" />
           </svg>
           GravityMap
         </div>

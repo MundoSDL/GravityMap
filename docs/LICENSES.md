@@ -45,6 +45,7 @@ All libraries and datasets used in GravityMap are free to run (no paid services)
 | Font | License | Role |
 |---|---|---|
 | Montserrat 400 and 500, Latin subset (`public/fonts/`, from the GravityMap UI design system) | SIL Open Font License 1.1 | Welcome screen typeface, self-hosted (no font CDN); also embedded (static 400 and 500 instances as base64 TTF, `src/report/fonts-data.ts`) in the site report PDF, which the OFL allows |
+| Manrope 600, Latin subset (`public/fonts/`, from Fontsource `@fontsource/manrope`) | SIL Open Font License 1.1 | The "GravityMap" name beside the logo rings (the wordmark): top bar, welcome screen, guide and legal pages, self-hosted (no font CDN); also embedded (static TTF as base64, `src/report/fonts-data.ts`) for the name in the site report's sheet header, which the OFL allows |
 
 ## 2. Datasets & Public APIs
 

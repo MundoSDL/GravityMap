@@ -186,6 +186,9 @@ a:hover {
   flex: none;
   width: 20px;
   height: 20px;
+  /* Brand kit: the gap from the rings to the name is 0.2 of the rings' width (about 3.7 px here).
+     The artwork has a 0.75 px margin and the flex gap is 8 px, so pull the name 5 px closer. */
+  margin-inline-end: -5px;
 }
 
 .brand-name {

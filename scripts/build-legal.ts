@@ -66,7 +66,7 @@ const CLEAR_SCRIPT = `(function () {
 const CLEAR_HASH = createHash('sha256').update(CLEAR_SCRIPT).digest('base64');
 
 const LOGO =
-  '<svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#c9572e" stroke-width="1.5"/><circle cx="10" cy="10" r="5" fill="none" stroke="#e8a07a" stroke-width="1.5"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/></svg>';
+  '<svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.3" fill="none" stroke="#c9572e" stroke-width="1.9"/><circle cx="10" cy="10" r="4.9" fill="none" stroke="#e8a07a" stroke-width="1.9"/><circle cx="10" cy="10" r="2.1" fill="currentColor"/></svg>';
 
 const STYLE = `@font-face{font-family:Montserrat;font-weight:400;font-display:swap;src:url(../fonts/montserrat-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Montserrat;font-weight:500;font-display:swap;src:url(../fonts/montserrat-latin-500-normal.woff2) format('woff2')}
@@ -79,7 +79,7 @@ a{color:var(--ac)}
 a:focus-visible,button:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}
 header,main,footer{max-width:860px;margin:0 auto;padding:0 20px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-top:18px;padding-bottom:14px;border-bottom:1px solid var(--ln)}
-.brand{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--fg);text-decoration:none}
+.brand{display:flex;align-items:center;gap:3px;font-weight:500;color:var(--fg);text-decoration:none}
 nav{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
 nav [aria-current]{color:var(--fg);font-weight:500;text-decoration:none}
 .langs{margin-inline-start:auto}
